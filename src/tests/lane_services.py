@@ -50,10 +50,10 @@ HUNG_AFTER = 3
 connection counts at once, since nothing is listening."""
 START_WAIT = 90
 """int: Seconds a restarted server has to answer."""
-TEST_DATASETS = ("white_dwarf_models", "isochrones", "stellar_spectra", "hhe_eos", "hyg_stars", "mamajek_dwarf_sequence", "gaia_nearby")
+TEST_DATASETS = ("white_dwarf_models", "isochrones", "stellar_spectra", "hhe_eos", "hyg_stars", "mamajek_dwarf_sequence", "gaia_nearby", "methane_visible")
 """tuple: The downloaded data the tests and the math check read as it is, not through a stand-in: the white-dwarf cooling sequences (a stand-in
 gives other stars, so the same-seed and migration tests disagree with a machine that has them), and the isochrones, spectra, equation of state,
-HYG and Mamajek tables (and the Gaia sample the placement share is fitted to, GEN.1534) the math check's 16 stellar checks raise DataMissing without (OPS.119). `planetgen.cli.datasets fetch` is the setup step of
+HYG and Mamajek tables (and the Gaia sample the placement share is fitted to, GEN.1534, and the methane table of Karkoschka that the colour of a giant and the air's methane read, GEN.949) the math check's 16 stellar checks raise DataMissing without (OPS.119). `planetgen.cli.datasets fetch` is the setup step of
 `update.sh`; a fresh test machine has not run it (TEST.441)."""
 LOW_DISK_MB = 3000
 """int: Free space under which the MySQL binlogs are purged."""
@@ -85,7 +85,7 @@ def load_profile(environ, path=PROFILE):
 
 def mysql_state(environ):
     """`"up"`, `"down"` (nothing listens or the login is refused outright) or `"hung"` (it holds the port and does
-    not answer in time)."""
+    not answer in time: the connection, the server's greeting or `SELECT 1` timed out)."""
     import pymysql
     try:
         conn = pymysql.connect(
@@ -99,7 +99,11 @@ def mysql_state(environ):
             return "denied"
         if 1000 <= code < 2000:  # any other answer of the server itself (too many connections, ...): it is alive
             return "up"
-        return "hung" if code == 2003 and "timed out" in str(exc) else "down"
+        # A time-out is a server that holds the port and is slow, which `Watchdog` gives `HUNG_AFTER` answers: the
+        # connection timed out (2003), or the server took it and was late with its greeting, which pymysql reads like
+        # any answer and reports as a lost connection (2013). Before, the second counted as down and stopped the phase
+        # at the first slow greeting (TEST.946).
+        return "hung" if code in (2003, 2013) and "timed out" in str(exc) else "down"
     except (OSError, pymysql.MySQLError):
         return "down"
     try:

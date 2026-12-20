@@ -124,7 +124,7 @@ def climate_problems(body):
         problems.append("an airless body has a greenhouse factor")
     flux = _starlight_w_m2(body)
     if flux is not None:
-        expected = climate_draws.surface_temperature_k(albedo, factor, flux)
+        expected = climate_draws.surface_temperature_k(albedo, factor, flux, getattr(body, "climate_heat_flux_w_m2", None) or 0.0)       # GEN.1932: the own heat is in the balance
         cap = ionization.ceiling_of(atmosphere.gas_partials_pa(body))
         if _same(temperature, cap):
             if not math.isclose(expected, cap, rel_tol=RELATIVE_TOLERANCE):

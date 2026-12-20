@@ -13,8 +13,7 @@
 #      puts back the executable bit on the repo's shell scripts and
 #      `src/html/`'s Python files. A pull rewrites any changed file with
 #      whatever mode is tracked in the repo, which has dropped that bit
-#      before (see `docs/TODO.md`'s "Deployment bugs found in
-#      production").
+#      before (CHANGELOG.md, versions 5.2.1 and 5.2.3 of 2026-09-06).
 #   2. Checks every Python library the site needs by importing it with
 #      the venv's python (/usr/local/planetgen/venv, OPS.45: the one
 #      mod_wsgi, gunicorn and the CLI run under) and comparing its version
@@ -22,7 +21,10 @@
 #      venv is made, and the locked libraries installed, only when it is
 #      missing or a library is missing, too old or broken. planetGen itself
 #      is never reinstalled: the web app, the maintenance scripts and the
-#      `planetgen` wrapper all run the checkout's code directly.
+#      `planetgen` wrapper all run the checkout's code directly. Then the
+#      caches made again from the database are wiped (OPS.329,
+#      `planetgen.cli.clear_caches`), so the new code never reads what an
+#      older one stored; the warm-up at the end fills them again.
 #   3. The NLTK 'words' corpus: fetched only if it's missing. Then the static
 #      data sets (GEN.548): `planetgen.cli.datasets fetch` downloads each file
 #      once, checks its sha256 and keeps it in /var/cache/planetgen/datasets
@@ -50,6 +52,10 @@
 #      The update does not run the math check (`planetgen check-math`, OPS.286): it is
 #      advisory and cost as much as a run; the admin page runs it on request, the web app
 #      checks at startup and the test gate runs it.
+#      Last in this step: the settings a release retired are taken out of
+#      config.json (OPS.235), and the mean system mass of each stored cluster
+#      age is worked out for the galaxy's shape (`planetgen.cli.warm_shape`);
+#      a failure of either only warns.
 #   5. Apache's headers, deflate and wsgi modules: enabled only if not
 #      already (mod_wsgi installed first if it's missing). On macOS, the
 #      gunicorn launchd daemon instead: installed only if it's missing.
@@ -68,7 +74,15 @@
 #      it, and whether Apache's user can write it. A log it can't set up
 #      only warns, with the commands that fix it (OPS.5).
 #   8. Imports the web app as Apache's user, so anything still unusable
-#      fails here instead of as a 500.
+#      fails here instead of as a 500 (the secret key is set just before,
+#      when none is).
+#
+# Then it checks the Redis server at config.json's redis.url (OPS.21: on
+# Linux, at a local address, it is installed when missing and started when
+# nothing answers) and its settings (OPS.48), puts the maintenance timers
+# and the admin Update button's units in place (OPS.110, SEC.43), and says
+# when the Apache or Redis example config changed in the pull (the admin's
+# own copies are never edited).
 #
 # At the end it reloads what serves the site when that is running (OPS.8, OPS.29): Apache
 # (after its own configtest; restarted only when step 5 just installed mod_wsgi), the
@@ -109,7 +123,7 @@
 #
 # A job that is stuck and will not stop (the guard waits for it and refuses)
 # is cleared with --reset-jobs: before the guard it stops everything it lists,
-# kills the queue workers and empties the jobs table, the work lease and the
+# then empties the jobs table, the work lease and the
 # Redis queues (`planetgen.cli.reset_jobs`, which can also be run alone). It
 # asks nothing and cancels what is running, so it is the word to use when you
 # know nothing needs to finish.
@@ -138,15 +152,20 @@
 
 set -euo pipefail
 
+# The checkout this script is in: every path below is taken from it.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/logrecord.sh
+# The update's own lines are log records (scripts/logrecord.sh) under the component "update"; they are also kept for
+# update.log, which is written once the log folder is known (after step 2).
 export LOG_COMPONENT=update
+# shellcheck source=scripts/logrecord.sh
 source "$SCRIPT_DIR/scripts/logrecord.sh"
 log_summary_begin
 log_file_begin
 log_error_file_begin update.log     # every error of the run is also written to error.log (OPS.116), naming update.log
 log_track_failures                  # ... and a command that stops the script is named in the error it ends with
 
+# The options (see Usage above). ANSWER_YES is what the guard is given: --yes answers its question for the operator, and
+# --kill-all implies it. An array, so that empty it adds no argument at all.
 ANSWER_YES=()
 RESET_JOBS=0
 KILL_ALL=0
@@ -159,15 +178,18 @@ for arg in "$@"; do
     esac
 done
 
+# The web app's folder, and the shared folder the NLTK 'words' corpus is kept in (step 3).
 HTML_DIR="$SCRIPT_DIR/src/html"
 NLTK_DATA_DIR="${PLANETGEN_NLTK_DATA_DIR:-/usr/local/share/nltk_data}"
 
+# The update changes what only root may: the checkout, the virtual environment, Apache's modules and the systemd units.
 if [[ $EUID -ne 0 ]]; then
     log_error "must be run as root, e.g.:"
     log_error "  sudo $0"
     exit 1
 fi
 
+# Every git command below works on this checkout; a copy that is not a git checkout has nothing to pull.
 cd "$SCRIPT_DIR"
 
 if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -175,12 +197,16 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     exit 1
 fi
 
+# The steps install.sh shares (scripts/deploy-common.sh), as this checkout has them before the pull; they are read
+# again after it, so every later step runs the new copy.
 # shellcheck source=scripts/deploy-common.sh
 source "$SCRIPT_DIR/scripts/deploy-common.sh"
 
 # OPS.301: a run started again by the pull (`reexec_when_script_changed`) already holds the guard, so its exit trap is set before anything else can stop it.
 (( UPDATE_GUARD_HELD )) && trap finish_update_guard EXIT
 
+# The Python the virtual environment is made from when step 2 has to make it: PYTHON when given, else Homebrew's python3
+# on macOS, else python3 (or python) on the PATH. From step 2 on, every step runs the environment's own python instead.
 PYTHON="${PYTHON:-$(default_python)}"
 if [[ -z "$PYTHON" ]]; then
     log_error "no python3/python found on PATH."
@@ -207,12 +233,16 @@ if [[ -n "$dirty" ]]; then
     log_warning "$dirty"
 fi
 
+# The branch to follow is the one checked out; a detached HEAD follows none.
 branch="$(git rev-parse --abbrev-ref HEAD)"
 if [[ "$branch" == "HEAD" ]]; then
     log_error "repository is in a detached HEAD state -- check out a branch first."
     exit 1
 fi
 
+# The commit and this script's checksum before the pull. The first lists the commits the pull brings (the closing notes
+# compare with it too); the second tells whether the pull changed this script, which is then run again from its start
+# (OPS.301).
 before="$(git rev-parse HEAD)"
 script_before="$(script_sum "$SCRIPT_DIR/update.sh")"
 git fetch --quiet origin "$branch"
@@ -232,18 +262,24 @@ else
 fi
 reexec_when_script_changed "$SCRIPT_DIR/update.sh" "$script_before" "$@"      # OPS.301: right after the commits are listed
 ensure_update_guard
-# The scripts below are run directly, so this comes before any of them.
-find "$SCRIPT_DIR" -name '*.sh' -exec chmod +x {} +
-find "$HTML_DIR" -name '*.py' -exec chmod +x {} +
+# The scripts below are run directly, so this comes before any of them. Only regular files, and no folder of another
+# owner is walked: the checkout holds the web user's own folders (state/, jobs/), and chmod follows a link it is handed,
+# so a link planted there under a .sh name had root add execute bits to whatever it named (SEC.72).
+code_owner="$(ls -ld "$SCRIPT_DIR" | awk '{print $3}')"
+find "$SCRIPT_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.sh' -exec chmod +x {} +
+find "$HTML_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.py' -exec chmod +x {} +
 
 # Again, now that the pull may have changed it.
 # shellcheck source=scripts/deploy-common.sh
 source "$SCRIPT_DIR/scripts/deploy-common.sh"
 
+# Warnings only: a host with no swap, or one where a memory guard may end a work unit (scripts/deploy-common.sh).
 warn_if_no_swap
 warn_if_memory_guard
 
 log_stage 2 8 "Checking the Python libraries"
+# The virtual environment and its libraries: --check installs only what is missing, too old or broken. Then every step
+# runs the environment's python, and the update's log and the error log are opened in the log folder the new code names.
 PYTHON="$PYTHON" bash "$SCRIPT_DIR/scripts/install-python-deps.sh" --check
 use_site_python
 start_update_log
@@ -270,6 +306,8 @@ retire_config_options
 warm_shape_means
 
 log_stage 5 8 "Checking Apache's modules (macOS: the gunicorn daemon)"
+# Set to 1 when this step installs or enables mod_wsgi: Apache only loads it on a restart, so the reload at the end
+# restarts Apache instead.
 APACHE_NEEDS_RESTART=0
 if is_macos; then
     ensure_gunicorn_daemon
@@ -284,6 +322,8 @@ log_stage 6 8 "Setting ownership/permissions: the code belongs to root, read-onl
 PYTHON="$PYTHON" "$SCRIPT_DIR/examples/apache/set-permissions.sh" "$SCRIPT_DIR"
 
 log_stage 7 8 "Checking the cache, jobs and debug log locations"
+# The folders the web app writes (the tile cache, the Generate jobs, the state, the kept star tables and numba's
+# compiled code), each made when missing and given to Apache's user.
 PYTHON="$PYTHON" "$SCRIPT_DIR/examples/apache/create-cache-dir.sh"
 # The logs never stop an update (OPS.5): setup-debug-log.sh warns, with
 # the commands that fix it, for anything it can't set up itself.
@@ -303,6 +343,8 @@ check_redis_settings
 # OPS.110: the maintenance timers and (SEC.43) the admin Update button's units, rendered for this checkout and venv (Linux, systemd).
 install_maintenance_units || log_warning "the maintenance units were not all set up (see above); the deploy carries on."
 
+# The closing notes: an example config the pull changed, data sets still missing, References pages or a fudge table that
+# could not be built, and the population pass, which the update never runs (OPS.7).
 note_changed_example_configs "$before" "$after"
 if [[ "$DATASETS_MISSING" == 1 ]]; then
     log_warning "some data sets could not be downloaded (step 3): bulk generation refuses to start until they are."
@@ -315,6 +357,8 @@ if [[ "${FUDGE_TABLE_FAILED:-0}" != 0 ]]; then
 fi
 log_info "The update doesn't run the population pass (species, civilizations, territories); when wanted:"
 log_info "  planetgen population && planetgen territories"
+# A pull that brought nothing, with no new mod_wsgi to load, needs no reload. Otherwise the opening part of the warm-up
+# is built first, then the site is reloaded and asked for /api/health.
 if [[ "$before" == "$after" ]] && (( ! APACHE_NEEDS_RESTART )); then
     log_notice "Nothing new was pulled."
     SITE_NOTE="nothing new was pulled"
@@ -324,6 +368,8 @@ else
     log_info "The update steps are finished: waiting ${UPDATE_SETTLE_SECONDS:-5} seconds before reloading the site."
     sleep "${UPDATE_SETTLE_SECONDS:-5}"
     UPDATE_STEP="reloading what serves the site and checking that it answers /api/health"
+    # The reload's status: 0 reloaded and answering, 1 a step failed, 2 nothing that serves the site is running,
+    # 3 reloaded but /api/health never answered well.
     reload_status=0
     reload_web_if_running || reload_status=$?
     if (( reload_status == 0 )); then

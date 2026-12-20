@@ -1,3 +1,5 @@
+# planetgen/generation/directives.py
+
 """
 Generation directives for a sector (GEN.96): minimums a run asks of a
 sector, such as "at least 5 systems", "at least 2 habitable worlds" or
@@ -8,7 +10,8 @@ and drawn again from a fresh stream, up to `DEFAULT_ATTEMPTS` (K) times, and
 only the winner is saved (docs/design/generation/sampling-backfill-and-resume.md,
 section 8). A habitable-worlds minimum still missed after K draws takes the
 fill (GEN.180): the sector is built once more with that many systems each
-asking for a habitable world (the odds raised, nothing forced, GEN.1130), and is marked `met_forced`. A request that
+asking for a habitable world (the odds raised, nothing forced, GEN.1130), and is marked `met_forced` when it then
+meets every minimum (one that still falls short is kept only when it comes nearer than the draws, as `unmet`). A request that
 cannot occur at all is refused before any drawing (`impossible`). Attempt 0 uses the sector's plain seed, so a sector that
 meets its directives first time is the sector a run with none would have
 made. Attempt `a` >= 1 uses a seed from the galaxy seed, the sector's
@@ -28,19 +31,31 @@ from planetgen.physics import elements
 from planetgen.util import draw
 
 DEFAULT_ATTEMPTS = tuning.DIRECTIVE_ATTEMPTS
+"""int: The draws `generate` makes at most before the fill (K in the module's text), from `tuning`."""
 
+# How a directed sector came out (`Outcome.status`), as the database keeps it (`STATUSES`).
 MET_NATURALLY = "met_naturally"
+"""str: The first draw met every minimum."""
 MET_AFTER_ATTEMPTS = "met_after_k_attempts"
+"""str: A later draw, from a seed of its own, met every minimum."""
 MET_FORCED = "met_forced"
+"""str: No draw met the minimums, and the fill that asks for habitable worlds did (GEN.180)."""
 UNMET = "unmet"
+"""str: Nothing met every minimum: the sector kept is the one that came nearest."""
 
 SYSTEMS = "systems"
+"""str: The key of the minimum count of systems."""
 HABITABLE = "habitable"
+"""str: The key of the minimum count of habitable worlds (a system's `habitable_class_count`)."""
 TYPE_PREFIX = "type:"
+"""str: What starts the key of a minimum count of a kind of primary star (`type:G`, `type:wd`)."""
 STAR_LETTERS = "OBAFGKM"
+"""str: The spectral letters a `type:` minimum can name, one letter each."""
 SPECIAL_TYPES = {"wd": "white dwarf", "bh": "black hole", "ns": "neutron star"}
+"""dict: The other kinds a `type:` minimum can name, by their short names, and what each is."""
 
 _PATTERN = re.compile(r"^\s*([A-Za-z:]+)\s*>=\s*(\d+)\s*$")
+"""re.Pattern: One `--directive` text, `key>=count` (spaces allowed around both), the key and the count captured."""
 
 
 class DirectiveError(ValueError):
@@ -52,9 +67,11 @@ class Directive:
     `type:G`, `type:wd` ...) to the least count wanted."""
 
     def __init__(self, minimums=None):
+        """Keeps a copy of `minimums` (`{key: least count}`); none is a directive that asks for nothing."""
         self.minimums = dict(minimums or {})
 
     def __bool__(self):
+        """Whether the directive asks for anything: a minimum of 0 asks for nothing."""
         return any(count > 0 for count in self.minimums.values())
 
     def canonical(self):
@@ -62,9 +79,12 @@ class Directive:
         return json.dumps(self.minimums, sort_keys=True, separators=(",", ":"))
 
     def digest(self):
+        """The first 16 hexadecimal digits of the SHA-256 of `canonical`: what names the directive in the attempt seeds
+        and in a sector's stored record."""
         return hashlib.sha256(self.canonical().encode("utf-8")).hexdigest()[:16]
 
     def describe(self):
+        """The minimums as one line, in key order (`habitable >= 2, systems >= 5`)."""
         return ", ".join(f"{key} >= {count}" for key, count in sorted(self.minimums.items()))
 
 
@@ -72,7 +92,9 @@ def parse(texts):
     """
     A `Directive` from `--directive` strings: `systems>=N`, `habitable>=N`
     or `type:X>=N` (X one of O B A F G K M wd bh ns). The same key given
-    twice keeps the larger count.
+    twice keeps the larger count. A minimum of 0 asks for nothing and is
+    left out, so it changes neither the digest (the attempt seeds) nor the
+    record a repair draws the sector again from (GEN.2060).
 
     Raises:
         DirectiveError: Anything else.
@@ -88,17 +110,20 @@ def parse(texts):
         elif key.lower().startswith(TYPE_PREFIX):
             kind = key[len(TYPE_PREFIX):]
             kind = kind.upper() if kind.upper() in STAR_LETTERS and len(kind) == 1 else kind.lower()
-            if kind not in SPECIAL_TYPES and kind not in STAR_LETTERS:
+            if kind not in SPECIAL_TYPES and kind not in tuple(STAR_LETTERS):       # one letter each: as text, "" is in "OBAFGKM" too (GEN.2059)
                 raise DirectiveError(f"{text!r}: star type must be one of {', '.join(STAR_LETTERS)}, "
                                      f"{', '.join(SPECIAL_TYPES)}")
             key = TYPE_PREFIX + kind
         else:
             raise DirectiveError(f"{text!r}: unknown directive {key!r}")
-        minimums[key] = max(count, minimums.get(key, 0))
+        if count:
+            minimums[key] = max(count, minimums.get(key, 0))
     return Directive(minimums)
 
 
 def _star_key(star):
+    """The `type:` key a star counts under: a white dwarf, black hole or neutron star by its luminosity class, any other
+    star by the first letter of its spectral type (`type:?` for a star with none)."""
     yerkes = getattr(star, "yerkes_class", None)
     if yerkes in ("D", "VII"):
         return TYPE_PREFIX + "wd"
@@ -131,11 +156,13 @@ class Outcome:
     `missed` (`shortfall`'s result, empty when met)."""
 
     def __init__(self, status, attempts, missed):
+        """Keeps what `generate` found."""
         self.status = status
         self.attempts = attempts
         self.missed = missed
 
     def describe(self):
+        """How the sector came out, as a phrase for the run's log: the draws it took, or what the nearest draw missed."""
         if self.status == MET_NATURALLY:
             return "directives met on the first draw"
         if self.status == MET_AFTER_ATTEMPTS:
@@ -167,6 +194,7 @@ class Record:
     """
 
     def __init__(self, digest, status, attempts, minimums):
+        """Keeps the record's parts, `minimums` as a list."""
         self.digest = digest
         self.status = status
         self.attempts = attempts
@@ -223,14 +251,24 @@ taken as impossible (`impossible` only judges a request the forced fill cannot r
 
 
 def _poisson_tail(mean, need):
-    """P(X >= `need`) for X Poisson(`mean`), summed from the top so a tiny tail keeps its digits."""
+    """
+    P(X >= `need`) for X Poisson(`mean`), summed from the top so a tiny tail keeps its digits. When the first term underflows
+    (under e^-700) the answer is 0 or 1 to the last bit, and is given without the sum, which would never end on a total of 0.0
+    (GEN.2056: a galaxy or sectors run is judged at a mean of about 1,000, where every minimum under about 70 underflows):
+    above the mean the whole tail is under 1e-300; at or below it each term under `need` is smaller than the first (the one
+    before term k is term k times k / mean), so the part of the distribution under `need` is under `need` x e^-700. A count
+    past the largest float is out of reach of any mean.
+    """
     if need <= 0:
         return 1.0
     if mean <= 0:
         return 0.0
-    log_term = -mean + need * math.log(mean) - math.lgamma(need + 1)
-    if log_term < -700.0 and need > mean:       # the first term underflows: the whole tail is below 1e-300
+    try:
+        log_term = -mean + need * math.log(mean) - math.lgamma(need + 1)
+    except OverflowError:
         return 0.0
+    if log_term < -700.0:
+        return 0.0 if need > mean else 1.0
     term, total, k = math.exp(log_term), 0.0, need
     while True:
         total += term
@@ -242,9 +280,14 @@ def _poisson_tail(mean, need):
 
 def _compound_poisson_tail(mean, need, pmf=HABITABLE_COUNT_PMF):
     """P(S >= `need`) where S sums the counts (`pmf`: index = count) of a Poisson(`mean`) number of systems, by Panjer's
-    recursion; exact."""
+    recursion; exact. The recursion takes `need` steps, so a sum no number of systems the Poisson can reach could make is
+    0 at once (GEN.2056: `habitable>=100000000` held the command's checks for minutes and gigabytes): it needs at least
+    `need` / the largest count systems."""
     if need <= 0:
         return 1.0
+    largest = len(pmf) - 1
+    if largest < 1 or _poisson_tail(mean, -(-need // largest)) == 0.0:
+        return 0.0
     rates = [mean * share for share in pmf]
     mass = [math.exp(-mean * (1.0 - pmf[0]))]
     for s in range(1, need):
@@ -306,7 +349,7 @@ def impossible(directive, systems=None, mean=None):
 
 
 def directive_text(key, want):
-    """`"habitable >= 5"`."""
+    """One minimum as the refusals say it: `key >= want` (`"habitable >= 5"`), the form `Directive.describe` joins."""
     return f"{key} >= {want}"
 
 
@@ -321,9 +364,10 @@ def generate(directive, build, galaxy_seed=None, address=None, max_attempts=DEFA
             own seeded stream; without it the ambient stream just goes on.
         address: The sector's address, for the attempt seeds.
         max_attempts (int): Draws to make at most.
-        build_forced (callable, optional): `build_forced(count)` builds a sector in which `count` systems are forced to
-            hold a habitable world (GEN.180). Tried once, after `max_attempts` draws, when a habitable-worlds minimum is
-            still missed; the sector it builds is kept when it meets every minimum (`MET_FORCED`) or comes nearer.
+        build_forced (callable, optional): `build_forced(count)` builds a sector in which `count` systems each ask for a
+            habitable world (GEN.180: the odds raised, nothing forced, GEN.1130). Tried once, after `max_attempts` draws,
+            when a habitable-worlds minimum is still missed, from a seed of its own; the sector it builds is kept when it
+            meets every minimum (`MET_FORCED`) or comes nearer.
 
     Returns:
         tuple: `(sector, Outcome)`; when nothing met the directive, the

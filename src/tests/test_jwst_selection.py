@@ -197,6 +197,19 @@ def test_the_fit_script_ignores_non_transiting_planets_incomplete_rows_and_direc
     assert rows[0][0] is False
 
 
+def test_the_fit_script_skips_a_short_row_of_either_table():
+    """OPS.400: a cut-off download ends in a short row, whose missing fields csv.DictReader fills with None. A spectrum with
+    no facility is not a JWST one, and a missing number makes the planet unusable; neither stops the fit."""
+    fit = script()
+    planets = ("pl_name,pl_rade,pl_bmasse,pl_eqt,st_teff,st_rad,sy_jmag,sy_kmag,tran_flag\n"
+               "a,2,5,600,3500,0.3,10,9,1\nd,2,5\n")
+    spectra = ("pl_name,spec_type,facility\na,Transmission,NASA 6.5m James Webb Space Telescope (JWST) Satellite Mission\n"
+               "d,Transmission\n")
+    rows = fit.sample(planets, spectra)
+    assert len(rows) == 1 and rows[0][0] is True
+    assert fit.number({"pl_rade": None}, "pl_rade") is None
+
+
 # --- the harness -----------------------------------------------------------------------------------------------------------
 
 

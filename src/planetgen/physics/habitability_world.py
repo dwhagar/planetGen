@@ -193,6 +193,7 @@ def values_from_body(body):
         "ring_optical_depth": getattr(body, "ring_optical_depth", None),
         "bond_albedo": getattr(body, "bond_albedo", None),                         # GEN.1265: the temperature of every place is worked from these
         "greenhouse_factor": getattr(body, "greenhouse_factor", None),
+        "climate_heat_flux_w_m2": getattr(body, "climate_heat_flux_w_m2", None),  # GEN.1932: the own heat the temperature was made with, which is not starlight
         "ground_ocean_fraction": getattr(body, "ground_ocean_fraction", None),
         "ocean_fraction": getattr(body, "ocean_fraction", None),                 # GEN.1723: the sea under a lid and the lid's thickness give the light that reaches it (`surface_refuge`)
         "ice_shell_km": getattr(body, "ice_shell_km", None),
@@ -201,6 +202,7 @@ def values_from_body(body):
         "water_base_pressure_pa": getattr(body, "water_base_pressure_pa", None),
         "ground_ice_fraction": getattr(body, "ground_ice_fraction", None),
         "is_moon": bool(getattr(body, "is_moon", False)),
+        "life_energy_setting": getattr(body, "life_energy_setting", None),       # GEN.2074: the run's Life energy setting, -1 to +1 (`life_classes.energy_scale`)
         "energy_flux_w_m2": getattr(body, "energy_flux_w_m2", None),
         "native_life": native_life(getattr(body, "life_class", None), getattr(body, "life_stage", None),
                                    getattr(body, "life_system_age_gyr", None) is not None),

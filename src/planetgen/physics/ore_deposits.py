@@ -41,6 +41,7 @@ import math
 from dataclasses import dataclass
 
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.physics import bulk_draw, interior_heat, radiogenic, stellar_abundances, stellar_composition, surface_pressure, tidal_heating
 from planetgen.util import draw
 
@@ -204,7 +205,7 @@ def state_of(body):
     processed = mantle.dry_kg * surface_pressure.degassed_share(found.released_j, mantle.dry_kg)
     wet = getattr(body, "hydrosphere", None) in LIQUID_WATER_STATES
     oxides = {name: (getattr(body, name, None) or 0.0) for name in {kind.oxide for kind in TYPES}}
-    return OreState(gravity_g=body.gravity, lid=interior_heat.lid_of(body), mantle_k=found.mantle_temperature_k, age_gy=getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY,
+    return OreState(gravity_g=body.gravity, lid=interior_heat.lid_of(body), mantle_k=found.mantle_temperature_k, age_gy=star_age.of_body(body, "a body's ore state"),
                     magma_ratio=processed / MAGMA_REFERENCE_KG, redox=getattr(body, "mantle_redox", None), wet=wet, sulfur_ratio=_sulfur_over_iron(body.star),
                     felsic_share=getattr(body, "ground_felsic_fraction", None) or 0.0, oxides=oxides, icy=tidal_heating.is_icy(body))
 

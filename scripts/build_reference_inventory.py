@@ -23,12 +23,19 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA = os.path.join(ROOT, "src", "planetgen", "db", "schema.sql")
+"""str: The schema the column page is read from."""
 API = os.path.join(ROOT, "src", "planetgen", "api")
+"""str: The package whose blueprints the route page lists."""
 OUT = os.path.join(ROOT, "docs", "generated")
+"""str: The folder the two pages are written to."""
 
 _TABLE = re.compile(r"^CREATE TABLE IF NOT EXISTS (\w+) \($", re.M)
+"""re.Pattern: The first line of a table of the schema; group 1 is its name."""
 _COLUMN = re.compile(r"^\s{4}(\w+)\s+([A-Z]+(?:\([^)]*\))?(?:\s+UNSIGNED)?)(.*)$")
+"""re.Pattern: A line of a table indented four spaces: its first word, its type (with its size and UNSIGNED) and the rest of
+the line."""
 _KEYWORDS = {"CONSTRAINT", "UNIQUE", "PRIMARY", "KEY", "INDEX", "FOREIGN", "CHECK"}
+"""set: The first words of a line of a table that is a key or a check, not a column."""
 
 
 def _by_id(name, text):
@@ -43,6 +50,7 @@ def _by_id(name, text):
 
 
 def _cell(text):
+    """`text` as a table cell: its bars escaped and its ends trimmed."""
     return text.replace("|", "\\|").strip()
 
 
@@ -59,9 +67,10 @@ def database_columns():
     out.append("")
     for i, match in enumerate(matches):
         name = match.group(1)
-        end = sql.index("\n) ENGINE", match.end())
+        end = sql.index("\n) ENGINE", match.end())   # a table ends at its ENGINE line
         body = sql[match.end():end]
         before = sql[:match.start()].rstrip().split("\n")
+        # the comment lines right above the table, read upwards, without the rules made of dashes
         notes = []
         for line in reversed(before):
             if not line.startswith("--"):
@@ -80,6 +89,7 @@ def database_columns():
                 continue
             rest = column.group(3)
             comment = rest.split("--", 1)[1].strip() if "--" in rest else ""
+            # a primary key column is never null
             flags = "NOT NULL" if ("NOT NULL" in rest.upper() or "PRIMARY KEY" in rest.upper()) else "NULL"
             rows.append(f"| `{column.group(1)}` | {column.group(2)} | {flags} | {_cell(comment)} |")
         out.append("| Column | Type | Null | Meaning |")
@@ -90,6 +100,7 @@ def database_columns():
 
 
 _METHOD_ORDER = ("GET", "POST", "PUT", "PATCH", "DELETE")
+"""tuple: The methods the route page names, in its order (HEAD and OPTIONS, which Flask adds, are left out)."""
 
 
 def _registered_routes():
@@ -142,9 +153,12 @@ def api_routes():
 
 
 PAGES = {"database-columns.md": database_columns, "api-routes.md": api_routes}
+"""dict: The file name of each page under `OUT` to the function that makes its text."""
 
 
 def main(argv=None):
+    """Writes each page that differs (with its sources named by name made IDs, `_by_id`), or with `--check` writes
+    nothing and gives 1 when one is out of date. Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a page is out of date")
     args = parser.parse_args(argv)

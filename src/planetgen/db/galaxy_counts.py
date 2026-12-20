@@ -83,6 +83,7 @@ def counts_in(conn, kind, sector_id=None):
     found = {}
 
     def add(facet, value, n):
+        """Adds `n` to the count of `(facet, value)`, the value as text; a `None` value or a zero adds nothing."""
         if value is not None and n:
             found[(facet, str(value))] = found.get((facet, str(value)), 0) + int(n)
 
@@ -125,6 +126,7 @@ def counts_in(conn, kind, sector_id=None):
 
 
 def _stored(conn, address):
+    """The sector's facet rows as they are stored, `{(facet, value): n}` (empty for a sector with none)."""
     return {(row["facet"], row["value"]): int(row["n"]) for row in conn.execute(
         "SELECT facet, value, n FROM sector_facets WHERE shell_index = ? AND band_index = ? AND wedge_index = ?", tuple(address)).fetchall()}
 
@@ -149,6 +151,7 @@ def _apply(conn, delta, mass, luminosity):
 
 
 def _replace(conn, address, rows):
+    """Replaces the sector's facet rows with `rows` (`{(facet, value): n}`; empty only deletes them)."""
     conn.execute("DELETE FROM sector_facets WHERE shell_index = ? AND band_index = ? AND wedge_index = ?", tuple(address))
     if rows:
         conn.executemany("INSERT INTO sector_facets (shell_index, band_index, wedge_index, facet, value, n) VALUES (?, ?, ?, ?, ?, ?)",
@@ -210,8 +213,13 @@ def facet(conn, name):
 
 
 def _summed(conn):
-    """What the sectors' rows add up to: `({total name: n}` over the `total` facet rows, the stats rows' summed mass `m` and luminosity `l`)`: the
-    figures the totals row is rebuilt from, and checked against."""
+    """
+    What the sectors' rows add up to: the figures the totals row is rebuilt from, and checked against.
+
+    Returns:
+        tuple: `(sums, stats)`: `sums` is `{total name: n}` over the `total` facet rows, and `stats` a row of the summed mass `m`
+        and luminosity `l` of the stats rows of the filled sectors (`bright_level_sol` 0).
+    """
     sums = {row["value"]: int(row["n"]) for row in conn.execute(
         "SELECT value, SUM(n) AS n FROM sector_facets WHERE facet = 'total' GROUP BY value").fetchall()}
     stats = conn.execute("SELECT COALESCE(SUM(total_mass_kg), 0) AS m, COALESCE(SUM(total_luminosity_sol), 0) AS l"

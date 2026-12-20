@@ -310,10 +310,19 @@ induces in its parent's turning field. The parent's equatorial dipole field at
 the moon's orbit, `mu0 M f_dip / (4 pi a^3)` (Jupiter at Europa: 520 nT),
 reaches the moon as 0.4 of its strength at the synodic period
 (`1 / |1/P_rot - 1/P_orb|`, 11.2 h for Europa); the ocean answers as a thin
-conducting shell with `|A| = x / sqrt(1 + x^2)`, `x = omega mu0 sigma h R / 2`
-(Europa: 0.9997, Galileo's fit about 0.97), and the moment is `2 pi R^3 A B /
-mu0`: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.6 nT)
-for Callisto. `sigma` is 2.75 S/m for a neutral ocean ([R1785]'s
+conducting shell with `|A| = x / sqrt(1 + x^2)`, `x = omega mu0 sigma h R / 3`
+(Europa: 0.9993), and the moment is `2 pi R^3 A B / mu0`, with `R` the radius
+of the shell that carries the current, the top of the ocean under its ice
+(GEN.1955; the moon's own radius was cubed there, which gave a buried ocean
+the dipole of one at the surface, `(R_moon / R)^3` too large): 3.8e18 A m2 for
+Europa under 20 km of ice, 99 nT at its equator, and 5.8e17 A m2 (4.1 nT) for
+Callisto under 100 km. Measured against a perfect conductor of the moon's own
+size, as Galileo's fit of about 0.97 is, Europa's answer is 0.96. The third is the shell's own (GEN.1940; the divisor was 2): the
+field drives a current sheet `K sin(theta)`, `K = i omega sigma h R (B + B_i) / 2`
+by Faraday's law round a circle of latitude, and the sheet makes the uniform
+field `B_i = -(2/3) mu0 K` inside itself, so the answer is `i x / (1 + i x)`.
+An ocean many skin depths thick answers with 1 either way; a thin or slowly
+excited one (`x` under 1) had half again the moment it has. `sigma` is 2.75 S/m for a neutral ocean ([R1785]'s
 Europa), 0.5 ice-sealed, 5 chloride brine, 3 soda and 10 acid sulfate. No draw
 is made. A moon whose parent turns with it (tidally locked) sees no change and
 gets 0.
@@ -530,8 +539,8 @@ is `L = 10.5 km` at most: observed icy relief is a few to 20 km on bodies of any
 is strength-limited, so below Earth's gravity it does not grow as 1 / g the way a rock basin's does. A 200 km moon with a fifth of its
 mass as water is all ice-covered; with a thousandth it is covered in part.
 
-Generator: `f_land = 1 - f_ocean` with a buffer log-uniform 1 to 8; a
-stagnant-lid planet takes buffer 1. `ROGUE_WATER_MASS_FRACTION_RANGE` (1e-4 to
+Generator: `f_land = 1 - f_ocean`, with the surface water of a rocky body what its mantle leaves: since GEN.1574 the mantle's uptake follows the pressure on the sea floor
+(`hydrosphere.surface_water_fraction`, row HY7: `x = x_Earth (P / P_Earth)^phi`, phi 1 to 3, capped by the mineral capacity), where the log-uniform 1 to 8 buffer stood. `ROGUE_WATER_MASS_FRACTION_RANGE` (1e-4 to
 0.1, log-uniform) makes about 68 percent of water-rich rogues exceed Earth by 4x
 and a third exceed 1 percent.
 

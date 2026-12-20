@@ -11,11 +11,12 @@ leaves in wedge order) and a shell node (level 2: a shell, over its band nodes i
 sectors under it; the galaxy root is worked out from the shell nodes on demand (`galaxy_root`).
 
 Saving a sector stores its leaf and marks its band and shell nodes dirty (`store_leaf`), which is one small upsert a
-sector and takes no lock a neighbour waits on, so sectors saved at once by several workers do not race over a node.
+sector and takes no lock a neighbor waits on, so sectors saved at once by several workers do not race over a node.
 `refresh` rehashes the dirty nodes from what is stored (one band node reads its up to a thousand leaves, not the
-galaxy), band nodes before shell nodes; the roots and `planetgen fingerprint --stored` call it first. A node is a pure
+galaxy), band nodes before shell nodes; `galaxy_root` calls it first. A node is a pure
 function of the leaves under it, so the tree does not depend on the order sectors were saved in or on the number of
-workers. `tree` works the whole tree out in memory from the leaves (nothing written): the stored nodes must equal it.
+workers. `tree` works the whole tree out in memory from the leaves (nothing written), and the stored nodes must equal
+it; `planetgen fingerprint --stored` prints that tree (`lines`), not the stored nodes.
 
 A rogue planet is filed in the sector it landed in, which is often not its donor's and may never have been charted, and it is written after
 that sector's leaf was taken. So the leaf the tree reads (`sectors.leaf_digest`) is the content part (`sectors.content_leaf`, over the sector in
@@ -95,6 +96,8 @@ def _root(shells):
 
 
 def _mark_dirty(conn, address):
+    """Marks the band node and the shell node over `address` dirty, making either when it is missing (a shell node has
+    band 0)."""
     shell, band, _wedge = address
     for level, node_band in ((BAND, band), (SHELL, 0)):
         conn.execute(
@@ -131,6 +134,7 @@ def resident_digest(conn, sector_id):
         return None
 
     def bare(table, row):
+        """A row as `fingerprint` writes it (`row_value`), less the columns of `_RUN_TIME_COLUMNS`."""
         value = reader.row_value(table, row)
         value["row"] = {column: item for column, item in value["row"].items() if column not in _RUN_TIME_COLUMNS}
         return value
@@ -190,6 +194,7 @@ def store_residents(conn, sector_id):
 
 
 def _leaves(conn, shell, band):
+    """The stored leaves of one band, `[(wedge, digest)]` in wedge order (a sector with no leaf is left out)."""
     return [(row["wedge_index"], bytes(row["leaf_digest"])) for row in conn.execute(
         "SELECT wedge_index, leaf_digest FROM sectors WHERE shell_index = ? AND band_index = ?"
         " AND leaf_digest IS NOT NULL ORDER BY wedge_index", (shell, band)).fetchall()]

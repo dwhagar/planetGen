@@ -28,9 +28,10 @@ already keeps, so one command refreshes them:
   panel, the open items by version and 8.1 phase, the goal issues, and the conflicts and needs-Boss sections
   (`docs/plan/execution-notes.md`) with the older decisions (`scripts/todo_docs/execution-history.snippet.html`).
   Every part comes from a file in the repo, none from the clock, so a test can tell when it is stale.
-- `docs/generated/release-roadmap.html`: the releases from 8.1 to 9.3, each with
-  its headline, its phases, the open items it holds, what it needs, its share
-  finished and the suggestions not yet filed (Boss, 2026-10-16).
+- `docs/generated/release-roadmap.html`: every release the roadmap file lists
+  (8.1 to 10.0, then later), each with its headline, its phases, the open items
+  it holds, what it needs, its share finished and the suggestions not yet filed
+  (Boss, 2026-10-16).
 
 Sources
 =======
@@ -46,10 +47,13 @@ Sources
   for the progress bar on every version (Boss, 2026-10-16).
 - `docs/plan/release-roadmap.md`: the release roadmap's order, headlines and
   suggestions; open counts come from TODO.md on every build.
+- `docs/plan/lanes.md` and `docs/plan/execution-notes.md`: the execution plan's
+  board of lanes and its notes; `scripts/todo_docs/execution-history.snippet.html`
+  holds its older decisions.
 
 Usage
 =====
-    python scripts/build_todo_docs.py          # rewrite all four pages
+    python scripts/build_todo_docs.py          # rewrite all five pages
     python scripts/build_todo_docs.py --check  # fail if a page is stale
 
 Each page carries a "Last updated" banner at the top (Boss, 3:50 PM EDT
@@ -71,41 +75,62 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+"""Path: The repository's root."""
 TEMPLATES = ROOT / "scripts" / "todo_docs"
+"""Path: The folder of the page templates and snippets."""
 OUTPUTS = {
     "version-plan.template.html": ROOT / "docs" / "generated" / "version-plan.html",
     "todo-reference.template.html": ROOT / "docs" / "generated" / "todo-reference.html",
     "todo-tree.template.html": ROOT / "docs" / "generated" / "todo-tree.html",
     "release-roadmap.template.html": ROOT / "docs" / "generated" / "release-roadmap.html",
 }
+"""dict: Template name -> the page it renders from the data. The fifth page, the execution plan, is built by
+`build_execution_plan`."""
 EXECUTION_TEMPLATE = TEMPLATES / "execution-plan.template.html"
+"""Path: The execution plan's frame; `build_execution_plan` fills its `__BODY__`."""
 EXECUTION_OUTPUT = ROOT / "docs" / "generated" / "execution-plan.html"
+"""Path: The execution plan page."""
 ISSUES_URL = "https://github.com/dwhagar/planetGen/issues/"
+"""str: The address of a GitHub issue, less its number."""
 ID_RE = re.compile(r"^[A-Z]+\.\d+$")
+"""re.Pattern: An item ID, such as `GEN.427`."""
 HEADLINE_RE = re.compile(r"Headline:\s*(\d+\.\d+)\s*\(([^)]*)\)")
+"""re.Pattern: The `Headline: 8.1 (name)` mark in an item's text: the version and the feature's name."""
 ITEM_RE = re.compile(r"^(\s*)- \[[ x]\] \*\*([A-Z]+\.\d+) (.*?)\*\*\s*$")
+"""re.Pattern: An item line of TODO.md (`- [ ] **ID title**`, checked or not): its indent, ID and title."""
 VERSION0 = "8.0"
+"""str: The version of the items finished before the version files began (Phase 0)."""
 VERSION0_TITLE = "Every bug and the groundwork (Phase 0, finished 2026-10-09)"
+"""str: The title the pages give that version."""
 VERSION_RE = r"(?:\d+\.\d+|later)"
+"""str: A version key inside a pattern: a number such as `8.1`, or `later`."""
 CATEGORIES = {
     "GEN": "Generation", "MAP": "Maps", "NAV": "Navigation", "UX": "User experience",
     "ADM": "Admin", "OPS": "Operations", "API": "API", "TEST": "Tests",
     "PERF": "Performance", "USR": "Accounts", "DB": "Database", "SEC": "Security",
     "VIEW": "View from a planet", "POP": "Population", "DOC": "Documentation",
 }
+"""dict: ID prefix -> the category name the reference page shows."""
 
 
 def id_key(item_id: str) -> tuple:
+    """The sort key of an item ID: its prefix, then its number."""
     cat, num = item_id.split(".")
     return (cat, int(num))
 
 
 def split_ids(cell: str) -> list[str]:
+    """The item IDs of a comma-separated cell; anything else in it is skipped."""
     return [x.strip() for x in cell.split(",") if ID_RE.match(x.strip())]
 
 
 def parse_todo(text: str) -> dict:
-    """Open items in TODO.md: title, body, parent, prerequisites, section."""
+    """Open items in TODO.md: title, body, parent, prerequisites, section.
+
+    An item is a `- [ ] **ID title**` line (or `- [x]`); its body is the indented lines under it, up to the next item, heading
+    or unindented line, and its parent is the item it is indented under. Its prerequisites are the IDs of its
+    `Prerequisite(s):` sentences; it also keeps its `Design:` links and its `Headline:` mark.
+    """
     items: dict[str, dict] = {}
     stack: list[tuple[int, str]] = []
     section = ""
@@ -113,6 +138,7 @@ def parse_todo(text: str) -> dict:
     body: list[str] = []
 
     def flush():
+        """Stores the body gathered so far as the current item's text, with each run of blank lines cut to one."""
         if current:
             joined = "\n".join(body).strip()
             items[current]["text"] = re.sub(r"\n{2,}", "\n\n", joined)
@@ -160,6 +186,7 @@ def version_key(path: Path) -> str:
 
 
 def version_sort(key: str) -> tuple:
+    """The sort key of a version key: the numbers in order, `later` last."""
     return (1, 0, 0) if key == "later" else (0, *[int(x) for x in key.split(".")])
 
 
@@ -170,7 +197,11 @@ def phase_label(key: str) -> str:
 
 
 def parse_phases(plan_dir: Path) -> tuple[list[dict], dict, list[dict]]:
-    """The version files: versions, their phases (themes) and threads, and each item's row."""
+    """The version files: versions, their phases (themes) and threads, and each item's row.
+
+    Returns `(phases, rows, versions)`: each phase with its threads (`groups`) and their item IDs; each item's row (its
+    phase, version, thread, needs and note); and each version's title, goal and phase keys.
+    """
     versions, phases, rows = [], [], {}
     files = sorted(plan_dir.glob("version-*.md"), key=lambda p: version_sort(version_key(p)))
     for path in files:
@@ -211,6 +242,8 @@ def parse_phases(plan_dir: Path) -> tuple[list[dict], dict, list[dict]]:
 
 
 def parse_decisions(notes: str) -> list[str]:
+    """The bullets under `### Decisions for Boss` in `docs/plan/notes.md`, up to the next heading; none when there is no such
+    section."""
     if "### Decisions for Boss" not in notes:
         return []
     chunk = notes.split("### Decisions for Boss", 1)[1]
@@ -232,18 +265,23 @@ def parse_number_map(text: str) -> dict:
 
 
 def status_bucket(status: str) -> str:
+    """The one status an item has in every page this script builds (DOC.123): `open`, `done`, `dropped` (the map's dropped, merged, replaced and folded: closed without shipping) or `other`.
+    The finished list of a thread, the progress counts, the goal chips and the reference page all read it, so a dropped item is dropped in each of them."""
     s = status.lower()
     if s.startswith("open"):
         return "open"
     if s.startswith("done"):
         return "done"
     if s.startswith(("dropped", "merged", "replaced", "folded")):
-        return "closed"
+        return "dropped"
     return "other"
 
 
 ISSUE_URL = "https://github.com/dwhagar/planetGen/issues/"
+"""str: The same address as `ISSUES_URL`. Nothing reads it."""
 ISSUE_ROW_RE = re.compile(r"^\|\s*\[#(\d+)\]\([^)]*\)\s*\|\s*(open|closed)\s*\|([^|]*)\|([^|]*)\|\s*$")
+"""re.Pattern: A row of the issue table of `docs/plan/issue-groups.md`: the issue number, its state, its title and the
+items it covers."""
 
 
 def parse_issue_groups(text: str) -> tuple[dict[str, list[int]], dict[int, dict]]:
@@ -263,7 +301,9 @@ def parse_issue_groups(text: str) -> tuple[dict[str, list[int]], dict[int, dict]
 
 
 LEDGER_ROW_RE = re.compile(r"^\|\s*([A-Z]+\.\d+)\s*\|\s*(" + VERSION_RE + r")\s*\|([^|]*)\|\s*$")
+"""re.Pattern: A row of the progress ledger: the item, the version it belonged to and its thread."""
 LEDGER_BASELINE_RE = re.compile(r"^Baseline: PR #(\d+)\.", re.M)
+"""re.Pattern: The ledger's `Baseline: PR #N.` line: an item finished by a later pull request needs a row."""
 
 
 def parse_ledger(text: str) -> tuple[dict[str, str], int]:
@@ -303,7 +343,12 @@ def build_finished(items: dict, rows: list[tuple[str, str, str]], phases: list[d
 
 
 def build_progress(items: dict, ledger: dict[str, str], baseline: int, versions: list[dict], phases: list[dict]) -> dict:
-    """Finished, open and dropped items per version, with the percentage finished and each phase's open count."""
+    """Finished, open and dropped items per version, with the percentage finished and each phase's open count.
+
+    A finished or dropped item is counted under the version its ledger row names, an open item under its own version;
+    a finished item with no row is counted as finished before the ledger (`before`). An item finished by a pull request
+    after the ledger's baseline that has no row stops the build.
+    """
     missing = []
     for item_id, it in items.items():
         pr = re.search(r"PR #(\d+)", it["statusText"])
@@ -320,8 +365,8 @@ def build_progress(items: dict, ledger: dict[str, str], baseline: int, versions:
         if it["status"] == "open":
             if it["version"] in out:
                 out[it["version"]]["open"] += 1
-        elif item_id in ledger:
-            out[ledger[item_id]]["done" if it["status"] == "done" else "dropped"] += 1
+        elif item_id in ledger and it["status"] in ("done", "dropped"):
+            out[ledger[item_id]][it["status"]] += 1
         elif it["status"] == "done":
             before += 1
     for t in out.values():
@@ -346,6 +391,8 @@ def build_blockers(items: dict, phases: list[dict], top: int = 5) -> dict:
     waiting: dict[str, set] = {}
 
     def below(i: str, stack: tuple = ()) -> set:
+        """Every open item that waits on `i`, directly or through a chain; `stack` stops a loop, and only the answer of a
+        top-level call is kept."""
         if i in waiting:
             return waiting[i]
         out: set = set()
@@ -368,6 +415,8 @@ def build_blockers(items: dict, phases: list[dict], top: int = 5) -> dict:
         return shared >= 0.8 * min(len(below(a)), len(below(b))) > 0
 
     def best(ids) -> list[dict]:
+        """The `top` heaviest blockers among `ids` that are not of one chain, each with up to six of the chain members it
+        stands for."""
         ranked = sorted((rows[i] for i in ids if rows[i]["blocks"]), key=lambda r: (-r["blocks"], -r["direct"], id_key(r["id"])))
         picked: list[dict] = []
         for r in ranked:
@@ -389,7 +438,10 @@ def build_blockers(items: dict, phases: list[dict], top: int = 5) -> dict:
 
 
 def check_order(items: dict) -> list[dict]:
-    """Boss (2026-10-16): a blocker sits in the same thread (earlier) or in an earlier phase, never later."""
+    """Boss (2026-10-16): a blocker sits in the same thread (earlier) or in an earlier phase, never later.
+
+    Returns each open item that needs an open item of another thread in the same phase or a later one.
+    """
     order = {}
     for it in items.values():
         if it["status"] == "open" and it["phase"]:
@@ -407,11 +459,17 @@ def check_order(items: dict) -> list[dict]:
 
 
 ROADMAP_RELEASE_RE = re.compile(r"^Release (" + VERSION_RE + r"): (.*)$")
+"""re.Pattern: A release heading of the roadmap (`Release 8.1: name`): the version and its name."""
 ROADMAP_FIELD_RE = re.compile(r"^(Status|Headline|Today|Change|Needs|Lanes|Alternative)(?: \(([^)]+)\))?:\s*(.*)$")
+"""re.Pattern: A field line of a release (`Needs: ...`, `Alternative (label): ...`): the field, its label and its text."""
 
 
 def parse_roadmap(text: str) -> dict:
-    """docs/plan/release-roadmap.md: each version's headline and needs."""
+    """docs/plan/release-roadmap.md: each version's headline and needs.
+
+    Also the page's title and intro, the `How to read this` and `Questions for Boss` sections, and each release's other
+    fields and its alternatives; an indented line goes on with the field above it.
+    """
     out = {"title": "", "intro": [], "how": [], "releases": [], "questions": []}
     cur, section, last = None, "intro", None
     for line in text.splitlines():
@@ -454,7 +512,11 @@ def parse_roadmap(text: str) -> dict:
 
 
 def build_roadmap(root: Path, items: dict, progress: dict, phases: list[dict], versions: list[dict]) -> dict:
-    """The roadmap: each version's narrative from the markdown plus its phases and threads from the version files."""
+    """The roadmap: each version's narrative from the markdown plus its phases and threads from the version files.
+
+    It also holds the blockers that sit later than the items they hold up (`violations`), the open items in no phase
+    (`unplaced`) and the versions the roadmap leaves out (`unlisted`); a release listed twice stops the build.
+    """
     path = root / "docs" / "plan" / "release-roadmap.md"
     road = parse_roadmap(path.read_text(encoding="utf-8") if path.exists() else "")
     prog = {t["key"]: t for t in progress["versions"]}
@@ -492,6 +554,8 @@ def build_roadmap(root: Path, items: dict, progress: dict, phases: list[dict], v
 
 
 def build_data(root: Path) -> dict:
+    """Everything the pages show, read from the sources under `root`: the data of the plan pages, of the roadmap and of
+    the reference page (keyed `plan`, `roadmap` and `reference`)."""
     todo = parse_todo((root / "docs" / "TODO.md").read_text(encoding="utf-8"))
     phases, rows, versions = parse_phases(root / "docs" / "plan" / "releases")
     decisions = parse_decisions((root / "docs" / "plan" / "notes.md").read_text(encoding="utf-8"))
@@ -567,6 +631,8 @@ def build_headlines(items: dict, todo: dict) -> list[dict]:
         closure: dict[str, int] = {}
 
         def walk(i: str, depth_seen: tuple = ()) -> int:
+            """The depth of `i` in the headline's chain of needs (0 for an item that needs nothing), kept in `closure`; a
+            loop counts 0."""
             if i in closure:
                 return closure[i]
             if i in depth_seen:
@@ -616,6 +682,7 @@ def render_notes(text: str) -> str:
     out, bullets = [], []
 
     def close():
+        """Writes the bullets gathered so far as one list."""
         if bullets:
             out.append('<ul class="tight">' + "".join(f"<li>{_inline(b)}</li>" for b in bullets) + "</ul>")
             bullets.clear()
@@ -649,6 +716,8 @@ def build_execution_plan(root: Path, data: dict) -> str:
     opened = {i for i, item in items.items() if item["status"] == "open"}
 
     def idspan(item_id):
+        """An item ID as a link to its first goal issue, with its title on hover; a plain mark when it has no issue or is
+        unknown."""
         item = items.get(item_id)
         if not item:
             return f'<span class="id">{esc(item_id)}</span>'
@@ -745,15 +814,19 @@ def build_execution_plan(root: Path, data: dict) -> str:
 
 
 def render(template: str, data: dict) -> str:
+    """A page from its template: the headline panel in place of `__HEADLINES__` and the page's data as JSON in place of
+    `__DATA__`, with `</` escaped so the data cannot end its script."""
     payload = json.dumps(data, ensure_ascii=False, sort_keys=True).replace("</", "<\\/")
     snippet = (TEMPLATES / "headlines.snippet.html").read_text(encoding="utf-8")
     return template.replace("__HEADLINES__", snippet).replace("__DATA__", payload)
 
 
 BANNER_RE = re.compile(r'\n<div class="updated-banner"[^>]*>Last updated: (.*?)</div>')
+"""re.Pattern: The "Last updated" banner of a page, with its stamp."""
 
 
 def banner(stamp: str) -> str:
+    """The banner's HTML for `stamp`."""
     style = ("font:600 13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;padding:6px 14px;text-align:center;"
              "background:#F6E7D6;color:#152030;border-bottom:1px solid #D8DEE7")
     return f'\n<div class="updated-banner" style="{style}">Last updated: {stamp}</div>'
@@ -782,6 +855,7 @@ def now_stamp() -> str:
 
 
 def build(root: Path = ROOT) -> dict[Path, str]:
+    """Every page's HTML by its path, each with the stamp the page on disk carries (none for a new page)."""
     data = build_data(root)
     out = {}
     for name, target in OUTPUTS.items():
@@ -796,6 +870,8 @@ def build(root: Path = ROOT) -> dict[Path, str]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Writes the pages, stamping the ones that changed with the time now, or with `--check` writes nothing and names each
+    stale page. Returns the exit status: 1 when `--check` finds a stale page."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if a page is out of date")
     args = parser.parse_args(argv)

@@ -17,6 +17,7 @@ depends_on = None
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -24,6 +25,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds `metallicity_fe_h` (DOUBLE, NULL) to `stars` and then `bright_stars`, each only where it is missing."""
     connection = op.get_bind()
     for table in ("stars", "bright_stars"):
         if not _has_column(connection, table, "metallicity_fe_h"):

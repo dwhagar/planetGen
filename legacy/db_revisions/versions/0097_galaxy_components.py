@@ -16,6 +16,10 @@ depends_on = None
 
 
 def upgrade():
+    """Creates the empty `galaxy_components` table unless it is there. Its `cell_key` is the Morton key of the
+    0.25 pc cube that holds the center, written out in full: 21 bits an axis, NULL at 262,144 pc or more from the
+    galactic center along any axis.
+    """
     connection = op.get_bind()
     exists = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"

@@ -2,7 +2,7 @@
 
 Schema v172. No column changes: `system_interests` (v165) also holds one reason for each planet class, `class-A` to `class-V`
 (`planetgen.db.interests.CLASS_REASONS`), counted here from the planets and moons already stored: a system has a row for each class it
-has a planet or moon of, with how many. The rows have no score. A system that already has a row for a class is left as it is, so a stopped
+has a planet or moon of, with how many. The rows have no score. The class rows are deleted first and counted again, so a stopped
 run can be started again.
 """
 
@@ -18,11 +18,14 @@ branch_labels = None
 depends_on = None
 
 STEPS = 3
+"""int: The steps the progress line counts: the clearing, the planets, then the moons."""
 
 _CLASSES = ", ".join(f"'{letter}'" for letter in sorted(tuning.PLANET_CLASSES))
+"""str: Every planet class letter of the code that runs the migration, as an SQL list of quoted values."""
 
 
 def upgrade():
+    """Counts the `class-<letter>` reasons again from the planets and moons."""
     connection = op.get_bind()
     connection.execute(sa.text("DELETE FROM system_interests WHERE reason LIKE 'class-%'"))
     alembic_runner.report_progress("Class interests", 1, STEPS)
@@ -34,5 +37,6 @@ def upgrade():
             f" WHERE b.planet_class IN ({_CLASSES}) GROUP BY b.star_system_id, b.planet_class) c"
             " JOIN star_systems ss ON ss.id = c.star_system_id WHERE ss.galaxy_x_pc IS NOT NULL"
             " AND ss.galaxy_y_pc IS NOT NULL AND ss.galaxy_z_pc IS NOT NULL"
+            # A system already counted from its planets: its moons add to the count.
             " ON DUPLICATE KEY UPDATE n = LEAST(65535, system_interests.n + VALUES(n))"))
         alembic_runner.report_progress("Class interests", step, STEPS)

@@ -20,8 +20,13 @@ their correlation, in two sub-samples: planets smaller than 4 Earth radii (`smal
     python3 scripts/fit_mass_radius_sample.py --check             fail if the file is not what the saved query would write
 
 Needs network access for the query (the archive is public; its acknowledgment is in DATA-LICENSE.md).
+
+`--check` compares with what this run would write: from the file of `--csv` when it is given, else from a fresh query. The
+file records the retrieval date of the environment variable `MASS_RADIUS_RETRIEVED` (default 2026-10-23). The transit depth is
+in parts per million.
 """
 
+import argparse
 import csv
 import io
 import json
@@ -33,24 +38,32 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+"""str: The repository root (as `scripts/..`)."""
 OUT = os.path.join(ROOT, "src", "planetgen", "physics", "data", "mass_radius_sample.json")
+"""str: The file written (and compared with `--check`)."""
 COLUMNS = ("pl_name,hostname,pl_orbper,pl_rade,pl_radeerr1,pl_radeerr2,pl_bmasse,pl_bmasseerr1,pl_bmasseerr2,pl_bmassprov,"
            "st_teff,st_mass,st_rad,tran_flag")
+"""str: The archive columns the query asks for: the planet's period, radius and mass with their errors and the mass's
+provenance, the host's temperature, mass and radius, and whether the planet transits."""
 QUERY = f"select {COLUMNS} from pscomppars"
+"""str: The query of the archive's composite table (every planet in it; the script picks the usable ones)."""
 URL = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?" + urllib.parse.urlencode({"query": QUERY, "format": "csv"})
+"""str: The archive's TAP address of the query, answered as CSV."""
 
 K_PER_EARTH_MASS = 28.4329 / 317.83
 """float: K in m/s of 1 Earth mass at 1 yr around 1 solar mass (28.4329 m/s per Jupiter mass, 317.83 Earth masses per Jupiter mass)."""
-R_EARTH_KM, R_SUN_KM = 6371.0, 695700.0
-MASS_CUT, RADIUS_CUT = 0.25, 0.08
+R_EARTH_KM, R_SUN_KM = 6371.0, 695700.0     # the radii of the Earth and the Sun, km, for the transit depth
+MASS_CUT, RADIUS_CUT = 0.25, 0.08     # the error shares of the precise sample: mass under 25 percent, radius under 8 percent
 SUBSAMPLES = {
     "small": {"description": "transiting planets smaller than 4 Earth radii", "radius_max_earth": 4.0, "teff_max_k": None},
     "m-dwarf": {"description": "transiting planets smaller than 4 Earth radii around hosts cooler than 4000 K",
                 "radius_max_earth": 4.0, "teff_max_k": 4000.0},
 }
+"""dict: The two sub-samples fitted: each one's description, largest radius (Earth radii) and hottest host (K, `None` for any)."""
 
 
 def number(row, key):
+    """The float in `row[key]`, or `None` when the column is missing, the cell is not a number, or the number is not finite."""
     try:
         value = float(row[key])
     except (KeyError, ValueError):
@@ -59,7 +72,11 @@ def number(row, key):
 
 
 def planets(text):
-    """Yields `(ln K, ln depth, ln sigma_K, ln sigma_depth, mass error share, radius error share, teff)` per usable planet."""
+    """Yields `(ln K, ln depth, ln sigma_K, ln sigma_depth, mass error share, radius error share, teff)` per usable planet.
+
+    Each tuple also holds the radius in Earth radii, before the host's temperature (which can be `None`): eight values. A
+    planet is usable when it transits, its mass is a measurement, and its mass, radius, period and host mass and radius are
+    positive numbers with positive errors (each error the mean of its two sides). K is in m/s, the depth in ppm."""
     for row in csv.DictReader(io.StringIO(text)):
         if row.get("tran_flag") != "1" or row.get("pl_bmassprov") != "Mass":
             continue
@@ -87,11 +104,15 @@ def regression(x, y):
 
 
 def correlation(x, y):
+    """The correlation coefficient of `x` and `y` (Pearson)."""
     mx, my = statistics.fmean(x), statistics.fmean(y)
     return sum((a - mx) * (b - my) for a, b in zip(x, y)) / math.sqrt(sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y))
 
 
 def fit(rows, spec):
+    """The model of one sub-sample `spec`: its planets (under the radius limit, and around a host of known temperature under
+    `teff_max_k` when it has one), the two regressions, the correlation of their residuals, how many pass both cuts, and the
+    mean, spread and correlation of ln K and ln depth."""
     chosen = [r for r in rows if r[6] < spec["radius_max_earth"] and (spec["teff_max_k"] is None
                                                                        or (r[7] is not None and r[7] < spec["teff_max_k"]))]
     ln_k, ln_d = [r[0] for r in chosen], [r[1] for r in chosen]
@@ -110,6 +131,8 @@ def fit(rows, spec):
 
 
 def build(text, retrieved):
+    """The document to write from the archive's CSV `text`: the source, the retrieval date `retrieved`, the cuts and each
+    sub-sample's model."""
     rows = list(planets(text))
     return {
         "title": "The error model of the sample of precisely measured planets (GEN.505)",
@@ -124,10 +147,19 @@ def build(text, retrieved):
     }
 
 
+def options(argv):
+    """The parsed command line. A flag the script does not know is an error and `--help` prints the usage, so neither fetches or writes."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n\n")[0])
+    parser.add_argument("--csv", metavar="PATH", help="the table, a file in place of the archive")
+    parser.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
-    csv_path = None
-    if "--csv" in argv:
-        csv_path = argv[argv.index("--csv") + 1]
+    """Reads the CSV (from `--csv`, else from the archive), then writes the file and prints its path, or with `--check`
+    compares it with the file and prints `ok` or exits with a message."""
+    arguments = options(argv)
+    csv_path = arguments.csv
     retrieved = os.environ.get("MASS_RADIUS_RETRIEVED", "2026-10-23")
     if csv_path:
         with open(csv_path, encoding="utf-8") as handle:
@@ -137,7 +169,7 @@ def main(argv):
             text = response.read().decode("utf-8")
     document = build(text, retrieved)
     rendered = json.dumps(document, indent=1) + "\n"
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if handle.read() != rendered:
                 raise SystemExit(f"{OUT} is not what this writes; run the script")

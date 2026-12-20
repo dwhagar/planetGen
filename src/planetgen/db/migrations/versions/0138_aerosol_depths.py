@@ -17,9 +17,11 @@ branch_labels = None
 depends_on = None
 
 _COLUMNS = ("tau_haze", "tau_dust", "tau_cloud", "cloud_cover", "aerosol_draw")
+"""tuple: The DOUBLE columns added to `planets` and `moons`, in table order."""
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column in _COLUMNS:

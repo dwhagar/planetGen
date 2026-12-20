@@ -254,11 +254,67 @@ HALOGEN_FAMILIES = (
 )
 """tuple: GEN.1796 round 13: the families of `cold --halogen`, cold airs (0.03 to 0.6 MPa, 0.5 to 60 W/m2 absorbed) in which hydrogen chloride is a tenth to a half of the air, where the table put a 22 kPa
 hydrogen chloride and nitrogen air 9 K above the solver and cooled it under twice the infrared-active gases."""
+HOT_CO_FAMILIES = (
+    ("hot-carbon-monoxide-carbon-dioxide", {"CO2": (0.1, 0.9), "CO": (0.05, 0.8), "N2": (0.0, 0.2), "H2O": (0.0, 0.05), "SO2": (0.0, 0.01), "OCS": (0.0, 0.01), "Ar": (0.0, 0.005)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+    ("hot-carbon-monoxide-steam", {"CO2": (0.05, 0.6), "CO": (0.05, 0.5), "H2O": (0.05, 0.5), "N2": (0.0, 0.1), "H2": (0.0, 0.002), "SO2": (0.0, 0.01), "Ar": (0.0, 0.005)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+)
+"""tuple: TEST.867: the families of `cold --hotco`, the hot dense airs of carbon dioxide and carbon monoxide (3 to 500 bar, 300 to 6000 W/m2 absorbed, 5 to 80 percent carbon monoxide, and with 5 to 50 percent steam in the second family) that the validation set `coxv` holds
+(a 7.6 MPa air at 2,550 W/m2 the table read 48 percent hot after the first fit of TEST.867 and 16 before), where the dense hot families of `cold --dense` have under 2 percent of carbon monoxide."""
+
+
+BAND_FAMILIES = (
+    ("band-dense-carbon-dioxide-weak-sun", {"CO2": (0.85, 0.995), "N2": (0.002, 0.1), "H2": (1.0e-4, 0.06), "CO": (0.0, 5.0e-3), "H2O": (1.0e-4, 0.02), "Ar": (0.0, 1.0e-3)},
+     (1.0e6, 2.0e7), (10.0, 150.0), 0.0, (6.0, 16.0)),
+    ("band-steam-nitrogen", {"H2O": (0.5, 0.99), "N2": (0.005, 0.4), "CO2": (0.0, 0.1), "H2": (0.0, 1.0e-3)},
+     (1.0e6, 2.0e7), (40.0, 500.0), 0.0, (6.0, 16.0)),
+    ("band-sulfur-dioxide-nitrogen", {"SO2": (0.2, 0.7), "N2": (0.1, 0.5), "H2O": (0.02, 0.3), "H2S": (0.0, 0.2), "CO2": (0.0, 0.1)},
+     (3.0e5, 5.0e6), (20.0, 200.0), 0.0, (5.0, 14.0)),
+    ("band-steam-carbon-dioxide-nitrogen", {"H2O": (0.2, 0.6), "CO2": (0.1, 0.5), "N2": (0.05, 0.4), "CO": (0.0, 1.0e-2), "H2": (0.0, 3.0e-3), "HF": (0.0, 3.0e-4), "HCl": (0.0, 3.0e-4)},
+     (1.0e5, 2.0e6), (200.0, 800.0), 0.0, (6.0, 16.0)),
+)
+"""tuple: TEST.867: the families of `cold --band`, airs the model puts at 300 to 500 K that the generator makes and the first refit read 14 to 26 percent hot (dense carbon dioxide with a few percent of nitrogen and hydrogen under a weak sun, steam and nitrogen, sulfur dioxide and nitrogen, steam with carbon dioxide and nitrogen):
+the validation airs of that band (396 without hydrogen envelopes) are read 3.8 percent off by the median where the table of main read 2.8."""
+
+
+SILICATE_VAPOR_FAMILIES = (
+    ("silicate-vapor-silicon-monoxide", {"SiO": (0.7, 0.97), "SiO2": (0.002, 0.08), "MgO": (0.001, 0.05), "Mg": (0.001, 0.05), "O": (0.0005, 0.03), "Fe": (0.0005, 0.02), "O2": (0.0002, 0.01),
+                                        "FeO": (0.0001, 0.005), "Si": (0.0001, 0.01), "AlO": (0.0, 0.002), "Ca": (0.0, 0.002), "Al": (0.0, 0.002), "CaO": (0.0, 0.002), "Na": (0.0, 5.0e-4), "K": (0.0, 2.0e-4),
+                                        "TiO2": (0.0, 1.0e-3)},
+     (1.0e4, 9.0e7), (2.0e3, 3.4e5), 0.0, (0.4, 25.0)),
+    ("silicate-vapor-oxidized", {"SiO": (0.3, 0.7), "SiO2": (0.05, 0.4), "O2": (0.01, 0.2), "O": (0.01, 0.1), "MgO": (0.005, 0.1), "Mg": (0.001, 0.05), "Fe": (0.001, 0.03), "FeO": (0.0005, 0.02),
+                                 "Na": (0.0, 1.0e-3), "K": (0.0, 5.0e-4), "AlO": (0.0, 0.003), "CaO": (0.0, 0.003)},
+     (1.0e4, 9.0e7), (2.0e3, 3.4e5), 0.0, (0.4, 25.0)),
+)
+"""tuple: GEN.2048: the families of `cold --silicate`, the rock-vapor airs of a lava world (silicon monoxide with a few percent of the silicate's other vapors, 0.1 to 900 bar under 2,000 to 340,000 W/m2 absorbed, the top of the table's effective temperatures), which no
+training set held: a 0.098 Earth-mass body at 0.052 au with 44 bar of silicon monoxide the table read at 25,825 K, 7.3 times its effective temperature, where the table of main reads 1.95 times and the ionization ceiling of the air is 17,953 K."""
+
+
+STEAM_HOT_FAMILIES = (
+    ("hot-steam", {"H2O": (0.9, 1.0), "N2": (0.0, 0.02), "CO2": (0.0, 0.05), "H2": (0.0, 5.0e-3), "CO": (0.0, 5.0e-3), "H": (0.0, 1.0e-3), "SO2": (0.0, 0.02), "H2S": (0.0, 0.01)},
+     (3.0e5, 1.0e8), (200.0, 3000.0), 0.0, (2.0, 12.0)),
+)
+"""tuple: TEST.867: the families of `cold --steam`, steam airs of 3 to 1,000 bar under 200 to 3,000 W/m2 absorbed: the generator's own airs of small hot worlds (0.054 Earth masses, 5.4 au, 1,057 W/m2, 1,000 bar of steam) that the refitted table read at 10,000 to 18,000 K where
+the model gives 900 to 1,200 K and the table of main 2,245 K, the ionization ceiling of the oddity test."""
+
+
+HOT_CO_RADICAL_FAMILIES = (
+    ("hot-carbon-monoxide-steam-radicals", {"CO2": (0.05, 0.6), "CO": (0.05, 0.5), "H2O": (0.05, 0.5), "N2": (0.0, 0.1), "H2": (0.0, 0.002), "Ar": (0.0, 0.005), "H": (0.0, 1.0e-4), "OH": (0.0, 1.0e-4), "O": (0.0, 1.0e-5),
+                                         "O2": (0.0, 1.0e-4), "NO": (0.0, 1.0e-4), "HF": (0.0, 1.0e-4), "HCl": (0.0, 1.0e-4), "Cl": (0.0, 1.0e-5)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+)
+"""tuple: TEST.867: the families of `cold --hotcor`, the hot steam, carbon dioxide and carbon monoxide airs with the dissociation products the generator's hot airs carry (hydrogen and hydroxyl radicals, oxygen, nitric oxide, hydrogen fluoride and
+chloride, 0 to 100 parts in a million each): the first fit of TEST.867 read a 7.6 MPa air of this kind (2,550 W/m2, 36 percent carbon monoxide) 63 percent hot, 1,100 K more than the same air without its traces, because the traces had no model answer
+to hold their weight."""
+
+
 COLD_CO_FAMILIES = (
     ("cold-carbon-monoxide-nitrogen", {"CO": (0.05, 0.9), "N2": (0.1, 0.9), "Ar": (0.0, 0.01), "HCl": (0.0, 0.003), "CH4": (0.0, 0.005), "H2": (0.0, 0.002), "CO2": (0.0, 0.005), "N2O": (0.0, 1.0e-5),
                                       "NH3": (0.0, 1.0e-5), "HF": (0.0, 1.0e-7)}, (3.0e4, 1.0e6), (3.0, 40.0), 0.0, (0.5, 4.0)),
     ("cold-nitrogen-with-infrared-gases-doubling", {"N2": (0.5, 0.99), "CO": (0.0, 0.2), "CO2": (0.0, 0.2), "CH4": (0.0, 0.02), "HCl": (0.0, 0.003), "H2": (0.0, 0.005), "NH3": (0.0, 0.005), "Ar": (0.0, 0.01)},
      (3.0e4, 1.0e6), (3.0, 60.0), 0.0, (0.5, 6.0)),
+    ("cold-carbon-monoxide-methane-hydrogen", {"CO": (0.1, 0.9), "CH4": (0.02, 0.4), "H2": (0.01, 0.3), "N2": (0.05, 0.5), "HCl": (0.0, 0.003), "C2H6": (0.0, 0.003)}, (3.0e5, 1.0e6), (0.3, 5.0), 0.0, (0.5, 8.0)),
 )
 """tuple: GEN.1796: the families of `cold --co`, the cold light airs of the far edge (0.5 to 6 m/s2, 3 to 60 W/m2 absorbed, 0.03 to 1 MPa) of carbon monoxide and nitrogen with a few of the infrared gases, where the table cooled the ground 3.5 K for twice the infrared gases (a class E air at 138 K) that the model warms 1.2 K (`test_radiation_sweep`'s doubling rule)."""
 COLD_DEEP_FAMILIES = (
@@ -578,7 +634,7 @@ def cold(args):
     if os.path.exists(path):
         with open(path, "rb") as handle:
             samples = pickle.load(handle)
-    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), DENSE_HOT_FAMILIES if args.dense else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
+    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), SILICATE_VAPOR_FAMILIES if args.silicate else STEAM_HOT_FAMILIES if args.steam else BAND_FAMILIES if args.band else DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
     with open(path, "wb") as handle:
         pickle.dump(samples, handle)
     print(f"{args.count} cold dense airs added, {len(samples)} samples in {path}")
@@ -628,21 +684,21 @@ NEAR_AIR = ({"H2O": 4971.489333229643, "SO2": 61.464628203349136, "H2S": 0.04221
 the table cooled the ground for twice the infrared-active gases and stood 50 K under the model. The generator's own airs of this kind carry these gases at these shares, which the broad families (`SLOPE_FAMILIES`) draw less often."""
 
 
-def near_airs(count, rng, centers=None):
+def near_airs(count, rng, centers=None, spread=1.2):
     """GEN.1854: `count` bases around `NEAR_AIR` (GEN.1894: around each of `centers`, `(partials, gravity, flux)` tuples, when `slope --near-file` gives them; each gas times a log-normal factor of a spread of 1.2 in the logarithm, the gravity by up to 1.4, the flux from a third to three times) and the twins of `slope_airs`."""
     from planetgen.physics import gases
 
     airs, pairs = [], []
     for partials, gravity, flux in [center for center in (centers or [NEAR_AIR]) for _ in range(count)]:
-        added = {formula: amount * math.exp(rng.gauss(0.0, 1.2)) for formula, amount in partials.items()}
-        for formula, spread in (("CO2", 1.2), ("N2", 1.5)):
+        added = {formula: amount * math.exp(rng.gauss(0.0, spread)) for formula, amount in partials.items()}
+        for formula, wide in (("CO2", 1.2), ("N2", 1.5)):
             if formula in partials:
-                added[formula] = partials[formula] * math.exp(rng.uniform(-spread, spread))
+                added[formula] = partials[formula] * math.exp(rng.uniform(-wide, wide) * spread / 1.2)
         active = [formula for formula in added if gases.gas(formula).is_infrared_active]
         one = rng.choice([formula for formula in active if formula != "CO2"] or active)
         base = len(airs)
-        airs.append((added, gravity * math.exp(rng.uniform(-0.33, 0.33)), flux * math.exp(rng.uniform(-1.1, 1.1)), 0.0, None))
-        for doubled in (active, [one]):
+        airs.append((added, gravity * math.exp(rng.uniform(-0.33, 0.33) * spread / 1.2), flux * math.exp(rng.uniform(-1.1, 1.1) * spread / 1.2), 0.0, None))
+        for doubled in ((active, *[[formula] for formula in active]) if spread < 0.5 else (active, [one])):
             airs.append(({formula: (2.0 * amount if formula in doubled else amount) for formula, amount in added.items()}, *airs[base][1:]))
             pairs.append((base, len(airs) - 1))
     return airs, pairs
@@ -662,7 +718,7 @@ def slope(args):
     rng = random.Random(PERTURB_SEED + 13 + len(samples) + 1000 * args.rng_offset)
     if args.near_file:
         with open(args.near_file, "rb") as handle:
-            airs, new_pairs = near_airs(args.count, rng, pickle.load(handle))
+            airs, new_pairs = near_airs(args.count, rng, pickle.load(handle), 0.05 if args.tight else 1.2)
     else:
         airs, new_pairs = (near_airs if args.near else slope_airs)(args.count, rng)
     pairs.extend([len(samples) + a, len(samples) + b] for a, b in new_pairs)
@@ -1054,8 +1110,19 @@ def fit_network(features, targets, hidden, seed, iterations, penalty, start=None
     if pairs:
         base, twin = np.array([a for a, _ in pairs]), np.array([b for _, b in pairs])
         held = (base, twin, pair_boost * weights[base])
-    result = minimize(loss_and_gradient, x0, args=(sizes, (np.clip(features, low, high) - mean) / scale, targets, weights, penalty, held), jac=True,
-                      method="L-BFGS-B", options={"maxiter": iterations, "maxfun": 2 * iterations, "ftol": 1.0e-12, "gtol": 1.0e-9})
+    checkpoint = os.environ.get("FIT_CHECKPOINT")          # local only (a box that reboots every three hours): the weights are saved every 25 steps and read again at the start
+    done = [0]
+    if checkpoint and os.path.exists(checkpoint):
+        saved = np.load(checkpoint)
+        x0, done[0] = saved["x"], int(saved["steps"])
+
+    def save_step(xk):
+        done[0] += 1
+        if checkpoint and done[0] % 25 == 0:
+            np.savez(checkpoint + ".tmp.npz", x=xk, steps=done[0])
+            os.replace(checkpoint + ".tmp.npz", checkpoint)
+    result = minimize(loss_and_gradient, x0, args=(sizes, (np.clip(features, low, high) - mean) / scale, targets, weights, penalty, held), jac=True, callback=save_step,
+                      method="L-BFGS-B", options={"maxiter": max(iterations - done[0], 1), "maxfun": 2 * iterations, "ftol": 1.0e-12, "gtol": 1.0e-9})
     layers = unpack(result.x, sizes)
     return {"mean": mean, "scale": scale, "low": low, "high": high,
             "weights": layers[0::2], "biases": layers[1::2]}, result
@@ -1255,6 +1322,10 @@ def fit(args):
     features, targets = np.concatenate([f for f, _ in loaded]), np.concatenate([t for _, t in loaded])
     boost = dict((item.split("=")[0], float(item.split("=")[1])) for item in args.boost)
     extra = np.concatenate([np.full(len(t), boost.get(name, 1.0)) for name, (_, t) in zip(args.train, loaded)]) if boost else None
+    if args.band_boost != 1.0:
+        surface = np.exp(features[:, 0] + targets)
+        in_band = (surface >= BANDS_K[1][0]) & (surface < BANDS_K[1][1])
+        extra = (np.ones(len(targets)) if extra is None else extra) * np.where(in_band, args.band_boost, 1.0)
     network, result = fit_network(features, targets, tuple(args.hidden), args.seed, args.iterations, args.penalty, start, extra, pairs, args.pair_boost)
     hidden = [layer.shape[1] for layer in network["weights"][:-1]]
     summary = {"hidden": hidden, "seed": args.seed, "iterations": int(result.nit), "penalty": args.penalty,
@@ -1292,6 +1363,8 @@ def main():
     parser.add_argument("--out", default=OUT)
     parser.add_argument("--deep", action="store_true", help="cold: the deep families (`COLD_DEEP_FAMILIES`)")
     parser.add_argument("--census", nargs="+", default=[], help="nullgas: the `.jsonl.gz` files of the class census whose airs are taken (GEN.1629)")
+    parser.add_argument("--hotcor", action="store_true", help="cold: the hot steam, carbon dioxide and carbon monoxide airs with dissociation products (TEST.867)")
+    parser.add_argument("--hotco", action="store_true", help="cold: the hot dense carbon dioxide and carbon monoxide airs (TEST.867)")
     parser.add_argument("--co", action="store_true", help="cold: the cold carbon monoxide and nitrogen families (`COLD_CO_FAMILIES`, GEN.1796)")
     parser.add_argument("--dense", action="store_true", help="cold: the very dense hot carbon dioxide families (`DENSE_HOT_FAMILIES`, GEN.1796 round 13)")
     parser.add_argument("--halogen", action="store_true", help="cold: the cold hydrogen chloride families (`HALOGEN_FAMILIES`, GEN.1796 round 13)")
@@ -1304,6 +1377,11 @@ def main():
     parser.add_argument("--cool-below", type=float, default=0.0, help="solve: only the airs the file in the repository puts under this surface temperature (K)")
     parser.add_argument("--cold-dense", action="store_true", help="solve: only the clear airs of 0.5 MPa or more under an effective temperature of 170 K (GEN.1796: the ones a held set had at a wrong answer)")
     parser.add_argument("--boost", nargs="*", default=[], help="fit: `set=factor`, how much more the errors on a sample set count (GEN.1796: the cold dense sets, where the network underfit)")
+    parser.add_argument("--band-boost", type=float, default=1.0, help="fit: how much more the errors of the airs the model puts at 300 to 500 K count (TEST.867: the band the habitability reads warm)")
+    parser.add_argument("--steam", action="store_true", help="cold: the hot dense steam airs of small worlds (TEST.867)")
+    parser.add_argument("--silicate", action="store_true", help="cold: the rock-vapor airs of lava worlds (`SILICATE_VAPOR_FAMILIES`, GEN.2048)")
+    parser.add_argument("--tight", action="store_true", help="slope --near-file: scatter the bases by 5 percent, not by a factor of 3, and double each infrared gas alone (TEST.867: the air of the SO2 doubling test)")
+    parser.add_argument("--band", action="store_true", help="cold: the airs of the 300 to 500 K band the generator makes (TEST.867)")
     parser.add_argument("--start", action="store_true", help="fit: begin from the weights and standardisation of the file --out")
     parser.add_argument("--hold", nargs="*", default=[], help="fit with --start --distill: sample sets whose every air (solved or not) is held at the starting file's answer")
     parser.add_argument("--runtime-hold", action="store_true", help="fit with --distill: a held air is held at the repository table's answer (and the cache `<name>.held.json` of it if one was written), not at the starting file's network read on the new inputs (GEN.1621)")

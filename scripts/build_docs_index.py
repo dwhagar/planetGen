@@ -10,8 +10,9 @@ How it works
 ============
 The index lists every `*.html` page under `docs/` with its `<title>` and its `<meta name="description">` (one or two
 sentences: what the page contains and who it is for), so a new page cannot be forgotten: a page with no description,
-or one missing from the index, fails `src/tests/test_docs_index.py`. It also links the reference notes (`docs/*.md`,
-each with its first heading and first line), the design notes' own index (`docs/design/README.md`), the plan notes
+or one missing from the index, fails `src/tests/test_docs_index.py`. It also links the reference notes
+(`docs/reference/*.md`, each with its first heading and the first sentence under it), the documentation website, the
+docs overview (`docs/README.md`), the TODO, the design notes' own index (`docs/design/README.md`), the plan notes
 and the GitHub issue list for the goals (`docs/plan/issue-groups.md` names the issues). Every link is relative, so
 the index and the pages open offline. Each generated page links back to the index from its header.
 
@@ -29,12 +30,19 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, "docs")
+"""str: The folder the index lists."""
 INDEX = os.path.join(DOCS, "index.html")
+"""str: The index this writes."""
 ISSUES_URL = "https://github.com/dwhagar/planetGen/issues"
+"""str: The issue list the index sends the goals to."""
 
 TITLE_RE = re.compile(r"<title>(.*?)</title>", re.S)
+"""re.Pattern: The title of an HTML page."""
 DESCRIPTION_RE = re.compile(r'<meta\s+name="description"\s+content="([^"]*)"', re.S)
+"""re.Pattern: The description of an HTML page, from its `<meta name="description">`."""
 BACK_LINK = '<a href="{}index.html">Docs index</a>'.format
+"""function: The link back to the index, given the path from a page to `docs/` (`""` or `"../"`); nothing calls it,
+since the page builders write their own."""
 
 SECTIONS = (
     ("generated", "Generated pages: plans, the TODO and the code map",
@@ -66,7 +74,9 @@ def html_pages():
 
 
 def markdown_notes(folder):
-    """`[(file, heading, first line)]` of the Markdown files directly in `docs/<folder>`."""
+    """`[(file, heading, first sentence)]` of the Markdown files directly in `docs/<folder>` but TODO.md: the first `# `
+    heading (the file name when there is none) and the first sentence of the first paragraph under it, with its links
+    and code marks taken out, cut to 240 characters."""
     base = os.path.join(DOCS, folder) if folder else DOCS
     found = []
     for name in sorted(os.listdir(base)):
@@ -93,6 +103,8 @@ def markdown_notes(folder):
 
 
 def _entry(href, title, text):
+    """One item of the index: the link to `href` named `title`, the path, and the line `text` under them when there is
+    one."""
     return (f'<li><a href="{html.escape(href)}">{html.escape(title, quote=False)}</a>'
             f'<span class="file"> {html.escape(href)}</span>'
             f'{"<p>" + html.escape(text, quote=False) + "</p>" if text else ""}</li>')
@@ -101,6 +113,7 @@ def _entry(href, title, text):
 def build():
     """The index page's text."""
     pages = html_pages()
+    # the pages by their first folder under docs/: the folders of SECTIONS first, then the rest by name
     grouped = {}
     for path, title, description in pages:
         grouped.setdefault(path.split("/")[0] if "/" in path else "", []).append((path, title, description))
@@ -154,9 +167,12 @@ li p{margin:3px 0 0;color:var(--muted);font-size:14.5px} .file{font:12px ui-mono
 /*NOTES*/
 </main>
 """
+"""str: The index page, with `/*PAGES*/`, `/*REFERENCE*/`, `/*NOTES*/` and `/*ISSUES*/` for `build` to fill."""
 
 
 def main(argv=None):
+    """Writes the index, or with `--check` writes nothing and gives 1 when the committed index differs. Returns the exit
+    status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if docs/index.html is out of date")
     args = parser.parse_args(argv)

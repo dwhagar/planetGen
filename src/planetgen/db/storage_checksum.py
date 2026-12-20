@@ -9,7 +9,8 @@ row, every object filed in it (star systems, their stars, planets, moons, belts 
 the facilities) and those objects' child rows (gases, interior layers, reflection spectra, compositions, nebula balls, orbit nodes). Every
 column of every row is in it, `id`, foreign keys and `uid` included, with a value written exactly: an integer as its digits, a float as
 its 64 bits (so a flipped low bit of a DOUBLE changes the checksum, which GEN.58's nine-digit rounding would hide), bytes in hex, a
-string as its UTF-8 bytes. The rows come in table order and then in primary key order, so the order they were saved in does not count.
+string as its UTF-8 bytes. The rows come in table order and then sorted by their primary key, compared as text (`repr`, so the same at
+every read), so the order they were saved in does not count.
 
 Left out (`VOLATILE_COLUMNS`): what the daily orbit update rewrites (`store.advance_orbital_phases`, `advance_galactic_positions`,
 `advance_facility_orbits`, `advance_comet_orbits`: phases, positions, velocities, reflex offsets, binary positions, comet anomalies, the
@@ -36,6 +37,7 @@ from decimal import Decimal
 
 from planetgen.db import fingerprint
 
+# What a sector holds, as the fingerprint lists it (`db/fingerprint.py`): the checksum reads the same tables.
 SECTOR_TABLES = fingerprint.SECTOR_TABLES
 SYSTEM_TABLES = fingerprint.SYSTEM_TABLES
 STAR_TABLES = fingerprint.STAR_TABLES
@@ -46,11 +48,19 @@ CONTENT_TABLES = ("sectors",) + tuple(dict.fromkeys(SECTOR_TABLES + SYSTEM_TABLE
 """tuple: Every table a sector's checksum reads (the fingerprint's inventory without the address-keyed and plan tables)."""
 
 _POSITION = ("position_x_km", "position_y_km", "position_z_km", "velocity_x_kms", "velocity_y_kms", "velocity_z_kms")
+"""tuple: A body's position and velocity in its system, which the orbit update moves."""
+
 _GALACTIC = ("center_x_pc", "center_y_pc", "center_z_pc", "galactic_radius_pc", "quadrant", "velocity_x_kms", "velocity_y_kms",
              "velocity_z_kms", "galactic_orbital_phase_deg")
+"""tuple: An object's place in the galaxy and its galactic orbit, which the orbit update moves."""
+
 _BINARY = ("binary_galactic_orbital_phase_deg",
            "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km")
+"""tuple: A binary system's phase on its galactic orbit and the pair's wobble from circumbinary planets, which the orbit
+update moves."""
+
 _CLOCKS = ("epoch_unix", "next_update_due")
+"""tuple: Each row's clocks: when it was last moved and when it is next due."""
 
 VOLATILE_COLUMNS = {
     "sectors": ("storage_checksum", "parity_dirty", "leaf_digest", "content_leaf", "modified_at"),
@@ -66,6 +76,8 @@ VOLATILE_COLUMNS = {
     **{table: ("sector_id", "modified_at") + _GALACTIC + _CLOCKS for table in (
         "black_holes", "neutron_stars", "nebulae", "supernova_remnants", "quasars", "rogue_planets", "interstellar_comets",
         "asteroid_fields")},
+    # A field also ages in the orbit update (its radius, birth age and class: GEN.1107, `store._age_asteroid_fields`), so
+    # this entry replaces the one the line above made for it.
     "asteroid_fields": ("sector_id", "modified_at", "radius_ly", "birth_age_yr", "field_class") + _GALACTIC + _CLOCKS,
 }
 """dict: Per table, the columns the checksum leaves out: what the orbit update rewrites (the design's section 5.2 table, found by
@@ -73,6 +85,7 @@ VOLATILE_COLUMNS = {
 A column named here that a table does not have is ignored."""
 
 _IN_BATCH = 500
+"""int: The most ids one `IN (...)` list holds when sectors are marked (`_mark_each`, `mark_rows`)."""
 
 
 class StorageChecksumError(ValueError):
@@ -122,6 +135,7 @@ class _Reader:
 
     def __init__(self, conn):
         self.conn = conn
+        # Per table, what `columns` read: `(covered columns, order-by columns)`.
         self._columns = {}
 
     def columns(self, table):
@@ -139,12 +153,14 @@ class _Reader:
         return self._columns[table]
 
     def select(self, table, where, params=()):
+        """The covered columns of the rows of `table` that match `where`, sorted by the order-by columns."""
         covered, order = self.columns(table)
         names = ", ".join(f"`{c}`" for c in covered)
         sort = ", ".join(f"`{c}`" for c in order)
         return self.conn.execute(f"SELECT {names} FROM `{table}` WHERE {where} ORDER BY {sort}", tuple(params)).fetchall()
 
     def select_in(self, table, column, ids):
+        """`fingerprint.select_in` over this reader's `select`."""
         return fingerprint.select_in(self.select, table, column, ids)
 
 
@@ -155,12 +171,14 @@ def reader(conn):
 
 
 def _ids(rows):
+    """The `id` of each row that has one."""
     return [row["id"] for row in rows if "id" in row.keys()]
 
 
 def sector_rows(conn, sector_id):
     """
-    The rows a sector's checksum covers: `[(table, covered columns, [row, ...])]` in `CONTENT_TABLES` order, each table's rows in primary key order.
+    The rows a sector's checksum covers: `[(table, covered columns, [row, ...])]` in `CONTENT_TABLES` order, each table's rows sorted by
+    their primary key compared as text (`repr`; the order-by columns of a table that has no primary key).
 
     Raises:
         StorageChecksumError: The sector has no row.
@@ -172,6 +190,8 @@ def sector_rows(conn, sector_id):
     seen = {}
 
     def keep(table, rows):
+        # A facility is found by its sector and by its system: each row is kept once, under its key, and the table's
+        # rows are sorted again once they are all in.
         have = seen.setdefault(table, {})
         for row in rows:
             have[tuple(row[c] for c in reader.columns(table)[1])] = row
@@ -198,6 +218,7 @@ def checksum_of(tables):
     stored for it."""
     digest = hashlib.sha256()
     for table, covered, rows in tables:
+        # Each table opens with its name and its row count, so no row can pass from one table to the next unseen.
         _feed(digest, [b"table", table.encode("ascii"), str(len(rows)).encode("ascii")])
         for row in rows:
             _feed(digest, [_encode(row[column]) for column in covered])
@@ -216,11 +237,13 @@ def seal(conn, sector_id, value=None):
     `value` is the checksum of rows the caller has just read (the parity writer's export), so they are not read twice.
     """
     value = checksum(conn, sector_id) if value is None else value
+    # `modified_at = modified_at` keeps the column's automatic time as it was: a seal is not a change to the sector.
     conn.execute("UPDATE sectors SET storage_checksum = ?, parity_dirty = 0, modified_at = modified_at WHERE id = ?",
                  (value, sector_id))
     return value
 
 
+# The three states `check_sector` tells apart (the module docstring).
 OK = "ok"
 UNPROTECTED = "unprotected"
 DAMAGED = "damaged"
@@ -249,6 +272,9 @@ MARK_SYSTEM_SQL = ("UPDATE sectors SET parity_dirty = 1, modified_at = modified_
 
 
 def _mark(conn, where, params):
+    """Sets the flag of the sectors that `where` (SQL on `sectors`, `params` in its placeholders) selects and that are not
+    marked yet, leaving `modified_at` as it was. A connection that has `parity_touch` (`store.Connection`) notes the same
+    sectors first, so that their parity is brought up to date once the transaction commits."""
     touch = getattr(conn, "parity_touch", None)
     if touch is not None:
         touch(where, tuple(params))
@@ -282,21 +308,29 @@ def mark_systems(conn, star_system_ids):
 
 
 def mark_star(conn, star_id):
-    """Marks the sector that holds a star (through its system, else through its own `sector_id` for a compact remnant filed there)."""
+    """Marks the sector that holds a star, through the star's system (every star row has one: `stars.star_system_id` is never
+    NULL). A star's compact remnant is a row of another table (`black_holes`, `neutron_stars`) that carries its own `sector_id`."""
     if star_id is not None:
         _mark(conn, "id = (SELECT s.sector_id FROM stars t JOIN star_systems s ON s.id = t.star_system_id WHERE t.id = ?)", (star_id,))
 
 
 def mark_rows(conn, table, row_ids):
-    """Marks the sectors of rows of `table` that carry a `sector_id` (a phenomenon, a facility) or a `star_system_id`."""
+    """Marks the sectors of rows of `table` that carry a `sector_id` (a phenomenon, a facility) or a `star_system_id` (a moon of a rogue planet: its `rogue_planet_id`)."""
     ids = sorted({int(i) for i in row_ids if i is not None})
     if table not in CONTENT_TABLES:
         raise ValueError(f"{table} is not a table a sector's checksum covers")
     for first in range(0, len(ids), _IN_BATCH):
         chunk = ids[first:first + _IN_BATCH]
         marks = ", ".join("?" * len(chunk))
+        # A table filed both ways (facilities) runs both conditions, and a moon also runs the rogue planet condition below
+        # (a rogue planet's moon has no system: DB.152); one filed neither way (`sectors` itself, a child table) marks
+        # nothing here.
         if table in SECTOR_TABLES:
             _mark(conn, f"id IN (SELECT sector_id FROM `{table}` WHERE id IN ({marks}))", chunk)
         if table in SYSTEM_TABLES:
             _mark(conn, f"id IN (SELECT sector_id FROM star_systems WHERE id IN"
                         f" (SELECT star_system_id FROM `{table}` WHERE id IN ({marks})))", chunk)
+        if table == "moons":
+            # DB.73/DB.152: a rogue planet's moon has no system; the sector it is filed in is its rogue planet's.
+            _mark(conn, f"id IN (SELECT sector_id FROM rogue_planets WHERE id IN"
+                        f" (SELECT rogue_planet_id FROM moons WHERE id IN ({marks})))", chunk)

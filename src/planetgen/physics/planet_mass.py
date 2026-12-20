@@ -96,6 +96,13 @@ def draw_disk_scatter(stream=None):
     return 10.0 ** (tuning.DISK_SOLIDS_SCATTER_DEX * source.gauss(0.0, 1.0))
 
 
+def material_scale(setting):
+    """The factor on a disk's solids from the Planet Material setting (GEN.2076): `PLANET_MATERIAL_FACTOR_BASE` to the power of `setting`, -10 to +10 (about 1/58 to 58). `None` and 0 give 1.0, the disk as it was."""
+    if not setting:
+        return 1.0
+    return tuning.PLANET_MATERIAL_FACTOR_BASE ** float(setting)
+
+
 def draw_separation(median, stream=None):
     """A spacing in mutual Hill radii: log-normal about `median` with `OLIGARCH_SEPARATION_SIGMA_LN`, floored at `OLIGARCH_SEPARATION_MIN`."""
     source = stream or draw

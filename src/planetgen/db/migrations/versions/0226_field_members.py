@@ -29,7 +29,9 @@ TABLE = """
             FOREIGN KEY (field_id) REFERENCES asteroid_fields(id) ON DELETE CASCADE,
         UNIQUE KEY uq_field_members_field_rank (field_id, member_rank)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `field_members` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `field_members` when it is missing."""
     op.get_bind().execute(sa.text(TABLE))

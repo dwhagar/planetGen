@@ -122,7 +122,7 @@ def _write_hold(who):
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         json.dump({"by": str(who or "")[:64] or None, "at": _now()}, handle)
         handle.write("\n")
-    os.chmod(temp, 0o644)
+        os.fchmod(handle.fileno(), 0o644)       # SEC.62: on the open file, never by its name, which the web user's folder could swap for a link
     os.replace(temp, target)
     return True
 

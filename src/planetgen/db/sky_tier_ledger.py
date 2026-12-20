@@ -12,7 +12,7 @@ backfill (`generation/sky_charting.py`). A sphere of a 7.5 sky holds billions of
 started at (the galaxy scatter's level, or the mass the scatter placed down to) the covering spheres are followed downward while their ranges touch, so a band that no
 sphere drew leaves everything under it where it was. A cell is covered by a sphere when its center is (`spherical.cell_in_sphere`, the test the draw used).
 
-The backfill and the fill read this through `settle_levels` before they draw, which writes the depth into the `sector_stats` row of each sector they are about to touch, so the
+The backfill and the fill read this through `settle` before they draw, which writes the depth into the `sector_stats` row of each sector they are about to touch, so the
 readers of a sector's level (`store.bright_star_fill_level`, `store.bright_star_fill_mass_limit`) see it without knowing about the spheres.
 """
 
@@ -25,6 +25,7 @@ from planetgen.util import detmath
 
 LUMINOSITY, MASS = "luminosity", "mass"
 KINDS = (LUMINOSITY, MASS)
+"""tuple: The kinds of draw: a luminosity band or a mass ring."""
 
 EDGE_TOLERANCE = 1e-6
 """float: How far apart two band edges may be and still touch (the same number written twice by `canonical_bands` is exactly equal; this is for the ones read back from the database)."""
@@ -32,7 +33,7 @@ EDGE_TOLERANCE = 1e-6
 
 @dataclasses.dataclass(frozen=True)
 class Draw:
-    """One sphere a tier was drawn over: `kind`, the band's range (`low`, `high`, `None` for no upper edge), the sphere's `center` and `radius_pc`, the limiting magnitude and what it cost."""
+    """One sphere a tier was drawn over: `kind`, the band's range (`low`, `high`, `None` for no upper edge), the sphere's `center` and `radius_pc`, the limiting magnitude (`limit_mag`) and what it cost (`stars`, `seconds`)."""
 
     kind: str
     low: float
@@ -57,9 +58,11 @@ class Ledger:
     """The recorded draws of one kind or both, read with `read`. Build one directly from `Draw`s for a test."""
 
     def __init__(self, draws=()):
+        """Holds `draws` (any iterable of `Draw`s) as a tuple."""
         self.draws = tuple(draws)
 
     def __bool__(self):
+        """Whether any draw is recorded."""
         return bool(self.draws)
 
     def of_kind(self, kind):
@@ -133,6 +136,7 @@ class Settled:
 
 
 NOTHING = Settled({}, {})
+"""Settled: What `settle` answers for a ledger with no draws: nothing to write."""
 
 
 def settle(ledger, addresses, edge_pc, limits, levels, masses):

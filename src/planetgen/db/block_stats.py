@@ -37,9 +37,11 @@ COLUMNS = ("m", "shell_index", "band_index", "wedge_index", "sector_count", "sys
 """tuple: The table's columns in the order `rows` writes them."""
 
 INSERT = (f"INSERT INTO galaxy_block_stats ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})")
+"""str: The statement that writes one row of `COLUMNS`."""
 
 
 def _row(block, sums):
+    """The table row of `block` (a `drill.DrillBlock`) from its sums, in the order `accumulate` keeps them, each value as the type its column holds."""
     sectors, systems, expected, stars, age_sum, luminosity, habitable, mass = sums
     return (block.m, block.shell, block.band, block.wedge, int(sectors), int(systems), float(expected), int(stars),
             float(age_sum), float(luminosity), int(habitable), float(mass))
@@ -66,7 +68,11 @@ def refresh_blocks(conn, blocks):
 
 
 def refresh_chain(conn, address):
-    """Recomputes the blocks above one sector, `(shell, band, wedge)`; nothing for a sector off the grid."""
+    """
+    Recomputes the blocks above one sector, `(shell, band, wedge)`, and returns the block rows written (0, with nothing done, off the grid).
+
+    The sector's mass comes first (`sector_mass.refresh_sectors`), then each block of its chain, then its region (`region_stats.refresh_chain`).
+    """
     if address is None or any(value is None for value in address):
         return 0
     sector_mass.refresh_sectors(conn, [address])    # DB.108: the sector's mass first, the blocks add it up
@@ -77,7 +83,9 @@ def refresh_chain(conn, address):
 
 def refresh_sectors(conn, addresses, on_progress=None):
     """Recomputes the blocks above each sector in `addresses`, every block once. A set touching more than
-    `FULL_REBUILD_ABOVE` blocks, or a table with no rows, is a `rebuild`. Returns the rows written."""
+    `FULL_REBUILD_ABOVE` blocks, or a table with no rows, is a `rebuild`. Returns the rows written. The sectors' masses are
+    put right before the blocks and their regions after (`region_stats.refresh_sectors`); `on_progress(done, total)` follows
+    the blocks (the shells, in a rebuild)."""
     blocks = {block for address in addresses for block in drill.chain_blocks(tuple(address))}
     if len(blocks) <= FULL_REBUILD_ABOVE:
         sector_mass.refresh_sectors(conn, addresses)    # DB.108: a rebuild makes every sector's mass itself
@@ -146,4 +154,3 @@ def rebuild(conn, on_progress=None, on_skipped=None, charted=True):
         conn.executemany(INSERT, rows[start:start + 1000])
     region_stats.rebuild(conn, charted=charted)    # DB.107: the regions are the 9-blocks just stored
     return len(rows)
-

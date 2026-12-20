@@ -74,6 +74,8 @@ ACTION_TEXT = {
                             "runs as a queue run you can follow here, stop, and start again."),
     "clear-finished": ("Clear finished runs", "Every finished run's record is deleted, leaving the ones still running. "
                                               "Nothing they generated is touched."),
+    "clear-all": ("Clear ALL runs", "Cancels every run that is not over, held ones included, stops what they are doing, and deletes every run's record, whatever its state. Nothing they "
+                                    "generated is touched. A run cleared this way cannot be finished any more."),
     "queue-pause": ("Pause the queue", "No run starts or takes another unit until you resume the queue. "
                                        "Running units finish first."),
     "queue-resume": ("Resume the queue", "Runs waiting for the queue start again, one at a time."),
@@ -87,7 +89,7 @@ ACTION_TEXT = {
 `retry` has no fixed text: its page says what will run again (`_confirm_text`, `_retry_plan`)."""
 
 
-QUEUE_WIDE_ACTIONS = ("clear-finished",)
+QUEUE_WIDE_ACTIONS = ("clear-finished", "clear-all")
 """tuple[str]: The controls that act on the whole queue, not one run."""
 
 FILL_COMMANDS = {"fill-habitability": "rescore-habitability", "fill-map-luminosity": "fill-map-luminosity"}
@@ -151,8 +153,8 @@ def _progress_text(run):
     stage = run["stage"]
     if stage is None:
         return ""
-    where = f"{logrecord.counting_text('Stage', stage['index'] + 1, stage['count'])}: {stage['label']}" if run["live"] else \
-        f"{stage['count']} stage{'s' if stage['count'] != 1 else ''}"
+    where = f"{logrecord.counting_text('Stage', stage['number'], stage['of'])}: {stage['label']}" if run["live"] else \
+        f"{stage['of']} stage{'s' if stage['of'] != 1 else ''}"
     units = f", {run['units_done']} of {run['units']} {counted('unit', run['units'])}" if run["units"] else ""
     return where + units
 
@@ -443,17 +445,20 @@ def _tuning_view(body):
 def _supervisor_view(body, now=None):
     """
     The panel of the supervisor process (OPS.214): whether it is alive, since when, how long since its last turn and its latest acts with their reasons. `None` when the API gave nothing,
-    so the page loads without it.
+    so the page loads without it. `failing` (OPS.357) is the duties whose turns are failing, each with what it is called, for how long and how many turns, and its last error: a supervisor that
+    takes its turns while one of its duties does nothing is alive and not well, and the panel says so.
     """
     if not body:
         return None
     now = time.time() if now is None else now
     acts = [{"at": act["at"], "what": act["what"], "reason": act.get("reason") or ""} for act in body.get("recent", [])]
     if not body.get("alive"):
-        return {"alive": False, "state": "Not running. It starts again by itself when work arrives or this page is polled.", "acts": acts}
+        return {"alive": False, "state": "Not running. It starts again by itself when work arrives or this page is polled.", "acts": acts, "failing": []}
     since, turn_at = body["since"], body["turn_at"]
+    failing = [{"duty": item.get("duty") or "a duty", "turns": f"{int(item.get('turns') or 0):,}", "for": format_duration_seconds(max(now - float(item.get("since") or now), 0.0)),
+                "cause": item.get("cause") or ""} for item in body.get("failing") or []]
     return {"alive": True, "pid": body["pid"], "since": since, "up": format_duration_seconds(max(now - since, 0.0)), "turn": format_duration_seconds(max(now - turn_at, 0.0)),
-            "turns": f"{body['turns']:,}", "acts": acts,
+            "turns": f"{body['turns']:,}", "acts": acts, "failing": failing,
             "state": ""}
 
 
@@ -937,6 +942,10 @@ def admin_queue_action():
             cleared = apiclient.admin_work_clear_finished(cookie_header)
             message = f"Cleared {cleared} finished {'run' if cleared == 1 else 'runs'}." if cleared \
                 else "There were no finished runs to clear."
+        elif action == "clear-all":
+            canceled, cleared = apiclient.admin_work_clear_all(cookie_header)
+            message = (f"Cleared {cleared} {'run' if cleared == 1 else 'runs'}" + (f", {canceled} of them canceled first" if canceled else "") + ".") if cleared \
+                else "There were no runs to clear."
         elif action in ("tuning-pin", "tuning-unpin", "tuning-clear"):
             kind = (request.form.get("kind") or "").strip()
             try:

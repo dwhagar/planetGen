@@ -63,11 +63,12 @@ def test_the_table_reads_the_hydrogen_envelopes_and_giants_within_what_the_file_
 
 DOUBLING_TOLERANCE = 0.01
 """float: How far twice the infrared-active gases may sit under the air as it is (`test_radiation_sweep.DOUBLING_TOLERANCE`; the rule is the same, the airs are kept)."""
-THICK_BOUNDS = {"ocsxv": (0.05, 0.30), "coxv": (0.075, 0.40), "hotdv": (0.17, 0.55)}
+THICK_BOUNDS = {"ocsxv": (0.05, 0.30), "coxv": (0.075, 0.40), "hotdv": (0.17, 0.55), "near6v": (0.06, 0.30)}
 """dict: GEN.1894: `(median, 90th percentile)` of the relative error the table may reach on each set of thick airs the radiative-convective model solved and the fit never saw. `ocsxv` the airs of
 3 bar and more with carbonyl sulfide (1 part in a thousand and more), `coxv` those with carbon monoxide (5 percent and more), `hotdv` the dense hot ones (10 bar and more, over 500 W/m2 absorbed). The table
 read 8.4, 9.4 and 18.3 percent (medians) on them before the refit of GEN.1894, and reads 4.3, 6.5 and 15.7 now (90th percentiles 39.5, 64.5 and 51.0 before, 26, 37 and 51 now); the hot dense airs stay the table's weakest corner (the model does not converge above 100 MPa
-and the fit has about 160 of them), which the bound for `hotdv` says. Source tier T9 (a test tolerance)."""
+and the fit has about 160 of them), which the bound for `hotdv` says. TEST.867 adds `near6v`: 67 airs the model solved around the airs of the radiation sweep of Train 68 and 71 (carbon dioxide and carbon monoxide airs of 3 to 40 MPa, the steam
+and carbon dioxide airs of class N, the cold carbon monoxide and nitrogen airs), which the fit never saw; the table read 14.7 percent (median) and 20.7 (90th percentile) on them before the refit of TEST.867 and reads 4.7 and 14.7 now. Source tier T9 (a test tolerance)."""
 DIP_AIR = ({"CO2": 3097.747e3, "SO2": 192.253e3, "N2": 258.527e3, "OCS": 55.049e3, "Ar": 33.606e3, "CS2": 0.031e3, "CO": 0.018e3}, 14.2, 49.9)
 """tuple: GEN.1894: the air at which the table cooled the ground for twice the infrared-active gases, on the radiation sweep of Train 65 (a class W world of 3.1 MPa carbon dioxide, 55 kPa carbonyl sulfide, 1.45 g,
 49.9 W/m2 absorbed), `(partials in Pa, gravity in m/s2, absorbed flux in W/m2)`."""
@@ -120,4 +121,33 @@ def test_the_thick_cold_air_of_carbon_dioxide_and_carbonyl_sulfide_warms_with_mo
         table = gt.warming(scaled, gravity, flux).surface_temperature_k
         assert table > previous, multiplier
         assert table == pytest.approx(model, rel=0.10), multiplier
+        previous = table
+
+
+CORNER_AIRS = {
+    "Ilpekkos A III": ({"CO2": 1378046.1, "CO": 540797.6, "N2": 53238.0, "OCS": 194.9, "Ar": 47.2}, 7.97, 715.9, {1.0: 617.5, 1.5: 665.9, 2.0: 702.6, 3.0: 756.8}),
+    "Otanis Racyon IIIb": ({"CO2": 35794499.5, "CO": 12402859.5, "N2": 1885364.1, "OCS": 1481128.5, "CS2": 53598.0, "Ar": 154.7}, 3.03, 42.8, {1.0: 837.1, 1.5: 894.1, 2.0: 937.2, 3.0: 1003.1}),
+    "Alalgiebas IV": ({"CO": 123403.0, "N2": 85682.7, "CH4": 3833.8, "Ar": 79.2, "H2": 56.5, "C2H6": 0.1, "HCOOH": 0.1, "C2H4": 0.0, "HCl": 0.0, "CO2": 0.0}, 4.67, 1.9, {1.0: 94.7, 1.5: 96.6, 2.0: 98.1, 3.0: 100.6}),
+    "Almiiz Ananar VIII": ({"Ar": 804.7047534542903, "H2O": 128.2189836758623, "HCl": 21714.66009060244, "HF": 19035.089177689046, "N2": 13575.02076766477, "N2O": 0.00805269270467994}, 8.190347274655025, 184.19210878662324,
+                            {1.0: 255.2, 1.5: 256.3, 2.0: 257.4, 3.0: 259.4}),
+    "Osuebi II": ({"H2O": 763279.2, "SO2": 1283.8, "H2S": 16997.6, "N2": 184619.0, "CO2": 468965.0, "S2": 0.1234, "OCS": 101.307, "Ar": 1.7039, "CO": 0.00875}, 0.77018 * 9.80665, 359.742 * (1.0 - 0.24574) / 4.0,
+                  {1.0: 384.1, 1.5: 398.7, 2.0: 409.7, 3.0: 426.6}),
+}
+"""dict: TEST.867: the five bodies of the radiation sweep that had the table cool the ground for twice the infrared-active gases, each `(partials in Pa, gravity in m/s2, absorbed flux in W/m2, {multiplier: the radiative-convective model's
+surface temperature in K})`: Ilpekkos A III (class N, 1.4 MPa carbon dioxide and 0.54 MPa carbon monoxide), Otanis Racyon IIIb (class B, 36 MPa carbon dioxide and 12 MPa carbon monoxide) and Alalgiebas IV (class E, carbon monoxide
+and nitrogen with methane) of Train 71 (the table read 721.4 to 643.4 K, 185.7 to 166.9 K and 87.0 to 85.8 K for twice the gases), Almiiz Ananar VIII (class W, 55 kPa of hydrogen chloride and hydrogen fluoride air, Train 74: 258.2 to 245.9 K)
+and Osuebi II (Train 68: a class N world of 763 kPa water and 469 kPa carbon dioxide, 0.77 g, 359.7 W/m2 at the top of its air and an albedo of 0.246; the table read 478.4, 479.0, 476.2, 465.6 and 438.8 K for 1, 1.25, 1.5, 2 and 3 times the gases). The model's answers were solved 12-06 (`radiative_convective.warming` with every infrared-active gas at 1, 1.5, 2 and 3 times its pressure; airs as the sweep printed them, rounded to the digits shown)."""
+
+
+@pytest.mark.parametrize("body", sorted(CORNER_AIRS))
+def test_the_air_of_each_body_the_doubling_rule_found_warms_with_more_gas_as_the_model_says(body):
+    """TEST.867: the table reads each air the doubling rule of `test_radiation_sweep` caught (`CORNER_AIRS`) at 1, 1.5, 2 and 3 times its infrared-active gases: each answer sits within 10 percent of the model's, and the ground never
+    cools for more gas (the bound the thick-air test above has; the table cooled these by 1 to 11 percent at twice the gases before the refit)."""
+    partials, gravity, flux, model = CORNER_AIRS[body]
+    previous = 0.0
+    for multiplier, expected in sorted(model.items()):
+        scaled = {formula: (multiplier * pa if gases.gas(formula).is_infrared_active else pa) for formula, pa in partials.items()}
+        table = gt.warming(scaled, gravity, flux).surface_temperature_k
+        assert table > previous, (body, multiplier)
+        assert table == pytest.approx(expected, rel=0.10), (body, multiplier)
         previous = table

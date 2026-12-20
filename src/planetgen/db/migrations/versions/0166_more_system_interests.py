@@ -2,7 +2,7 @@
 
 Schema v166. No column changes: `system_interests` (v165) also holds the reasons `uninhabitable` (a scored terrestrial planet or moon under
 the Yellow floor, `habitability.YELLOW_FLOOR`) and `asteroid-field` (a system with an asteroid belt), counted here from the planets, moons and
-belts already stored. A system that already has a row for either is left as it is, so a stopped run can be started again.
+belts already stored. The rows of both reasons are deleted first and counted again, so a stopped run can be started again.
 """
 
 import sqlalchemy as sa
@@ -17,6 +17,7 @@ branch_labels = None
 depends_on = None
 
 STEPS = 4
+"""int: The steps the progress line counts: the clearing, the planets, the moons, then the belts."""
 
 _INSERT = ("INSERT INTO system_interests (star_system_id, reason, n, best_score, galaxy_x_pc, galaxy_y_pc, galaxy_z_pc)"
            " SELECT ss.id, :reason, LEAST(65535, c.n), c.best, ss.galaxy_x_pc, ss.galaxy_y_pc, ss.galaxy_z_pc FROM ({source}) c"
@@ -24,11 +25,14 @@ _INSERT = ("INSERT INTO system_interests (star_system_id, reason, n, best_score,
            " AND ss.galaxy_y_pc IS NOT NULL AND ss.galaxy_z_pc IS NOT NULL"
            " ON DUPLICATE KEY UPDATE n = LEAST(65535, system_interests.n + VALUES(n)),"
            " best_score = GREATEST(COALESCE(system_interests.best_score, -1), COALESCE(VALUES(best_score), -1))")
+"""str: Adds one reason for the systems that `{source}` counts (`star_system_id`, `n`, `best`); a system that has a row
+for the reason already adds to its count and keeps the larger score (-1 stands in for no score)."""
 
 
 def upgrade():
+    """Counts the `uninhabitable` and `asteroid-field` reasons again from the planets, moons and belts."""
     connection = op.get_bind()
-    floor = habitability.YELLOW_FLOOR
+    floor = habitability.YELLOW_FLOOR    # the floor of the code that runs the migration
     connection.execute(sa.text("DELETE FROM system_interests WHERE reason IN ('uninhabitable', 'asteroid-field')"))
     alembic_runner.report_progress("More system interests", 1, STEPS)
     for step, (table, test) in enumerate((("planets", "body_type = 't' AND phi4 < :floor"), ("moons", "phi4 < :floor")), start=2):

@@ -4,7 +4,7 @@
 What each cached answer reads, and what each write changes (PERF.104, docs/design/operations/cache-warm-up.md).
 
 `read_tags` names the data tags (`planetgen.db.dataversion`) an API answer depends on, from its
-path and its body: a sector page reads its own sector, each neighbour it links to, the sets of
+path and its body: a sector page reads its own sector, each neighbor it links to, the sets of
 sectors and phenomena; a system page its own system and its sector; a list the sets it lists.
 `change_for_write` maps a write through the API to the change kind (`dataversion.CHANGES`) it
 makes. These two tables are the whole contract between the page cache and the writers; a path

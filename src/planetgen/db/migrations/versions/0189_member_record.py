@@ -17,9 +17,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = ("radius_max_au", "mass_max_solar")
+"""tuple: The DOUBLE columns added to `scatter_members`."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `scatter_members` lacks, one statement a column."""
     connection = op.get_bind()
     for column in COLUMNS:
         if not helpers.exists_column(connection, "scatter_members", column):

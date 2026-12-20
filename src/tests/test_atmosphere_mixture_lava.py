@@ -241,3 +241,20 @@ def test_the_carbon_gas_rises_in_pressure_when_the_held_oxygen_fills_it():
         mixture_lava.carbon_gas(6000.0, 10.0, 12.0)
 
 
+def test_the_draw_gives_the_lava_vapor_over_the_bodys_own_rock_and_not_the_earths_scattered_melt():
+    """GEN.1986: `mixture_draw` passes the stored rock of a body (`rock_oxides_wt_percent`), so a sodium-poor rock has the vapor of its own melt (what `vapor_mixture` gives with that rock
+    from the same place in the stream), and not the Earth's mantle melt with its scatter, which has 8 more draws and a potassium-richer vapor."""
+    rock = {"SiO2": 48.0, "MgO": 30.0, "FeO": 18.0, "Al2O3": 3.0, "CaO": 0.9, "Na2O": 0.01, "K2O": 0.001}
+    subject = Subject("terrestrial", {**HOT, "ts_k": 1900.0, "tp_k": 1900.0, "rock_oxides_wt_percent": tuple(sorted(rock.items()))})
+    with draw.bound(draw.Stream("gen1986")):
+        recipe = md.RECIPES.draw_all(subject, categories=md.CATEGORIES)
+        entry = draw.getstate()
+        through_the_draw = md._draw_family(subject, recipe, "lava", None, {}).mole_fractions
+        after_the_draw = draw.getstate()
+        draw.setstate(entry)
+        own = ml.vapor_mixture(subject, recipe, temperature_name="ts_k" if "l" in recipe.groups else "tp_k", oxides_wt_percent=rock)
+        assert draw.getstate() == after_the_draw
+        draw.setstate(entry)
+        earths = ml.vapor_mixture(subject, recipe, temperature_name="ts_k" if "l" in recipe.groups else "tp_k")
+    assert through_the_draw == own.mole_fractions
+    assert earths.mole_fractions["K"] > 1.3 * through_the_draw["K"]      # potassium 51 against 34 percent of the vapor: a rock with a thousandth of its weight in K2O is not the Earth's mantle

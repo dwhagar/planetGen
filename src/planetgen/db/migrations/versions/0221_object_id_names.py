@@ -24,7 +24,9 @@ PRINTED = "CONCAT(SUBSTR(HEX(uid), 1, 14), '-', SUBSTR(HEX(uid), 15, 7), '-', SU
 
 
 def upgrade():
+    """Names every row of `TABLES` that has a `uid` and still a 19-digit name by its Object ID, a page at a time."""
     connection = op.get_bind()
     for table in TABLES:
+        # `modified_at = modified_at`: the column keeps its time (it takes the time of any change otherwise).
         helpers.batched_update(connection, table, f"name = {PRINTED}, modified_at = modified_at",
                                "uid IS NOT NULL AND name REGEXP '^[0-9A-Fa-f]{19}$'", label=f"{table} name")

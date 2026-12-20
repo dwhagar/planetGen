@@ -681,6 +681,15 @@ SECTIONS = (
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.344", "6.344 Stand-ins of the lightest satellite of a small body (GEN.1996)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
+    ("6.345", "6.345 Stand-ins of the pair of near-equal small bodies (GEN.2004)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
+    ("6.346", "6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050, GEN.2051)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
+    ("6.347", "6.347 Stand-ins of the satellite of a large small body (GEN.2002)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),    ("6.349", "6.349 Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
+    ("6.350", "6.350 Fiction-based values (F designations, Boss 12-19)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
 )
 """tuple: Each registry table: the plan's section number, its title here, the columns that go in the list."""
 

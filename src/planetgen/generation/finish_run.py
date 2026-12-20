@@ -13,9 +13,10 @@ parameters, and for each stage the clock it began, the clock it ended and the co
 records the galaxy's seed and the build (the version key) it was started on. Nothing else is needed to carry it on: the
 steps are queued again from the record, so the arguments are not worked out again and a random start cannot move.
 
-**What it does.** `plan` reads the record of the newest generation run that stopped (or the one named), refuses when the
-galaxy's seed or the build is not the one the run was started on or a stage after the first unfinished one has no way to
-carry on (`FINISHABLE`), and gives the steps of a new run (`Plan.steps`):
+**What it does.** `find` takes the run named, else the newest generation run when it stopped before it was done
+(`last_incomplete`). `plan` reads its record, refuses when the galaxy's seed or the build is not the one the run was started
+on or when the first unfinished stage or one after it has no way to carry on (`FINISHABLE`), and gives the steps of a new run
+(`Plan.steps`):
 
 * a stage the run finished is *carried over*: it opens and ends at once with no unit, and the conclusion the earlier run
   stored (`wrapper.FINISHED_BY`);
@@ -93,7 +94,9 @@ def first_unfinished(conn, run_id, steps):
 def last_incomplete(conn):
     """
     The id of the newest generation run, when it stopped before it was done (failed, canceled, or live with nobody
-    following it), `None` when the newest generation run was done or there is none.
+    following it), `None` when the newest generation run was done or there is none. A run still marked live that
+    nothing follows (`runrecord.holder_is_dead`) is ended as failed here, and the key that names the live generation
+    run is let go when it names this run.
 
     Raises:
         CannotFinish: The newest generation run is still running.
@@ -122,7 +125,8 @@ def last_incomplete(conn):
 
 def plan(conn, run_id, galaxy_seed, build, database):
     """
-    The run `run_id` as a run to carry on.
+    The run `run_id` as a run to carry on. A run still marked live that nothing follows (`runrecord.holder_is_dead`) is
+    ended as failed first.
 
     Args:
         galaxy_seed (str): The seed of the galaxy in the database now, as hex, and `build` the running code's version key:
@@ -131,8 +135,9 @@ def plan(conn, run_id, galaxy_seed, build, database):
         database (str): The database this process works on: the run's.
 
     Raises:
-        CannotFinish: There is no such run, it is not a stopped generation run, it was started on another galaxy or
-            build or database, or a stage it would run has no way to carry on.
+        CannotFinish: There is no such run, it is not a stopped generation run, another run already carried it on, it
+            did not record its galaxy and build, it was started on another galaxy or build or database, it holds no
+            steps or every stage of it finished, or a stage it would run has no way to carry on.
     """
     run = runrecord.read_run(conn, run_id)
     if run is None:
@@ -266,13 +271,17 @@ def run_finish(args):
     followers = [RecordedStage(args, step) for step in steps]
     workers = run_common._worker_count(args)
 
+    # The wrapper's callbacks name a stage by its place in `steps`; each one is passed on to that stage's `RecordedStage`.
     def on_plan(index, plan_):
+        """Stage `index` has been cut."""
         followers[index].on_plan(plan_)
 
     def on_result(index, unit, result):
+        """A unit of stage `index` is done."""
         followers[index].on_result(unit, result)
 
     def on_stage_done(index, conclusion):
+        """Stage `index` has ended."""
         followers[index].end(conclusion)
 
     with run_common._generation_progress() as progress:
@@ -300,6 +309,7 @@ class RecordedStage:
     """
 
     def __init__(self, args, step):
+        """`step` is the stage's step of the new run (`Plan.steps`). `progress` and `workers` are set by `run_finish` before the run starts."""
         self.args, self.step = args, step
         self.progress = None
         self.workers = 1
@@ -307,6 +317,8 @@ class RecordedStage:
         self._held = contextlib.ExitStack()
 
     def on_plan(self, plan_):
+        """The stage has been cut. One the run before finished (its plan carries `wrapper.FINISHED_BY`) is noted as skipped for the run's numbering;
+        any other is entered and, when it has units, says how many and opens a bar of them, which records no speed."""
         from planetgen.generation import stages, steps as stepBars
         from planetgen.util import log
         carried = (plan_["detail"] or {}).get(wrapper.FINISHED_BY)
@@ -321,14 +333,17 @@ class RecordedStage:
                 workers=self.workers, record=False))
 
     def on_result(self, unit, result):
+        """A unit is done: the bar, when there is one, moves by one."""
         if self.bar is not None:
             self.bar.update(advance=1)
 
     def end(self, conclusion):
+        """The stage ends: its bar is closed."""
         self.bar = None
         self._held.close()
 
     def abort(self, exc_type, exc, traceback):
+        """The run stops with the stage open: its bar is closed as a failure."""
         self.bar = None
         self._held.__exit__(exc_type, exc, traceback)
 

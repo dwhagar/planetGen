@@ -223,8 +223,15 @@ def effective_temperature_k(luminosity_sol, radius_sol):
 
 
 def white_dwarf_radius_km(mass_sol):
-    """The generator's existing white dwarf mass-radius relation."""
-    return constants.WHITE_DWARF_BASE_RADIUS_KM * mass_sol ** constants.WHITE_DWARF_MASS_RADIUS_EXPONENT
+    """
+    The radius, kilometers, of a zero-temperature white dwarf of `mass_sol` solar masses (GEN.1987): the one white dwarf mass-radius
+    relation, the integrated Chandrasekhar table of `stellar_abundances.white_dwarf_radius_solar` (0.0127 solar radii at 0.6, Sirius B
+    within 0.1 percent). The power law this replaced (5,800 km times M^-1/3) had no limiting mass and ran 22 percent low at 0.6.
+
+    Raises:
+        StellarAbundanceError: The mass is outside the table (0.11 to 1.41 solar masses).
+    """
+    return stellar_abundances.white_dwarf_radius_solar(mass_sol) * constants.SOLAR_RADIUS_M / 1000.0
 
 
 def spectral_letter_and_subclass(temperature_k):

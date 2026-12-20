@@ -17,7 +17,7 @@ from planetgen.generation.planet import Planet
 from planetgen.generation.system import StarSystem
 from planetgen.physics import icy_tide, interior_heat, tidal_heating
 from planetgen.physics import constants, insolation, kepler, orbit_elements as oe
-from planetgen.physics import planets as planet_physics, radiation_field
+from planetgen.physics import planets as planet_physics, radiation_field, regional_temperature
 from planetgen.util import draw
 from tests.tide_support import rocky
 
@@ -194,10 +194,21 @@ def _airless_seed(planet, first, *runs, required=True):
     return None
 
 
-def _absorbed_light_ratio(planet, base_temperature, base_albedo):
-    """How much more light the body absorbs than the base run, from its temperatures: an airless body is at the fourth root of the light it absorbs, `T^4 ~ L (1 - A)`.
-    The albedo is the body's own and moves with the temperature (warmer ground loses its ice and frost), so it is read after each run and the law is held to the light, not to the temperature."""
-    return (planet.surface_temperature / base_temperature) ** 4 * (1.0 - base_albedo) / (1.0 - planet.bond_albedo)
+def _starlight(planet):
+    """`(the starlight the body absorbs, W/m2, its albedo)` from its record after a run. The record's surface balance, `sigma T^4 / (1 + G)`, holds the light the body
+    absorbs and its own heat (GEN.1932), and only the light follows the orbit, so the heat is taken off (`regional_temperature.surface_balance_w_m2`, the function the
+    temperature map reads). The fourth power of the temperature alone was read before the heat was stored: a body with 0.2 percent of its balance its own heat then
+    shows 1.2494 times the light where its orbit gives 1.25."""
+    taken, own = regional_temperature.surface_balance_w_m2({"surface_temperature_k": planet.surface_temperature, "greenhouse_factor": planet.greenhouse_factor,
+                                                            "climate_heat_flux_w_m2": planet.climate_heat_flux_w_m2})
+    return taken - own, planet.bond_albedo
+
+
+def _absorbed_light_ratio(planet, base):
+    """How much more light falls on the body than in the base run (`base`: its `_starlight` after that run). The albedo is the body's own and moves with the temperature
+    (warmer ground loses its ice and frost), so it is read after each run and the law is held to the light, not to the temperature."""
+    light, albedo = _starlight(planet)
+    return light / (1.0 - albedo) / (base[0] / (1.0 - base[1]))
 
 
 def test_an_eccentric_planet_is_as_warm_as_a_circle_with_the_same_mean_light():
@@ -206,7 +217,7 @@ def test_an_eccentric_planet_is_as_warm_as_a_circle_with_the_same_mean_light():
             planet.eccentricity = 0.0
             draw.set_run_seed(seed)
             planet_physics.calculate_atmospheric_conditions(planet)
-            circle, circle_albedo, circle_air = planet.surface_temperature, planet.bond_albedo, planet.atmospheric_pressure
+            circle, circle_air = _starlight(planet), planet.atmospheric_pressure
             planet.eccentricity = 0.6
             draw.set_run_seed(seed)
             planet_physics.calculate_atmospheric_conditions(planet)
@@ -218,8 +229,8 @@ def test_an_eccentric_planet_is_as_warm_as_a_circle_with_the_same_mean_light():
     else:
         pytest.fail("no draw leaves a body airless at both eccentricities")
     # the light an orbit gives, averaged over it, is that of a circle of radius a (1 - e^2)^(1/4): 1 / sqrt(1 - e^2) times a circle's (GEN.727). The albedo is not the same
-    # (the warmer eccentric planet has less ice), so the light is found from the temperature and the body's own albedo.
-    assert _absorbed_light_ratio(planet, circle, circle_albedo) == pytest.approx((1.0 - 0.36) ** -0.5, rel=1e-6)
+    # (the warmer eccentric planet has less ice), so the light is found from the record's balance less the body's own heat, and the body's own albedo.
+    assert _absorbed_light_ratio(planet, circle) == pytest.approx((1.0 - 0.36) ** -0.5, rel=1e-6)
 
 
 def test_a_moon_gets_the_light_of_its_parents_orbit():
@@ -235,11 +246,11 @@ def test_a_moon_gets_the_light_of_its_parents_orbit():
         pytest.fail("no airless planet that a draw leaves airless as a moon")
     draw.set_run_seed(seed)
     planet_physics.calculate_atmospheric_conditions(planet, planet.distance, 0.0)
-    base, base_albedo = planet.surface_temperature, planet.bond_albedo
+    base = _starlight(planet)
     draw.set_run_seed(seed)
     planet_physics.calculate_atmospheric_conditions(planet, planet.distance, 0.5)
     assert planet.host_eccentricity == 0.5
-    assert _absorbed_light_ratio(planet, base, base_albedo) == pytest.approx((1.0 - 0.25) ** -0.5, rel=1e-6)
+    assert _absorbed_light_ratio(planet, base) == pytest.approx((1.0 - 0.25) ** -0.5, rel=1e-6)
 
 
 def test_the_orbits_swing_is_the_seasons_of_a_lone_star_and_adds_to_a_companions():

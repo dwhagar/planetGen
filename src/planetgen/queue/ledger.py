@@ -163,6 +163,16 @@ def stopped_attempts(conn, job_id):
     return int(conn.execute("SELECT COUNT(*) AS n FROM engine_attempts WHERE job_id = ? AND error_kind = ?", (job_id, STOPPED)).fetchone()["n"])
 
 
+def uncounted_attempts(conn, job_id):
+    """
+    How many attempts of the job its retry budget (`launcher.RETRIES`, one more hand-out for a job whose process died) does not count: those that gave their memory back (`stopped_attempts`), and
+    those that the job's own process ended to run it again after a passing failure (OPS.220, `units._retry_attempt`), which are part of one hand-out: the attempt after each has the same process.
+    """
+    again = conn.execute("SELECT COUNT(*) AS n FROM engine_attempts a JOIN engine_attempts b ON b.job_id = a.job_id AND b.attempt = a.attempt + 1 AND b.pid = a.pid WHERE a.job_id = ?",
+                         (job_id,)).fetchone()["n"]
+    return stopped_attempts(conn, job_id) + int(again)
+
+
 def attempt_row(conn, job_id, number):
     """The attempt row (`outcome`, `ended_at`, `error_kind`, `error_text`, `stack_file`, `peak_mb`, `cpu_seconds`, `started_at`, `pid`) of the job's attempt `number`, or `None`."""
     return conn.execute("SELECT outcome, started_at, ended_at, pid, peak_mb, cpu_seconds, error_kind, error_text, stack_file FROM engine_attempts WHERE job_id = ? AND attempt = ?",

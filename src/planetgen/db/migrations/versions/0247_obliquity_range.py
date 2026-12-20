@@ -19,9 +19,11 @@ TABLES = ("planets", "moons", "rogue_planets")
 """tuple: The tables that gain the columns."""
 
 COLUMNS = ("obliquity_min_deg", "obliquity_max_deg")
+"""tuple: The DOUBLE columns added to each table."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that a table of `TABLES` lacks, one statement a column."""
     connection = op.get_bind()
     for table in TABLES:
         for column in COLUMNS:

@@ -67,45 +67,78 @@ def test_the_capacity_is_the_column_times_its_mean_content_over_the_molar_mass()
     assert expected == pytest.approx(1.18e9, rel=0.02)         # measured 2026-11-20 (reports/gen1698-h2s-so2-sinks-2026-11-19) for the 2,860 K body of seed 137
 
 
-def test_the_melt_takes_what_the_crust_could_not_and_the_four_reservoirs_sum_to_the_sulfur():
+def test_a_molten_surface_gives_the_melt_the_sulfur_first_and_the_four_reservoirs_sum_to_the_sulfur():
+    """GEN.1959: a body with a melt has no solid crust to take a sulfate or a sulfide, so its crust sinks hold nothing and the melt dissolves the sulfur up to its capacity."""
     crust = sb.crust_column_kg_m2(3.49e6 * sb.EARTH_MANTLE_KG, 6.371e6)
     degassed = 1.0e9
     plain = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES)
     melted = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=3.0e8)
-    assert plain.melt_mol_m2 == 0.0
+    assert plain.melt_mol_m2 == 0.0 and plain.sulfate_mol_m2 + plain.sulfide_mol_m2 > 0.0
     assert melted.melt_mol_m2 == pytest.approx(3.0e8)
-    assert melted.air_mol_m2 == pytest.approx(plain.air_mol_m2 - 3.0e8)
-    assert melted.sulfate_mol_m2 == plain.sulfate_mol_m2 and melted.sulfide_mol_m2 == plain.sulfide_mol_m2       # the crust sinks come first
+    assert melted.sulfate_mol_m2 == 0.0 and melted.sulfide_mol_m2 == 0.0
+    assert melted.air_mol_m2 == pytest.approx(degassed - 3.0e8)
     assert melted.air_mol_m2 + melted.sulfate_mol_m2 + melted.sulfide_mol_m2 + melted.melt_mol_m2 == pytest.approx(degassed)
 
 
-def test_the_melt_takes_all_the_excess_when_its_capacity_is_larger_and_nothing_when_there_is_none():
+def test_the_melt_takes_all_the_sulfur_when_its_capacity_is_larger_and_none_is_lost_to_rounding():
     crust = sb.crust_column_kg_m2(3.49e6 * sb.EARTH_MANTLE_KG, 6.371e6)
     degassed = 1.0e9
     big = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
-    assert big.air_mol_m2 < 1.0e-3 * degassed         # what is left is the crust sinks' burden, not the excess
-    assert big.melt_mol_m2 < degassed
-    none = sb.balance(1.0e3, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
-    assert none.melt_mol_m2 == 0.0       # the crust holds all of it: the melt is for the excess only
+    assert big.melt_mol_m2 == pytest.approx(degassed) and big.air_mol_m2 == 0.0
+    small = sb.balance(1.0e3, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
+    assert small.melt_mol_m2 == pytest.approx(1.0e3) and small.air_mol_m2 == 0.0
+    assert min(big.melt_mol_m2, big.air_mol_m2, small.melt_mol_m2, small.air_mol_m2) >= 0.0
 
 
-def test_a_hot_body_in_the_solver_keeps_less_sulfur_gas_with_the_melt_than_without(monkeypatch):
-    """The lava world of seed 137 (2,860 K, 5.25e8 mol/m2 degassed, crust capacity 2.3e7): H2S and SO2 stood at 30,000 kPa before the melt."""
+# one Earth mass at 0.2, 0.13 and 0.09 AU of a G2V star: hot worlds under thick airs (about 1,900 to 3,000 K under 200 to 600 bar), whose solver steps are over the melting point
+HOT_WORLDS_AU = (0.2, 0.13, 0.09)
+
+
+def test_the_solver_asks_the_sulfur_balance_with_the_capacity_of_the_molten_layer_and_the_air_keeps_less_sulfur_with_it(monkeypatch):
+    """The melt in the solver, on hot worlds built for the check. Every step asks the sulfur balance with the capacity of the molten layer under that step's own surface
+    (`ms.capacity_mol_m2`), which is more than nothing on the steps of a molten surface; and once the volcanoes give more than the crust holds, the balance of such a step leaves
+    less sulfur in the air with the melt than without, by what the melt took. The check that stood here read one body of seed 137 (a lava world at 2,860 K whose sulfur gases
+    stood at 30,000 kPa without the melt), which the generator no longer draws there."""
     from planetgen.generation.config import SystemConfig
-    from planetgen.generation.system import StarSystem
-    from planetgen.physics import atmosphere
+    from planetgen.generation.planet import Planet
+    from planetgen.generation.star import Star
+    from planetgen.physics import surface_air
     from planetgen.util import draw
 
-    def sulfur_gas_kpa():
-        draw.set_run_seed(137)
-        config = SystemConfig()
-        config.PLANETS = True
-        system = StarSystem(system_config=config)
-        body = next(b for p in system.all_planets if p.body_type != "a" for b in [p, *(p.moons or ())] if b.name == "Iltauris I")
-        return atmosphere.partial_kpa(body, "h2s") + atmosphere.partial_kpa(body, "so2")
+    asked, settings = [], []
+    real_balance, real_solve = sb.balance, surface_air.solve
 
-    with_melt = sulfur_gas_kpa()
-    monkeypatch.setattr(ms, "capacity_mol_m2", lambda *a, **k: 0.0)
-    without = sulfur_gas_kpa()
-    assert without > 1000.0
-    assert with_melt < 0.95 * without       # the melt takes about half of the sulfur and the body cools from 2,860 to about 1,900 K (the sulfur gas was its greenhouse), so the gas falls by a tenth
+    def balance_spy(degassed_mol_m2, **keywords):
+        asked.append((degassed_mol_m2, keywords))
+        return real_balance(degassed_mol_m2, **keywords)
+
+    def solve_spy(setting, start_temperature_k):
+        settings.append(setting)
+        return real_solve(setting, start_temperature_k)
+
+    monkeypatch.setattr(sb, "balance", balance_spy)
+    monkeypatch.setattr(surface_air, "solve", solve_spy)
+    molten_steps = 0
+    for distance_au in HOT_WORLDS_AU:
+        config = SystemConfig()
+        config.STAR_TYPE = "G2V"
+        del asked[:], settings[:]
+        with draw.bound(f"melt-sulfur-hot-world:{distance_au}"):
+            star = Star(config)
+            Planet(config, star, star.habitable_zone, distance_au, mass=constants.EARTH_MASS_TO_KG, moon_count=0)
+        setting = settings[-1]
+        for degassed, keywords in asked:
+            capacity = ms.capacity_mol_m2(keywords["temperature_k"], setting.gravity_m_s2, setting.radius_m)
+            assert keywords["melt_capacity_mol_m2"] == capacity
+            if capacity <= 0.0:
+                continue
+            molten_steps += 1
+            sulfate_room, sulfide_room = sb.sink_capacities_mol_m2(keywords["crust_kg_m2"])
+            flood = sulfate_room + sulfide_room + 2.0 * capacity          # more sulfur than the crust and the melt hold together
+            with_melt = real_balance(flood, **keywords)
+            without = real_balance(flood, **{**keywords, "melt_capacity_mol_m2": 0.0})
+            assert with_melt.melt_mol_m2 == capacity and without.melt_mol_m2 == 0.0
+            assert without.air_mol_m2 - with_melt.air_mol_m2 == pytest.approx(capacity, rel=1e-9)
+            assert 0.0 < with_melt.air_mol_m2 < without.air_mol_m2
+            assert real_balance(degassed, **keywords).melt_mol_m2 <= capacity
+    assert molten_steps >= 3          # the precondition: the set does hold steps over the melting point that ask the balance

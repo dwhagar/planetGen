@@ -8,7 +8,8 @@ Finds and deletes dead branches on GitHub, with no username or password.
 
 The settings file may also hold "token" (a GitHub token); the environment is safer, and the file is git-ignored either way.
 
-Settings live in `github.json` (git-ignored; copy `github.example.json` to start). Missing keys fall back to the example's values.
+Settings live in `github.json` (git-ignored; copy `github.example.json` to start). Missing keys fall back to `DEFAULTS`, the example's values except
+that `protected_branches` also holds "master". With `"dry_run": false` in the settings, a run without `--dry-run` deletes.
 
 Login: the `gh` CLI if it is installed and logged in (`gh auth login` once), else a token from the environment variable named by
 `token_env` (default GH_TOKEN, then GITHUB_TOKEN). With neither it exits with a one-line message and touches nothing.
@@ -30,15 +31,18 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout, where the settings file and the restore list are."""
 DEFAULTS = {
     "owner": "dwhagar", "repo": "planetGen", "auth": "gh", "token_env": "GH_TOKEN",
     "protected_branches": ["main", "master"], "protected_prefixes": [],
     "dry_run": True,
     "restore_log": "github-cleanup-restore.tsv",
 }
+"""dict: The settings a key missing from the settings file takes."""
 
 
 SECRETS = []
+"""list: The tokens read so far (from the settings or the environment), which `mask` hides in every line printed."""
 
 
 def mask(text):
@@ -50,10 +54,13 @@ def mask(text):
 
 
 def die(msg):
+    """Stops with `msg` (tokens masked) as the one line of the exit."""
     sys.exit(mask(f"github_cleanup: {msg}"))
 
 
 def load_config(path):
+    """The settings: `DEFAULTS` overlaid with the file at `path` when it exists (its keys starting with `_` left out).
+    A token or key it holds is added to `SECRETS`."""
     cfg = dict(DEFAULTS)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -66,6 +73,8 @@ class Api:
     """GitHub REST through gh when asked for and usable, else through a token."""
 
     def __init__(self, cfg):
+        """Takes the token (the settings', then the environment's) and uses gh unless the settings ask for the token
+        (`"auth": "token"`) or gh is missing or not logged in; stops when it has neither."""
         self.base = f"repos/{cfg['owner']}/{cfg['repo']}"
         self.token = (cfg.get("token") or os.environ.get(cfg["token_env"]) or os.environ.get("GITHUB_TOKEN")
                       or os.environ.get("GH_TOKEN"))
@@ -80,6 +89,8 @@ class Api:
             die("no GitHub login found: run 'gh auth login' or set GH_TOKEN (or GITHUB_TOKEN) to a token with repo access.")
 
     def call(self, method, path, ok404=False):
+        """One REST call (`path` under api.github.com) and its JSON answer (`{}` for an empty one); `None` for a 404 when
+        `ok404`. Any other failure raises `RuntimeError` with its message masked."""
         if self.use_gh:
             r = subprocess.run(["gh", "api", "-X", method, path], capture_output=True, text=True)
             if r.returncode != 0:
@@ -99,6 +110,7 @@ class Api:
             raise RuntimeError(mask(f"HTTP {e.code} {e.read().decode()[:200]}"))
 
     def pages(self, path):
+        """Every item of a listing, 100 a page, until a page comes back short."""
         sep = "&" if "?" in path else "?"
         n = 1
         while True:
@@ -110,6 +122,8 @@ class Api:
 
 
 def scan(api, cfg):
+    """`(dead, kept)`: `[(name, sha, why)]` of the branches whose work is all on the default branch, and `[(name, why)]`
+    of the others (protected, the head of an open pull request, or with unmerged work)."""
     info = api.call("GET", api.base)
     default = info["default_branch"]
     branches = {b["name"]: b["commit"]["sha"] for b in api.pages(f"{api.base}/branches")}
@@ -123,6 +137,7 @@ def scan(api, cfg):
             kept.append((name, "protected")); continue
         if name in open_heads:
             kept.append((name, "open pull request")); continue
+        # Nothing ahead of the default branch: the tip is inside it. Else a merged pull request whose head was exactly this tip.
         cmp = api.call("GET", f"{api.base}/compare/{default}...{sha}")
         if cmp["ahead_by"] == 0:
             dead.append((name, sha, "merged into " + default)); continue
@@ -133,12 +148,15 @@ def scan(api, cfg):
 
 
 def main():
+    """Scans, prints what it keeps and what is dead, and unless it is a dry run deletes each dead branch that is still at
+    the SHA the scan saw, adding its name and SHA to the restore list once it is deleted; gives 1 when a delete failed."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--delete", action="store_true", help="really delete (overrides dry_run in the settings)")
     ap.add_argument("--dry-run", action="store_true", help="change nothing (overrides --delete)")
     ap.add_argument("--config", default=os.path.join(ROOT, "github.json"))
     a = ap.parse_args()
     cfg = load_config(a.config)
+    # A dry run unless `--delete` is given or the settings turn dry runs off; `--dry-run` wins over both.
     dry = a.dry_run or not (a.delete or not cfg["dry_run"])
     api = Api(cfg)
     dead, kept = scan(api, cfg)

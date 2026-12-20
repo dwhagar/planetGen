@@ -6,19 +6,22 @@ The systems round a point, for the graph round a route (NAV.65)
 
 `nearby_systems` reads the placed systems nearest a point from the cell-key index (`db/region.py`), the same
 covering index `near.objects_within` and `near.nearest` use, so its cost follows the systems near the point and never
-the size of the galaxy. Only the id and the position are read: the name and sector of a neighbour are not needed to
-draw a link. Radii climb the ladder `LADDER_PC` (the one `near.nearest` uses) and stop at the first sphere that holds
-enough systems; a sphere over `near.SPHERE_LIMIT` systems (the dense core) is not read, the previous one answers.
+the size of the galaxy. Only the id and the position are read: the name and sector of a neighbor are not needed to
+draw a link. Radii climb the ladder `ladder_pc` (the rungs of `near.LADDER_PC`, which `near.nearest` climbs, then
+`near.MAX_DISTANCE_PC`) and stop at the first sphere that holds enough systems; a sphere over `near.SPHERE_LIMIT` systems
+(the dense core) is not read, the previous one answers.
 """
 
 from planetgen.db import region
 from planetgen.physics.units import ly_to_pc, pc_to_ly
 from planetgen.util import detmath
 
+
 def ladder_pc():
     """The radii tried, smallest first: `near.LADDER_PC`, then `near.MAX_DISTANCE_PC` (read when asked: `near` imports `query`, which imports this module)."""
     from planetgen.db import near
     return (*near.LADDER_PC, near.MAX_DISTANCE_PC)
+
 
 SPHERE_LIMIT = 100_000
 """int: A sphere holding more systems than this is not read (`near.SPHERE_LIMIT`)."""
@@ -29,6 +32,7 @@ systems per cubic parsec, holds about 500 systems in 2 pc, 4,000 in 4 pc and 32,
 the smaller rungs need no count."""
 
 _POSITION = ("p.galaxy_x_pc", "p.galaxy_y_pc", "p.galaxy_z_pc")
+"""tuple: The SQL of a system's galaxy-frame position, parsecs, on the alias `p` of the `region` statements."""
 
 
 def nearby_systems(conn, point_ly, count, exclude_id=None):
@@ -71,4 +75,3 @@ def nearby_systems(conn, point_ly, count, exclude_id=None):
     else:
         reach_pc = radius
     return ({system_id: tuple(pc_to_ly(c) for c in point) for _away, system_id, point in found}, pc_to_ly(reach_pc))
-

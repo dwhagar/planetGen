@@ -4,7 +4,9 @@ Boss (5:31 PM EST on 2026-11-07): every active thread carries a number and its j
 
 Numbering (Boss, 8:46 and 8:48 PM EST on 2026-11-14): 00 is TODO; 01 to 08 are the generator lanes (lock items that ride generator trains), 01 being Train Manager; 12 and up are non-lock lanes (job engine, tests, gate, storage, admin). Before that date the scheme was 0x system, 1x core, 2x composition; text written before 9:00 PM EST on 2026-11-14 uses the old numbers.
 
-## Active lanes
+**All lanes are closed (Boss, 5:11 PM EST on 2026-12-15).** The table below is the last numbering. The coordinator holds the TODO job, and work runs one thread at a time; see the current state at the top of [lanes.md](lanes.md).
+
+## Lanes as last numbered (all closed 2026-12-15)
 
 | Lane | Job | Number before 2026-11-14 | Old name |
 |---|---|---|---|

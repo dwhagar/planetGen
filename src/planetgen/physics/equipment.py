@@ -71,19 +71,29 @@ RAD_STEP_KEYS = tuple(step.key for step in RADIATION_STEPS)
 REQUIRED, RECOMMENDED = "required", "recommended"
 SEVERITIES = (REQUIRED, RECOMMENDED)
 
+ANY = "Any"
+"""str: The seventh category of the equipment line, beside the six PHI-6 domains: an item that works for more than one of them (a pressure suit
+keeps out the vacuum, the cold and the bad air; a hardened habitat does the same under the radiation shield) is of no one domain's, so it is
+`Any`. An item of one domain is of that domain's category."""
+
 _Item = namedtuple("_Item", "slot name severity domains")
 
 
 class Item(_Item):
     """An item of the equipment line: its `slot`, `name`, `severity` and the PHI-6 `domains` it can come from, the likeliest
-    first (GEN.702: a self-contained air supply may be for the air, the pressure or the cold; a hardened pressure suit is for
-    the pressure and the radiation). `domain` is the first."""
+    first and each once (GEN.702: a self-contained air supply may be for the air, the pressure or the cold; a hardened pressure suit is for
+    the pressure and the radiation). `domain` is the first and `category` is `ANY` for an item of more than one domain."""
 
     __slots__ = ()
 
     @property
     def domain(self):
         return self.domains[0]
+
+    @property
+    def category(self):
+        """The item's category: its one domain, or `ANY` when it serves more than one."""
+        return ANY if len(self.domains) > 1 else self.domains[0]
 
     def rows(self, colours):
         """The PHI-6 rows the item is listed under: those of its domains whose colour (`colours`, domain to Blue, Green, Yellow
@@ -93,7 +103,7 @@ class Item(_Item):
 
 
 def _item(slot, name, severity, *domains):
-    return Item(slot, name, severity, tuple(domains))
+    return Item(slot, name, severity, tuple(dict.fromkeys(domains)))
 
 R_J_MOL_K = constants.GAS_CONSTANT
 """float: The gas constant, J/(mol K)."""
@@ -146,8 +156,10 @@ def _body(world, limits, cold, hot, density, scale):
         required.append((5, "pressure"))
     elif density > limit("density_rec_g_l"):
         recommended.append((5, "pressure"))
-    if hot > limit("vehicle_heat_c") or pressure > limit("vehicle_pressure_kpa") or _gravity_g(world) > limit("vehicle_gravity_g"):
-        required.append((6, "gravity" if _gravity_g(world) > limit("vehicle_gravity_g") else "heat"))
+    pull = _gravity_g(world)
+    lost = pull > limits.gravity[6] or pull < limits.gravity[1]      # too heavy for any frame, or a standing jump leaves the body (GEN.2083)
+    if hot > limit("vehicle_heat_c") or pressure > limit("vehicle_pressure_kpa") or lost:
+        required.append((6, "gravity" if lost else "heat"))
     if pressure > limits.pressure[5]:
         required.append((2, "diving"))
     cold_suit, cold_clothing, comfort_low = limits.gear_temperature[1], limits.gear_temperature[2], limits.gear_temperature[3]
@@ -392,6 +404,39 @@ def _radiation(world, limits):
             recommended_shelter if recommended_shelter > required_shelter else 0, column, hours)
 
 
+# --- Gravity gear (GEN.2083) ---------------------------------------------------------------
+
+MOBILITY_NONE, MOBILITY_ANTIGRAVITY_REC, MOBILITY_FRAME, MOBILITY_GRAVITY_RIG, MOBILITY_RIG_BOOTS, MOBILITY_ANTIGRAVITY = 0, 1, 2, 3, 4, 5
+"""int: The values of `eq_mobility`: nothing, an antigravity rig recommended (`antigravity_rec_g` to `antigravity_g`), a powered frame required (`frame_gravity_g` to `vehicle_gravity_g`), a gravity rig
+required (`gravity_boots_g` to `gravity_green_low_g`), a gravity rig and magnetic boots required (under `gravity_boots_g`), an antigravity rig required (`antigravity_g` to `frame_gravity_g`). A body
+under `gravity_tether_g` or over `vehicle_gravity_g` has the vehicle in the Body slot instead (a body under the tether limit also has the rig and boots)."""
+
+MOBILITY_ITEMS = {MOBILITY_FRAME: ("powered frame",), MOBILITY_GRAVITY_RIG: ("gravity rig",), MOBILITY_RIG_BOOTS: ("gravity rig", "magnetic boots"),
+                  MOBILITY_ANTIGRAVITY: ("antigravity rig",)}
+"""dict: The required items of each `eq_mobility` value; the recommended one is `MOBILITY_ANTIGRAVITY_REC`'s antigravity rig. The rigs are light and easy to put on and keep on; a frame is not."""
+
+
+def _mobility(gravity, limits):
+    """The `eq_mobility` value for a surface gravity of `gravity` g, for a visitor whose gravity band is `limits.gravity`. The rig edges are that band's own; the frame and boots edges
+    keep their place between them in the same ratio as the human's (a species that bears more gravity needs the frame at more)."""
+    edges = limits.gravity
+    frame = limit("frame_gravity_g") * edges[5] / limit("antigravity_g")
+    boots = limit("gravity_boots_g") * edges[2] / limit("gravity_green_low_g")
+    if gravity > edges[6]:
+        return MOBILITY_NONE
+    if gravity >= frame:
+        return MOBILITY_FRAME
+    if gravity >= edges[5]:
+        return MOBILITY_ANTIGRAVITY
+    if gravity >= edges[4]:
+        return MOBILITY_ANTIGRAVITY_REC
+    if gravity < boots:
+        return MOBILITY_RIG_BOOTS
+    if gravity < edges[2]:
+        return MOBILITY_GRAVITY_RIG
+    return MOBILITY_NONE
+
+
 # --- Putting it together ------------------------------------------------------------------
 
 def compute(world, limits=habitability.HUMAN):
@@ -425,8 +470,7 @@ def compute(world, limits=habitability.HUMAN):
     if supply >= 2:
         gas_grade, scrub = 0, 0
     gravity = _gravity_g(world)
-    mobility = 2 if limit("frame_gravity_g") <= gravity <= limit("vehicle_gravity_g") else (
-        1 if limit("frame_gravity_rec_g") <= gravity < limit("frame_gravity_g") else 0)
+    mobility = _mobility(gravity, limits)
     suit, suit_rec, shelter, shelter_rec, column, hours = _radiation(world, limits)
     return {
         "eq_body": body, "eq_body_kind": BODY_KINDS.index(kind), "eq_body_rec": body_rec,
@@ -437,13 +481,111 @@ def compute(world, limits=habitability.HUMAN):
     }
 
 
+# --- What the gear does to the colors (GEN.2082) -----------------------------------------------
+
+def _kind(levels, key="eq_body_kind"):
+    number = _get(levels, key)
+    return BODY_KINDS[number] if 0 <= number < len(BODY_KINDS) else "none"
+
+
+def domain_caps(levels):
+    """
+    `{domain: best colour}` for the five core domains: the best colour a domain can have given the gear the body asks for (Boss, 12-18).
+    Blue means a human needs nothing more, so a domain is Blue only when it asks for no gear; a cap never raises a colour.
+
+    * Pressure: any pressure, air-supply, gravity or frame gear is Yellow at best (a mask is the most cumbersome gear even at its lightest); a vehicle is Red.
+    * Temperature: clothing alone is Green, any suit Yellow, a sealed suit or heavier Red.
+    * Air: a supply, a scrubber, a gas filter or required dust seals are Green at best (a chemical-barrier suit Yellow); a recommended dust filter alone keeps Blue.
+    * Radiation: a radiation suit or UV clothing is Green at best, a shelter or a full-cover suit Yellow.
+    * A recommended item (the dust filter apart) is "something more": the domain it serves is Green at best, and never worse for it.
+    """
+    caps = {domain: "Blue" for domain in habitability.CORE_DOMAINS}
+    if not scored(levels):
+        return caps
+
+    def cap(domain, colour):
+        caps[domain] = max(caps[domain], colour, key=habitability.TIERS.index)
+
+    body, kind = _get(levels, "eq_body"), _kind(levels)
+    if body:
+        if kind in ("pressure", "diving"):
+            cap("Pressure", "Yellow")
+        if kind == "gravity" or (kind == "pressure" and body == 6):
+            cap("Pressure", "Red")
+        if kind in ("cold", "heat"):
+            cap("Temperature", "Green" if body == 1 else "Yellow" if body == 2 else "Red")
+        if kind == "chemical":
+            cap("Air", "Yellow")
+        if kind == "uv":
+            cap("Radiation", "Green" if body == 1 else "Yellow")
+    if _get(levels, "eq_supply"):
+        cap("Pressure", "Yellow")
+        cap("Air", "Green")
+    if _get(levels, "eq_mobility") in MOBILITY_ITEMS:
+        cap("Pressure", "Yellow")
+    if _get(levels, "eq_dust") == 2 or _get(levels, "eq_gas_filter") or _get(levels, "eq_co2_scrub"):
+        cap("Air", "Green")
+    if _get(levels, "eq_rad_suit"):
+        cap("Radiation", "Green")
+    if _get(levels, "eq_shelter"):
+        cap("Radiation", "Yellow")
+    # Recommended gear: not Blue.
+    body_rec, kind_rec = _get(levels, "eq_body_rec"), _kind(levels, "eq_body_rec_kind")
+    if body_rec:
+        cap({"cold": "Temperature", "heat": "Temperature", "uv": "Radiation", "chemical": "Air"}.get(kind_rec, "Pressure"), "Green")
+    if _get(levels, "eq_supply_rec"):
+        cap("Pressure", "Green")
+        cap("Air", "Green")
+    if _get(levels, "eq_mobility") == MOBILITY_ANTIGRAVITY_REC:
+        cap("Pressure", "Green")
+    if _get(levels, "eq_rad_suit_rec") or _get(levels, "eq_shelter_rec"):
+        cap("Radiation", "Green")
+    return caps
+
+
+def kit_ceiling(levels):
+    """
+    The best colour Suitability can have given the weight of the whole kit a person carries to stand anywhere on the world (Boss, 12-18): Blue for no gear (a recommended
+    dust filter apart), Green for clothing alone or only recommended gear, Yellow for any suit, mask, filter, rig, frame or radiation gear, Red for a sealed suit or heavier, a
+    habitat or a vehicle. It only ever lowers Suitability.
+    """
+    if not scored(levels):
+        return "Blue"
+    body = _get(levels, "eq_body")
+    if body >= 3 or _get(levels, "eq_shelter") == 2:
+        return "Red"
+    if (body == 2 or _get(levels, "eq_supply") or _get(levels, "eq_dust") == 2 or _get(levels, "eq_gas_filter") or _get(levels, "eq_co2_scrub")
+            or _get(levels, "eq_rad_suit") or _get(levels, "eq_shelter") or _get(levels, "eq_mobility") in MOBILITY_ITEMS):
+        return "Yellow"
+    if (body == 1 or _get(levels, "eq_body_rec") or _get(levels, "eq_supply_rec") or _get(levels, "eq_mobility") == MOBILITY_ANTIGRAVITY_REC
+            or _get(levels, "eq_rad_suit_rec") or _get(levels, "eq_shelter_rec")):
+        return "Green"
+    return "Blue"
+
+
+def kit(levels):
+    """
+    The shared kit (GEN.2082): the line's items sorted into the ones that answer more than one domain (`ANY`: the common factors of the domains' needs) and, per domain, the ones
+    that answer that domain alone, with the `ceiling` the whole kit puts on Suitability. Each domain's own gear is already the lowest that meets its limit (`compute`), and gear
+    nests (a body level does everything the lower ones do; a pressure suit carries its own air; a hardened habitat outranks a shielded shelter, which is one value), so no item of
+    the line is covered by another and the overall kit is the line itself; this says which of it is shared. `{"shared": [Item], "by_category": {domain: [Item]}, "ceiling": colour}`.
+    """
+    listed = items(levels)
+    by_category = {}
+    for item in listed:
+        if item.category != ANY:
+            by_category.setdefault(item.category, []).append(item)
+    return {"shared": [item for item in listed if item.category == ANY], "by_category": by_category, "ceiling": kit_ceiling(levels)}
+
+
 # --- Search ticks -------------------------------------------------------------------------
 
 TICKS = (
     ("clothing", "Weather clothing", "{a}.eq_body = 1"), ("thermal_suit", "Thermal suit", "{a}.eq_body = 2"),
     ("sealed_suit", "Sealed suit", "{a}.eq_body = 3"), ("pressure_suit", "Pressure suit", "{a}.eq_body = 4"),
     ("armoured_suit", "Armored suit", "{a}.eq_body = 5"), ("vehicle_only", "Vehicle only", "{a}.eq_body = 6"),
-    ("powered_frame", "Powered frame", "{a}.eq_mobility = 2"),
+    ("powered_frame", "Powered frame", "{a}.eq_mobility = 2"), ("antigravity_rig", "Antigravity rig", "{a}.eq_mobility = 5"),
+    ("gravity_rig", "Gravity rig", "{a}.eq_mobility IN (3, 4)"), ("magnetic_boots", "Magnetic boots", "{a}.eq_mobility = 4"),
     ("shielded_garment", "Shielded garment", "{a}.eq_rad_suit = 1"), ("storm_vest", "Storm vest", "{a}.eq_rad_suit = 2"),
     ("hardened_suit", "Hardened suit", "{a}.eq_rad_suit = 3"),
     ("dust", "Dust filter or seals", "{a}.eq_dust = 2"), ("gas_filter", "Gas filter", "{a}.eq_gas_filter > 0"),
@@ -517,8 +659,9 @@ def _list(levels, severity):
         out.append(_item("body", word, severity, *domains))
     elif suit == 3:
         out.append(_item("body", "hardened suit", severity, "Radiation"))
-    if _get(levels, "eq_mobility") == (2 if required else 1):
-        out.append(_item("body", "powered frame", severity, "Pressure"))
+    mobility = _get(levels, "eq_mobility")
+    for name in MOBILITY_ITEMS.get(mobility, ()) if required else (("antigravity rig",) if mobility == MOBILITY_ANTIGRAVITY_REC else ()):
+        out.append(_item("body", name, severity, "Pressure"))
     if suit in (1, 2):
         out.append(_item("body", RAD_SUIT_NAMES[suit], severity, "Radiation"))
     if required:
@@ -538,7 +681,8 @@ def _list(levels, severity):
         out.append(_item("supply", SUPPLY_NAMES[supply], severity,
                          *(("Air", "Pressure", "Temperature") if supply < 3 else ("Pressure",))))
     if shelter:
-        out.append(_item("radiation", SHELTER_NAMES[shelter], severity, "Radiation"))
+        # A hardened habitat is a sealed place with its own air and climate under 300 g/cm2 of shielding, so it answers every need that a pressure suit does (Boss, 12-18): it is `Any`.
+        out.append(_item("radiation", SHELTER_NAMES[shelter], severity, "Radiation", *(("Pressure", "Temperature", "Air") if shelter == 2 else ())))
     return out
 
 
@@ -581,6 +725,10 @@ def lines(levels):
             ("Recommended: " + " + ".join(recommended) + ".") if recommended else "")
 
 
+MOBILITY_TOKENS = {MOBILITY_FRAME: ("M",), MOBILITY_GRAVITY_RIG: ("L",), MOBILITY_RIG_BOOTS: ("L", "B"), MOBILITY_ANTIGRAVITY: ("A",)}
+"""dict: The code tokens of each required `eq_mobility` value: M a powered frame, A an antigravity rig (also the recommended one, in brackets), L a gravity rig, B magnetic boots."""
+
+
 def _tokens(levels, suffix):
     body = _get(levels, f"eq_body{suffix}")
     out = []
@@ -595,8 +743,11 @@ def _tokens(levels, suffix):
     supply = _get(levels, f"eq_supply{suffix}")
     if supply:
         out.append(f"S{supply}")
-    if _get(levels, "eq_mobility") == (2 if suffix == "" else 1):
-        out.append("M")
+    mobility = _get(levels, "eq_mobility")
+    if suffix == "":
+        out.extend(MOBILITY_TOKENS.get(mobility, ()))
+    elif mobility == MOBILITY_ANTIGRAVITY_REC:
+        out.append("A")
     suit = _get(levels, f"eq_rad_suit{suffix}")
     if suit:
         out.append(f"H{suit}")
@@ -607,7 +758,7 @@ def _tokens(levels, suffix):
 
 
 def code(levels):
-    """The short code: `B<level><kind> F<dust><gas><co2> S<level> M H<suit step> R<shelter>` for the required items, then
+    """The short code: `B<level><kind> F<dust><gas><co2> S<level> M|A|L|LB H<suit step> R<shelter>` for the required items, then
     the recommended ones in brackets (`[S1 R2]`); empty for a world that needs nothing. Mars: `B4p F100 S2 [R2]`."""
     if not scored(levels):
         return ""
@@ -627,8 +778,11 @@ def summary(levels):
     return {
         "required": required_names(levels), "recommended": recommended_names(levels), "code": code(levels),
         "items": [{"slot": item.slot, "item": item.name, "severity": item.severity, "domain": item.domain,
-                   "domains": list(item.domains)}
+                   "domains": list(item.domains), "category": item.category}
                   for item in items(levels)],
+        "kit": {"shared": [item.name for item in kit(levels)["shared"]],
+                "by_category": {domain: [item.name for item in listed] for domain, listed in kit(levels)["by_category"].items()}, "ceiling": kit_ceiling(levels),
+                "caps": domain_caps(levels)},
         "line": line(levels), "required_line": required_line, "recommended_line": recommended_line,
         "shelter_column_g_cm2": levels.get("shelter_column_g_cm2"),
         "outside_hours": levels.get("outside_hours"), "outside_hours_day": levels.get("outside_hours_day"),

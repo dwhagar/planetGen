@@ -13,9 +13,10 @@ state (a later `seq` replaces an earlier one); a replaced record is dead space u
 
 **The index** (group id to its latest record's place and members, sector id to its group and slot) is rebuilt by a header scan
 (`_scan`): it reads each record's header and slots and skips its parity bytes, and it checks the CRC of the last record only,
-since only a tail can be torn. A record read to be used (`read`) has its CRC checked. A header that does not parse ends the
-scan: a short tail is a torn write and nothing is lost (the next append overwrites it), anything longer is damage
-(`damaged_at`), and `append` refuses to write behind it until `compact` rewrites the live records.
+since only a tail can be torn. A record read to be used (`read`) has its CRC checked. The scan ends at a header that does
+not parse, at a record that runs past the end of the file, and at a last record that fails its CRC. Only the first, where
+at least a header's length of file is left, is damage (`damaged_at`), and `append` refuses to write behind it until
+`compact` rewrites the live records; the others are a torn write and nothing is lost (the next append overwrites it).
 
 **Many writers.** Every operation runs inside `locked()`: a thread lock and an `flock` on the file, then a catch-up scan of what
 other processes appended since this one last looked (and a reopen if `compact` replaced the file). So generation workers saving
@@ -30,12 +31,20 @@ import threading
 import zlib
 
 MAGIC = b"PGPR"
+"""bytes: The four bytes every record starts with."""
 FORMAT = 1
+"""int: The record format this code writes and reads; a header with another is not a record."""
 _HEADER = struct.Struct("<4sBIQQHBI")
+"""struct.Struct: A record's header, little endian: the magic, the format, the record's total length, the group id,
+`seq`, `k`, `m` and the length of a parity block."""
 _SLOT = struct.Struct("<QI32s")
+"""struct.Struct: One member slot: the sector id, the length of its export and its storage checksum."""
 HEADER_SIZE = _HEADER.size
+"""int: Bytes in a header."""
 SLOT_SIZE = _SLOT.size
+"""int: Bytes in a member slot."""
 _CRC = struct.Struct("<I")
+"""struct.Struct: The CRC32 that ends a record, over every byte before it."""
 EMPTY = 0
 """int: The sector id of an empty slot."""
 MAX_RECORD_BYTES = 1 << 31
@@ -60,15 +69,19 @@ class Member:
     __slots__ = ("sector_id", "length", "checksum")
 
     def __init__(self, sector_id=EMPTY, length=0, checksum=b"\0" * 32):
+        """A slot of `sector_id` (`EMPTY` for a free slot), the `length` of its export and its storage `checksum`
+        (32 bytes)."""
         self.sector_id = sector_id
         self.length = length
         self.checksum = bytes(checksum)
 
     def __eq__(self, other):
+        """Whether `other` is a `Member` of the same sector, length and checksum."""
         return (isinstance(other, Member) and (self.sector_id, self.length, self.checksum)
                 == (other.sector_id, other.length, other.checksum))
 
     def __repr__(self):
+        """`Member(sector id, length, the checksum's first four bytes in hex..)`, for logs and test failures."""
         return f"Member({self.sector_id}, {self.length}, {self.checksum[:4].hex()}..)"
 
 
@@ -78,6 +91,12 @@ class Record:
     __slots__ = ("group_id", "seq", "k", "m", "members", "parity")
 
     def __init__(self, group_id, seq, k, m, members, parity):
+        """
+        The record `seq` of group `group_id`, with its `k` `members` and its `m` `parity` blocks.
+
+        Raises:
+            ValueError: The members are not `k`, the blocks not `m`, or the blocks not all of one length.
+        """
         if len(members) != k or len(parity) != m or len({len(block) for block in parity}) > 1:
             raise ValueError("a record has k members and m parity blocks of one length")
         self.group_id = group_id
@@ -89,9 +108,12 @@ class Record:
 
     @property
     def parity_length(self):
+        """The length of one parity block (`P`), 0 for a record with none."""
         return len(self.parity[0]) if self.parity else 0
 
     def encode(self):
+        """The record's bytes: the header, the member slots, the parity blocks and the CRC32 of all of them, as
+        `decode` reads them."""
         length = self.parity_length
         total = HEADER_SIZE + self.k * SLOT_SIZE + self.m * length + _CRC.size
         body = [_HEADER.pack(MAGIC, FORMAT, total, self.group_id, self.seq, self.k, self.m, length)]
@@ -141,6 +163,8 @@ class Entry:
     __slots__ = ("offset", "size", "seq", "k", "m", "length", "members")
 
     def __init__(self, offset, size, seq, k, m, length, members):
+        """Where the record is (`offset`, and its `size` in bytes), its `seq`, `k`, `m`, the `length` of a parity block
+        and its `members` (a tuple of `Member`)."""
         self.offset = offset
         self.size = size
         self.seq = seq
@@ -159,6 +183,7 @@ class ParityFile:
     """
 
     def __init__(self, path):
+        """An index of `path` that stays empty until the first `locked()` scans the file."""
         self.path = path
         self.entries = {}
         """dict: Group id to the `Entry` of its latest record."""
@@ -169,15 +194,21 @@ class ParityFile:
         self.damaged_at = None
         """int or None: Where the scan met a header that is not a torn tail (so records may be hidden behind it)."""
         self.records_seen = 0
+        """int: The records the index has taken in since it was last reset (replaced ones included)."""
         self.sync = True
         """bool: Whether `append` waits for the disk (`fsync`); tests that write thousands of records turn it off."""
         self.observer = None
         """object or None: Told of each change to the index, `changed(group_id, old entry or None, new entry)`, and of a
         reset, `reset()` (the group layer keeps its own view of the groups that way)."""
         self._thread_lock = threading.RLock()
+        """threading.RLock: Held by the thread inside `locked()`."""
         self._fd = None
+        """int or None: The open file inside `locked()`, `None` outside it."""
         self._inode = None
+        """int or None: The inode of the file the index was built from; another one (the file `compact` wrote)
+        resets the index."""
         self._depth = 0
+        """int: How many `locked()` are open; the file is locked at the first and let go after the last."""
 
     # -- the lock and the index ------------------------------------------------------------------------------
 
@@ -206,6 +237,14 @@ class ParityFile:
             self._thread_lock.release()
 
     def _open_and_lock(self, wait=True):
+        """
+        Opens the file (making it and its folder when they are missing) and takes the `flock` on it, again until the
+        file locked is the one at `path` (`compact` may have replaced it meanwhile). A file other than the one the
+        index was built from resets the index; then what was appended since is scanned.
+
+        Raises:
+            ParityFileBusy: `wait` is false and another process holds the lock.
+        """
         os.makedirs(os.path.dirname(os.path.abspath(self.path)), exist_ok=True)
         while True:
             fd = os.open(self.path, os.O_RDWR | os.O_CREAT, 0o640)
@@ -228,6 +267,7 @@ class ParityFile:
         self._scan()
 
     def _unlock(self):
+        """Lets the `flock` go and closes the file."""
         fd, self._fd = self._fd, None
         if fd is not None:
             with contextlib.suppress(OSError):
@@ -235,6 +275,7 @@ class ParityFile:
             os.close(fd)
 
     def _reset(self):
+        """Empties the index (and tells the `observer`), so the next scan reads the file from its start."""
         self.entries = {}
         self.sector_group = {}
         self.valid_end = 0
@@ -244,6 +285,7 @@ class ParityFile:
             self.observer.reset()
 
     def _read_at(self, offset, count):
+        """`count` bytes of the open file from `offset` (fewer at its end)."""
         return os.pread(self._fd, count, offset)
 
     def _scan(self):
@@ -271,6 +313,9 @@ class ParityFile:
         self.valid_end = offset
 
     def _index(self, entry, group_id):
+        """Takes `entry` into the index as the latest record of `group_id`, unless the index holds a later `seq` of it:
+        the sectors of the record it replaces leave `sector_group`, its own members enter it, and the `observer` is
+        told."""
         old = self.entries.get(group_id)
         if old is not None and old.seq > entry.seq:
             return
@@ -345,6 +390,7 @@ class ParityFile:
         return kept, dropped
 
     def _unlock_after_replace(self):
+        """Forgets the index and the inode after `compact` replaced the file; the file still open is the old one."""
         # The lock is on the old file's inode; the next `locked()` opens the new one and scans it.
         self._reset()
         self._inode = None
@@ -355,11 +401,15 @@ class ParityFile:
                    if any(member.sector_id != EMPTY for member in entry.members))
 
     def size(self):
+        """The file's size in bytes: the open file's inside `locked()`, else the file's at `path` (0 when there is
+        none)."""
         return os.fstat(self._fd).st_size if self._fd is not None else (os.path.getsize(self.path) if os.path.exists(self.path) else 0)
 
 
 _FILES = {}
+"""dict: Absolute path -> this process's one `ParityFile` of it (`open_file`)."""
 _FILES_LOCK = threading.Lock()
+"""threading.Lock: Held while `open_file` looks a file up or makes it."""
 
 
 def open_file(path):

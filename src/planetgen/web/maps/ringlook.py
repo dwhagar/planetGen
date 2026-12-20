@@ -4,7 +4,7 @@
 The look of a planet's ring system (MAP.275): what `static/ringpaint.js` needs to draw the rings a planet stores.
 
 `ring_look(row)` turns the stored ring (`ring_kind`, `ring_inner_km`, `ring_outer_km`, `ring_optical_depth`, `ring_ice_fraction`, GEN.732) and the planet's
-moons into one record of edges in planet radii, a colour, a peak opacity and the gaps the moons dig at their resonances. Colour and brightness follow the
+moons into one record of edges in planet radii, a color, a peak opacity and the gaps the moons dig at their resonances. Color and brightness follow the
 ice share (GEN.670 research, `reports/gen670-body-rendering-research-2026-11-04.md` section 5): a reddish slope below 0.55 micrometers, steepest for an
 icy ring; brightness set by the ice share, a dusty ring dark. Nothing here is stored or feeds generation; it is a picture of what is stored.
 
@@ -79,7 +79,7 @@ def slopes(ice_fraction, optical_depth):
 
 
 def rgb(ice_fraction, optical_depth):
-    """The ring's colour, three 0 to 255 integers: the albedo times the reflectance `1 + slope * (wavelength - 0.55)` of each channel."""
+    """The ring's color, three 0 to 255 integers: the albedo times the reflectance `1 + slope * (wavelength - 0.55)` of each channel."""
     blue, red = slopes(ice_fraction, optical_depth)
     base = albedo(ice_fraction) * DISPLAY_GAIN
     out = []

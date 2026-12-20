@@ -49,6 +49,7 @@ NEW_COLUMNS = (
 
 
 def upgrade():
+    """Adds the columns of `NEW_COLUMNS` that `planets`, `moons` or `rogue_planets` lacks, in one statement a table."""
     connection = op.get_bind()
     for table in ("planets", "moons", "rogue_planets"):
         changes = [f"ADD COLUMN {column} {definition}" for column, definition in NEW_COLUMNS
@@ -58,4 +59,5 @@ def upgrade():
 
 
 def downgrade():
+    """Refuses: the migrations of this database only go forward."""
     raise NotImplementedError("the migrations of this database only go forward")

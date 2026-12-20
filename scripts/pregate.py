@@ -19,9 +19,12 @@ or `FAIL`, and the exit status is 1 when any failed:
 4. ruff: undefined names and syntax errors (`F821`, `F822`, `F823`, `E9`) in the changed Python files.
 5. generated: `scripts/regenerate_generated.py --check`, where the script exists, on the PR head and (TEST.738) on the merge of the PR head
    with the base: a generated file can be current on both sides and stale in the merge, because two PRs each changed a source the file is built from.
-6. tests: the files of `scripts/data/pregate_set.txt` (the reds that kept recurring: spelling, citations, settings, own log
-   formatting, constants, docs links and index, wiring guard, architecture map) plus the test files the PR edits that need no
-   database, on every free core (with `--train` also the train fast set). Tests that need MySQL, a browser or a real queue worker are the gate's long run.
+6. schema.sql (TEST.918): `scripts/build_body_tables.py --check`, and every statement of `schema.sql` and `control_schema.sql`, cut as the store
+   cuts them, begins with a statement word and closes its parentheses.
+7. tests: the files of `scripts/data/pregate_set.txt` (the reds that kept recurring: spelling, citations, settings, own log
+   formatting, constants, docs links and index, wiring guard, architecture map, the release-note tool, TODO codes shown) plus the test files the PR
+   edits, on every free core (with `--train` also the train fast set); a test that needs a database is skipped here. Tests that need MySQL, a browser
+   or a real queue worker are the gate's long run.
 
 The Train Manager's train pre-gate shares the lane: `--train` adds `scripts/data/train_fast_set.txt` (slower: it holds database tests,
 which are skipped here for want of a database).
@@ -37,8 +40,11 @@ import sys
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The checkout the lane checks; every git command and test runs in it."""
 SET_FILE = ROOT / "scripts" / "data" / "pregate_set.txt"
+"""pathlib.Path: The test files the lane always runs (step 7)."""
 TRAIN_SET_FILE = ROOT / "scripts" / "data" / "train_fast_set.txt"
+"""pathlib.Path: The Train Manager's train fast set, added with `--train`."""
 GUARD_FILE = ROOT / "scripts" / "data" / "guard_tests.txt"
 """pathlib.Path: The one named list of guard tests (TEST.895) that every selection runs whatever the change."""
 GENERATED = ("docs/generated/", "docs/REFERENCES.", "docs/reference/references-data.json", "docs/references/",
@@ -47,6 +53,7 @@ GENERATED = ("docs/generated/", "docs/REFERENCES.", "docs/reference/references-d
 
 
 def _run(args, **kwargs):
+    """Runs a command in the checkout; the finished process, its output kept as text."""
     return subprocess.run(args, cwd=ROOT, capture_output=True, text=True, **kwargs)
 
 
@@ -73,6 +80,7 @@ def merges_cleanly(base):
     result = _run(["git", "merge-tree", "--write-tree", "--name-only", base, "HEAD"])
     if result.returncode == 0:
         return True, []
+    # With `--name-only`, a failed merge prints the tree, then the conflicted files, then a blank line and the messages.
     names = []
     for line in result.stdout.splitlines()[1:]:
         if not line.strip():
@@ -124,6 +132,8 @@ def duplicate_definitions(files):
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 continue
+            # A definition decorated this way may repeat a name on purpose (a property setter, `typing.overload`, a
+            # `register`ed dispatch case), so it is not counted.
             decorated = any(isinstance(d, ast.Attribute) or getattr(d, "id", "") in ("overload", "register") or getattr(getattr(d, "func", None), "id", "") == "register"
                             for d in node.decorator_list)
             if not decorated:
@@ -134,37 +144,57 @@ def duplicate_definitions(files):
     return found
 
 
-SQL_STARTS = ("CREATE", "ALTER", "DROP", "INSERT", "UPDATE", "DELETE", "REPLACE", "SET", "RENAME")
-"""tuple: The words a statement of `schema.sql` or `control_schema.sql` may begin with; anything else is a fragment the splitter cut out of a statement."""
+SCHEMA_LOAD = r"""
+import os, sys, uuid
+import pymysql
+from planetgen.db import store
+
+def setting(name, default):
+    return os.environ.get("PLANETGEN_TEST_MYSQL_" + name, os.environ.get("PLANETGEN_MYSQL_" + name, default))
+
+server = dict(host=setting("HOST", "127.0.0.1"), port=int(setting("PORT", 3306)), user=setting("USER", "planetgen"), password=setting("PASSWORD", ""))
+name = "planetgen_pregate_" + uuid.uuid4().hex[:12]
+try:
+    admin = pymysql.connect(**server)
+except pymysql.err.OperationalError as error:
+    print("NO-DATABASE " + str(error))
+    sys.exit(3)
+try:
+    admin.cursor().execute("CREATE DATABASE `%s`" % name)
+    config = store.MySQLConfig(database=name, **server)
+    try:
+        store.get_connection(config).close()
+        store.get_control_connection(config, ensure_schema=True).close()
+    finally:
+        store.close_pool(config)
+finally:
+    admin.cursor().execute("DROP DATABASE IF EXISTS `%s`" % name)
+    admin.close()
+"""
+"""str: What loads both schema files the way the store does (`Connection.executescript`, which the server splits, DB.139) into a database of its own and drops it."""
 
 
 def schema_problems(root=None):
-    """`['what is wrong']` with the schema files of the tree at `root` (TEST.918), found without a database: `scripts/build_body_tables.py --check`
-    (the body tables `schema.sql` holds are what `body_fields.py` writes), then `schema.sql` and `control_schema.sql` cut into statements by the
-    store's own `split_script`, each of which must begin with a DDL word and close every parenthesis. Train 73's first head passed the pre-gate with
-    a `;` inside a column comment: the splitter cut the statement in two and every database test failed in setup."""
+    """`['what is wrong']` with the schema files of the tree at `root` (TEST.918), found before any gate: `scripts/build_body_tables.py --check`
+    (the body tables `schema.sql` holds are what `body_fields.py` writes), then `schema.sql` and `control_schema.sql` loaded into a scratch
+    database by the store's own code, the code that loads them on every real database (DB.139: the server cuts the script, so a check that cut it
+    here would test a splitter nothing uses). Train 73's first head passed the pre-gate with a `;` inside a column comment and every database
+    test failed in setup. When no database answers, the load is skipped and the step says so; the body-table check still runs."""
     root = pathlib.Path(root) if root else ROOT
     problems = []
     check = subprocess.run([sys.executable, str(root / "scripts" / "build_body_tables.py"), "--check"], cwd=root, capture_output=True, text=True)
     if check.returncode != 0:
         problems.append("build_body_tables.py --check: " + (check.stdout + check.stderr).strip()[-400:])
-    check = subprocess.run(
-        [sys.executable, "-c", "import re, sys\nfrom planetgen.db import store\nfor path in (store.SCHEMA_PATH, store.CONTROL_SCHEMA_PATH):\n"
-         "    for n, text in enumerate(store.split_script(open(path, encoding='utf-8').read()), 1):\n"
-         "        print(path.rsplit('/', 1)[-1], n, text.split(None, 1)[0].upper() if text.split() else '', (lambda t: t.count('(') - t.count(')'))(re.sub('--[^\\n]*', '', text)), text[:60].replace(chr(10), ' '))"],
-        cwd=root, env=dict(os.environ, PYTHONPATH=str(root / "src")), capture_output=True, text=True)
-    if check.returncode != 0:
-        return problems + ["the store could not read the schema files: " + check.stderr.strip()[-400:]]
-    for line in check.stdout.splitlines():
-        name, number, word, depth, text = (line.split(" ", 4) + [""])[:5]
-        if word not in SQL_STARTS:
-            problems.append(f"{name} statement {number} begins with a fragment, not a statement (a `;` inside a comment or text?): {text!r}")
-        elif depth != "0":
-            problems.append(f"{name} statement {number} does not close its parentheses: {text!r}")
+    load = subprocess.run([sys.executable, "-c", SCHEMA_LOAD], cwd=root, env=dict(os.environ, PYTHONPATH=str(root / "src")), capture_output=True, text=True)
+    if load.returncode == 3:
+        print("schema.sql: no database answered, so the schema files were not loaded (%s)" % load.stdout.strip()[:200])
+    elif load.returncode != 0:
+        problems.append("the schema files did not load into a scratch database: " + (load.stderr.strip() or load.stdout.strip())[-500:])
     return problems
 
 
 def step(label, ok, detail=""):
+    """Prints one step's line, `ok` or `FAIL` (with `detail` under a failed one), and gives `ok` back."""
     print("%-22s %s%s" % (label, "ok" if ok else "FAIL", ("\n" + detail.rstrip()) if detail and not ok else ""))
     return ok
 
@@ -182,6 +212,8 @@ def test_files(changed, train=False):
 
 
 def main(argv=None):
+    """Runs the steps against the base and prints a line for each; with `--list` prints the changed files' count and the
+    test files instead. Gives 1 when a step failed, 0 otherwise."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", default="origin/main", help="the branch to compare with (default origin/main)")
     parser.add_argument("--no-tests", action="store_true", help="only the static checks")
@@ -236,6 +268,7 @@ def main(argv=None):
     results.append(step("schema.sql", not problems, "\n".join(problems)))
 
     if not args.no_tests and tests:
+        # Without `PLANETGEN_REQUIRE_MYSQL` a test that needs the database skips instead of failing.
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
         env.pop("PLANETGEN_REQUIRE_MYSQL", None)
         run = subprocess.run([sys.executable, "-m", "pytest", *tests, "-n", args.workers, "-q", "-p", "no:cacheprovider", "--no-header", "-x", "--maxfail=5"],

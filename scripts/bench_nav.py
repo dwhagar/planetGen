@@ -20,7 +20,7 @@ import random
 import sys
 import time
 
-sys.path.insert(0, "src")
+sys.path.insert(0, "src")     # relative to the folder the script is run from: run it from the repository root
 
 from planetgen import tuning  # noqa: E402
 from planetgen.db import query, store  # noqa: E402
@@ -28,9 +28,13 @@ from planetgen.galaxy.nav_graph import build_route_graph  # noqa: E402
 from planetgen.physics.units import pc_to_ly  # noqa: E402
 
 BATCH = 5000
+"""int: Rows per bulk insert (each batch is committed)."""
 
 
 def build(conn, sectors, per_sector, edge_pc):
+    """Writes the synthetic galaxy and returns the number of systems: one system configuration row, `sectors` sectors on a
+    square grid in the plane (`edge_pc` apart, side the square root of `sectors` rounded up), then `per_sector` systems in
+    each at random positions inside the sector (seed 1), all in batches of `BATCH`, with a running count printed."""
     side = math.ceil(math.sqrt(sectors))
     rng = random.Random(1)
     config_id = conn.execute("INSERT INTO system_configs (name) VALUES (NULL)").lastrowid
@@ -68,6 +72,7 @@ def build(conn, sectors, per_sector, edge_pc):
 
 
 def _flush(conn, rows):
+    """Inserts and commits one batch of system rows (nothing when `rows` is empty)."""
     if rows:
         conn.executemany(
             "INSERT INTO star_systems (sector_id, system_config_id, name, position_x_mpc, position_y_mpc,"
@@ -76,6 +81,9 @@ def _flush(conn, rows):
 
 
 def main():
+    """Drops and makes the database `planetgen_bench_nav` on the default MySQL settings, builds the galaxy, times the route from
+    the first system to the last, then times loading every system and building the route graph over all of them, and drops
+    the database again unless `--keep`."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sectors", type=int, default=100000)
     parser.add_argument("--per-sector", type=int, default=4)

@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class M: where worlds are lost, every fix against it, and the ranking - planetGen docs</title>
+<meta name="description" content="Status: research, taken up as the order of work in ../../plan/unified-plan-2026-12-19.md (Boss, 2026-12-19).">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/habitability/class-m-obstacles-and-fix-ranking.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/habitability/class-m-obstacles-and-fix-ranking.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="class-m-where-worlds-are-lost-every-fix-against-it-and-the-ranking">Class M: where worlds are lost, every fix against it, and the ranking</h1><p class="meta">docs/design/habitability/class-m-obstacles-and-fix-ranking.md</p><details class="toc"><summary>On this page (5 headings)</summary><ul><li style="margin-left:0px"><a href="#1-where-class-m-worlds-are-lost-measured">1. Where Class M worlds are lost (measured)</a></li><li style="margin-left:14px"><a href="#ranked-obstacles">Ranked obstacles</a></li><li style="margin-left:0px"><a href="#2-every-fix-against-the-obstacles">2. Every fix against the obstacles</a></li><li style="margin-left:0px"><a href="#3-ranking-what-is-most-likely-to-work">3. Ranking: what is most likely to work</a></li><li style="margin-left:0px"><a href="#4-fringe-and-fiction-ideas-against-the-obstacles">4. Fringe and fiction ideas against the obstacles</a></li></ul></details>
+<p>Status: research, taken up as the order of work in <a href="../../plan/unified-plan-2026-12-19.html">../../plan/unified-plan-2026-12-19.md</a> (Boss, 2026-12-19). Counts are measured on stored worlds and by the paired Earth analog unless a line says INFERRED. Nothing here was run again to write this note; the numbers come from the census of 12-18 (main <code>7746b54</code>), the oxygen, energy and sink study (GEN.2085, 12-19), the air stack's PR 7868 body and the first physics thread's finds of 12-09.</p>
+<p>The design the label change rests on is <a href="condition-based-planet-classes.html">condition-based-planet-classes.md</a> and <a href="class-m-abundance-tiers.html">class-m-abundance-tiers.md</a>. Life-stage gaps (producers to sentience) are in <a href="earth-assumption-removal-plan.html">earth-assumption-removal-plan.md</a>, not here.</p>
+<h2 id="1-where-class-m-worlds-are-lost-measured">1. Where Class M worlds are lost (measured)</h2>
+<p>Sun-like meter, Abundant tier, 400 systems, 12-18:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Worlds</th>
+<th>Loss at the step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rocky, in the ecosphere</td>
+<td>446</td>
+<td></td>
+</tr>
+<tr>
+<td>0.4 to 6 Earth masses, with ground, 0.75 to 2 g</td>
+<td>227</td>
+<td>gravity and mass</td>
+</tr>
+<tr>
+<td>Water covers 20 to 95 percent</td>
+<td>138</td>
+<td>39 percent</td>
+</tr>
+<tr>
+<td>Liquid surface ocean</td>
+<td>67 (the oxygen study counts 110 open seas of the 227)</td>
+<td>51 percent</td>
+</tr>
+<tr>
+<td>Class M</td>
+<td>16 candidates (18 M worlds)</td>
+<td>76 percent of the 67</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of the 227 candidates: 102 have an ice-covered ocean, 8 are dry, 7 frozen, 110 have an open sea. Of the 110: 61 hold 1 kPa or more of oxygen; 20 sit outside the producers' temperature span (12 cold at 258 to 269 K, 8 hot at 350 to 430 K); 17 have no oxygen-making producers (7 where class 3 won, 5 young stars still at abiogenesis, 4 lifeless, 1 class 6); 12 rose late or hold under 1 kPa. Of the 7 class 3 takeovers, 4 carry 0.01 to 0.8 Pa of CO<sub>2</sub>.</p>
+<p>Default 5,000 census: Class M 9, R 18, O 2, H 0, P 0. Science tier: 0 of 400.</p>
+<h3 id="ranked-obstacles">Ranked obstacles</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Letter</th>
+<th>Obstacle</th>
+<th>Size</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Frozen seas: worlds parked at 255 to 262 K with an ice lid</td>
+<td>102 of 227 candidates (45 percent), the biggest single loss</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Water cover and no open sea (138 to 67); overlaps A</td>
+<td>71 more in the funnel</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Oxygen not made: outside the producers' temperature span 20, no oxygenic producers 17, late or under 1 kPa 12</td>
+<td>49 of 110 open-sea worlds</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>D</td>
+<td>The class label too narrow (H, O, P, R split one habitable family)</td>
+<td>R 18 and O 2 beside M 9 in the default census</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Temperature gate: locked and red dwarf worlds miss on the hottest region (322 to 338 K against 310 K); a locked world at 1 bar passes only if its mean is under 279.5 K</td>
+<td>3 of 3 Earth-air worlds in the 300-system sample</td>
+<td>measured (12-09)</td>
+</tr>
+<tr>
+<td>F</td>
+<td>CO<sub>2</sub> above 1 kPa in the inner strip (8 of 16 inner-third ocean worlds) and CO<sub>2</sub> near zero on class 3 worlds</td>
+<td>small</td>
+<td>measured</td>
+</tr>
+<tr>
+<td>G</td>
+<td>Oxygen already over-supplied: 31 of 102 risen worlds sit at the 35.5 kPa cap</td>
+<td>a ceiling on oxygen levers, not a loss</td>
+<td>measured</td>
+</tr>
+</tbody>
+</table></div>
+<p>Life formation (default 5,000, 12-18): first producers on 10,641 bodies, multicellular 920 (9 percent), complex cells 431, technological 1. The biggest drops are producers to multicellular (91 percent lost) and the oxygen gate on complex cells (BO7). Only 1 civilization in 5,000 systems.</p>
+<h2 id="2-every-fix-against-the-obstacles">2. Every fix against the obstacles</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>Status</th>
+<th>Hits</th>
+<th>Measured effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR 7867 (GEN.2084): H, O, P, R into M</td>
+<td>open</td>
+<td>D</td>
+<td>Count only: default 9 to about 29 (INFERRED from 9 + 18 + 2); Abundant about 42.5 to about 62 per 1,000 (INFERRED)</td>
+</tr>
+<tr>
+<td>PR 7868, the air stack (GEN.2012 to 2016, 2023, 2026, 2028, 2031, 2034, 2044 and the table refit)</td>
+<td>open</td>
+<td>A, B, E, partly C</td>
+<td>Earth analog only: M 48 to 38 of 400, R 14 to 76, O 32 to 0; M, O and R together 94 to 114 (stored baseline 75). Median +7 K with sampled water, 34 worlds over 343 K (was 23), 273 fail the M mean (was 202). Earth's own water lands on Earth (288.5 K, 101.9 kPa). No census or meter yet</td>
+</tr>
+<tr>
+<td>PR 7869 (GEN.2085, 2086): energy and sink study</td>
+<td>open, docs only</td>
+<td>G, C</td>
+<td>Energy 0, +0.4, +1.0: M 15, 18, 18. Sink x0.5 to x6: window counts 45, 49, 47, 45, 41, 31. Adds nothing to M</td>
+</tr>
+<tr>
+<td>GEN.2088: the meter reads the Life energy default</td>
+<td>filed</td>
+<td>measurement</td>
+<td>The meter reads 42.5 at energy 0; at the default it is about 51 per 1,000 (INFERRED from 15 against 18)</td>
+</tr>
+<tr>
+<td>GEN.2087 (bug): CO<sub>2</sub> near zero on class 3 worlds</td>
+<td>filed, not built</td>
+<td>C, F</td>
+<td>4 of 7 class 3 takeovers</td>
+</tr>
+<tr>
+<td>PR 7866 (GEN.2090 to 2093): oxygen-free route, other body plans, aerial habitat, pressure-aware heat limit</td>
+<td>open, CI partly red</td>
+<td>life formation</td>
+<td>Not measured. By its reasoning none moves Class M</td>
+</tr>
+<tr>
+<td>GEN.2094 Gaia, GEN.2095 dormancy</td>
+<td>not built, wait for the air stack</td>
+<td>A, life</td>
+<td>none yet; 2095 needs a schema field</td>
+</tr>
+<tr>
+<td>GEN.2037, 2039, 2040, 2041 (fringe F8, F1, F29, F14)</td>
+<td>filed, harness built, 14 of 400 systems run</td>
+<td>B, F, C</td>
+<td>Unmeasured. One test seed showed carbon /10 and land x3 turning a Class M world into V (CO<sub>2</sub> under 0.5 Pa kills oxygenic life)</td>
+</tr>
+<tr>
+<td>GEN.1954, 1931, 1950, 1969, 2038 temperature map and the locked-world verdict</td>
+<td>physics review queue</td>
+<td>E</td>
+<td>unmeasured</td>
+</tr>
+<tr>
+<td>Census bug: 8 draws die in generate_moons (seeds 51023, 51545, 52066, 52297, 53187, 53296, 54007, 54414)</td>
+<td>filed as GEN.2124</td>
+<td>none for M</td>
+<td>0.16 percent of draws; moons rose 5,102 to 41,212 with 18,763 unclassed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-ranking-what-is-most-likely-to-work">3. Ranking: what is most likely to work</h2>
+<p>A fix works for Class M if it acts on a large measured loss, is physics and not a tuned dial, and has already shown a gain.</p>
+<ol>
+<li><strong>PR 7867.</strong> Most certain and cheapest: it acts on a label, so the gain is arithmetic. It raises the count, not the number of habitable worlds, and does nothing for Science.</li>
+<li><strong>PR 7868 together with 7867.</strong> It attacks obstacle A (45 percent) and E with physics. Alone it LOSES bare M (48 to 38 on the Earth analog) because sampled-water worlds warm into R. The size on the 102 frozen seas is unmeasured. Outside the inner strip a thawed world needs over 1 kPa of CO<sub>2</sub> (INFERRED from 12-09), so the gain is mostly inner strip.</li>
+<li><strong>GEN.2087 and the producers' temperature span.</strong> Small and cheap; the 12 cold worlds may be freed by the thaw (INFERRED).</li>
+<li><strong>Life energy at +0.4 and the meter fix (GEN.2088).</strong> The gain was taken when the default moved; the meter fix changes the reading, not the galaxy. Boss then set the default to +0.7 (3:47 PM EST 12-19).</li>
+<li><strong>Temperature map and locked-world fixes (E).</strong> Likely real for red dwarfs, unmeasured, and the locked-world law nearly closes M to locked worlds; needs a Boss choice.</li>
+<li><strong>Carbon, land and PSII levers (GEN.2037, 2039, 2040).</strong> Unmeasured and tuned dials; the one seed went the wrong way. The Class M lever thread found no lever past the zone edge that beat noise.</li>
+<li><strong>Oxygen sink changes and source scaling.</strong> Measured: no gain. Do not build for M.</li>
+<li><strong>PR 7866 for Class M.</strong> No effect expected; it is for life formation. Order for life: 2090 (index 15), 2091 (25), 2093 (45), 2092 (42, least safe).</li>
+</ol>
+<p>Honest ceiling (INFERRED): 7867 plus 7868 give an Abundant M family near 60 to 80 per 1,000 against the target of 100. If the target stays at 100 the pool of 227 candidates is the cap, as the 12-15 handoff said. Science stays near 0.</p>
+<h2 id="4-fringe-and-fiction-ideas-against-the-obstacles">4. Fringe and fiction ideas against the obstacles</h2>
+<p>Each fringe idea carries the id it was filed under. &quot;Likely gain&quot; is INFERRED from the funnel. Full reasoning is in the fringe report (<code>reports/fringe-earthlike-formation-2026-12-10.md</code>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Item</th>
+<th>Hits</th>
+<th>Likely M gain</th>
+<th>Source and reliability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F26 and F27: heat redistribution replaces hottest = mean x 1.109</td>
+<td>GEN.2038</td>
+<td>E</td>
+<td>medium for red dwarfs and locked worlds</td>
+<td>Koll 2022, Hu and Yang 2014 (abstracts read)</td>
+</tr>
+<tr>
+<td>F<sub>2</sub>: weatherability is a per-planet draw</td>
+<td>GEN.2098</td>
+<td>A</td>
+<td>medium</td>
+<td>physics, sourced</td>
+</tr>
+<tr>
+<td>Weathering exponent in land (Abbot 2012); the law is linear in land today</td>
+<td>GEN.2099</td>
+<td>A, B</td>
+<td>medium</td>
+<td>physics</td>
+</tr>
+<tr>
+<td>F1: land life enhances weathering (about 3x)</td>
+<td>GEN.2039</td>
+<td>A, F</td>
+<td>low to medium; can hurt</td>
+<td>Porada 2016</td>
+</tr>
+<tr>
+<td>F8: soot-line mantle carbon</td>
+<td>GEN.2037</td>
+<td>F</td>
+<td>low, inner third only; a supply cap may bind</td>
+<td>Li 2021</td>
+</tr>
+<tr>
+<td>F29: early photosystem II (about 3.5 Ga)</td>
+<td>GEN.2040</td>
+<td>C</td>
+<td>low to medium</td>
+<td>Cardona 2019, debated</td>
+</tr>
+<tr>
+<td>F30: day length gates oxygen export</td>
+<td>GEN.2103</td>
+<td>C</td>
+<td>low</td>
+<td>one mat study</td>
+</tr>
+<tr>
+<td>F11 and F12: water made in place, Al-26 water budget</td>
+<td>GEN.2100</td>
+<td>B</td>
+<td>medium; nothing else touches the 39 percent water-cover cut</td>
+<td>speculative to confident</td>
+</tr>
+<tr>
+<td>F15 and F16: mantle water cycling, land fraction</td>
+<td>GEN.2101</td>
+<td>B</td>
+<td>low to medium</td>
+<td>physics</td>
+</tr>
+<tr>
+<td>F24 and F25: zone edges shift with mass; rotation not locked</td>
+<td>GEN.2102</td>
+<td>E, pool</td>
+<td>low to medium; the zone-edge moves of GEN.1807 gave +3 to +5 per 400, the only lever past noise</td>
+<td>physics</td>
+</tr>
+<tr>
+<td>F14: pebble-flux mass mode</td>
+<td>GEN.2041</td>
+<td>pool size</td>
+<td>low; the harness cannot test it</td>
+<td>Lambrechts 2019</td>
+</tr>
+<tr>
+<td>F7: giant impacts strip air</td>
+<td>not filed</td>
+<td>loses worlds</td>
+<td>negative; realism, not a gain</td>
+<td>physics</td>
+</tr>
+<tr>
+<td>F9, F10, F32: mantle redox with mass, volcanic supply with age, methane loss oxidising</td>
+<td>not filed</td>
+<td>G, C</td>
+<td>none (sink changes measured no gain)</td>
+<td>sourced; do not build for M</td>
+</tr>
+<tr>
+<td>F19, F20, F34, F35, F17, F18</td>
+<td>retired</td>
+<td></td>
+<td>none</td>
+<td>rebutted</td>
+</tr>
+</tbody>
+</table></div>
+<p>The life-stage plan (phases 0 to 8, 21 ranked fiction ideas) acts on life formation, not on what makes a world Class M. Class M feels it only through oxygen (C), the climate feedback (Gaia, A) and the survival of producers (dormancy). The one row that acts on a Class M loss with no fix in progress is the water-cover cut (F11, F12, now GEN.2100).</p>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

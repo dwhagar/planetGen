@@ -22,6 +22,8 @@ solve of the air for each rocky planet.
 from planetgen.physics import constants, impact_history, late_supply, planets as planet_physics, planet_type
 from planetgen.physics import unit_registry as units
 
+_earth_to_kg = units.converter("Mearth", "kg")       # Earth masses to kilograms: the one Earth mass of the constants module (GEN.2021)
+_kg_to_earth = units.converter("kg", "Mearth")
 _kg_to_msun = units.converter("kg", "Msun")       # kilograms to solar masses, looked up once when the module loads
 
 FLOOR_SHARE = 0.05
@@ -36,13 +38,9 @@ mass on the Earth (test). [Stand-in 6.255 LA4, tier T6, tweak L4.]"""
 LEFTOVER_ZONE = (0.8, 1.2)
 """tuple: The ring of the leftovers, as a multiple of the distance of the innermost and of the outermost rocky planet of the star (the planets' own feeding zones reach a fifth either side). [Stand-in 6.255 LA5, tier T6, tweak L1.]"""
 
-EARTH_KG = 5.9722e24
-"""float: The Earth's mass, kg, to five figures: what turns a belt's primordial mass in Earth masses into kilograms (`_primordial_kg`)."""
-
-
 def _primordial_kg(belt):
     """The mass the belt formed with, kg (its `primordial_mass_earth`; 0 for a belt that keeps none)."""
-    return (getattr(belt, "primordial_mass_earth", None) or 0.0) * EARTH_KG
+    return _earth_to_kg(getattr(belt, "primordial_mass_earth", None) or 0.0)
 
 
 def early_of_belt(belt):
@@ -61,7 +59,7 @@ def early_of_origin(origin, lower_au, upper_au, fates):
         lower_au, upper_au (float): Its ring, cut to the orbits the star holds.
         fates (dict or None): Its shares after the outermost giant (`belt_birth._fates`).
     """
-    return late_supply.Early("belt", origin.primordial_mass_earth * EARTH_KG, lower_au, upper_au,
+    return late_supply.Early("belt", _earth_to_kg(origin.primordial_mass_earth), lower_au, upper_au,
                              inward_share=late_supply.inward_share_of(fates, origin.stirred, gone=True))
 
 
@@ -86,7 +84,7 @@ def leftover_of(star, siblings):
 
 def percent_for(planet, siblings, star_mass_solar, lost=()):
     """The late accretion of `planet`, percent of its mass, from the planets and belts `siblings` of its star (the planet among them) and the `lost` reservoirs of the star (`late_supply.Early`: stretches no belt is left of)."""
-    mass_earth = planet.mass / EARTH_KG
+    mass_earth = _kg_to_earth(planet.mass)
     bodies = [(body.radius, body.distance, body.mass) for body in siblings
               if body.body_type in ("t", "g") and not body.is_moon and body.mass and body.radius]
     reservoirs = [early_of_belt(belt) for belt in siblings if belt.body_type == "a" and _primordial_kg(belt) > 0.0] + list(lost)

@@ -32,14 +32,18 @@ PAGE = 5000
 """int: Rows read, worked out and written before a commit."""
 
 _FIRST = tuning.LIFE_SCHEDULE_FIELDS[0]
+"""str: The first schedule column: NULL there marks a row not filled yet."""
 
 _SELECT = f"""
     SELECT id, evolutionary_pace FROM {{table}}
     WHERE id > :last AND evolutionary_pace IS NOT NULL AND {_FIRST} IS NULL
     ORDER BY id LIMIT :n"""
+"""str: One page of the rows that have a pace and no schedule yet (`{table}` is filled per table)."""
 
 
 def upgrade():
+    """Adds the schedule columns, then fills them for every row with a known pace, a page at a time with a commit after
+    each page."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} DOUBLE NULL" for column in tuning.LIFE_SCHEDULE_FIELDS
@@ -61,7 +65,7 @@ def upgrade():
                 connection.execute(sa.text(f"UPDATE {table} SET {assignments} WHERE id = :id"), [
                     {"id": row["id"], **dict(zip(tuning.LIFE_SCHEDULE_FIELDS, _ages(row["evolutionary_pace"])))}
                     for row in known])
-            connection.commit()
+            connection.commit()    # each page on its own: a restart goes on from the rows still without a schedule
             last = rows[-1]["id"]
             done += len(rows)
             alembic_runner.report_progress(f"Life schedule of {table}", done, total)

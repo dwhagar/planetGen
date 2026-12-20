@@ -58,6 +58,7 @@ _NOT_IN_PLACE = 1846
 """The server cannot do an ALTER with the algorithm or lock asked for."""
 
 _NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+"""re.Pattern: A plain SQL identifier: a letter or underscore, then letters, digits and underscores."""
 
 
 def _name(value):
@@ -70,18 +71,21 @@ def _name(value):
 # --- what exists ----------------------------------------------------------------------------------------------------
 
 def exists_table(connection, table):
+    """Whether the database has a table named `table`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t"),
         {"t": table}).scalar())
 
 
 def exists_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar())
 
 
 def exists_index(connection, table, index):
+    """Whether `table` has an index named `index`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND INDEX_NAME = :i"), {"t": table, "i": index}).scalar())
@@ -110,18 +114,22 @@ class StoreConnection:
     as a whole, so `commit` does nothing."""
 
     def __init__(self, connection):
+        """`connection` is the revision's SQLAlchemy connection."""
         self.connection = connection
 
     @staticmethod
     def _named(sql, params):
+        """`sql` with each `?` made a named marker (`:p0`, `:p1` ...), and `params` as the dict of those names."""
         names = iter(f"p{i}" for i in range(len(params)))
         return re.sub(r"\?", lambda _m: ":" + next(names), sql), {f"p{i}": v for i, v in enumerate(params)}
 
     def execute(self, sql, params=()):
+        """Runs `sql` with `params` (`?` marks) and returns its result as the store's connection does."""
         sql, bound = self._named(sql, tuple(params))
         return _StoreResult(self.connection.execute(sa.text(sql), bound))
 
     def executemany(self, sql, rows):
+        """Runs `sql` (`?` marks) once for each row of `rows`, in one call; nothing when `rows` is empty."""
         rows = list(rows)
         if rows:
             sql, _ = self._named(sql, rows[0])
@@ -136,14 +144,19 @@ class StoreConnection:
 
 
 class _StoreResult:
+    """A statement's result read as the store connection's result is read: a row is a dict."""
+
     def __init__(self, result):
+        """`result` is the SQLAlchemy result."""
         self.result = result
 
     def fetchone(self):
+        """The next row as a dict, or None when there is none."""
         row = self.result.mappings().fetchone()
         return None if row is None else dict(row)
 
     def fetchall(self):
+        """Every row left, as dicts."""
         return [dict(row) for row in self.result.mappings().fetchall()]
 
     @property
@@ -219,6 +232,7 @@ def add_column_instant(connection, table, column, definition, after=None):
     `ALTER TABLE table ADD COLUMN column definition [AFTER after], ALGORITHM=INSTANT`: only the table's definition
     changes, however many rows it has. `definition` is the type and everything after it (`INT NOT NULL DEFAULT 0`).
     Does nothing when the column is there. The server refuses (error 1845) when it cannot do it instantly.
+    Returns whether it added the column.
     """
     _name(table), _name(column)
     if exists_column(connection, table, column):
@@ -229,7 +243,11 @@ def add_column_instant(connection, table, column, definition, after=None):
 
 
 def drop_column_instant(connection, table, column):
-    """`DROP COLUMN ... ALGORITHM=INSTANT`; does nothing when the column is already gone."""
+    """`DROP COLUMN ... ALGORITHM=INSTANT`; does nothing when the column is already gone.
+
+    Returns:
+        bool: Whether it dropped the column.
+    """
     _name(table), _name(column)
     if not exists_column(connection, table, column):
         return False
@@ -245,6 +263,10 @@ def add_index_online(connection, table, name, columns, unique=False):
 
     Args:
         columns (sequence[str]): Column names, each optionally `"name DESC"`.
+        unique (bool): A UNIQUE key.
+
+    Returns:
+        bool: Whether it added the index.
     """
     _name(table), _name(name)
     wanted = [_name(column.split()[0]) for column in columns]
@@ -308,7 +330,11 @@ def add_expression_indexes(connection, table, indexes):
 
 
 def drop_index_online(connection, table, name):
-    """`DROP KEY ... ALGORITHM=INPLACE, LOCK=NONE`; does nothing when the index is gone."""
+    """`DROP KEY ... ALGORITHM=INPLACE, LOCK=NONE`; does nothing when the index is gone.
+
+    Returns:
+        bool: Whether it dropped the index.
+    """
     _name(table), _name(name)
     if not exists_index(connection, table, name):
         return False
@@ -328,10 +354,13 @@ def batched_update(connection, table, assignments, where, key="id", batch=BATCH_
     Args:
         assignments (str): The SET list, SQL (`b = a * 2`).
         where (str): The condition that picks the rows still to do.
+        key (str): The column the pages follow.
+        batch (int): The rows of a page.
+        label (str, optional): The progress bar's label; no progress is reported without one.
         params (dict, optional): Values for `:name` markers in `assignments` and `where`.
 
     Returns:
-        int: Rows looked at (the rows `where` matched when the call began).
+        int: The rows updated, page by page (the rows `where` matched as each page was read).
     """
     _name(table), _name(key)
     params = dict(params or {})
@@ -347,11 +376,11 @@ def batched_update(connection, table, assignments, where, key="id", batch=BATCH_
         connection.execute(sa.text(
             f"UPDATE {table} SET {assignments} WHERE {key} BETWEEN :_lo AND :_hi AND ({where})"),
             {**params, "_lo": ids[0], "_hi": ids[-1]})
-        connection.commit()
+        connection.commit()    # each page on its own: a short undo log, and a restart keeps the pages done
         last = ids[-1]
         done += len(ids)
         if label:
             alembic_runner.report_progress(label, done, total)
-    if label and total == 0:
+    if label and total == 0:    # nothing to do: the bar still shows the step, as done
         alembic_runner.report_progress(label, 0, 0)
     return done

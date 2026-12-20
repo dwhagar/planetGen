@@ -22,14 +22,17 @@ COLUMNS = (
     ("body_history", "held_eccentricity", "DOUBLE NULL CHECK (held_eccentricity IS NULL OR (held_eccentricity >= 0 AND held_eccentricity < 1))", "born_index"),
     ("body_history", "forced_eccentricity", "DOUBLE NULL CHECK (forced_eccentricity IS NULL OR (forced_eccentricity >= 0 AND forced_eccentricity < 1))", "held_eccentricity"),
 )
+"""tuple: `(table, column, definition, the column it follows or None for the end)` of each column added."""
 
 
 def _has_column(table, name):
+    """Whether `table` has the column `name`."""
     return bool(op.get_bind().execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table AND COLUMN_NAME = :name"), {"table": table, "name": name}).scalar())
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that its table lacks."""
     for table, name, definition, after in COLUMNS:
         if not _has_column(table, name):
             place = f" AFTER {after}" if after else ""
@@ -37,6 +40,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops each column of `COLUMNS` that is there, the last first."""
     for table, name, _definition, _after in reversed(COLUMNS):
         if _has_column(table, name):
             op.execute(f"ALTER TABLE {table} DROP COLUMN {name}")

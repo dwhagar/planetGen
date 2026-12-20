@@ -129,7 +129,18 @@ def test_rockier_bodies_are_denser_and_icier_ones_larger():
 def test_radius_and_mass_round_trip():
     for mass, rock in ((1e14, 0.6), (2e18, 0.4), (7e20, 0.75)):
         radius = cp.compacted_radius_km(mass, rock)
-        assert cp.compacted_density_kg_m3(radius, rock) * 4.0 / 3.0 * math.pi * (radius * 1e3) ** 3 == pytest.approx(mass, rel=0.01)
+        assert cp.compacted_density_kg_m3(radius, rock) * 4.0 / 3.0 * math.pi * (radius * 1e3) ** 3 == pytest.approx(mass, rel=1e-9)
+
+
+def test_the_density_of_a_radius_is_the_exact_inverse_of_its_radius_by_mass_line_between_the_tables_masses():
+    """GEN.2066: the density column of the table, interpolated on its own, was up to 0.6 percent off the radius line just under 1e20 kg (8.745e19 kg at rock 0.7234
+    came back 0.55 percent light), which a moon built from the one and checked against the other (`test_moon_composition`) showed; the density is now the mass the
+    radius line gives for that radius, over its volume, for a rock fraction on a column and between two."""
+    for rock in (0.3, 0.47, 0.7234, 0.86, 0.95):
+        for mass in (3e12, 1e16, 5e19, 8.745e19, 9.9e19, 1.3e20, 4e20, 9e20):
+            radius = cp.compacted_radius_km(mass, rock)
+            density = cp.compacted_density_kg_m3(radius, rock)
+            assert density * 4.0 / 3.0 * math.pi * (radius * 1e3) ** 3 == pytest.approx(mass, rel=1e-9)
 
 
 def test_outside_the_table_is_an_error_and_never_a_guess():
@@ -160,6 +171,18 @@ def test_the_data_file_states_its_sources_and_is_refused_without_them(monkeypatc
     path.write_text(json.dumps(broken), encoding="utf-8")
     with pytest.raises(DataError):
         cp._load()
+
+
+def test_the_texts_of_the_table_name_the_endpoints_the_taper_has():
+    """DOC.124: the method and the taper source said 1e19 to 1e21 kg after GEN.1637 moved the start to 1e20. The texts are written from the constants now, and the committed table holds what the builder writes."""
+    build = _builder()
+    method, taper = build.taper_texts()
+    assert "between 1e20 and 1e21 kg" in method and "between 1e20 and 1e21 kg" in taper
+    assert build.TAPER_START_KG == cp.TAPER_START_KG and build.TAPER_END_KG == cp.TAPER_END_KG
+    with open(cp.DATA_FILE, encoding="utf-8") as handle:
+        data = json.load(handle)
+    assert data["method"] == method and data["sources"]["taper"] == taper
+    assert data["taper_start_kg"] == build.TAPER_START_KG and data["taper_end_kg"] == build.TAPER_END_KG
 
 
 def test_the_drawn_porosity_cut_is_the_belt_ledgers_cut():

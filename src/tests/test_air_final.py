@@ -28,9 +28,9 @@ def test_a_body_with_no_air_keeps_the_temperature_starlight_gives(monkeypatch):
 def test_a_body_with_no_air_and_an_ice_law_keeps_the_laws_temperature_and_albedo(monkeypatch):
     monkeypatch.setattr(surface_air, "solve", lambda setting, start_k: None)
     seen = []
-    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start: seen.append((law, starlight, start)) or (123.0, 0.55))
+    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start, heat: seen.append((law, starlight, start, heat)) or (123.0, 0.55))
     final = air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, False, None)
-    assert seen == [("law", 1361.0, 255.0)]
+    assert seen == [("law", 1361.0, 255.0, 0.0)]
     assert (final.temperature_k, final.albedo, final.greenhouse_factor, final.pressure_pa) == (123.0, 0.55, 0.0, 0.0)
 
 
@@ -47,7 +47,7 @@ def test_a_body_with_the_ice_law_enters_the_solver_from_the_warm_side_and_a_gian
     """GEN.1696: a planet cooled from its formation, so a world that can be warm or frozen is solved from the warm side."""
     starts = []
     monkeypatch.setattr(surface_air, "solve", lambda setting, start_k: starts.append(start_k))
-    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start: (start, 0.3))
+    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start, heat: (start, 0.3))
     air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, False, 1e-3)
     air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, True, 1e-3)
     air_final.make(_moon(), types.SimpleNamespace(albedo_law=None), 255.0, 1361.0, 1.0, 0.3, False, 1e-3)
@@ -74,3 +74,20 @@ def test_a_hazy_envelope_colder_than_its_albedo_gives_keeps_the_balance_in_the_a
     air.temperature_k = 400.0       # a giant warmer than its albedo gives keeps its albedo and the greenhouse that makes the difference
     final = air_final.make(_moon(), types.SimpleNamespace(albedo_law=None, haze_draws=None), 190.0, flux, 0.155, albedo, True, None)
     assert final.albedo == albedo and final.greenhouse_factor > 0.0
+
+
+def test_an_air_of_radicals_alone_has_no_column_gas_and_one_with_nitrogen_has():
+    """chlorine, hydroxyl and nitric oxide have no Rayleigh cross section, so the column read back from them is none."""
+    assert not air_final.has_column_gas({"Cl": 2.09, "OH": 0.0184, "NO": 0.00744})
+    assert not air_final.has_column_gas({})
+    assert air_final.has_column_gas({"Cl": 2.09, "N2": 1e-12})
+    assert not air_final.has_column_gas({"Cl": 2.09, "N2": 0.0})
+
+
+def test_a_body_whose_solved_air_is_radicals_alone_ends_airless(monkeypatch):
+    air = types.SimpleNamespace(converged=True, jump=False, pressure_pa=2.1, partials_pa={"Cl": 2.09, "OH": 0.0184}, entry_state=None, retention_cap_pa=None, co2_sink=None, late_state=None, late=None,
+                                degassed=None, at_ceiling=False)
+    monkeypatch.setattr(surface_air, "solve", lambda setting, start_k: air)
+    monkeypatch.setattr(air_final, "_air_oddities", lambda planet, setting, found, *rest: found)
+    final = air_final.make(_moon(), types.SimpleNamespace(albedo_law=None, haze_draws=None), 255.0, 1361.0, 1.0, 0.3, False, None)
+    assert final.partials_pa == {} and final.pressure_pa == 0.0 and final.temperature_k == 255.0

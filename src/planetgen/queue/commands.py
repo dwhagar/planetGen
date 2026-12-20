@@ -43,9 +43,11 @@ class CommandSpec:
     """
     A registered command. `unit` and `expand` are `(module, function)` pairs (what Redis holds can pick a command
     but never names a function): `unit(args, report)` does one unit and returns a JSON-able result; `expand(params)`
-    returns the `Expansion` of the command's stage;     `needs_cluster_field` is true for a command whose units read the galaxy's shape first thing: the process that cuts its stage
+    returns the `Expansion` of the command's stage. `needs_cluster_field` is true for a command whose units read the galaxy's shape first thing: the process that cuts its stage
     makes the cluster field a file first (`wrapper._ensure_cluster_field`) so every unit reads the file instead of building the field (OPS.369: the per-worker `warm` hook this
-    replaced saved a unit nothing once that file was there, 0.03 s against 4.4 s). A command with no `unit` is inline.
+    replaced saved a unit nothing once that file was there, 0.03 s against 4.4 s). A command that gives neither `unit` nor `pieces` is inline (`inline`): its step runs in the process that
+    started the run (no registered command is inline now). `kind` is the command's name, its key in `REGISTRY` and the command a unit's row in the job ledger names (`engine_jobs.command`);
+    `summary` says in words what it does (a test holds every command to one).
 
     The work a stage does that is not a unit (PERF.172) is a command of its own (OPS.260), an `EndCommand` in `END_COMMANDS` named `conclude-<kind>` or `finish-<kind>`: the `conclude` row of the
     stage's end runs `conclude(params, plan, results, seconds)` once when its last unit is done, before the next stage is cut (stores what the stage drew as a whole) and returns a JSON-able dict the
@@ -63,10 +65,12 @@ class CommandSpec:
     The break points (OPS.161): `breaks`, when given, is a `(module, function)` pair; `breaks(params)` returns the command's `breakpoints.Declaration` for a stage with those
     parameters (the suggested split, where a cut may fall, the split flag, what the command depends on), which the queue engine reads to choose the stage's cut (`splitter`). A
     command that is one unit by nature (`ONE_UNIT`) declares so: one item, no cut. One that declares nothing keeps its typed split and runs in plan order (`declaration` is `None`).
+    `split` is the command's split flag, which `declaration` puts in what it returns: `SPLIT_SUGGESTED` (the default: the output depends on the cut, so the engine keeps the suggested split
+    exactly) or `SPLIT_BYTE_IDENTICAL` (the same output at any legal cut, so the engine may choose it, PERF.260).
 
     **The engine owns the loop of a command with `pieces` and `do` (OPS.191, `queue/engine.py`).** Instead of a `unit` function that loops, counts and checks for itself, the command gives
     `pieces(args, cursor)`, the JSON-able list of the pieces of one unit that come after `cursor` (the pieces already done: the ledger cursor, OPS.219; a run again after a passing failure goes on from it), and `do(args, piece, ctx)`, which
-    does one piece and returns a JSON-able result or `None`. The engine counts pieces done of pieces in all into the unit's beat and honours a cancel and a pause between two pieces; `ctx` is the one
+    does one piece and returns a JSON-able result or `None`. The engine counts pieces done of pieces in all into the unit's beat and honors a cancel and a pause between two pieces; `ctx` is the one
     object a piece is handed (`engine.Context`: the database, `ctx.commit()`, `ctx.sql`). The unit's result is the list of the pieces' results in order, or, when the command gives
     `gather(args, results, ctx)`, what that makes of them (`ctx.state` is what the pieces left for it). `pieces` and `do` replace `unit`: a command has one or the other. A command with `unit` runs as before until its family converts it.
 

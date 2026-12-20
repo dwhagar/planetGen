@@ -45,6 +45,10 @@ default or a server's short one (DB.15)."""
 
 
 def _config(scripts_dir=None, connection=None, on_progress=None):
+    """
+    An Alembic `Config` for the revisions in `scripts_dir` (`MIGRATIONS_DIR` by default). The open `connection` and the `on_progress`
+    callback ride in its attributes, where `env.py` and `report_progress` find them.
+    """
     cfg = Config()
     cfg.set_main_option("script_location", scripts_dir or MIGRATIONS_DIR)
     if connection is not None:
@@ -96,6 +100,10 @@ def pending(version, scripts_dir=None):
 
 
 def _engine(config):
+    """
+    A SQLAlchemy engine on the database of `config`: each connection is opened by `login.connect`, in UTC, waits up to
+    `DDL_LOCK_WAIT_S` for a lock, and is closed after use (no pool).
+    """
     return sqlalchemy.create_engine(
         "mysql+pymysql://",
         creator=lambda: login.connect(
@@ -123,8 +131,11 @@ def upgrade(config, from_version, record, on_step=None, step_offset=0, total=Non
         on_step (callable, optional): Called as `on_step(number, total,
             from_version, to_version)` before each revision, `number`
             counting from `step_offset + 1`.
+        step_offset (int): The steps an update reported before these.
         total (int, optional): The step count `on_step` reports; defaults
-            to the revisions pending here.
+            to `step_offset` plus the revisions pending here.
+        scripts_dir (str, optional): The revisions to run;
+            `MIGRATIONS_DIR` by default.
         on_progress (callable, optional): Called as `on_progress(label,
             done, total)` by a revision that works in batches
             (`report_progress`), so a long step shows its own bar.

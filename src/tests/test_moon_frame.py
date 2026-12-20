@@ -1,8 +1,8 @@
 # tests/test_moon_frame.py
 
 """
-GEN.1352: a moon's orbit is drawn against its planet's equator and set in the system's frame by a turn onto the planet's spin axis
-(`planets.orient_moons`), so the moons of a planet lying on its side go round in the tipped equator.
+GEN.1352, GEN.2045: a moon's orbit is drawn against the plane it holds and set in the system's frame by a turn onto that plane's pole (`planets.orient_moons`): a regular moon lies in its local Laplace plane (the
+planet's equator close in, so the moons of a planet lying on its side go round in the tipped equator, and the planet's orbit plane far out [R5224]), a captured moon in the planet's equator.
 """
 
 import math
@@ -11,7 +11,7 @@ import pytest
 
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
-from planetgen.physics import planets, spin
+from planetgen.physics import cassini_state, planets, spin, vec3
 
 
 def _angle_deg(a, b):
@@ -20,6 +20,13 @@ def _angle_deg(a, b):
 
 def _axis(planet):
     return (planet.spin_axis_x, planet.spin_axis_y, planet.spin_axis_z)
+
+
+def _frame_of(planet, moon):
+    """The pole the moon's elements are measured against, as `orient_moons` should have set it: its Laplace plane's, or the planet's spin axis for a captured moon."""
+    if moon.moon_origin == "captured":
+        return vec3.unit(_axis(planet))
+    return cassini_state.moon_laplace_pole(moon, planet, vec3.unit(_axis(planet)), vec3.unit(spin.orbit_normal_of(planet)))
 
 
 def _orbit_normal(body):
@@ -57,10 +64,13 @@ def test_a_turn_onto_an_axis_and_back_is_the_identity_and_an_upright_pole_leaves
     assert spin.turn_to_axis((0.0, 0.0, 1.0), (0.6, 0.0, 0.8)) == pytest.approx((0.6, 0.0, 0.8))
 
 
-def test_every_moon_goes_round_in_its_planets_equator_by_the_inclination_it_keeps(giants):
+def test_every_moon_goes_round_in_its_laplace_plane_by_the_inclination_it_keeps(giants):
+    """GEN.2045: a regular moon's elements are against its local Laplace plane, a captured moon's against the equator; the frame it was set in is that plane's pole."""
     for planet in giants:
         for moon in planet.moons:
-            assert _angle_deg(_orbit_normal(moon), _axis(planet)) == pytest.approx(moon.orbital_inclination_deg, abs=1.0e-6)
+            frame = moon.build.frame_axis
+            assert frame == pytest.approx(_frame_of(planet, moon), abs=1.0e-9)
+            assert _angle_deg(_orbit_normal(moon), frame) == pytest.approx(moon.orbital_inclination_deg, abs=1.0e-6)
             assert moon.spin_axis_x is not None
 
 
@@ -74,8 +84,14 @@ def test_the_moons_of_a_giant_lying_on_its_side_lie_in_its_tipped_equator(giants
     for moon in planet.moons:
         assert (moon.orbital_inclination_deg, moon.orbital_ascending_node_deg, moon.distance) == before[id(moon)]
         normal = _orbit_normal(moon)
-        assert _angle_deg(normal, _axis(planet)) == pytest.approx(moon.orbital_inclination_deg, abs=1.0e-6)
-        assert abs(_angle_deg(normal, planet_normal) - 98.0) <= moon.orbital_inclination_deg + 1.0e-6     # on its side, not in the plane of the planet's orbit
+        frame = moon.build.frame_axis
+        assert _angle_deg(normal, frame) == pytest.approx(moon.orbital_inclination_deg, abs=1.0e-6)
+        bulge, star = cassini_state.moon_pull_rates_of(moon, planet)
+        if moon.moon_origin == "captured" or star < 0.02 * bulge:        # close in the bulge wins: the tipped equator
+            assert _angle_deg(frame, _axis(planet)) < 1.0
+            assert abs(_angle_deg(normal, planet_normal) - 98.0) <= moon.orbital_inclination_deg + 1.0
+        side = planet_normal if sum(a * b for a, b in zip(_axis(planet), planet_normal)) >= 0.0 else tuple(-c for c in planet_normal)        # the orbit pole on the spin axis's side
+        assert _angle_deg(frame, _axis(planet)) + _angle_deg(frame, side) == pytest.approx(_angle_deg(_axis(planet), side), abs=1.0e-6)      # between the equator and the orbit plane
         assert _angle_deg(_axis(moon), normal) == pytest.approx(moon.axial_tilt_deg, abs=1.0e-6)          # the moon's own tilt is against its own orbit
         assert math.sqrt(moon.position_x ** 2 + moon.position_y ** 2 + moon.position_z ** 2) == pytest.approx(
             moon.distance, rel=max(1.0e-9, (moon.eccentricity or 0.0) + 1.0e-9))
@@ -94,18 +110,20 @@ def test_the_moons_of_an_upright_planet_lie_in_the_plane_of_its_orbit_to_its_inc
     for planet in _planets_with_moons(3):
         planet_normal = spin.orbit_normal(planet.orbital_inclination_deg, planet.orbital_ascending_node_deg)
         for moon in planet.moons:
-            assert _angle_deg(_orbit_normal(moon), planet_normal) <= planet.axial_tilt_deg + moon.orbital_inclination_deg + 1.0e-6
+            fold = lambda angle: min(angle, 180.0 - angle)        # a plane has two poles
+            assert fold(_angle_deg(_orbit_normal(moon), planet_normal)) <= fold(planet.axial_tilt_deg) + moon.orbital_inclination_deg + 1.0e-6
 
 
-def test_moving_a_moon_or_making_its_ellipse_again_keeps_it_in_its_planets_equator(giants):
+def test_moving_a_moon_or_making_its_ellipse_again_keeps_it_in_the_plane_it_was_set_in(giants):
     """`settle_orbit` makes a captured moon's position again after the moons are set (GEN.1352): the plane must not turn to the system's frame."""
     planet = next(p for p in giants if p.moons)
     moon = planet.moons[0]
     inclination = moon.orbital_inclination_deg
     planets.update_orbital_position(moon)
-    assert _angle_deg(_orbit_normal(moon), _axis(planet)) == pytest.approx(inclination, abs=1.0e-6)
+    frame = moon.build.frame_axis
+    assert _angle_deg(_orbit_normal(moon), frame) == pytest.approx(inclination, abs=1.0e-6)
     planets.move_orbit(moon, moon.distance * 1.1, planet.mass)
-    assert _angle_deg(_orbit_normal(moon), _axis(planet)) == pytest.approx(inclination, abs=1.0e-6)
+    assert _angle_deg(_orbit_normal(moon), frame) == pytest.approx(inclination, abs=1.0e-6)
     assert moon.build.frame_axis is not None
 
 

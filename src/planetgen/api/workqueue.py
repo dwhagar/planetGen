@@ -139,7 +139,7 @@ def run_detail(run_id):
     run = runrecord.read_run(connection, run_id) if connection is not None else None
     if run is None:
         raise ApiError("No such run.", 404)
-    events = runrecord.read_events(connection, run_id, count=100_000)[-EVENTS_SHOWN:]
+    events = runrecord.last_events(connection, run_id, EVENTS_SHOWN)
     now = time.time()
     return jsonify({"run": runview.detail(run, now, runview.cause_of_stalled(connection, run, now)), "log": True,
                     "events": [{"id": entry_id, "t": float(fields.get("t", 0)), "level": fields.get("level", "info"),
@@ -359,6 +359,18 @@ def clear_finished():
     return jsonify({"cleared": cleared})
 
 
+@bp.route("/clear-all", methods=["POST"])
+@require_admin(fresh=True)
+def clear_all():
+    """`POST /api/admin/work/clear-all` cancels every run that is not over, held ones included, and deletes every run's record. `{"canceled": <count>, "cleared": <count>}`."""
+    connection = _connection()
+    if connection is None:
+        raise ApiError("Redis is not answering.", 503)
+    canceled, cleared = runcontrol.clear_all(connection, who=g.admin_user["username"])
+    audit("work.clear", detail=f"all runs: {canceled} canceled, {cleared} deleted")
+    return jsonify({"canceled": canceled, "cleared": cleared})
+
+
 @bp.route("/queue", methods=["POST"])
 @require_admin(fresh=True)
 def queue():
@@ -413,7 +425,8 @@ def _redis():
 @require_admin()
 def supervisor_state():
     """`GET /api/admin/work/supervisor` -- the supervisor process (OPS.214): `alive` and, while it is, `pid`, `since`, `turn_at` (Unix seconds) and `turns`; `recent`, its latest acts newest
-    first, each `at`, `what` and `reason`. A poll of it starts a supervisor that is not alive, as every status poll does."""
+    first, each `at`, `what` and `reason`. While the turns of one of its duties are failing it also has `failing` (OPS.357): each `duty`, `cause`, `since` (Unix seconds) and `turns`. A poll of it
+    starts a supervisor that is not alive, as every status poll does."""
     connection = _redis()
     supervisor.ensure_started(connection)
     return jsonify(supervisor.overview(connection))

@@ -190,11 +190,13 @@ ADIABATIC_INDEX_H2_HE = 1.4
 # gas/fluid and becomes a liquid metallic state, used as a "where does the
 # gas end" milestone for the adiabatic estimate above. Real estimates for
 # this transition vary by model and temperature, roughly 1-3 Mbar; 1 Mbar
-# (this value) is a commonly cited round figure. Applying the same
-# isothermal barometric law used for the shallow atmosphere all the way out
-# to this pressure is itself an extrapolation well past where that law is
-# strictly valid, so this is a narrative milestone, not a claim of
-# precision.
+# (this value) is a commonly cited round figure. Only a giant that stores
+# no interior reads it (GEN.1935, `Planet._metallic_level`): every other
+# giant has the level of its own drawn pressure in its own structure
+# (`giant_interior`). For the one that reads it, the depth follows the
+# same ideal-gas adiabat as the temperature, an extrapolation well past
+# where an ideal gas holds, so this is a narrative milestone, not a claim
+# of precision.
 HYDROGEN_METALLIZATION_PRESSURE_PA = 1e11
 
 # Renamed AU_TO_LIGHT_YEAR to LY_TO_AU for clarity and consistency.
@@ -281,12 +283,8 @@ SPECTRAL_CLASS_COLORS = {'O': 'Blue', 'B': 'Blue-White', 'A': 'White', 'F': 'Yel
 # The Chandrasekhar limit for white dwarf mass in solar masses.
 CHANDRASEKHAR_LIMIT_SOL = 1.44
 
-# A base radius for a 1 solar mass white dwarf, in kilometers.
-WHITE_DWARF_BASE_RADIUS_KM = 5800
-
 # A white dwarf cooler than this is a cool one (the hot ones are the cores of planetary nebulae and the youngest remnants).
 COOL_WHITE_DWARF_BELOW_K = 10000
-WHITE_DWARF_MASS_RADIUS_EXPONENT = -1/3
 
 # The temperatures between which the nearest spectral type is of each letter, in Kelvin: the midpoints between the last type of one
 # letter and the first of the next in the Pecaut and Mamajek dwarf sequence (GEN.943; `mamajek_sequence.letter_range_k` reads them

@@ -138,7 +138,7 @@ def parse_value(field, raw):
 
 def _clean_field(spec, existing=None):
     """
-    A field spec checked and normalised: the columns of a `facility_type_fields` row (less `id` and `type_id`).
+    A field spec checked and normalized: the columns of a `facility_type_fields` row (less `id` and `type_id`).
     `existing` is the stored field a change applies to, so only the keys in `spec` are checked anew.
     """
     row = dict(existing or {})

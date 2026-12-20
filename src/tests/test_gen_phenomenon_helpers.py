@@ -290,3 +290,30 @@ def test_asteroid_field_designation():
     assert asteroid_field.asteroid_field_designation("C3", "FE81000A2B", 1) == "AF C3-FE81000A2B-01"
     assert asteroid_field.asteroid_field_designation("C3", None, 7) == "AF C3-07"
     assert asteroid_field.asteroid_field_designation("C3", "", 123) == "AF C3-123"
+
+
+def test_the_one_off_rogue_planet_result_is_labelled_for_what_it_makes_a_brown_dwarf():
+    """GEN.2017: `RoguePlanet` always makes a free-floating brown dwarf, so the one-off page and the command's status line say so."""
+    from planetgen.generation import run_phenomenon
+    from planetgen.web import system_page
+    assert dict(system_page.STARLESS_RESULTS)["rogue-planet"].startswith("A free-floating brown dwarf")
+    assert run_phenomenon.TYPE_LABELS["rogue-planet"] == "free-floating brown dwarf"
+
+
+def test_a_supernova_remnants_black_hole_core_is_stellar_mass_and_as_old_as_the_remnant(monkeypatch):
+    """GEN.2018: the core of a core-collapse remnant was built with no age and no mass class, so it could roll the intermediate-mass
+    chance (100 to 100,000 solar masses) and take a lone hole's age of billions of years; now it is stellar-mass and its age is the remnant's."""
+    from planetgen import tuning
+    from planetgen.generation.config import SystemConfig
+    from planetgen.generation.phenomena.supernova_remnant import SupernovaRemnant
+    monkeypatch.setattr(tuning, "SUPERNOVA_CORE_COLLAPSE_REMNANT_VISIBLE_CHANCE", 1.0)
+    monkeypatch.setattr(tuning, "SUPERNOVA_CORE_COLLAPSE_BLACK_HOLE_CHANCE", 1.0)
+    monkeypatch.setattr(tuning, "BLACK_HOLE_INTERMEDIATE_MASS_CHANCE", 1.0)      # the old build rolled this on every core
+    config = SystemConfig()
+    config.TYPE_IA_SHARE = 0.0
+    for name in ("Core A", "Core B", "Core C"):
+        remnant = SupernovaRemnant(config, name=name)
+        core = remnant.compact_remnant
+        assert core.mass_class == "stellar"
+        assert core.age == pytest.approx(remnant.age_years / 1e9)
+        assert core.age < 1e-3

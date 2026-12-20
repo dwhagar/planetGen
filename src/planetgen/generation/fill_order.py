@@ -16,7 +16,7 @@ open question, 2026-10-10) is the 4-voxel-block one, so the first sector is the 
 * The lattice is cut into blocks of `BLOCK_EDGES` voxels a side, the center voxel in the middle of the block at the
   origin. Blocks come nearest first (the distance of the block's middle from the center), so the ball is filled
   from the center outward in shells of blocks; blocks the same distance away come in the Hilbert order of their
-  coordinates, so the walk goes from one to a neighbour.
+  coordinates, so the walk goes from one to a neighbor.
 * Inside a block the voxels come in the Hilbert order of their place in the block (a curve of two levels whose steps
   are all face-adjacent), then by distance from the center and by address, so the whole order is a pure function of
   the set of cells and the center: shuffling the candidates changes nothing. The sector nearest the center comes
@@ -35,7 +35,7 @@ BLOCK_EDGES = 4
 JUMP_EDGES = 2.5
 """float: A step between consecutive sectors longer than this many sector edges is a jump (a face-adjacent step is one
 edge, and a step over one voxel the grid has no cell in is two; the cells are not exactly cubes, so up to two and a half
-edges is still a neighbour step)."""
+edges is still a neighbor step)."""
 
 
 def hilbert_index(point, bits):
@@ -101,7 +101,7 @@ def fill_order(candidates, center, edge_pc):
         edge_pc (float): The sector edge.
 
     Returns:
-        list: The same tuples, the center's sector first when it is among them.
+        list: The same tuples, the sector nearest the center first (the center's own when it is among them).
     """
     cells = list(candidates)
     if not cells:
@@ -117,6 +117,9 @@ def fill_order(candidates, center, edge_pc):
     half = BLOCK_EDGES / 2.0
 
     def key(entry):
+        """The place of one candidate in the order: the first sector before all, then the squared distance of its block's
+        middle from the center (in voxels), the block's place on the Hilbert curve, the voxel's place on the curve inside
+        the block, its distance and its address."""
         cell, block, local = entry
         middle = sum((BLOCK_EDGES * c - half + 0.5 * (BLOCK_EDGES - 1)) ** 2 for c in block)
         return (cell[:3] != first, round(middle, 9), hilbert_index([c + reach for c in block], bits),

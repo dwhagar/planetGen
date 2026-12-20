@@ -9,7 +9,8 @@ locked out of the web interface itself:
     python3 -m planetgen.cli.lift_lockout --all               # every lockout
 
 One of the three is needed. An IPv6 address is lifted by its /64, as it is
-counted. Lifting also forgets the count (and an address's doubling level).
+counted, and a username by any spelling that reaches its account (SEC.58).
+Lifting also forgets the count (and an address's doubling level).
 Each lift is written to the activity log as `DB lockout.lift`. The
 lockouts live in Redis, on the rate-limit storage (`config.json`'s
 `ratelimit.storage_uri`, else `redis.url`; SEC.30). `planetgen.cli.lockouts`
@@ -25,6 +26,28 @@ from planetgen.admin import activity_log, throttle
 from planetgen.api.config import ratelimit_storage_uri
 from planetgen.cli import lockouts
 from planetgen.util import log
+
+
+def _account_name(typed):
+    """
+    The name `--user` is lifted under before it is folded, as the sign-in counts it (`api.loginguard.account_name`, SEC.58): the
+    stored name of the account the accounts table finds for `typed` (blind to case, accents and width), or `typed` itself when it
+    names no account or the control database can't be read (the folded name still lifts every spelling the fold reaches).
+    """
+    from planetgen.admin import auth
+    from planetgen.db import store
+    try:
+        conn = store.get_control_connection()
+    except Exception as exc:  # noqa: BLE001 -- the lift goes on under the typed name, folded
+        log.swallowed("cli/lift_lockout", "_account_name", exc)
+        return typed
+    try:
+        return auth.account_username(conn, typed) or typed
+    except Exception as exc:  # noqa: BLE001 -- as above
+        log.swallowed("cli/lift_lockout", "_account_name", exc)
+        return typed
+    finally:
+        conn.close()
 
 
 def main(argv=None):
@@ -50,7 +73,7 @@ def main(argv=None):
         if subject is None:
             parser.error(f"{args.ip!r} is not an address that can be locked (invalid or loopback).")
     elif args.user:
-        scope, subject = throttle.SCOPE_USER, throttle.normalize_username(args.user)
+        scope, subject = throttle.SCOPE_USER, throttle.normalize_username(_account_name(args.user))
     store = lockouts.redis_store()
     if store is None:
         return 1

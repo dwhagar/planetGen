@@ -21,6 +21,7 @@ COLUMNS = (("day_night_state", "VARCHAR(24) NULL"), ("night_hours", "DOUBLE NULL
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, definition in COLUMNS:

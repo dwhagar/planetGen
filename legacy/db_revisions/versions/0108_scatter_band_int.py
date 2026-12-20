@@ -21,15 +21,21 @@ branch_labels = None
 depends_on = None
 
 TABLES = ("bright_stars", "sector_stats", "phenomenon_scatter")
+"""tuple: The three tables whose `band_index` becomes INT."""
 
 
 def _column_type(connection, table):
+    """The type of `table.band_index` as `information_schema` writes it (such as `smallint`), or None when there is
+    no such column."""
     return connection.execute(sa.text(
         "SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = 'band_index'"), {"table_name": table}).scalar()
 
 
 def upgrade():
+    """Makes `band_index` INT NOT NULL on each table of `TABLES` where it is not INT, reporting a step per table
+    (which shows nothing when `legacy/bump_database_to_8_0.py` runs it).
+    """
     connection = op.get_bind()
     for done, table in enumerate(TABLES):
         if str(_column_type(connection, table)).lower() == "int":

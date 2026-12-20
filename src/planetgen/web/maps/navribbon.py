@@ -7,7 +7,7 @@ The ribbon layout of a route (NAV.66)
 A schematic route map (layout L1 of reports/nav-schematic-route-map-2026-11-04): the route as one line of stops, left to
 right, the links round it as short stubs above and below. Pure arithmetic over a route, no database and no I/O, so a
 route always gives the same ribbon; `layout_ribbon` returns plain numbers and text that a drawing (NAV.67, an SVG with
-the stop glyphs and the colours) places as they stand.
+the stop glyphs and the colors) places as they stand.
 
 What the layout does and does not keep true:
 
@@ -18,7 +18,7 @@ What the layout does and does not keep true:
 - A ribbon wraps to a new row where the next stop would run past the panel's width (`width`, at least `MIN_WIDTH`); a hop
   that wraps is drawn as two pieces, one running off the right edge and one running in from the left edge, and says so
   (`wraps`).
-- The links from `route.graph` (NAV.65) are the neighbour relation, not travel lanes: a link from a stop to a system off
+- The links from `route.graph` (NAV.65) are the neighbor relation, not travel lanes: a link from a stop to a system off
   the route is a stub, alternating above and below the stop, at most as many as the graph lists (it is capped per stop),
   and the stops with more get an "and N more" text. A link between two stops of the route that is not a hop is an arc
   over or under the line when both stops are on one row, and is counted in `hidden_links` when they are not.

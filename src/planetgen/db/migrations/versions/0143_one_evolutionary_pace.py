@@ -24,10 +24,11 @@ TABLES = ("planets", "moons")
 
 
 def upgrade():
+    """Copies `evolutionary_speed` into `evolutionary_pace` where the pace is missing, then drops the old column."""
     connection = op.get_bind()
     for table in TABLES:
         if not helpers.exists_column(connection, table, "evolutionary_speed"):
-            continue
+            continue    # done already: the old column is gone
         helpers.batched_update(
             connection, table, "evolutionary_pace = LOWER(evolutionary_speed)",
             "evolutionary_pace IS NULL AND LOWER(evolutionary_speed) IN ('fast', 'normal', 'slow')",

@@ -15,11 +15,11 @@ from planetgen.web.lib.habitability_symbols import DOMAIN_ANCHORS, help_link
 from .helpers import page_url, population_status, trusted_html
 
 TIER_INDEX = {"Blue": 0, "Green": 1, "Yellow": 2, "Red": 3}
-"""dict: A domain's colour word and the `flag-tier-N` class that draws it."""
+"""dict: A domain's color word and the `flag-tier-N` class that draws it."""
 
 
 def _chips(domains):
-    """The six domains as chips, each with its name, its colour as a word and its class, so no colour stands alone,
+    """The six domains as chips, each with its name, its color as a word and its class, so no color stands alone,
     and each linked to its domain on the habitability page (UX.181)."""
     help_url = page_url("habitability_levels")
     return trusted_html("".join(help_link(

@@ -1,4 +1,4 @@
-# planetgen.db.objectlist
+# planetgen/db/objectlist.py
 
 """
 The list of every kind of object, read from the object index (UX.141, DB.79, PERF.140).
@@ -23,8 +23,9 @@ SORTS = {
     "radius": ("radius_km",),
 }
 """dict: Sort key -> the index columns it orders by (the object ID follows them): `idx_object_index_name`, `_class`,
-`_mass` and `_radius`. A list sorted by class, mass or radius holds the objects that have one. A star, planet or moon list also
-sorts by any key of `db.search_values` its kind has (UX.228, `value_sort_keys`); those read the kind's own table."""
+`_mass` and `_radius`. A list sorted by class, mass or radius holds the objects that have one. A list of a kind in `VALUE_KINDS`
+(a star, planet, moon, nebula or supernova remnant) also sorts by any key of `db.search_values` its kind has (UX.228,
+`value_sort_keys`); those read the kind's own table."""
 
 VALUE_KINDS = ("star", "planet", "moon", "nebula", "supernova_remnant")
 """tuple: The kinds whose lists take the range filters and sorts of `db.search_values` (UX.228)."""
@@ -36,6 +37,7 @@ def value_sort_keys(kind):
         return ()
     return tuple(key for key, value in search_values.KEYS.items() if kind in value.entities and key not in SORTS)
 
+
 KINDS = (*objectindex.KINDS, *uncharted.LIST_ONLY_KINDS)
 """tuple: The kinds the lists hold: the index's, and the kinds only uncharted objects have (`db.uncharted.LIST_ONLY_KINDS`)."""
 
@@ -46,13 +48,16 @@ DEFAULT_LIMIT = 50
 """int: The rows of a page when none is asked for."""
 
 _COLUMNS = ("o.kind, o.uid, o.source_id, o.name, o.sector_id, o.system_id, o.parent_uid, o.object_class, o.mass_kg, o.radius_km, o.placed")
+"""str: The `object_index` columns (alias `o`) a page reads for each item (`_item`)."""
 
 
 def _printed(raw):
+    """The printed object ID of a stored uid (its bytes), or `None` for none."""
     return None if raw is None else object_uid.format_id(object_uid.from_bytes(raw))
 
 
 def _item(row):
+    """One row of the index as a list item: the printed IDs of the object and its parent, and `placed` as a bool."""
     return {"kind": row["kind"], "id": _printed(row["uid"]), "source_id": row["source_id"], "name": row["name"],
             "sector_id": row["sector_id"], "system_id": row["system_id"], "parent_id": _printed(row["parent_uid"]),
             "object_class": row["object_class"], "mass_kg": row["mass_kg"], "radius_km": row["radius_km"],
@@ -72,6 +77,7 @@ and age and a star's spin; a planet's or moon's orbit size, eccentricity, surfac
 them; they are not sorts (the index holds no column to order by)."""
 
 _TABLES = {"star": "stars", "planet": "planets", "moon": "moons", "nebula": "nebulae", "supernova_remnant": "supernova_remnants"}
+"""dict: The own table of each kind whose list reads one (for its range filters, value sorts and table values)."""
 
 HABITABILITY_COLUMNS = query._tier_columns()
 """tuple: The stored overall score and the six domain tiers (0 Blue to 3 Red) a planet or moon item carries."""
@@ -112,6 +118,8 @@ def _from(kind, ranges, sort):
 
 
 def _where(kind, sort, name, object_class, sector_id, start=None, descending=False, ranges=None):
+    """`(conditions, params)` of a page: the kind and the filters, and the `IS NOT NULL` of the sort (a list sorted by a class,
+    a mass, a radius or a value holds the objects that have one) and the ranges."""
     where, params = ["o.kind = ?"], [kind]
     if start:
         where.append("o.name <= ?" if descending else "o.name >= ?")
@@ -181,7 +189,7 @@ def list_objects(conn, kind, limit=DEFAULT_LIMIT, sort="name", descending=False,
         conn (planetgen.db.store.Connection): An open, read-only connection.
         kind (str): One of `KINDS`.
         limit (int): The rows of the page, at most `MAX_LIMIT`.
-        sort (str): A key of `SORTS`, or for a star, planet or moon any key of `value_sort_keys(kind)` (a physical value of the kind's
+        sort (str): A key of `SORTS`, or for a kind in `VALUE_KINDS` any key of `value_sort_keys(kind)` (a physical value of the kind's
             own table, UX.228; the list then holds the bodies that have one); ties fall back to the object ID, in the same direction.
         descending (bool): Reverse the sort.
         after (str, optional): The printed object ID of the last row of the previous page: the page starts after it.
@@ -193,11 +201,11 @@ def list_objects(conn, kind, limit=DEFAULT_LIMIT, sort="name", descending=False,
         start (str, optional): Begin the list at the first name from this one on in the name order (the jump box of
             the list pages); only with `sort="name"`. When no name lies at or past it the last page is answered with
             `past_end` true. `total` still counts the whole list.
-        ranges (dict, optional): `{key: (least, most, unit)}` range filters on the stored physical values of a star, planet or moon
+        ranges (dict, optional): `{key: (least, most, unit)}` range filters on the stored physical values of a kind in `VALUE_KINDS`
             (UX.228; `db.search_values.ranges_from_args(args)[kind]`): only the bodies whose value lies in every range.
 
     Returns:
-        dict: `items` (as `_item`; a planet's or moon's also with `phi4` and the six `tier_<domain>` ratings, UX.100; a star's with its `temperature_k`, `luminosity_w` and `age_gy`, a planet's or moon's with its `distance_km`, `eccentricity` and `surface_temperature_k`, UX.187; with a range or a value sort also `values`, `{key: {value, unit, symbol}}` for the keys in use, UX.228), `next` (the printed ID to pass as `after`, `None` at the end), `total` (a
+        dict: `items` (as `_item`; a planet's or moon's also with `phi4` and the six `tier_<domain>` ratings, UX.100; a star's, planet's or moon's with its `PHYSICS_COLUMNS`, UX.187; with a range or a value sort also `values`, `{key: {value, unit, symbol}}` for the keys in use, UX.228), `next` (the printed ID to pass as `after`, `None` at the end), `total` (a
         `CappedCount` past `query.COUNT_FALLBACK_CAP`) and, with a `start`, `past_end`.
 
     Raises:

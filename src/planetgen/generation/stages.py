@@ -26,6 +26,8 @@ from planetgen.queue import progress_file
 from planetgen.util import log, logrecord
 
 SECTOR_MODES = ("block", "span", "course", "around", "shell", "center_sector")
+"""tuple[str]: The arguments that name the sectors of a run (`args.block`, `args.span`, ...). A run that sets none of
+them starts at a sector it picks itself (`_random_start`)."""
 
 STAGE_OFFSET_ENV = "PLANETGEN_STAGE_OFFSET"
 """str: Set by a web job's runner to the number of stages the job's earlier steps hold, so this run's stages
@@ -47,9 +49,10 @@ backfill, each also stored on its own."""
 _state = {"stages": [], "next": 0, "args": None, "command": None, "open": None,
           "job_shells": 0, "job_seconds": 0.0, "overall": None, "ran": 0, "scatters": [], "key_args": {}}
 """The run's stage list, the next one to enter, its arguments (for the settings each stage is recorded
-with), its command, the stage open now (`_open`), the shells and seconds of the stages finished so far (the
+with), its command, the stage open now (`open`), the shells and seconds of the stages finished so far (the
 whole-job stat), the command-line overall bar's clock and estimate (`overall`), how many stages have
-finished running (`ran`, skipped ones not counted) and the arguments of the stages that have their own
+finished running (`ran`, skipped ones not counted), the records of the scatter stages finished so far
+(`scatters`, which `_write_job` adds up) and the arguments of the stages that have their own
 (`key_args`, PERF.203: a run of several commands)."""
 
 
@@ -57,18 +60,25 @@ class Stage:
     """One stage: `key`, `label` and `skip` (the reason it will not run, or `None`)."""
 
     def __init__(self, key, label, skip=None):
+        """`skip` is the reason the stage will not run, `None` for a stage that runs."""
         self.key, self.label, self.skip = key, label, skip
 
     def as_dict(self):
+        """The stage as `{"label", "skipped"}`."""
         return {"label": self.label, "skipped": self.skip}
 
 
 def _random_start(args):
+    """Whether the run names no sectors (no argument of `SECTOR_MODES` is set; `False` counts as not set), so it
+    picks its own starting sector."""
     return not any(getattr(args, name, None) is not None and getattr(args, name) is not False for name in SECTOR_MODES)
 
 
 def sectors_stages(args):
-    """The stages of one `planetgen sectors` run, in order: the sectors, and nothing else (PERF.123)."""
+    """The sector stages of a run, in order (PERF.123; `planetgen sectors` adds the block totals to them,
+    `sectors_command_stages`, and `planetgen galaxy` everything after them, `galaxy_stages`): the starting sector and
+    its neighborhood for a run that names no sectors, the sector and its neighborhood for one address with a radius,
+    else the sectors asked for."""
     if _random_start(args):
         return [Stage("start", "Generate the starting sector"), Stage("neighborhood", "Generate the neighborhood")]
     if getattr(args, "wedge", None) is not None and getattr(args, "radius_pc", None) is not None and not any(
@@ -115,7 +125,7 @@ def galaxy_stages(args):
     """
     The stages of one `planetgen galaxy` run, in order: all of them are stages of the one run (PERF.172). A stage whose result is stored and current is
     listed as skipped with its reason and is not run (PERF.256): `args.stage_skips`, `{stage key: reason}`, which `run_galaxy` works out from the database
-    (`run_plan.stored_scatter_skips`) before it plans the sectors; the estimate counts such a stage as no time.
+    (`run_plan.stored_scatter_skips`, and `run_plan.empty_clear_skips` for a clear that would find nothing, OPS.257) before it plans the sectors; the estimate counts such a stage as no time.
     """
     skips = getattr(args, "stage_skips", None) or {}
     listed = sectors_stages(args) + [
@@ -227,12 +237,13 @@ SINGLE_STAGE_COMMANDS = {"fill-map-luminosity": Stage("map-luminosity", "Fill th
                          "backfill": Stage("backfill", "Scatter the massive stars from the neighborhood"),
                          "settle": Stage("settle", "Save the sector paths"),
                          "territories": Stage("territories", "Recompute the territories")}
-"""dict: The commands that do one stage and nothing else (PERF.122, PERF.123), by command name."""
+"""dict: The commands that do one stage and nothing else (PERF.122, PERF.123), by command name. `for_command` adds the
+block light totals after `fill-map-luminosity`."""
 
 
 def for_command(command, args):
-    """The stages of `command` (`galaxy`, `plan`, `scatter`, `clear-scatter`, or a one-stage command of
-    `SINGLE_STAGE_COMMANDS`) for
+    """The stages of `command` (`galaxy`, `sectors`, `plan`, `scatter`, `population`, `clear-scatter`, or a one-stage
+    command of `SINGLE_STAGE_COMMANDS`; `fill-map-luminosity` is followed by the block light totals) for
     parsed `args`, `[]` for any other."""
     if command == "galaxy":
         return galaxy_stages(args)
@@ -345,6 +356,7 @@ def stage_row_metrics(detail, results):
 
 
 def _recording_on():
+    """Whether this run stores stage rows: it was begun with arguments and statistics are on."""
     return _state["args"] is not None and recording_enabled()
 
 
@@ -585,6 +597,7 @@ def attach_overall(progress):
     stop = threading.Event()
 
     def tick():
+        """Moves the overall bar once a second until the display stops."""
         while not stop.wait(1.0):
             now = overall_progress()
             if now is not None:
@@ -635,6 +648,12 @@ def _under_banner():
 
 
 def _announce(index, skipped=None, queued=False):
+    """
+    Closes the stage open now and announces stage `index`: as skipped (with the reason `skipped`; its row is stored at
+    once, with no time) or as started, which makes it the open stage. The line goes to the log, except the start line
+    of the one stage of a step under a web job's banner (`_under_banner`), and the stage goes to the progress file.
+    `queued` marks a stage whose row the queue stores.
+    """
     _close_open()
     stage = _state["stages"][index]
     total = len(_state["stages"])
@@ -717,7 +736,7 @@ def fail(reason):
 
 def stage_estimates(conn, command, args):
     """
-    The expected seconds of each stage of a `galaxy` or `plan` run with `args`, in the stages' order: the stored
+    The expected seconds of each stage of a run of `command` (any that `for_command` knows) with `args`, in the stages' order: the stored
     time of the stage run with the settings it runs with (`stage_settings`, `generation.stats.stage_seconds`,
     PERF.56), `0.0` for a stage that will be skipped, `None` for one with no stored time. `[]` for any other
     command.
@@ -730,7 +749,7 @@ def stage_estimates(conn, command, args):
 
 def estimate_seconds(conn, command, args):
     """
-    How long a `galaxy` or `plan` run with `args` is expected to take: the sum of `stage_estimates`, `None`
+    How long a run of `command` with `args` is expected to take: the sum of `stage_estimates`, `None`
     unless every stage that will run has a stored time, so the overall bar says "about" only when it knows.
     """
     found = stage_estimates(conn, command, args)

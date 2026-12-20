@@ -105,7 +105,9 @@ def digest(compute, battery_digest, case_digest):
         descriptor, temporary = tempfile.mkstemp(dir=where, suffix=".tmp")
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write(text)
-        os.chmod(temporary, 0o644)          # whoever runs the update, the web user's jobs read it
+            # whoever runs the update, the web user's jobs read it; set on the open file, never by its name, which the web user's
+            # folder could swap for a link while root writes (SEC.62)
+            os.fchmod(handle.fileno(), 0o644)
         os.replace(temporary, path)
         _remove_stale(where, path)
     except OSError:

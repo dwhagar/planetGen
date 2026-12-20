@@ -17,7 +17,7 @@ import os
 from typing import Optional
 
 from planetgen import tuning
-from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, ground_albedo, oddities, orbits, surface_air
+from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, orbits, surface_air
 from planetgen.physics import unit_registry as units
 from planetgen.util import log
 
@@ -63,6 +63,14 @@ def past_runaway_with_water(planet, starlight_w_m2, surface_w):
     return effective > orbits.runaway_greenhouse_flux(planet.star.temperature, units.converter("kg", "Mearth")(planet.mass))
 
 
+def has_column_gas(partials_pa):
+    """
+    Whether an air (formula -> Pa) has a gas a column is made of (`air_column.partials_pa`: a gas with a Rayleigh cross section). An air of radicals or sodium alone (chlorine, hydroxyl and nitric oxide at 14 K) is no column,
+    so the aerosols made from the column are none; it stands as no air, not as stored gases with nothing over them.
+    """
+    return any(gases.gas(formula).rayleigh is not None and pascal > 0.0 for formula, pascal in partials_pa.items())
+
+
 def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, albedo, giant, surface_w, dry_ground=False, no_air_internal_w_m2=0.0):
     """
     The air of `planet` as it ends: solved from the start temperature the body's water gives (`past_runaway_with_water`, or the warm side for a body with the ice law, GEN.1696), replaced by the air of an oddity of lever L7 when a row names the body
@@ -79,7 +87,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
         giant (bool): Whether it has no surface (the air is solved at its 1 bar level).
         surface_w (float or None): The surface water drawn before the air.
         dry_ground (bool): Whether its albedo is its ground's (GEN.684 A): with no air it is then darkened by space weathering before the ice law starts from it.
-        no_air_internal_w_m2 (float): The own heat of a starless body, which its airless temperature includes.
+        no_air_internal_w_m2 (float): The own heat of a body with a surface (interior and tides, `surface_air.own_heat_w_m2`), which its temperature includes; 0 for a giant.
 
     Returns:
         FinalAir: What the body keeps.
@@ -103,7 +111,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     air = _air_oddities(planet, setting, air, steam, starlight_w_m2, distance_au, albedo, giant)
     planet.build.co2_sink = None if air is None else air.co2_sink                      # GEN.1309 A: kept, not stored; the life stage balances the CO2 again at the temperature the oxygen rise leaves
     planet._air_haze = None if air is None or setting.haze_draws is None else (setting.haze_draws, setting.star_temperature_k, setting.far_uv, setting.internal_flux_w_m2)    # GEN.1589: kept, not stored; the haze of the air kept, for the life stage
-    if air is None or not air.partials_pa:
+    if air is None or not has_column_gas(air.partials_pa):
         temperature_k, albedo_kept = no_air_temperature_k, albedo
         if dry_ground:
             # GEN.684 A: a surface with no air over it is darkened by space weathering (`ground_albedo`), the ice-free albedo the ice law starts from too
@@ -111,13 +119,14 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
         if setting.albedo_law is not None:
             # GEN.972: with no air the ice the cold leaves is the only feedback; the temperature and the albedo that keep each other
             law = surface_air.ice_albedo_law(planet, albedo_kept, surface_w) if dry_ground else setting.albedo_law
-            temperature_k, albedo_kept = surface_air.airless_state(law, starlight_w_m2, no_air_temperature_k)
+            temperature_k, albedo_kept = surface_air.airless_state(law, starlight_w_m2, no_air_temperature_k, no_air_internal_w_m2)
         elif dry_ground:
             temperature_k = climate_draws.equilibrium_temperature_k(albedo_kept, starlight_w_m2, internal_flux_w_m2=no_air_internal_w_m2)
         return FinalAir(air=air, temperature_k=temperature_k, albedo=albedo_kept, greenhouse_factor=0.0, pressure_pa=0.0, molar_density_kg_mol=None, density_kg_m3=None,
                         scale_height_km=None, partials_pa={})
     if air.at_ceiling:
         _warn_at_ceiling(planet, air, distance_au)
+    _note_star_limit(planet, setting, air, distance_au)
     factor = air.greenhouse_factor
     albedo_kept = albedo if air.albedo is None else air.albedo      # a body with ice has the albedo of its last step (GEN.972)
     # GEN.1236: the fixed point holds the surface at the ionization ceiling (`ionization.ceiling_k`, GEN.1580; a guard no generated body should reach, the equilibrium of the gas does
@@ -125,14 +134,18 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     # or 2600 K; its stored G is taken from the stored temperature too, so the three numbers agree.
     capped = air.warming is not None and air.warming.surface_temperature_k > air.temperature_k * (1.0 + CAP_TOLERANCE)
     if giant or capped or air.knee:        # (GEN.1344: the knee of an unsettled air is not the temperature its last step found)
-        # GEN.412 reads the temperature as starlight alone times (1 + G)^(1/4); a giant also radiates its own heat, which the air's factor
-        # leaves out of T_e, so the stored G is taken against the starlight alone (GEN.1030) and the pair reproduces the temperature
-        factor = climate_draws.greenhouse_from_temperature(air.temperature_k, albedo_kept, starlight_w_m2)
+        # GEN.412 reads the temperature as what the body takes in times (1 + G)^(1/4); a giant also radiates its own heat, which the air's factor
+        # leaves out of T_e, so the stored G is taken against the starlight alone (GEN.1030) and the pair reproduces the temperature. A body with a surface
+        # stores its own heat beside the pair (GEN.1932; `no_air_internal_w_m2`, 0 for a giant), and its G is taken against the light and that heat
+        factor = climate_draws.greenhouse_from_temperature(air.temperature_k, albedo_kept, starlight_w_m2, no_air_internal_w_m2)
         if factor is not None and factor < 0.0:
             # Train 28 gate (test_sweep_atmosphere, system47/Ilrukbatus IV): the haze of a deep envelope keeps the 1 bar level 0.26 percent colder than its albedo alone gives. The greenhouse quantity is not
             # negative, and clipping it to zero left the stored temperature off the formula on the stored albedo and greenhouse; the balance is kept in the albedo instead
-            albedo_kept = climate_draws.albedo_for_temperature(air.temperature_k, starlight_w_m2)
-            factor = 0.0
+            fitted = climate_draws.albedo_for_temperature(air.temperature_k, starlight_w_m2, no_air_internal_w_m2)
+            if fitted is not None and fitted < 1.0:
+                albedo_kept, factor = fitted, 0.0
+            else:       # no starlight to keep the balance in (a body with no star): the air's own factor stands, as it did before the own heat was stored
+                factor = air.greenhouse_factor
         else:
             factor = air.greenhouse_factor if factor is None else factor
     return FinalAir(air=air, temperature_k=air.temperature_k, albedo=albedo_kept, greenhouse_factor=factor, pressure_pa=air.pressure_pa,
@@ -165,6 +178,27 @@ def _warn_at_ceiling(planet, air, distance_au):
     log.normal(message)
     if os.environ.get(CEILING_IS_ERROR_VARIABLE) == "1":
         raise CeilingReached(message)
+
+
+def _note_star_limit(planet, setting, air, distance_au):
+    """
+    GEN.1957: one normal-log line per body whose air asked for a hotter surface than its starlight and its own heat can make (`surface_air.star_limit_k`) and was held there: the body, the
+    surface the greenhouse asked for, the limit, the hottest star of its sky and the air. Not an error: the limit is a law the fitted table does not know under thousands of bar of air, and the
+    body is kept at it until the table lays the light where such an air takes it (GEN.1964).
+    """
+    record = getattr(planet, "build", None)
+    if air.warming is None or (record is not None and record.star_limit_noted):
+        return
+    asked = air.warming.surface_temperature_k
+    limit = surface_air.star_limit_k(setting.hottest_star_k, setting.absorbed_flux_at(air.temperature_k, air.ocean_present), setting.internal_flux_w_m2, asked)
+    if asked <= limit * (1.0 + CAP_TOLERANCE):
+        return
+    if record is not None:
+        record.star_limit_noted = True      # in the build record, not a private attribute of its own (DB.134)
+    name = getattr(planet, "name", None) or "a body not yet named"
+    composition = ", ".join(f"{formula} {pressure:.4g} Pa" for formula, pressure in sorted(air.partials_pa.items(), key=lambda item: -item[1])[:6])
+    log.normal(f"Star's limit: {name} ({_kg_to_mearth(planet.mass):.4g} Earth masses, {distance_au:.4g} au) asked for {asked:.0f} K under a star of {setting.hottest_star_k:.0f} K "
+               f"and was held at {limit:.0f} K, the most its starlight and its own heat can make it ({composition}).")
 
 
 def _air_oddities(planet, setting, air, steam, starlight_w_m2, distance_au, albedo, giant):

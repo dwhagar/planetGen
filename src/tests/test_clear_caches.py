@@ -36,6 +36,45 @@ def test_a_wipe_empties_the_folder_but_keeps_it_and_follows_no_link(tmp_path):
     assert (outside / "keep.dat").read_bytes() == b"data", "the folder a link pointed to is untouched"
 
 
+@pytest.mark.parametrize("label, name", [("map cache", "tiles"), ("band tables", "band-tables")])
+def test_a_folder_swapped_for_a_link_while_the_wipe_runs_is_not_followed(tmp_path, monkeypatch, label, name):
+    """SEC.68: both folders are the web user's and the wipe runs as root, so the web user can swap a folder inside for a link
+    to any folder once the wipe has listed it. Nothing in the folder the link names may be removed: here the swap is made at the
+    first removal in that folder, where a real web user widens the moment with many files."""
+    root = tmp_path / "var" / "cache" / name
+    listed = root / "x"
+    listed.mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    names = [f"tile-{n}.bin" for n in range(5)]
+    for each in names:
+        (listed / each).write_bytes(b"x" * 10)
+        (outside / each).write_text("root's own\n")
+    unlink = os.unlink
+    swapped = []
+
+    def web_user_swaps(target, *args, **kwargs):
+        unlink(target, *args, **kwargs)
+        if not swapped:
+            os.rename(listed, tmp_path / "moved")
+            os.symlink(outside, listed)
+            swapped.append(target)
+
+    class NoRedis:
+        def scan_iter(self, **_kw):
+            raise OSError("down")
+
+    monkeypatch.setattr(clear_caches, "cache_folders", lambda: [(label, str(root))])
+    monkeypatch.setattr(os, "unlink", web_user_swaps)
+    lines = []
+    status = clear_caches.wipe(say=lines.append, connection=NoRedis())
+    monkeypatch.undo()
+    assert swapped
+    assert sorted(os.listdir(outside)) == names and all((outside / each).read_text() == "root's own\n" for each in names)
+    assert os.listdir(tmp_path / "moved") == [] and os.listdir(root) == []      # the files went from the folder that was listed, the link as a link
+    assert status == 0 and lines[0].startswith(f"{label}: removed 6 file(s)")
+
+
 def test_a_dry_run_removes_nothing(tmp_path):
     root = tmp_path / "var" / "cache" / "tiles"
     count = _tree(str(root))

@@ -398,7 +398,8 @@ def test_malformed_star_type_is_a_usage_error(star_type, command):
 
 
 @pytest.mark.parametrize("content", [None, "{not json", "42", "null", "[]", '"G2V"', '{"star_type": "G2Vjunk"}',
-                                     '{"star_type": 7}', b"\xff\xfe{"])
+                                     '{"star_type": 7}', b"\xff\xfe{",
+                                     '{"planets": "no"}', '{"age": "ancient"}'])  # GEN.2055: both ran as if the value were good
 def test_bad_system_file_is_a_clean_error(tmp_path, content):
     path = tmp_path / "spec.json"
     if isinstance(content, bytes):
@@ -422,6 +423,17 @@ def test_unwritable_output_path_prints_an_error_and_exits_1_with_no_traceback(tm
     captured = capsys.readouterr()
     assert "could not be written" in captured.out + captured.err and str(bad) in captured.out + captured.err
     assert "Traceback" not in captured.out + captured.err and not bad.exists()
+
+
+def test_a_quiet_run_puts_the_program_log_back_for_the_tests_after_it():
+    """TEST.947: `main()` with `--quiet` leaves the program's log at ERROR (`log.configure(SILENT)`); `run_cli` puts it back as
+    the tests have it, or every later test of the worker that reads the program's INFO lines through `caplog` saw none."""
+    import logging
+    from tests.bughunt_support import run_cli
+    program = logging.getLogger("planetgen")
+    before = program.level
+    run_cli("system", ["--quiet", "--star-type", "G2V", "--output", os.devnull])
+    assert program.level == before and program.isEnabledFor(logging.INFO)
 
 
 def test_unwritable_debug_file_is_a_clean_error(tmp_path):
@@ -521,6 +533,7 @@ def test_huge_num_systems_does_not_build_every_config_up_front(mysql_config, mon
     name=st.one_of(st.none(), hostile_text.filter(lambda s: not s.startswith(("-", "+")))),
     seed=st.integers(0, 2**32),
 )
+@example(ptype="neutron-star", anchor=True, orbits=None, name="\r\n", seed=982)  # GEN.2054: IndexError naming the anchored system
 def test_phenomenon_runs_clean(mysql_config, ptype, anchor, orbits, name, seed):
     argv = ["phenomenon", "--quiet"]
     if ptype:

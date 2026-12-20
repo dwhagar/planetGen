@@ -18,6 +18,7 @@ add icons to ICONS the same way. It rewrites the whole destination folder, then 
 `scripts/vendor_lock.py`: set the new version there first).
 """
 
+import argparse
 import json
 import os
 import re
@@ -45,8 +46,11 @@ library at them. Add a name here when a component you start using shows one
 (its icon request 404s under assets/system/)."""
 
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "html", "static", "vendor", "shoelace")
+"""str: The vendored folder, `src/html/static/vendor/shoelace/`, which `main` empties and fills again."""
 
 _IMPORT = re.compile(r'(?:from|import)\s*"(\.[^"]+)"|import\("(\.[^"]+)"\)')
+"""re.Pattern: A relative import of an ES module, `from "./x.js"`, `import "./x.js"` (group 1) or `import("./x.js")`
+(group 2); imports of a bare package name are not followed."""
 
 
 def closure(cdn, entries):
@@ -83,12 +87,17 @@ def write_system_icons(cdn, dest):
 
 
 def main(package):
+    """Vendors Shoelace again from `package`, the folder an unpacked npm tarball holds: empties the destination, copies
+    every module the COMPONENTS and UTILITIES reach with the light theme and the ICONS, writes the SYSTEM_ICONS and the
+    license, then rewrites `vendor/VENDORED.json` through `vendor_lock.refresh`."""
     cdn = os.path.join(package, "cdn")
     dest = os.path.normpath(DEST)
     shutil.rmtree(dest, ignore_errors=True)
+    # One entry module per component and utility; `closure` adds every module they import, directly or not.
     entries = [f"components/{name}/{name}.js" for name in COMPONENTS]
     entries += [f"utilities/{name}.js" for name in UTILITIES]
     files = closure(cdn, entries)
+    # The theme and the icons are not imported by any module, so they are added by name.
     files.add("themes/light.css")
     for icon in ICONS:
         files.add(f"assets/icons/{icon}.svg")
@@ -105,5 +114,12 @@ def main(package):
     print("rewrote vendor/VENDORED.json")
 
 
+def command_line(argv=None):
+    """The one argument of the script (OPS.398: `--help` was taken as the package folder, and the destination was emptied before the copy failed): `package`, the unpacked npm tarball's folder."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog="Usage and the steps: the module text of scripts/vendor_shoelace.py.")
+    parser.add_argument("package", help="the folder an unpacked npm tarball of @shoelace-style/shoelace holds (it has cdn/ and LICENSE.md)")
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(command_line().package)

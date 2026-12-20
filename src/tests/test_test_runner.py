@@ -159,7 +159,9 @@ def test_a_run_is_remembered_for_the_next_one(tmp_path, monkeypatch):
     assert runner.load_runs() == {}
     runner.save_run("full", 3312.4, True)
     assert runner.load_runs()["full"]["seconds"] == 3312
-    assert runner.minutes(3312) == "55 min 12 s"
+    assert runner.minutes(3312) == "55m 12s"
+    assert runner.minutes(7200.0) == "2h 0m 0s"   # OPS.396: the HUNG RUN line once printed "120.0 min 0.0 s"
+    assert runner.minutes(9.4) == "9s"
 
 
 def test_everything_after_a_double_dash_goes_to_pytest(monkeypatch):

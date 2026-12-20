@@ -20,9 +20,11 @@ _BODY_COLUMNS = (
     ("dose_ground_msv_yr", "DOUBLE"), ("dose_helio_mult", "DOUBLE"), ("uv_surface_index", "DOUBLE"),
     ("ozone_loss_flag", "BOOLEAN"),
 )
+"""tuple: `(column, definition)` of the dose and UV columns `planets` and `moons` gain, in table order."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -30,6 +32,7 @@ def _has_column(connection, table, column):
 
 
 def _add(connection, table, columns, after):
+    """Adds `columns` to `table` one after another from `after`, unless its first column is there already."""
     if _has_column(connection, table, columns[0][0]):
         return
     clauses = []
@@ -40,6 +43,9 @@ def _add(connection, table, columns, after):
 
 
 def upgrade():
+    """Adds the dose columns to `planets` and `moons` (after `phosphorus`) and `lethal_event_rate_per_gyr` to `stars`
+    (after `xuv_fluence_j`), all NULL.
+    """
     connection = op.get_bind()
     for table in ("planets", "moons"):
         _add(connection, table, _BODY_COLUMNS, "phosphorus")

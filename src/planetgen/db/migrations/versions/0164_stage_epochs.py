@@ -39,13 +39,17 @@ CREATE TABLE IF NOT EXISTS scatter_epochs (
     CONSTRAINT fk_scatter_epochs_run FOREIGN KEY (run_id) REFERENCES generation_runs(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The `scatter_epochs` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `scatter_epochs` and gives each kind of scatter the galaxy holds the plan's epoch, then gives `species` its epoch
+    column and fills it from the sector of each species' home system."""
     connection = op.get_bind()
     op.execute(_CREATE)
     for kind, held in _HELD.items():
         connection.execute(sa.text(
+            # IGNORE: a kind a stopped run recorded already keeps its row.
             "INSERT IGNORE INTO scatter_epochs (kind, generator_epoch) "
             f"SELECT :kind, g.generator_epoch FROM galaxy_shape g WHERE g.id = 1 AND {held}"), {"kind": kind})
     connection.commit()

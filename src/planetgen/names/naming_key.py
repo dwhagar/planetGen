@@ -213,7 +213,7 @@ def uncharted_sector_name(address, key):
     sector = int(provisional_sector_designation(*address), 16)
     digest = hashlib.sha256(f"sector-name:{key}".encode()).digest()
     mask = (1 << object_uid.LAYOUT.sector_bits) - 1
-    scrambled = ((int.from_bytes(digest[:8], "big") | 1) * sector + int.from_bytes(digest[8:16], "big")) & mask      # a keyed bijection, so neighbouring cells do not share a first word
+    scrambled = ((int.from_bytes(digest[:8], "big") | 1) * sector + int.from_bytes(digest[8:16], "big")) & mask      # a keyed bijection, so neighboring cells do not share a first word
     return _CODEC.encode(_sector_hex(scrambled), domain=f"{key}:{SECTOR_DOMAIN}").title()
 
 

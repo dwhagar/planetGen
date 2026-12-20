@@ -16,10 +16,13 @@ branch_labels = None
 depends_on = None
 
 TABLES = ("planets", "moons", "rogue_planets")
+"""tuple: The tables that gain the columns."""
 COLUMNS = ("rock_na2o_fraction", "rock_k2o_fraction", "rock_tio2_fraction", "rock_cr2o3_fraction", "rock_mno_fraction", "rock_nio_fraction", "rock_p2o5_fraction")
+"""tuple: The DOUBLE columns added, one for each oxide's share of the rock."""
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that a table of `TABLES` lacks, in one statement a table."""
     connection = op.get_bind()
     for table in TABLES:
         missing = [name for name in COLUMNS if not helpers.exists_column(connection, table, name)]

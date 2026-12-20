@@ -155,11 +155,11 @@ setup(
     description='A procedural planet and star system generator.',
     long_description=long_description,
     long_description_content_type='text/markdown',
-    license='CC0-1.0',
+    # PEP 639: an SPDX expression (setuptools 77 or newer); the old `License ::` classifier is deprecated beside it.
+    license_expression='CC0-1.0',
     license_files=('LICENSE.md',),
     classifiers=[
         'Programming Language :: Python :: 3',
-        'License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication',
         'Operating System :: OS Independent',
     ],
     # numba (OPS.42) is built for the Pythons it supports; 3.12 is the

@@ -552,3 +552,23 @@ def test_a_carbon_dioxide_air_counts_a_little_thicker_and_a_hydrogen_air_much_th
 
 def test_an_airless_body_has_no_shield_and_keeps_the_air_row():
     assert rad.shielding_of_air(_air_body({}), 0.0) == (0.0, "air")
+
+
+def test_a_rogue_planet_takes_the_unmodulated_top_of_the_cosmic_ray_range_and_a_world_with_a_star_draws_it():
+    """GEN.1949: a body with no star has no heliosphere, so its cosmic-ray dose does not depend on the seed and is the
+    top of `GCR_SOLAR_MODULATION_RANGE` (1.64 of the mean); a world with a star draws its modulation, 0.5 to 1.64."""
+    body = _rocky_world_with_air()
+
+    def gcr(seed):
+        draw.set_run_seed(seed)
+        rad.generate_dose(body)
+        return body.dose_gcr_msv_yr
+
+    body.star.starless = False
+    drawn = [gcr(seed) for seed in range(8)]
+    assert len(set(drawn)) > 1
+    body.star.starless = True
+    rogue = [gcr(seed) for seed in range(8)]
+    assert len(set(rogue)) == 1
+    assert rogue[0] >= max(drawn) - 1e-12
+    assert rogue[0] / min(drawn) >= 1.0

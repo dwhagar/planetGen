@@ -1,4 +1,4 @@
-# db/batched.py
+# planetgen/db/batched.py
 
 """
 Long statements in batches that count (OPS.185).

@@ -16,6 +16,7 @@ branch_labels = None
 depends_on = None
 
 _RENAMES = (("phi4_chemistry", "phi4_air", "DOUBLE"), ("tier_chemistry", "tier_air", "TINYINT"))
+"""tuple: `(old name, new name, type)` of the two habitability columns renamed on `planets` and `moons`."""
 _ADDS = (
     ("induced_moment_a_m2", "DOUBLE", "dipole_class"),
     ("flux_variation", "DOUBLE", "energy_flux_w_m2"),
@@ -24,15 +25,18 @@ _ADDS = (
     ("tier_water", "TINYINT", "tier_air"),
     ("tier_suitability", "TINYINT", "tier_water"),
 )
+"""tuple: `(column, type, the column it goes after)` of each column `planets` and `moons` gain."""
 
 _NEBULA_ADDS = (
     ("age_myr", "DOUBLE", "extinction_av"),
     ("q_total", "DOUBLE", "age_myr"),
     ("hosts", "VARCHAR(512)", "q_total"),
 )
+"""tuple: `(column, type, the column it goes after)` of each column `nebulae` gains."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -40,6 +44,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """On `planets` and `moons` renames the two chemistry columns (where the old name is there and the new one is not)
+    and adds the new columns; then adds the three columns of `nebulae`. Every new column is NULL.
+    """
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for old, new, definition in _RENAMES:

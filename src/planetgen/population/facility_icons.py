@@ -3,7 +3,7 @@
 """
 The icons a facility type may use (POP.10).
 
-A type's `icon` is the name of one Bootstrap Icons glyph (MIT licence, the
+A type's `icon` is the name of one Bootstrap Icons glyph (MIT license, the
 set Shoelace ships). The pages are served under a `default-src 'self'`
 policy, so each icon is a vendored file; this is the list of names the admin
 may pick from and the only names a type may store.

@@ -170,7 +170,7 @@ def _bin_powers(wavelength_cm, flux_per_cm):
 
 def _shares(wavelength_nm, flux_per_cm, teff):
     """`(shares, closure)` of one model: the share of sigma T^4 in each bin, the blackbody filling the bins the model does not
-    reach, normalised to one; and the integrated flux over sigma T^4 before that."""
+    reach, normalized to one; and the integrated flux over sigma T^4 before that."""
     wavelength_cm = np.asarray(wavelength_nm) * 1e-7
     power = _bin_powers(wavelength_cm, np.asarray(flux_per_cm))
     reached = (EDGES_NM[1:] > wavelength_nm[0]) & (EDGES_NM[:-1] < wavelength_nm[-1])     # the bins the model touches

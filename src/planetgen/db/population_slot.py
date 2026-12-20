@@ -35,6 +35,8 @@ def rank_key(world):
     """
     people = population_of(world)
     score = world.get("habitability")
+    # Worlds with a head count first (0 before 1); larger numbers first, as negatives; the name and the id as text, so
+    # a missing one is an empty string and sorts first.
     return (0 if people is not None else 1, -(people or 0.0), -(float(score) if score is not None else 0.0),
             str(world.get("name") or ""), str(world.get("id") or ""))
 
@@ -49,4 +51,5 @@ def region_totals(conn):
     The head count of each region that has one, `{(shell, band, wedge): people}` of the 9-block cell. Empty: no table stores head
     counts yet (POP.30 stores them, and this sums them per cell then).
     """
+    # `conn` is the connection that sum will read; nothing is read until there is something to sum.
     return {}

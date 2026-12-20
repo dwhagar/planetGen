@@ -9,7 +9,8 @@ still for far longer than this command has ever stood still (`beatjudge`: dead a
 2. **stopped**: a request to the supervisor (`controls.ask`, `stop_unit`), which kills the job process it forked and closes the attempt `stuck` in the ledger with the reason and the stack (OPS.234);
 3. **queued again, once**: the launcher hands the unit out once more when it settles the process's end (the row goes back to `ready`), and this module only clears the unit's stale beat when it
    sees that (OPS.235: RQ's stop command, its requeue and the solo hold that went with it are gone);
-4. **failed, the second time**: a unit that is stuck again on its second attempt fails the run, with both stacks in the message.
+4. **failed, the second time**: a unit that is stuck again on its second attempt fails the run, with both stacks in the message. So does a stop that has not taken within
+   `STOP_WAIT_SECONDS` (or a unit whose row is gone): the message then says the unit was stuck once and could not be stopped (OPS.360).
 
 A unit whose counter moves is never here, at any size over its estimate: `beatjudge` only calls dead and quiet actionable. Every stop or failure sets the run's killed flag
 (`runrecord.mark_killed`, OPS.144; `finish_run(killed=True)` for the failure) with the reason. What was done to each unit is kept in `runrecord.stuck_key` (one JSON field to a unit), so a follower that is restarted
@@ -179,7 +180,12 @@ class Stuck:
         controls.ask(self.conn, "stop_unit", "the stuck-unit follower", wait=0, run_id=self.run_id, stage=self.stage, unit=unit, reason=reason, stack=stack)
 
     def _follow_stop(self, unit, record, now):
-        """A ledgered unit is stopped when its row is no longer the `running` one the supervisor was asked to kill: back to `ready` (or already handed out again: a later attempt), or over."""
+        """
+        A ledgered unit is stopped when its row is no longer the `running` one the supervisor was asked to kill: back to `ready` (or already handed out again: a later attempt), or over.
+        This follows the stop that `_act` asked for (`record`, phase `stopping`). Once the stop has taken, the stopped attempt's beat is cleared, the record says `requeued`, the watch forgets the
+        unit (`forget`) and the run's log says it is handed out again. A unit with no row, or whose stop has not taken `STOP_WAIT_SECONDS` after it was found stuck, fails the run (`_fail`, not
+        `twice`).
+        """
         row = self._ledger_row(unit)
         if row is not None and (row["state"] != "running" or row["attempt"] > int(record.get("attempt", row["attempt"]))):
             self.conn.hdel(runrecord.progress_key(self.run_id, self.stage), unit)       # the beat of the stopped attempt would read as dead beside the new one
@@ -192,7 +198,11 @@ class Stuck:
             self._fail(unit, reason, record.get("dump", ""), "", now, twice=False)
 
     def _fail(self, unit, reason, first, second, now, twice=True):
-        """Ends the run as failed. `twice` is whether the unit was found stuck a second time; a unit that was found stuck once and could not be stopped is said so (OPS.360)."""
+        """
+        Ends the run as failed. `twice` is whether the unit was found stuck a second time; a unit that was found stuck once and could not be stopped is said so (OPS.360).
+        The killed flag is set with `reason`, the run's error names the unit, its stage and the reason with the stacks of the first time and of this one (`first`, `second`, each cut to
+        `MESSAGE_STACK_CHARS`; an empty one is left out), and `error.log` is told the same with the run's id.
+        """
         from planetgen.queue import wrapper         # the wrapper queues units, so it imports this file
         name = wrapper.stage_name(self.conn, self.run_id, self.stage)
         runrecord.mark_killed(self.conn, self.run_id, reason)

@@ -23,6 +23,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds each column of `aquifers.AQUIFER_FIELDS` that `planets` or `moons` lacks, in one `ALTER TABLE` a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} DOUBLE NULL" for column in aquifers.AQUIFER_FIELDS

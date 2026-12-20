@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `galaxy_shape.bright_star_mass_limit_sol` after the bright-star seed when it is missing; the rows keep NULL."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()"

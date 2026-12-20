@@ -1,14 +1,16 @@
-# generation/place_terms.py
+# planetgen/generation/place_terms.py
 
 """
 What a place does to the stars drawn in it (GEN.103, docs/design/generation/placement-by-population.md 3.1 and 3.3):
-the widest axis a wide pair can keep and the widest orbit a planet keeps (GEN.325). The close-companion odds factor that
-follows a star's own [Fe/H] is `generation.close_binary_trend`.
+the widest axis a wide pair can keep, the widest orbit a planet keeps (GEN.325) and the edge of a star's comet cloud
+(`cloud_limit_au`, GEN.1466). The close-companion odds factor that follows a star's own [Fe/H] is
+`generation.close_binary_trend`.
 
-All are functions of numbers the sector profile already holds (the density, the populations' velocity
-dispersions and the star's own [Fe/H] and age), so nothing here is a catalogue by place. `PlaceTerms` carries the
-profile's part to the system draw on `SystemConfig.PLACE_TERMS`; a system drawn with no galaxy placement uses
-`SOLAR_NEIGHBOURHOOD`.
+All are functions of numbers the sector profile already holds (the density, the populations' shares, ages and
+velocity dispersions, and the place's position, which gives the galaxy's tide there) and of the star's own mass and
+age, so nothing here is a catalog by place. `PlaceTerms` carries the profile's part to the system draw on
+`SystemConfig.PLACE_TERMS`, where the pair limits, the planets' limit and the comet cloud's edge read it
+(`system.py`); a system drawn with no galaxy placement uses `SOLAR_NEIGHBOURHOOD`.
 """
 
 import math
@@ -21,6 +23,7 @@ from planetgen.generation import system_mass
 from planetgen.physics import constants, galactic_edge, planet_survival
 from planetgen.physics import unit_registry as units
 
+# The unit conversions the limits take, each built once from the unit registry.
 _kg_to_msun = units.converter("kg", "Msun")
 
 _yr_to_s = units.converter("yr", "s")
@@ -63,7 +66,8 @@ def mass_weighted_perturber_mass_solar(populations, remnants=True):
 @dataclass(frozen=True)
 class PlaceTerms:
     """
-    The part of a sector profile the pair draws read.
+    The part of a sector profile the system draw reads: the wide pairs' limit (`wide_axis_limit_au`), the planets'
+    (`planet_limit_au`) and the comet cloud's edge (`cloud_limit_au`).
 
     Attributes:
         mass_density_solar_pc3 (float): Stellar mass per cubic parsec at the place.
@@ -111,8 +115,11 @@ def from_profile(profile):
     The terms of the place a `galaxy.profile.SectorProfile` describes: the mass density is the cell's expected
     systems over its volume times the mean system mass, the dispersion the root mean square of the populations'
     dispersions (the profile's three-axis totals, so divided by `constants.ISOTROPIC_TOTAL_OVER_ONE_AXIS` to the one-axis
-    value the limits take) weighted by their shares (the heavier the share, the more of the stars that move that way), the
-    perturber mass the mass-weighted mean of the mass function of the populations the cell holds (GEN.447).
+    value the limits take) weighted by their shares (the heavier the share, the more of the stars that move that way;
+    `tuning.SOLAR_NEIGHBOURHOOD_DISPERSION_KMS` for a cell whose populations give none), the perturber mass the
+    mass-weighted mean of the mass function of the populations the cell holds (GEN.447), the mean system mass the
+    populations' shares give (`galaxy.system_mass.mean_over_solar`), and the galaxy's tide at the cell's position
+    (`galaxy.galactic_tide.tide_at`, GEN.1466).
     """
     systems_per_pc3 = profile.expected_systems / profile.volume_pc3 if profile.volume_pc3 > 0.0 else 0.0
     weighted = sum(p.share * p.dispersion_kms ** 2 for p in profile.populations.values())

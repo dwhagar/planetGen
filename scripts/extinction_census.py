@@ -2,9 +2,17 @@
 """
 GEN.1746 slice 4 census: how many worlds the mass extinctions change (measure only).
 
-`collect OUT SET` draws the systems of a `class_census` set and, for each body, records what `life._reset_by_extinctions` did to the schedules of its life classes: the ages before and after, in the
-record `extinction_census`. `report PATH` counts, for the dominant class of each body with life: the worlds that had animals by the star's age before the extinctions, the worlds the extinctions
-changed, the worlds whose animals are gone now (still returning at the star's age), and the civilizations lost or delayed. Nothing in `src` is changed by it.
+    python scripts/extinction_census.py collect OUT SET [--workers 3] [--count N]
+    python scripts/extinction_census.py report PATH
+
+`collect OUT SET` draws the systems of a `class_census` set and, for each body, records what `life._reset_by_extinctions` did to
+the schedules of its life classes: the ages before and after, in the record `extinction_census`. `report PATH` counts, for the
+dominant class of each body with life: the worlds that had animals by the star's age before the extinctions, the worlds the
+extinctions changed, the worlds whose animals are gone now (still returning at the star's age), and the civilizations lost or
+delayed. Nothing in `src` is changed by it.
+
+A schedule holds one age (Gyr) for each of `tuning.LIFE_MILESTONES`, `None` for a step never reached: index 3 is
+multicellularity (the animals) and index 4 a technological civilization. The dominant class is the first one the body lists.
 """
 
 import argparse
@@ -12,6 +20,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+"""str: This folder (`scripts/`), put on the import path for `class_census`; the repository's `src` goes before it."""
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
@@ -34,12 +43,16 @@ def install_hook():
 
 
 def collect(args):
+    """`collect`: installs the hook and draws the set into `OUT` through `class_census.draw_sample` (with no Class M tier); the
+    draw carries on from the systems `OUT` already holds."""
     install_hook()
     class_census.CLASS_M = None
     class_census.draw_sample(args.out, args.set, args.workers, args.count)
 
 
 def report(args):
+    """`report`: reads every body record with an `extinction_census` from `PATH` (a line that does not parse is skipped) and
+    prints the counts of the module text for the dominant class of each."""
     import json
     rows = []
     with open(args.path) as handle:
@@ -70,6 +83,7 @@ def report(args):
 
 
 def main():
+    """Parses the command line and runs `collect` or `report`."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
     drawer = commands.add_parser("collect")

@@ -161,7 +161,8 @@ def test_a_claim_whose_process_id_another_process_now_has_is_taken_at_once(conn)
     host = supervisor.socket.gethostname()
     mine = process.start_identity(os.getpid())
     assert mine, "this machine has /proc: the identity is the boot id and the start time"
-    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{mine[:-1]}7:{int(time.time())}")      # the same id, started at another time
+    boot, started = mine.rsplit(".", 1)
+    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{boot}.{int(started) + 1}:{int(time.time())}")      # the same id, started one tick later
     assert supervisor._claim_is_stale(conn) is True
     conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{mine}:{int(time.time())}")
     assert supervisor._claim_is_stale(conn) is False

@@ -16,10 +16,18 @@ A     pre-placed      the bright and massive stars placed by the scatter become 
 B     scattered       the phenomenon scatter's rows become the objects they stand for
 C     system-pass     the objects of B and G that can hold planets roll for them (`system_pass`)
 D     systems         the cell's other systems
-E     per-star-kinds  the kinds rolled per star (rogue planets, brown dwarfs, comets), one stream per kind
-F     nebulae         the galaxy's cloud field, then the nebulae grown around the sector's hot stars
+E     per-star-kinds  the kinds rolled per star (brown dwarfs, comets and asteroid fields; where no
+                      phenomenon scatter ran also the black holes, neutron stars, planetary nebulae
+                      and supernova remnants), one stream per kind. No rogue planet is rolled: they
+                      are the bodies systems throw out (GEN.1111) and the top-up's (`topup_stage`)
+F     nebulae         the galaxy's cloud field (a sector with none rolls its molecular clouds, stream
+                      `nebulae:molecular-cloud`), the nebulae grown around the sector's hot stars
+                      (`nebulae:hosted`), then the clouds' protostars and the emission regions'
+                      members (`nebulae:protostars`, `nebulae:emission-members`)
 G     below-cut       the neutron stars and black holes below the scatter's mass cut
-H     flags           runaway and hypervelocity flags, then the galactic nucleus (stream `flags:nucleus`)
+H     flags           runaway and hypervelocity flags (stream `flags:fast-stars`), then the galactic
+                      nucleus (stream `flags:nucleus`, `run_sector.add_galactic_nucleus`, in the one
+                      core sector)
 J     ejecta          the neutron stars and black holes the galaxy ejected (GEN.238), one stream per kind; it
                       runs after G, and as the last stage added it moves no other stage's draws
 K     clouds          what the cloud a placed system sits in does to it (`generation.cloud`, GEN.357), one
@@ -27,7 +35,12 @@ K     clouds          what the cloud a placed system sits in does to it (`genera
 ====  ==============  ================================================================================
 
 Stage I is not a stream: `count` keeps the objects each stage made by kind in `sector.stage_counts`, which the
-representation audit of the catalogue's section 7 reads and `describe` prints.
+representation audit of that document's section 7 reads and `describe` prints (`run_sector.generate_sector` logs its
+lines in the debug log).
+
+The fill runs them in the order of `STAGES` (`run_sector.generate_sector`): C runs once after B and again, on the
+stream `system-pass:below-cut`, for the objects of G; a sector whose `--density` draws all came back empty gets one
+system on the stream `systems:fallback`.
 
 A stage's stream is `draw.Stream(f"{base}:{stage}")` (`f"{base}:{stage}:{sub}"` for a stream within a stage), `base`
 being one 64-bit number drawn from the sector's own stream when the fill begins, so two fills of one sector (the
@@ -40,6 +53,8 @@ import contextlib
 
 from planetgen.util import draw
 
+# The stage names. A name is part of the seed of its stage's stream (`stream_seed`), so renaming a stage moves every
+# draw of that stage; it is also the key the stage's counts are kept and printed under.
 PRE_PLACED = "pre-placed"
 SCATTERED = "scattered"
 SYSTEM_PASS = "system-pass"
@@ -60,7 +75,8 @@ BASE_BITS = 64
 
 
 def begin(sector):
-    """Starts the fill of `sector`: draws its stage base from the stream bound now and keeps the counts clean."""
+    """Starts the fill of `sector`: draws its stage base from the stream bound now and keeps the counts clean. Returns
+    the base."""
     sector.stage_base = draw.getrandbits(BASE_BITS)
     sector.stage_counts.clear()
     return sector.stage_base
@@ -90,7 +106,8 @@ def count(sector, name, kind, n=1):
 
 
 def counts(sector):
-    """`{stage: {kind: n}}` of what the fill made, the stages in fill order."""
+    """`{stage: {kind: n}}` of what the fill made, the stages in fill order (a name `STAGES` does not hold comes after
+    them), the kinds of a stage in alphabetical order; a stage that made nothing is left out."""
     by_stage = {name: {} for name in STAGES}
     for (name, kind), n in sorted(sector.stage_counts.items()):
         by_stage.setdefault(name, {})[kind] = n

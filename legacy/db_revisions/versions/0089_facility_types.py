@@ -16,16 +16,20 @@ branch_labels = None
 depends_on = None
 
 _TABLE_OPTIONS = "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+"""str: The engine and character set each new table takes."""
 _RATINGS = ("rating_crime", "rating_housing", "rating_resources", "rating_maintenance", "rating_health")
+"""tuple: The five rating columns `facilities` gains (1 Green to 3 Red), in table order."""
 
 
 def _has_table(connection, table):
+    """The count of tables named `table` in the database (0 or 1)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name"), {"table_name": table}).scalar()
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -33,6 +37,10 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Creates `facility_types` and `facility_type_fields`, gives `facilities` the type, affiliation and rating columns
+    and then their checks, keys and foreign keys (two statements), and creates `facility_field_values`, each only when
+    it is missing.
+    """
     connection = op.get_bind()
     if not _has_table(connection, "facility_types"):
         op.execute(f"""
@@ -77,6 +85,7 @@ def upgrade():
             ["ADD COLUMN type_id BIGINT UNSIGNED NULL AFTER uid",
              "ADD COLUMN affiliation_polity_id BIGINT UNSIGNED NULL AFTER type_id",
              "ADD COLUMN affiliation_name VARCHAR(255) NULL AFTER affiliation_polity_id"]
+            # each rating goes after the column before it: `affiliation_name`, then the rating before
             + [f"ADD COLUMN {rating} TINYINT UNSIGNED NULL AFTER {after}" for rating, after in zip(
                 _RATINGS, ("affiliation_name",) + _RATINGS)]
             + ["ADD COLUMN ratings_source VARCHAR(16) NULL AFTER rating_health",

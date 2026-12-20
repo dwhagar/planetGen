@@ -22,6 +22,7 @@ import subprocess
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+"""str: The checkout, whose tracked files the sweep reads."""
 
 SKIP_PREFIX = (
     "docs/TODO.md", "docs/plan/", "docs/design/", "docs/generated/", "docs/site/", "docs/references/", "docs/REFERENCES.md", "docs/REFERENCES.html", "docs/reference/references-data.json",
@@ -40,7 +41,9 @@ SKIP_LINES = re.compile(r"old spelling|^- \*\*13\*\* \((?:GEN\.1212, )?DOC\.103\
 """re.Pattern: A line that tells what a word was, or names a file that keeps its name, is left as it is."""
 
 EXTENSIONS = (".py", ".js", ".json", ".html", ".md", ".sql", ".txt", ".sh", ".css", ".yml", ".yaml", ".cfg", ".toml", ".ini", ".mjs")
+"""tuple: The kinds of file whose text is read; any other tracked file has only its name looked at."""
 PROPER = r"(?!\s+(?:National|Nationale|for|de|d'|of)\b)"
+"""str: A lookahead that keeps a "Centre" which begins a proper noun (Centre National, Centre for, Centre de, Centre of)."""
 
 RULES = [(re.compile(pattern), replacement) for pattern, replacement in (
     (r"\bCentre" + PROPER, "Center"),
@@ -65,11 +68,13 @@ RULES = [(re.compile(pattern), replacement) for pattern, replacement in (
 
 
 def _tracked():
+    """The paths git tracks in the checkout, from its root."""
     out = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True)
     return [name for name in out.split("\n") if name]
 
 
 def _in_scope(name):
+    """Whether the sweep looks at a tracked path: one that is neither in SKIP_FILES nor under SKIP_PREFIX."""
     return not (name in SKIP_FILES or name.startswith(SKIP_PREFIX))
 
 
@@ -86,6 +91,7 @@ def _fix(text):
 
 
 def _read(name):
+    """A tracked file's text, or `None` when it cannot be read as UTF-8."""
     try:
         with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
             return handle.read()
@@ -111,6 +117,7 @@ def apply():
                 with open(os.path.join(ROOT, name), "w", encoding="utf-8") as handle:
                     handle.write(_fix(text))
                 changed.append(name)
+        # A name that holds a British word is moved with git, so the history follows the file.
         new = _renamed(name)
         if new != name:
             subprocess.check_call(["git", "mv", name, new], cwd=ROOT)
@@ -135,6 +142,8 @@ def left():
 
 
 def main(argv):
+    """Runs `apply` (then the check) or `check` alone and prints what is left; gives 1 while a British word is left, 2
+    (after printing the module text) on a wrong command line, 0 otherwise."""
     if len(argv) != 2 or argv[1] not in ("apply", "check"):
         print(__doc__)
         return 2

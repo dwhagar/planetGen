@@ -15,6 +15,7 @@ fitted to a result and how sure each part is. Every other page keeps a quiet "Mo
   the anchor `#paper-r0123`;
 - `/references/data` (DOC.89): the data sets fetched at setup, the archives and catalogs, the standards and web pages, and the terms of use that
   `DATA-LICENSE.md` records.
+- `/references/inspirations`: the science fiction the generator draws ideas from, with each work's copyright notice.
 - `/references/speculative` (DOC.92): how sure the air chemistry of each life class is, with one section for each class.
 - `/references/method/<area>`, `/references/gaps` and `/references/scorecard` (DOC.91): how one area is worked out (the values of the body
   pages, the stand-ins and the sources of the area), what we have and what we lack by area, and how well known each area is.
@@ -93,6 +94,20 @@ def references_speculative_page():
         breadcrumbs=_crumbs(("Speculative chemistry", None)),
         description="How sure the air chemistry of each life class is, and which classes are speculative.",
         page=references_site.speculative(references_site.load("speculative.json")),
+        **_BANNER,
+    )
+
+
+@bp.route("/references/inspirations")
+def references_inspirations_page():
+    """The science fiction the generator draws ideas from, with the copyright notice of each work."""
+    return render_page(
+        "references.html",
+        title="Inspirations",
+        section="references",
+        breadcrumbs=_crumbs(("Inspirations", None)),
+        description="The science fiction the generator draws ideas from, with the copyright notice of each work.",
+        page=references_site.inspirations(references_site.load("inspirations.json")),
         **_BANNER,
     )
 

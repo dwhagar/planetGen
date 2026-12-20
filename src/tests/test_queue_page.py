@@ -202,6 +202,19 @@ def test_clear_finished_deletes_every_finished_run_and_keeps_the_live_one(web_ap
     assert "work.clear" in _audit(control_config)
 
 
+def test_clear_all_cancels_and_deletes_the_live_run_too(web_app, admin_client, control_config, conn):
+    """A run nobody can finish (held, or live with no one following) stands in the way of the next: one button takes every run's record, whatever its state."""
+    old = _run(conn, title="Old run")
+    runrecord.finish_run(conn, old, "done")
+    _run(conn, title="Still going")
+    page = admin_client.get("/admin/queue/confirm/clear-all")
+    assert page.status_code == 200 and "Clear ALL runs" in page.get_data(as_text=True)
+    assert "Clear ALL runs" in admin_client.get("/admin/queue").get_data(as_text=True)
+    assert _post(web_app, admin_client, action="clear-all", run="").status_code == 303
+    assert admin_client.get("/api/admin/work").get_json()["total"] == 0
+    assert "work.clear" in _audit(control_config)
+
+
 def test_the_time_left_and_the_progress_read_as_words():
     estimate = {"seconds": 125.0, "stalled": False}
     low, high = progress_rate.eta_range(125.0)
@@ -210,7 +223,7 @@ def test_the_time_left_and_the_progress_read_as_words():
     assert queue_page._eta_text({"seconds": None, "stalled": False}, True) == "estimating"
     assert queue_page._eta_text(None, True) == "estimating"
     assert queue_page._eta_text({"seconds": 90.0, "stalled": True}, True) == "waiting on progress"
-    run = {"stage": {"index": 1, "count": 3, "label": "Settle"}, "live": True, "units": 10, "units_done": 4}
+    run = {"stage": {"index": 1, "count": 3, "number": 2, "of": 3, "label": "Settle"}, "live": True, "units": 10, "units_done": 4}
     assert queue_page._progress_text(run) == "Stage 2 of 3: Settle, 4 of 10 units"
     assert queue_page._progress_text({**run, "live": False}) == "3 stages, 4 of 10 units"
 
@@ -286,6 +299,24 @@ def test_the_api_events_carry_the_fields_the_record_is_made_of(admin_client, con
     rebuilt = [runrecord.event_record(event) for event in events]
     assert [r.message for r in rebuilt] == [r.message for r in runrecord.log_records(conn, run_id)]
     assert any(r.fields.get("stage") for r in rebuilt)
+
+
+def test_a_long_runs_page_ends_with_its_newest_events(admin_client, conn, monkeypatch):
+    """OPS.394: a stream holding more events than `EVENTS_MAXLEN` (`log` trims it only roughly, by whole stream nodes) was
+    read from its start, `EVENTS_MAXLEN` events, and the page ended short of the run's newest lines."""
+    from planetgen.api import workqueue
+    run_id = _run(conn)
+    monkeypatch.setattr(runrecord, "EVENTS_MAXLEN", 10 ** 9)    # written as `log` writes, untrimmed: more than the old read took
+    total = 100_000 + 500
+    pipe = conn.pipeline(transaction=False)
+    for number in range(1, total + 1):
+        runrecord.log(pipe, run_id, f"line {number}")
+        if number % 5000 == 0:
+            pipe.execute()
+    pipe.execute()
+    events = admin_client.get(f"/api/admin/work/{run_id}").get_json()["events"]
+    assert [event["message"] for event in events] == [
+        f"line {number}" for number in range(total - workqueue.EVENTS_SHOWN + 1, total + 1)]
 
 
 def test_the_log_downloads_from_redis_and_then_from_the_file(admin_client, conn, tmp_path):
@@ -443,7 +474,7 @@ def test_retry_refuses_another_database_and_a_run_with_no_command(web_app, admin
     assert "/admin/queue/confirm/retry" not in admin_client.get(f"/admin/queue/{maintenance}").get_data(as_text=True)
 
 
-def test_retry_plan_for_a_run_a_web_job_started_begins_at_the_step_that_failed(tmp_path, monkeypatch):
+def test_retry_plan_for_a_run_a_web_job_started_begins_at_the_step_that_failed(tmp_path, monkeypatch, mysql_config):      # `mysql_config`: `jobs.start_job` writes the job to the control database; a lane with no MySQL skips the test
     from tests import page_jobs
     root_dir = tmp_path / "jobs"
     monkeypatch.setenv("PLANETGEN_JOBS_DIR", str(root_dir))

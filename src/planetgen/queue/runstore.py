@@ -24,6 +24,16 @@ KEEP_DAYS = runrecord.KEEP_SECONDS // 86400
 LOST_TEXT = "the machine (or its Redis) restarted and took the run's process and record away before the run ended; the record is back from the control database"
 """str: What a run found live after its record was restored says as its error."""
 
+ENDED_TEXT = ("the run had ended before the machine (or its Redis) restarted and took its record away, and the last change of the record had not been kept; the record is back from the control "
+              "database and says what the run's rows in the ledger say")
+"""str: What a run says as its error when its restored record called it live and the ledger says it had ended, and not as done (OPS.340)."""
+
+BACK_TEXT = "the record was lost with Redis and came back from the control database one change behind the run; the ledger's rows say how the run stood, and the record says so again"
+"""str: The line the log of such a run gets (OPS.340)."""
+
+HELD_TEXT = "the run was held; why was lost with its record"
+"""str: What a run that comes back held on the ledger's word says when the ledger kept no reason (OPS.340)."""
+
 
 def _linked(conn, run_id):
     """Whether the run has rows in the ledger (`planrows.engine_run`): only such a run has a durable copy."""
@@ -73,11 +83,16 @@ def stored(control, run_id):
     return None if row is None else json.loads(row["record"])
 
 
+RESTORED_LEAST_SECONDS = 3600
+"""int: The least a run that comes back over or held is kept in Redis, however old its copy is (a held run comes back whatever its age)."""
+
+
 def restore_lost(conn, control=None):
     """
     Puts back into Redis every run whose Redis record is gone (the run hash is the sign) and that Redis would still hold: a live or held run, whatever its age, and any other run for as long as Redis keeps a finished one
     (`runrecord.KEEP_SECONDS`); a run the Queue page deleted has no record (`forget`). Records older than `KEEP_DAYS` are dropped. The fields come back as they
-    were written; a run that was live comes back live (`settle_lost` ends it). The ledger's own `engine_run` link is in the record, so the run finds its rows again.
+    were written; a run that was live comes back live (`settle_lost` ends it). The ledger's own `engine_run` link is in the record, so the run finds its rows again. A run that comes back over or held
+    is given what is left of the time Redis keeps such a run (`KEEP_SECONDS` from the last change of its copy, at least `RESTORED_LEAST_SECONDS`), as the end or the hold gave it.
 
     Args:
         conn: The Redis connection.
@@ -94,16 +109,24 @@ def restore_lost(conn, control=None):
     try:
         control.execute("DELETE FROM engine_run_records WHERE updated_at < NOW(6) - INTERVAL ? DAY", (KEEP_DAYS,))
         control.commit()
-        for row in control.execute("SELECT run_id, state, record FROM engine_run_records WHERE state IN (?, ?, ?) OR updated_at >= NOW(6) - INTERVAL ? SECOND ORDER BY updated_at",
+        for row in control.execute("SELECT run_id, state, record, TIMESTAMPDIFF(SECOND, updated_at, NOW(6)) AS age FROM engine_run_records"
+                                   " WHERE state IN (?, ?, ?) OR updated_at >= NOW(6) - INTERVAL ? SECOND ORDER BY updated_at",
                                    (*runrecord.LIVE_STATES, runrecord.HELD, runrecord.KEEP_SECONDS)).fetchall():
             if conn.exists(runrecord.run_key(row["run_id"])):
                 continue
             record = json.loads(row["record"])
+            keys = [runrecord.run_key(row["run_id"])]
             pipe = conn.pipeline()
-            pipe.hset(runrecord.run_key(row["run_id"]), mapping=record["run"])
+            pipe.hset(keys[0], mapping=record["run"])
             for index, stage in enumerate(record["stages"]):
                 if stage:
-                    pipe.hset(runrecord.stage_key(row["run_id"], index), mapping=stage)
+                    keys.append(runrecord.stage_key(row["run_id"], index))
+                    pipe.hset(keys[-1], mapping=stage)
+            if row["state"] not in runrecord.LIVE_STATES:
+                # OPS.340: a run that is over or held had its keys' lifetime set when it ended or was held; back without one, it stood in Redis (and on the Queue page) for good
+                left = max(RESTORED_LEAST_SECONDS, runrecord.KEEP_SECONDS - int(row["age"] or 0))
+                for key in keys:
+                    pipe.expire(key, left)
             pipe.execute()
             restored.append(row["run_id"])
     finally:
@@ -112,19 +135,83 @@ def restore_lost(conn, control=None):
     return restored
 
 
+def ledger_verdict(control, ledger_run):
+    """
+    How the ledger says the run `ledger_run` (an `engine_runs` id) stands, when it does not call it live (OPS.340). The ledger's run row knows `done` and `canceled` as ends; a run that failed has its row
+    ended as `canceled` too (`controls.end_rows`), and what tells it from a canceled one is a job row that failed.
+
+    Returns:
+        tuple | None: `("done", when, "")`, `("failed", when, words)` (the row is ended and a job of the run failed; `words` name the job, `waiting_words`), `("canceled", when, "")` (ended, no job
+        failed) or `("held", None, reason)`, with `when` the Unix time the row was ended at (`None` where it has none); `None` for a run the ledger calls live (`running`, `waiting`) or does not have.
+    """
+    row = control.execute("SELECT state, held_reason, UNIX_TIMESTAMP(finished_at) AS finished FROM engine_runs WHERE id = ?", (ledger_run,)).fetchone()
+    if row is None or row["state"] not in ("done", "canceled", "held"):
+        return None
+    if row["state"] == "held":
+        return runrecord.HELD, None, row["held_reason"] or ""
+    when = None if row["finished"] is None else float(row["finished"])
+    if row["state"] == "done":
+        return "done", when, ""
+    if control.execute("SELECT 1 FROM engine_jobs WHERE run_id = ? AND state = 'failed' LIMIT 1", (ledger_run,)).fetchone() is not None:
+        return "failed", when, waiting_words(control, ledger_run)
+    return "canceled", when, ""
+
+
+def _verdicts(conn, control, run_ids):
+    """`{run id: ledger_verdict}` for the runs of `run_ids` the ledger has an end or a hold for. A ledger that cannot be read says nothing of any (the runs are then ended as lost ones, as before OPS.340)."""
+    if not run_ids:
+        return {}
+    from planetgen.queue import controls
+    own = control is None
+    found = {}
+    try:
+        if own:
+            from planetgen.db import store
+            control = store.get_control_connection(store.control_mysql_config())
+        try:
+            for run_id in run_ids:
+                ledger_run = controls.engine_run_of(conn, run_id)
+                verdict = None if ledger_run is None else ledger_verdict(control, ledger_run)
+                if verdict is not None:
+                    found[run_id] = verdict
+            control.commit()            # a read only: the caller's connection is left with no snapshot of it
+        finally:
+            if own:
+                control.close()
+    except Exception as exc:  # noqa: BLE001 -- see above
+        log.swallowed("queue/runstore", "_verdicts", exc)
+        return {}
+    return found
+
+
 def settle_lost(conn, control=None):
     """
     Restores the runs Redis lost (`restore_lost`) and ends each that was live when it went, as a run whose process is gone: `failed` and killed with `LOST_TEXT`, its ledger rows ended (`runcontrol.clear_run`).
     A run that was held, done, failed or canceled comes back as it was and is left alone. Then `settle_ended` ends the ledger rows of the runs that ended in Redis with theirs still open, and `settle_stuck` ends a live run nothing can run in (OPS.314).
+
+    A record can come back one change behind its run: the copy is written after each change, best effort (`persist`), so a process killed in that write, or a control database that did not take it, leaves
+    the copy `running` for a run that had ended or was held. The ledger's rows then say how the run stood (`ledger_verdict`, OPS.340), and the record is made to say so again, not `failed` with
+    `LOST_TEXT`: a run that had ended `done` is `done` with the time it ended (it was shown failed, and `finish-run` took it for a run to carry on), one that had ended otherwise is `failed` or
+    `canceled` with `ENDED_TEXT`, one that was held is held with the ledger's reason. The ledger's rows are left as they stand, and such a run is not one this call ended.
 
     Returns:
         list[str]: The ids of the runs it ended.
     """
     from planetgen.queue import runcontrol
     ended = []
-    for run_id in restore_lost(conn, control):
-        if runrecord.run_state(conn, run_id) in runrecord.LIVE_STATES and runcontrol.clear_run(conn, run_id, who="the supervisor", reason=LOST_TEXT) is not None:
-            ended.append(run_id)
+    live = [run_id for run_id in restore_lost(conn, control) if runrecord.run_state(conn, run_id) in runrecord.LIVE_STATES]
+    told = _verdicts(conn, control, live)
+    for run_id in live:
+        if run_id not in told:
+            if runcontrol.clear_run(conn, run_id, who="the supervisor", reason=LOST_TEXT) is not None:
+                ended.append(run_id)
+            continue
+        state, when, words = told[run_id]
+        if state == runrecord.HELD:
+            runrecord.hold_run(conn, run_id, words or HELD_TEXT)
+        else:
+            runrecord.finish_run(conn, run_id, state, error=None if state == "done" else ENDED_TEXT + (f" ({words})" if words else ""), now=when, told=True)
+        runrecord.log(conn, run_id, BACK_TEXT, kind="run.restored")
     settle_ended(conn, control)
     ended.extend(settle_stuck(conn, control))
     return ended

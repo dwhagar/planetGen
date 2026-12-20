@@ -1,8 +1,8 @@
-# planetgen/db/migrations/env.py
+# legacy/db_revisions/env.py
 
 """
 Alembic environment for planetGen's content database. Always run online,
-on the connection `planetgen.db.alembic_runner` hands in through
+on the connection `legacy/bump_database_to_8_0.py` hands in through
 `config.attributes["connection"]` -- there is no alembic.ini, no offline
 (SQL script) mode, and no database URL to configure.
 """
@@ -13,6 +13,8 @@ config = context.config
 
 
 def run_migrations_online():
+    """Runs the revisions on the connection in `config.attributes["connection"]`; raises RuntimeError when there is
+    none. (The message still names `alembic_runner`, which ran these revisions before they moved to `legacy/`.)"""
     connection = config.attributes.get("connection")
     if connection is None:
         raise RuntimeError("planetGen migrations run through planetgen.db.alembic_runner, "

@@ -19,6 +19,7 @@ TABLES = ("planets", "moons", "rogue_planets")
 
 
 def upgrade():
+    """Adds `air_history` to each table of `TABLES` where it is not there yet."""
     connection = op.get_bind()
     for table in TABLES:
         if not helpers.exists_column(connection, table, "air_history"):
@@ -26,6 +27,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops `air_history` from each table where it is there."""
     connection = op.get_bind()
     for table in reversed(TABLES):
         if helpers.exists_column(connection, table, "air_history"):

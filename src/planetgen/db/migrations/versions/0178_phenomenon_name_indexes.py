@@ -15,9 +15,11 @@ branch_labels = None
 depends_on = None
 
 NEW = (("asteroid_fields", "idx_asteroid_fields_name"), ("interstellar_comets", "idx_interstellar_comets_name"))
+"""tuple: `(table, index)` of each `name` index added."""
 
 
 def upgrade():
+    """Adds the `name` index of each table of `NEW` (`helpers` skips one already there)."""
     connection = op.get_bind()
     for table, name in NEW:
         helpers.add_index_online(connection, table, name, ("name",))

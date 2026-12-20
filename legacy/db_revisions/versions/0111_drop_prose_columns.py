@@ -16,12 +16,14 @@ branch_labels = None
 depends_on = None
 
 TABLES = ("planet_evolutionary_paragraphs", "moon_evolutionary_paragraphs")
+"""tuple: The two evolutionary paragraph tables dropped."""
 COLUMNS = (("planets", "flavor_text"), ("planets", "hab_note"), ("moons", "flavor_text"), ("moons", "hab_note"),
            ("system_configs", "markdown"))
 """tuple: `(table, column)` dropped."""
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -29,6 +31,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Drops the tables of `TABLES`, then each column of `COLUMNS` that is still there."""
     connection = op.get_bind()
     for table in TABLES:
         op.execute(f"DROP TABLE IF EXISTS {table}")

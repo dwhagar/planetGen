@@ -21,6 +21,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `water_base_pressure_pa` to `planets` and to `moons` where it is not there yet."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         if not helpers.exists_column(connection, table, "water_base_pressure_pa"):

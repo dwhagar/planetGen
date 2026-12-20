@@ -15,14 +15,18 @@ branch_labels = None
 depends_on = None
 
 _GASES = ("o2", "co2", "co", "n2", "ar", "h2", "h2o", "ch4", "h2s", "so2")
+"""tuple: The gases whose partial pressure, kPa, a planet or moon stores (`p_<gas>_kpa`)."""
 
 _COLUMNS = (
     ("mantle_redox", "VARCHAR(16) CHECK (mantle_redox IN ('reduced', 'intermediate', 'oxidized'))"),
     ("mantle_delta_iw", "DOUBLE"),
 ) + tuple((f"p_{gas}_kpa", "DOUBLE") for gas in _GASES)
+"""tuple: `(column, definition)` of every column `planets` and `moons` gain, in table order: the redox pair, then a
+pressure for each gas."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -30,6 +34,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds `_COLUMNS` after `axial_tilt_deg` to `planets` and to `moons` where `mantle_redox` is missing, all NULL."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         if _has_column(connection, table, "mantle_redox"):

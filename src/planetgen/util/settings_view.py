@@ -12,7 +12,8 @@ restart and were saved after this process started.
 The page, the API (`/api/admin/settings`) and the command line all read the same model, so a new option written
 with `settings.opt(...)` shows up here with no code of its own.
 
-A secret option's value never leaves this module: it is `None`, with `is_set` telling whether one is stored.
+A secret option's value never leaves this module: it is `None`, with `is_set` telling whether one is stored. The password of an
+address in any other option (`redis.url`, `ratelimit.storage_uri`) is masked, and such an option is changed on the server (SEC.60).
 
 This module imports no Flask.
 """
@@ -21,7 +22,7 @@ import os
 import threading
 from typing import Literal, get_args, get_origin
 
-from planetgen.util import settings, settings_writer
+from planetgen.util import secrets_mask, settings, settings_writer
 
 GROUPS = {
     "site": "Site identity",
@@ -47,6 +48,10 @@ group must be named here (a test checks it)."""
 REAUTH_REASON = "Type your password again to change this (Owner only)"
 """str: Why an Owner-tier option is locked for the Owner whose password was not typed lately (ADM.86)."""
 
+PASSWORD_REASON = "holds a password, shown masked, so it can only be changed on the server, with python3 -m planetgen.cli.config"
+"""str: Why an option holding an address with a password is locked on the page (SEC.60): its box would hold the masked text, and a save
+would write that into config.json in place of the password."""
+
 KINDS = ("bool", "int", "float", "text", "list", "choice")
 
 CONTROLS = {"bool": "switch", "int": "number", "float": "number", "text": "text", "list": "chips", "choice": "choice"}
@@ -54,6 +59,13 @@ CONTROLS = {"bool": "switch", "int": "number", "float": "number", "text": "text"
 
 CONTROL_NAMES = frozenset(CONTROLS.values()) | {"textarea", "secret", "slider", "duration", "rate", "color", "asset", "language"}
 """frozenset: Every control the page may draw."""
+
+
+def _masked(value):
+    """`value` with the password of an address in it masked (`secrets_mask.mask_addresses`), item by item in a list (SEC.60)."""
+    if isinstance(value, (list, tuple)):
+        return type(value)(secrets_mask.mask_addresses(item) for item in value)
+    return secrets_mask.mask_addresses(value)
 
 
 def kind_of(annotation):
@@ -144,6 +156,10 @@ def describe(role="admin", environ=None, reauth=False):
         value = settings._lookup(from_file, path)
         effective = settings._lookup(in_use, path)
         default = settings.field_default(info)
+        holds_password = not secret and (_masked(value) != value or _masked(effective) != effective)
+        if holds_password:
+            permitted, why = False, PASSWORD_REASON
+        value, effective, default = _masked(value), _masked(effective), _masked(default)
         section, _dot, name = path.rpartition(".")
         source = _source(path, meta, document, environ)
         options.append({
@@ -158,7 +174,7 @@ def describe(role="admin", environ=None, reauth=False):
             "advanced": bool(meta["x-advanced"]),
             "choice_labels": dict(meta.get("x-choice-labels") or {}),
             "slider": list(meta["x-slider"]) if meta.get("x-slider") else None,
-            "fixed_kind": "" if permitted else ("server" if not meta["x-editable"] else "reauth" if reauth else "owner"),
+            "fixed_kind": "" if permitted else ("server" if not meta["x-editable"] or holds_password else "reauth" if reauth else "owner"),
             "kind": kind,
             "choices": list(get_args(annotation)) if kind == "choice" else [],
             "limits": _limits(info),
@@ -176,7 +192,7 @@ def describe(role="admin", environ=None, reauth=False):
             "editable": bool(meta["x-editable"]),
             "min_role": meta["x-min_role"],
             "allowed": permitted,
-            "reason": "" if permitted else (REAUTH_REASON if reauth and meta["x-editable"] else why),
+            "reason": "" if permitted else (REAUTH_REASON if reauth and meta["x-editable"] and not holds_password else why),
         })
     order = list(GROUPS)
     present = sorted({option["group"] for option in options}, key=order.index)

@@ -21,6 +21,7 @@ COLUMNS = (("surface_liquid", "VARCHAR(32)"), ("surface_liquid_fraction", "DOUBL
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, kind in COLUMNS:

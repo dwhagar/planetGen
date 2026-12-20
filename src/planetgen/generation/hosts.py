@@ -1,3 +1,5 @@
+# planetgen/generation/hosts.py
+
 """One star (or pair of stars) that holds planets, and the planets and belts that go round it (GEN.1664).
 
 `StarSystem.hosts` is the list of these in the one order every pass over a system's bodies keeps: the system's own star (a
@@ -18,6 +20,12 @@ class Host:
     __slots__ = ("star", "role", "orbiters")
 
     def __init__(self, star, role, orbiters=None):
+        """
+        Args:
+            star: The star, or the proxy of a pair.
+            role (str): `PRIMARY`, `SECONDARY`, `MEMBER` or `NODE`.
+            orbiters (list, optional): Its planets and belts; a new empty list when omitted.
+        """
         self.star = star
         self.role = role
         self.orbiters = [] if orbiters is None else orbiters
@@ -28,4 +36,5 @@ class Host:
         yield self.orbiters
 
     def __repr__(self):
+        """`Host(<role>, '<star name>', <n> bodies)`: the star itself where it has no name."""
         return f"Host({self.role}, {getattr(self.star, 'name', self.star)!r}, {len(self.orbiters)} bodies)"

@@ -17,7 +17,7 @@ single jump stays.
   uses, so `bright_stars.star_system_id` and `phenomenon_scatter.built_at`
   must be empty.
 - The cells are the ones the straight jump crosses, widened by a shell of
-  neighbours or two, read through the tables' address indexes (the scatter
+  neighbors or two, read through the tables' address indexes (the scatter
   table holds hundreds of millions of rows and has no index on `kind`; the
   corridor read is a few hundred of them).
 - A hypervelocity star is where `galaxy.straight_line.scatter_position_mpc`
@@ -55,6 +55,7 @@ KIND_LABELS = {
 """dict: What a stop of each kind is called in a route."""
 
 KEY_PREFIX = "stone:"
+"""str: What every stone's key starts with (`stone_key` writes it, `is_stone` tests for it)."""
 
 
 def stone_key(kind, row_id):
@@ -68,6 +69,7 @@ def is_stone(node):
 
 
 def _by_band(cells):
+    """`{(shell, band): [wedge, ...]}` of `cells`, so each shell and band is read with one list of wedges."""
     bands = {}
     for shell, band, wedge in cells:
         bands.setdefault((shell, band), []).append(wedge)
@@ -75,7 +77,7 @@ def _by_band(cells):
 
 
 def _cells_for(conn, crossed, width_pc):
-    """The uncharted cells to read: the ones the jump crosses and as many rings of neighbours as
+    """The uncharted cells to read: the ones the jump crosses and as many rings of neighbors as
     `width_pc` reaches (at most two), less any that hold a generated sector, narrowed to fit
     `tuning.NAV_STONE_MAX_CELLS`."""
     edge = _sector_edge_pc(conn)
@@ -173,7 +175,7 @@ def chain_for_jump(conn, start_ly, end_ly, crossed):
     `crossed` is the uncharted cells it crosses, from `corridor.unknown_cells`), then links the ends
     and the stones that lie within a reach of one another: the reach starts at twice the stones'
     average spacing and doubles until the ends connect, or until it is as long as the jump (a stone
-    farther than the jump from an end is no step towards it). The shortest chain is used when it is no longer than the
+    farther than the jump from an end is no step toward it). The shortest chain is used when it is no longer than the
     jump times `1 + tuning.NAV_UNKNOWN_JUMP_PENALTY`.
 
     Returns:

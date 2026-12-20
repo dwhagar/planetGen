@@ -25,7 +25,7 @@ its star is not given) is refused by name (`MixtureError`), never defaulted.
 from planetgen.generation.build_record import record_of
 import math
 
-from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.generation.possibility_table import Subject
 from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, cloud_albedo, comet_ice_budget, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
                                giant_interior, ice_species, mixture_draw, orbit_elements, orbits, planet_type, radiation_field, unit_registry as units)
@@ -122,6 +122,10 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
             quantities["pinned_row_b"] = next(row for row, name in delivered_water.ROWS.items() if name == dialed)
     if getattr(body, "carbon_rock", False):       # GEN.1920: silicon carbide and graphite hold the air's oxygen at the graphite buffer, not the silicate crust's
         quantities["carbon_rock"] = 1.0
+    from planetgen.physics import surface_composition      # late: surface_composition reads the body's stored rock, as `exosphere.inputs_of` does
+    rock_oxides = surface_composition._rock_oxides_of(body)
+    if rock_oxides is not None:       # GEN.1986: the vapor over a molten surface is worked over the body's own rock (`mixture_lava`), not Earth's mantle melt and its scatter
+        quantities["rock_oxides_wt_percent"] = tuple(sorted(rock_oxides.items()))      # a tuple of pairs: the recipe memory hashes a subject's quantities
     if getattr(body, "_envelope_helium_y", None) is not None:       # GEN.1527: the helium share of a hydrogen-first loss; the envelope mixture takes it for the star's
         quantities["envelope_helium_y"] = body._envelope_helium_y
     core = getattr(body, "core_mass_earth", None)
@@ -132,7 +136,7 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
         quantities["core_radius_earth"] = bulk_structure.core_radius_earth(core)
     if star is None:
         return quantities
-    quantities["age_gy"] = getattr(star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    quantities["age_gy"] = star_age.of_star(star, "the quantities a mixture is drawn from")
     quantities["host_type"] = host_type_of(star)
     quantities["host_mass_solar"] = _kg_to_msun(star.mass)
     if getattr(star, "metallicity_fe_h", None) is not None:      # GEN.524 part 2: the host's halogens scale with its iron
@@ -185,17 +189,21 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
     flux = (climate_draws.starlight_w_m2(star.luminosity, distance_au * constants.AU_TO_KM) + radiation_field.companion_light_w_m2(star, distance_au)) * eclipses.kept_share(eclipses.light_factor_of(body))     # GEN.1441, GEN.1484
     albedo = getattr(body, "bond_albedo", None)
     if albedo is not None:
-        teq = climate_draws.equilibrium_temperature_k(albedo, flux)
+        # GEN.1932: the body's own heat is in its balance beside the light (`climate_draws`, the flux its temperature record keeps; 0 for a giant and for none). The day side
+        # takes the light of the day hemisphere alone and the same own heat, so the two differ by `DAYSIDE_OVER_EQUILIBRIUM` only where the light is all there is
+        own_heat = getattr(body, "climate_heat_flux_w_m2", None) or 0.0
+        teq = climate_draws.equilibrium_temperature_k(albedo, flux, own_heat)
+        day = teq * DAYSIDE_OVER_EQUILIBRIUM if own_heat <= 0.0 else climate_draws.equilibrium_temperature_k(albedo, flux * DAYSIDE_OVER_EQUILIBRIUM ** 4, own_heat)
         quantities["teq_k"] = teq
-        quantities["tday_k"] = teq * DAYSIDE_OVER_EQUILIBRIUM
-        quantities["tp_k"] = teq * DAYSIDE_OVER_EQUILIBRIUM
+        quantities["tday_k"] = day
+        quantities["tp_k"] = day
     effective = giant_draw.effective_temperature_k(flux, giant_draw.own_flux_w_m2(body))
     quantities["teff_k"] = effective
     quantities["t_layer_k"] = giant_draw.ONE_BAR_OVER_EFFECTIVE * effective
     return quantities
 
 
-OPTIONAL_INPUTS = ("pinned_row_b", "disk_edge_au", "envelope_helium_y", "log_lx_lbol", "host_mass_solar", "host_distance_au", "xuv_companions", "nh3_mass_fraction", "water_mass_fraction", "rock_mass_fraction", "metal_mass_fraction", "metallicity_fe_h", "formation_temperature_k", "disk_snow_line_au", "disk_carbon", "disk_oxygen", "disk_nitrogen", "disk_sulfur", "disk_noble", "carbon_rock", "tidally_locked")
+OPTIONAL_INPUTS = ("pinned_row_b", "disk_edge_au", "envelope_helium_y", "log_lx_lbol", "host_mass_solar", "host_distance_au", "xuv_companions", "nh3_mass_fraction", "water_mass_fraction", "rock_mass_fraction", "metal_mass_fraction", "metallicity_fe_h", "formation_temperature_k", "disk_snow_line_au", "disk_carbon", "disk_oxygen", "disk_nitrogen", "disk_sulfur", "disk_noble", "carbon_rock", "rock_oxides_wt_percent", "tidally_locked")
 """tuple: The quantities the escape filter reads when the body has them (GEN.804): the star's own activity at its age, which the XUV history follows
 (the table's nominal decay without it). The magnetopause (`mixture_escape` reads `magnetopause_rp` when a subject carries it, 0 for no field) is not built here: the
 field is drawn after the air until GEN.967 orders it first, and a pass that ran after it would close the air to the wind for some bodies and not others.

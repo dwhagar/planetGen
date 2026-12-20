@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `ring_age_yr`, after the other ring columns, to `planets`, `moons` and `rogue_planets` where it is not there yet."""
     connection = op.get_bind()
     for table in ("planets", "moons", "rogue_planets"):
         if not helpers.exists_column(connection, table, "ring_age_yr"):

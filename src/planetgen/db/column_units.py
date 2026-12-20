@@ -3,8 +3,8 @@
 """
 The column registry (DB.76): every numeric column of the database declares the unit it is stored in, in one list.
 
-A column's name carries its unit as a suffix (`radius_km`, `age_gy`, `position_x_mpc`), and until now that suffix was
-the only declaration: 926 numeric columns, 422 of them with a unit in the name, and `point_columns` spelling the units
+A column's name carries its unit as a suffix (`radius_km`, `age_gy`, `position_x_mpc`), and until DB.76 that suffix was
+the only declaration: 926 numeric columns then, 422 of them with a unit in the name, and `point_columns` spelled the units
 of a point again by hand. This module is the one place that declares them. `TABLES` lists, for each table, the columns
 of each unit; `COLUMNS` is the same list by `(table, column)`. A unit is a key of the unit registry
 (`physics.unit_registry`, GEN.568), which gives its kind and its factor to the base unit of its kind, or of
@@ -56,9 +56,10 @@ class LocalUnit:
 
 
 _YEAR_S = _yr_to_s(1.0)
+"""float: Seconds in a year (the unit registry's `yr`), for `Msun/yr`."""
 
 LOCAL_UNITS = {
-    # units the registry has not got: the cubic parsec, light times position and temperature sums, rates, dose, magnetic moment, logarithmic scales
+    # units the registry does not hold: the cubic parsec, light times position and temperature sums, rates, dose, magnetic moment, logarithmic scales
     "pc3": LocalUnit("volume", constants.PARSEC_M ** 3),
     "Lsun*pc": LocalUnit("power times length", constants.SOLAR_LUMINOSITY * constants.PARSEC_M),
     "Lsun*K": LocalUnit("power times temperature", constants.SOLAR_LUMINOSITY),
@@ -186,10 +187,10 @@ TABLES = {
     },
     "belt_members": {
         "id": ("id", "belt_id"),
-        "index": ("member_rank",),
+        "index": ("member_rank", "pair_rank"),
         "kg": ("mass_kg",),
         "km": ("radius_km", "distance_km"),
-        "orbit-e": ("eccentricity",),
+        "orbit-e": ("eccentricity", "pair_eccentricity"),
         "deg": ("inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg"),
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
@@ -197,6 +198,8 @@ TABLES = {
         "round-ratio": ("roundness_ratio",),
         "Pa": ("yield_strength_pa",),
         "J": ("binding_energy_j",),
+        "m": ("pair_separation_m", "pair_offset_m"),
+        "s": ("pair_period_s",),
     },
     "field_members": {
         "id": ("id", "field_id"),
@@ -235,7 +238,7 @@ TABLES = {
     "asteroid_fields": {
         "id": ("id", "sector_id", "origin_event_id", "inside_nebula_id", "inside_remnant_id"),
         "ly": ("radius_ly",),
-        "Gyr": ("galactic_orbital_period_gy",),
+        "Gyr": ("galactic_orbital_period_gy", "age_gy"),
         "deg": ("galactic_orbital_phase_deg",),
         "yr": ("galactic_min_update_interval_years", "birth_age_yr"),
         "unix_s": ("epoch_unix", "next_update_due", "formed_at"),
@@ -496,7 +499,7 @@ TABLES = {
         "km": ("nucleus_diameter_km",),
         "km_s": ("velocity_kms", "velocity_x_kms", "velocity_y_kms", "velocity_z_kms", "coma_outflow_1au_kms"),
         "flag": ("is_active", "carbon_chain_depleted"),
-        "Gyr": ("galactic_orbital_period_gy",),
+        "Gyr": ("galactic_orbital_period_gy", "age_gy"),
         "deg": ("galactic_orbital_phase_deg", "axial_tilt_deg"),
         "yr": ("galactic_min_update_interval_years",),
         "unix_s": ("epoch_unix", "next_update_due"),

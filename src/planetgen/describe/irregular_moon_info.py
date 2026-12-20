@@ -7,7 +7,7 @@ The irregular moons of a planet, as a list and as pages of one body each (GEN.10
 `list_info(conn, planet_id)` reads a stored planet's rows (no system is built) and answers the irregular moons it keeps (`generation/irregular_moons.IrregularSet`, saved by GEN.1084): each body by its designation with its
 mass, size, makeup and the orbit about the planet (the six elements as saved, the closest and farthest distance, the period the planet's mass gives, and the share of the planet's Hill radius it
 reaches), and what was not stored (the bodies below the storage floor, the ones lost, the flag for temporary captures). `moon_info(conn, planet_id, rank)` answers one of them with the heavier and
-lighter neighbour. `GET /api/objects/<ref>/irregular-moons` and `.../irregular-moons/<rank>` serve them and the planet's irregular-moon pages show them. Nothing here is stored.
+lighter neighbor. `GET /api/objects/<ref>/irregular-moons` and `.../irregular-moons/<rank>` serve them and the planet's irregular-moon pages show them. Nothing here is stored.
 
 **Designation.** A body caught from the outer disk or from a planet's own zone has no earlier name, so it is `<planet ID>.<rank hex>` (`object_uid.designation`, the same shape as a belt member's), its
 rank the stored `moon_rank` plus one (a designation's rank starts at 1; the stored rank starts at 0 for the heaviest). A body that was a stored member of an inner belt keeps the designation it had
@@ -110,7 +110,7 @@ def list_info(conn, planet_id):
 def moon_info(conn, planet_id, rank):
     """
     The page data of the irregular moon of `rank` (the rank its designation writes, from 1) of the stored planet `planet_id`: `moon` (the entry), `orbit` (the six elements, the closest and farthest
-    distance and the period), `planet`, and the `previous` and `next` neighbours (`{rank, designation}`, `None` at the ends; the heavier is previous).
+    distance and the period), `planet`, and the `previous` and `next` neighbors (`{rank, designation}`, `None` at the ends; the heavier is previous).
 
     Raises:
         IrregularMoonNotFound: No planet has that id, or it keeps no irregular moon of that rank.

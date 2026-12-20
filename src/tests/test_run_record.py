@@ -106,6 +106,23 @@ def new_york(monkeypatch):
     time.tzset()
 
 
+def test_the_newest_events_are_read_from_the_end_of_a_stream_trimmed_roughly(conn, monkeypatch):
+    """OPS.394: `log` trims the stream only roughly (whole stream nodes), so it holds a few events more than
+    `EVENTS_MAXLEN`; `last_events` reads the newest from the end and gives them oldest first, as `read_events` does."""
+    monkeypatch.setattr(runrecord, "EVENTS_MAXLEN", 1000)
+    run_id = runrecord.start_run(conn, "Fill", [Stage("mass", "Mass", units=1)], now=100.0)
+    for number in range(1, 1251):
+        runrecord.log(conn, run_id, f"line {number}", now=100.0 + number, stage=0)
+    kept = conn.xlen(runrecord.events_key(run_id))
+    assert 1000 <= kept < 1250                                   # trimmed, and never below the limit
+    newest = runrecord.last_events(conn, run_id, 300)
+    assert [fields["message"] for _id, fields in newest] == [f"line {number}" for number in range(951, 1251)]
+    assert newest[-1][1]["stage"] == "0" and isinstance(newest[-1][0], str)
+    assert runrecord.last_events(conn, run_id, 5000) == runrecord.read_events(conn, run_id, count=5000)   # all it holds
+    assert len(runrecord.last_events(conn, run_id, 5000)) == kept
+    assert runrecord.last_events(conn, "20260101-000000-deadbeef", 300) == []                         # no such run
+
+
 def test_the_event_stream_is_the_log_and_can_be_followed_and_kept(conn, tmp_path, new_york):
     run_id = runrecord.start_run(conn, "Fill", [Stage("mass", "Mass", units=1)], now=100.0)
     runrecord.log(conn, run_id, "scatter layer 3 saved", now=101.0, stage=0)
@@ -251,7 +268,7 @@ def test_the_public_view_has_what_a_banner_needs_and_nothing_private():
     view = runeta.public_view(run, now=40.0)
     assert set(view) == {"active", "state", "title", "stage", "percent", "eta_seconds", "eta_low", "eta_high",
                          "eta_source", "from_earlier_runs", "partial", "stalled", "eta_rough", "updated"}
-    assert view["active"] and view["stage"] == {"index": 0, "count": 2, "label": "Mass scatter", "done": 4, "units": 10}
+    assert view["active"] and view["stage"] == {"index": 0, "count": 2, "number": 1, "of": 2, "label": "Mass scatter", "done": 4, "units": 10}
     assert view["percent"] == 20.0 and view["eta_source"] == "live"
     assert "boss" not in json.dumps(view) and "g1" not in json.dumps(view)
     assert runeta.public_view(_run(stage, state="done"), now=1.0) == {"active": False}
@@ -407,3 +424,15 @@ def test_with_no_unit_judged_the_old_rule_stands(conn):
     run_id = runrecord.start_run(conn, "Fill", _stages(), now=1000.0)
     run = runrecord.read_run(conn, run_id)
     assert not runrecord.is_stale(run, now=1000.0 + 100.0) and runrecord.is_stale(run, now=1000.0 + 200.0)
+
+
+def test_a_stage_is_numbered_by_the_commands_whole_list_not_by_the_stages_a_run_queues(conn):
+    """A run queues only the stages with units; the command line and the Generate page count the inline ones too. The record said "Stage 8 of 20" where the log said "Stage 11 of 23"."""
+    stages = [Stage("sectors", "Sectors", units=2, number=9, of=23), Stage("mass", "Mass scatter", units=4, number=11, of=23)]
+    run_id = runrecord.start_run(conn, "Galaxy", stages, now=100)
+    runrecord.begin_stage(conn, run_id, 1, now=101)
+    lines = [fields["message"] for _id, fields in runrecord.read_events(conn, run_id)]
+    run = runrecord.read_run(conn, run_id)
+    assert runrecord.stage_place(run["stages"], 1) == (11, 23) and runrecord.stage_place(run["stages"], 0) == (9, 23)
+    assert any(line.startswith("Stage 11 of 23: Mass scatter") for line in lines), lines
+    assert runrecord.stage_place([{"key": "a"}, {"key": "b"}], 1) == (2, 2)          # a record with no place counts its own stages

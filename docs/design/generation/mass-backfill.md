@@ -19,7 +19,9 @@ Status: built (schema v79, `sector_stats.bright_mass_sol`).
   lowest cut. Past ring 4 the scatter's own mass limit (GEN.183) stands, and a ring whose mass is not
   below that limit has nothing to add.
 * The generated sectors are the run's own (`backfill_after_run`: the sectors created since the run
-  began) or the one sector an on-demand visit or `generate_sector_neighborhood` creates. A sector
+  began), every sector a `generate_sector_neighborhood` or `generate_block` fill creates (GEN.2022: the
+  rings go out from each new sector, whichever door the fill came through, as `planetgen galaxy
+  --center-sector` does), or the one sector an on-demand visit creates. A sector
   already filled is never touched, and one a later run reaches nearer is taken lower and given only
   the bands it lacks.
 * The GEN.30 luminosity tiers (100/250/500/750 L_sun out to 10/25/50/100 ly) are gone.

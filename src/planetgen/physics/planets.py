@@ -25,7 +25,8 @@ import math
 
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
-from planetgen.physics import hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import cassini_state, vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import impact_satellites, large_tno_moons
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -155,9 +156,9 @@ def apply_class(planet):
 
 
 @finite_domain()
-def calculate_orbital_period_years(distance_au, primary_mass_kg):
+def calculate_orbital_period_years(distance_au, primary_mass_kg, body_mass_kg=0.0):
     """
-    Kepler's third law: T(years) = sqrt(a(AU)^3 / M_primary(Msun)).
+    Kepler's third law for two bodies: T(years) = sqrt(a(AU)^3 / (M_primary + m_body)(Msun)).
 
     "Primary" is whatever body this orbit is actually around -- the host
     star for an ordinary planet, but the parent planet for a moon (see
@@ -167,9 +168,16 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
     adjusts `distance` after generation to resolve overlapping orbits and
     must keep `period` in sync with it.
 
+    The distance a body stores is the size of its orbit about its primary (the separation of the two), and that orbit turns at the rate the two
+    masses together give (GEN.1934): a moon with 8 percent of its planet's mass goes round 4 percent sooner than a grain of dust at the same distance,
+    a giant of 3 Jupiter masses round a red dwarf of a tenth of a solar mass 1.4 percent sooner. A planet or a moon passes its own mass; a body whose
+    mass is nothing to its primary's (a comet, a station) leaves it out. The state vector and the motion along the orbit take their gravitational
+    parameter from this period (`Planet.orbit_mu_au3_per_year2`), so they follow it.
+
     Args:
         distance_au (float): Orbital distance from the primary, in AU.
         primary_mass_kg (float): The primary's mass, in kg.
+        body_mass_kg (float): The orbiting body's own mass, in kg (0 for a body of no weight beside its primary).
 
     Returns:
         float: Orbital period in years.
@@ -189,8 +197,10 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
             f"calculate_orbital_period_years: distance_au ({distance_au}) and primary_mass_kg "
             f"({primary_mass_kg}) must both be positive."
         )
-    primary_mass_sol = _kg_to_msun(primary_mass_kg)
-    return math.sqrt(distance_au ** 3 / primary_mass_sol)
+    if body_mass_kg < 0:
+        raise ValueError(f"calculate_orbital_period_years: body_mass_kg ({body_mass_kg}) must not be negative.")
+    total_mass_sol = _kg_to_msun(primary_mass_kg + body_mass_kg)
+    return math.sqrt(distance_au ** 3 / total_mass_sol)
 
 
 def formation_distance_au(planet):
@@ -750,20 +760,19 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     planet.surface_temperature = None               # the regime and the temperature the pass before it left (the regime is drawn after the hydrosphere, below)
     heat = interior_heat.update_heat(planet)
     giant = not planet_type.has_ground(planet)      # GEN.1334: a giant, or a rocky planet under a deep envelope, has no surface; the air is solved at its 1 bar level
-    own_heat_w_m2 = (getattr(planet, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(planet, "tidal_flux_w_m2", None) or 0.0)
-    no_air_internal_w_m2 = 0.0
-    if getattr(planet.star, "starless", False) and not giant and own_heat_w_m2 > 0.0:
-        # GEN.1111: a body with no star (an ejected one) lives on its own heat, which is a flux through its surface; under a star it is below a part in
-        # a thousand of the absorbed flux for an ordinary rocky planet and is left out, so a lit planet is as it was (a giant's is added by its setting)
-        no_air_internal_w_m2 = own_heat_w_m2
-        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=own_heat_w_m2)
+    # GEN.1111, GEN.1932: the body's own heat (interior and tides) is a flux through its surface and is added to the starlight it absorbs, the same law with a star
+    # as without one. It is a part in a few thousand of the balance of an Earth, and most of the balance of a small or far body under a dim star and of every body
+    # with no star (a giant's is added by its setting, at its 1 bar level, and stays inside its greenhouse quantity: GEN.1030)
+    no_air_internal_w_m2 = 0.0 if giant else surface_air.own_heat_w_m2(planet)
+    if no_air_internal_w_m2 > 0.0:
+        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=no_air_internal_w_m2)
     surface_w = None if giant else hydrosphere.draw_surface_water(planet)
     planet.build.surface_w = surface_w                   # GEN.839: kept for `refresh_at_final_age`, not stored
     water_lost = (not giant) and hydrosphere.water_loss_kg(planet) > 0.0
 
     planet.surface_temperature = surface_temperature_no_atmosphere
     planet.atmospheric_pressure = 0.0
-    climate_draws.record(planet, albedo, 0.0)       # the mixture subject reads the albedo
+    climate_draws.record(planet, albedo, 0.0, no_air_internal_w_m2)       # the mixture subject reads the albedo
     setting = surface_air.setting_of(planet, albedo=albedo, starlight_w_m2=solar_output_at_orbit, star_distance_au=distance,
                                      heat=heat, surface_w=surface_w, water_lost=water_lost)
     # GEN.1657: the start temperature, the oddities of the air and the airless state are the solver's own step (`air_final`); the body stores what comes out
@@ -772,7 +781,7 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     planet.surface_temperature = final.temperature_k
     planet.atmospheric_pressure = final.pressure_pa
     planet.atm_molar_density, planet.atm_density, planet.scale_height = final.molar_density_kg_mol, final.density_kg_m3, final.scale_height_km
-    climate_draws.record(planet, final.albedo, final.greenhouse_factor)     # GEN.412: the two numbers the temperature is made of
+    climate_draws.record(planet, final.albedo, final.greenhouse_factor, no_air_internal_w_m2)     # GEN.412, GEN.1932: the three numbers the temperature is made of
     atmosphere.store_air(planet, final.partials_pa, None if giant else _mantle_redox(planet, final.air, distance, water_lost))
 
     # GEN.88: water, land, ice and the ocean's chemistry.
@@ -1260,8 +1269,6 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
     inclination is measured) and back; its day and night shares follow. One draw per moon from a stream of its own. Called after `settle_obliquity` has set the planets' tilts (which turned the
     moons with them). Returns how many moons changed tilt. `only` (GEN.1668): the planets whose moons to judge (the belt members promoted to planets).
     """
-    from planetgen.physics import cassini_state
-
     changed = 0
     for planet in planets:
         if only is not None and not any(planet is chosen for chosen in only):
@@ -1277,8 +1284,8 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
                 continue
             stream = draw.Stream(f"cassini-figure:{float(moon.mass)!r}:{float(moon.distance)!r}:{float(planet.mass)!r}:{float(moon.radius)!r}")
             heat = internal_heat_flux_w_m2(moon) + (getattr(moon, "tidal_flux_w_m2", None) or 0.0)
-            new_tilt = cassini_state.locked_moon_tilt_deg(moon, planet, heat, moon.period, stream.random())
             frame = moon.build.frame_axis
+            new_tilt = cassini_state.locked_moon_tilt_deg(moon, planet, heat, moon.period, stream.random(), _laplace_planes(moon, planet, frame))
             equator_axis = spin.turn_from_axis(axis, frame) if frame is not None else axis
             normal = spin.orbit_normal(moon.orbital_inclination_deg or 0.0, moon.orbital_ascending_node_deg or 0.0)
             new_axis = spin.carry_axis(equator_axis, normal, normal, new_tilt)
@@ -1289,6 +1296,18 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
             daylight.generate(moon, planet)
             changed += 1
     return changed
+
+
+def _laplace_planes(moon, planet, frame):
+    """GEN.2045: `(spin_axis, orbit_normal, moon_normal)` for `cassini_state.locked_moon_tilt_deg`, in the system's frame: the planet's spin axis and orbit normal, and the moon's orbit normal (its elements are against its planet's equator,
+    set in the system's frame by `frame`, the planet's axis when the moon was turned onto it). `None` for a planet with no spin axis, whose equator is then taken as its orbit plane."""
+    spin_axis = spin.spin_axis_of(planet)
+    if spin_axis is None:
+        return None
+    moon_normal = spin.orbit_normal(moon.orbital_inclination_deg or 0.0, moon.orbital_ascending_node_deg or 0.0)
+    if frame is not None:
+        moon_normal = spin.turn_to_axis(moon_normal, frame)
+    return vec3.unit(spin_axis), vec3.unit(spin.orbit_normal_of(planet)), vec3.unit(moon_normal)
 
 
 def _retilt(body, axis, new_tilt):
@@ -1638,22 +1657,33 @@ def release_moons(planet):
 
 def orient_moons(planet):
     """
-    GEN.1352: sets the moons of `planet` in the system's frame. A moon's inclination and node are drawn and kept against the equator of its planet
-    (`generate_orbital_motion_properties`, `moon_history.retrograde`), so its position, velocity and spin axis are turned from that frame onto the planet's
-    spin axis: a moon of a planet tipped by 98 degrees goes round in its tipped equator, and one of a planet with no tilt goes round in the plane of its
-    planet's orbit. A turn only, no draws; the planet's wobble from its moons (`reflex_offset_*`) follows the new positions. The irregular moons keep
-    their own frame (`generation/irregular_moons.py`).
+    GEN.1352, GEN.2045: sets the moons of `planet` in the system's frame. A moon's inclination and node are drawn and kept against the plane its orbit is held to (`generate_orbital_motion_properties`,
+    `moon_history.retrograde`), so its position, velocity and spin axis are turned from that frame onto the pole of the plane: a regular moon (one that formed where it is: a disk, impact, ring or binary moon)
+    lies in its local Laplace plane, the surface a moon's orbit pole circles where its planet's bulge and the star balance [R5224] (`cassini_state.moon_laplace_pole`; the Kozai screen reads its stored
+    inclination as its free one on the same reading, KZ5). That is the planet's equator close in, so a moon of a planet tipped by 98 degrees inside its Laplace radius goes round in its tipped equator, and the
+    planet's orbit plane far out, where our Moon lies near the ecliptic. A captured moon was not made there and keeps the equator (its free inclination is the angle to the Laplace plane,
+    `kozai_bodies.moon_free_inclination`). A turn only, no draws; the planet's wobble from its moons (`reflex_offset_*`) follows the new positions. The irregular moons keep their own frame
+    (`generation/irregular_moons.py`).
     """
     axis = spin.spin_axis_of(planet)
     if axis is None:
         return
     release_moons(planet)
+    orbit = vec3.unit(spin.orbit_normal_of(planet))
     for moon in planet.moons:
-        _turn_moon(moon, axis, spin.turn_to_axis)
-        moon.build.frame_axis = axis
+        pole = _moon_frame_axis(moon, planet, axis, orbit)
+        _turn_moon(moon, pole, spin.turn_to_axis)
+        moon.build.frame_axis = pole
     if planet.moons:
         planet.reflex_offset_x, planet.reflex_offset_y, planet.reflex_offset_z = calculate_reflex_offset(
             planet.mass, [(m.mass, m.position_x, m.position_y, m.position_z) for m in planet.moons])
+
+
+def _moon_frame_axis(moon, planet, equator_axis, orbit_normal):
+    """GEN.2045: the pole of the plane a moon's elements are measured in: the Laplace plane of a regular moon, the equator of a captured one (or of one whose planet has no spin or orbit to balance)."""
+    if getattr(moon, "moon_origin", None) == "captured" or not (planet.rotation_period_hours and planet.period and planet.mass and planet.radius and moon.period and moon.distance):
+        return equator_axis
+    return cassini_state.moon_laplace_pole(moon, planet, vec3.unit(equator_axis), orbit_normal)
 
 
 def move_orbit(body, distance_au, primary_mass_kg):
@@ -1667,7 +1697,7 @@ def move_orbit(body, distance_au, primary_mass_kg):
         phase_deg = body_state.argument_of_latitude_deg((body.position_x, body.position_y, body.position_z),
                                                         body.orbital_inclination_deg, body.orbital_ascending_node_deg)
         body.distance = distance_au
-        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg)
+        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg, body.mass)
         update_hill_sphere(body)
         _update_orbital_position(body, phase_deg, arg_periapsis_deg)
 
@@ -1796,16 +1826,16 @@ def hosting_population(planet):
     radius) is a `trans-neptunian-cold` or `trans-neptunian-hot` body past `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES`
     snow lines of its star (cold under `tuning.HOSTING_COLD_MAX_INCLINATION_DEG` of inclination, [R4207]), a
     `belt-small-body` in the cold zone short of that, and an `inner-small-body` in the hot or habitable zone; every other
-    planet is a `planet`, which the gate's share table has no rows for (its host-class table decides).
+    planet is a `planet`, which the gate's share table has no rows for (its host-class table decides); a body of 500 to 1,500 km radius past those snow lines is a `trans-neptunian-large`
+    (GEN.2049), which has none either.
     """
     if planet.radius >= tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM:
+        snow_line_au = getattr(planet.star, "snow_line_au", None)
+        if (planet.radius < tuning.LARGE_TNO_MAX_RADIUS_KM and snow_line_au
+                and planet.distance >= tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au):
+            return hosting_gate.LARGE_TRANS_NEPTUNIAN      # GEN.2049, GEN.2050: a dwarf planet of the trans-Neptunian belt
         return "planet"
-    if planet.zone != "c":
-        return "inner-small-body"
-    if planet.distance < tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * planet.star.snow_line_au:
-        return "belt-small-body"
-    inclination = planet.orbital_inclination_deg or 0.0
-    return "trans-neptunian-cold" if inclination < tuning.HOSTING_COLD_MAX_INCLINATION_DEG else "trans-neptunian-hot"
+    return hosting_gate.population_of(planet.radius, planet.zone == "c", planet.distance, planet.star.snow_line_au, planet.orbital_inclination_deg or 0.0)
 
 
 def hosting_host(planet):
@@ -1814,6 +1844,12 @@ def hosting_host(planet):
     return hosting_gate.Host(
         hosting_population(planet), 2.0 * _km_to_m(planet.radius), planet.mass, parent_mass_kg=planet.primary_mass_kg,
         orbit_radius_m=_au_to_m(planet.distance), fluid=planet.body_type != "t")
+
+
+def impact_moon_chances(planet):
+    """`(first, further)`: the chance that `planet`, a body with no row in the gate's `satellite-share` table, holds a massive moon and the chance of each further one (`hosting_gate.impact_moon_chances`, GEN.962,
+    GEN.2049); `hosting_population` names a large trans-Neptunian body."""
+    return hosting_gate.impact_moon_chances(hosting_population(planet))
 
 
 def satellite_share(planet):
@@ -1920,6 +1956,8 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     # GEN.1996: the one rule of the lightest moon is the gate's (`lightest_satellite_kg`), which `can_host` has just held the planet to: the lightest moon fits under the largest the parent can hold (`moon_size_limits`)
     limit_radius_km, limit_mass_kg = moon_size_limits(planet)
     lightest_moon_kg = hosting_gate.lightest_satellite_kg(host)
+    impact_born = impact_satellites.applies(host.population, host.diameter_m)      # GEN.2002: a large small body's satellite is an impact's debris
+    large_tno = host.population == hosting_gate.LARGE_TRANS_NEPTUNIAN      # GEN.2050: a dwarf planet of the belt, its moons' masses from the measured ratios
     # GEN.1334: a rocky planet under a deep envelope (a sub-Neptune, 1 percent or more) has a disk of its own, so it is a giant parent for its moons' masses and origins alike (it
     # drew massive rocky impact moons and then disk moons of ice that were too large for it to hold)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
@@ -1928,11 +1966,14 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     # are the captured ones of `captured_moons`
     impact_moons = not parent_is_giant and hosting_gate.satellite_share(hosting_host(planet)) is None
     impact_floor_kg = tuning.ROCKY_MASSIVE_MOON_MASS_RATIO * planet.mass if impact_moons else None
+    further_impact_chance = impact_moon_chances(planet)[1]      # GEN.2049: a large trans-Neptunian body's further moons come at the measured rate, not the terrestrial planets' impact chance
     # a massive moon is often denser or lighter than its parent can hold (the radius limit), so its draws are repeated further before the slot is given up
     rejection_limit = MOON_REJECTION_LIMIT * 4 if impact_moons else MOON_REJECTION_LIMIT
 
     low_orbit, high_orbit = moon_orbit_bounds_km(planet)
     total_orbit_distance = low_orbit
+    if large_tno:      # GEN.2051: no measured moon of these bodies is past 61 host radii, the stable limit is hundreds to thousands
+        high_orbit = min(high_orbit, tuning.LARGE_TNO_MOON_OUTER_RADII * planet.radius)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
     # GEN.466: a giant's regular moons share one circumplanetary disk (the lifetime, the ice line, the ice ramp)
     disk_system = moon_composition.draw_disk_system(planet.mass) if regular and parent_kind == moon_composition.GIANT else None
@@ -1950,7 +1991,18 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         if moon_count is not None and len(planet.moons) >= moon_count:
             break
 
-        moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
+        if impact_born:      # GEN.2002: the debris of a large collision, a mass ratio from the measured range
+            moon_mass = planet.mass * impact_satellites.mass_ratio(draw.random())
+            if planet.build.birth_spin is not None and not planet.moons:      # the impact spun the primary up: the first satellite sets its birth spin (the moons' history and the day run from it)
+                _rate, tilt, capture_units = planet.build.birth_spin
+                planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
+        elif large_tno:      # GEN.2050: log-normal ratio, median 5e-3 (six measured bodies); the impact that made the moon spun the primary up, as for a large small body (GEN.2002), so the tide pushes the moon out
+            moon_mass = planet.mass * large_tno_moons.mass_ratio(draw.random())
+            if planet.build.birth_spin is not None and not planet.moons:
+                _rate, tilt, capture_units = planet.build.birth_spin
+                planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
+        else:
+            moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
         if moon_mass is None:
             break
 
@@ -1982,12 +2034,31 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                 if rejected >= rejection_limit:      # GEN.1599: the one limit of this call (a disk exists only round a giant, which has no impact moons, so it is MOON_REJECTION_LIMIT here)
                     break
                 continue
-        moon_distance_km = math.exp(draw.uniform(math.log(span_low), math.log(span_high)))
+        if impact_born:      # GEN.2002: 3 to 14 primary radii, held to the lowest and the stable orbit
+            planet_density = planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3)
+            roche_km = rings.roche_limit_km(planet.radius, planet_density, hosting_gate.SATELLITE_DENSITY_KG_M3)      # debris inside the Roche limit makes a ring, not a satellite
+            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(max(span_low, roche_km)), _km_to_m(span_high))
+            if moon_distance_km is None:
+                break
+            moon_distance_km /= 1000.0
+        elif large_tno and not planet.moons:      # GEN.2050: the first moon is born where a giant impact leaves it, 3 to 4 radii, outside the Roche limit; the tide carries it out
+            planet_density = planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3)
+            roche_km = rings.roche_limit_km(planet.radius, planet_density, hosting_gate.SATELLITE_DENSITY_KG_M3)
+            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(max(span_low, roche_km)), _km_to_m(span_high), tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE)
+            if moon_distance_km is None:
+                break
+            moon_distance_km /= 1000.0
+        else:
+            moon_distance_km = math.exp(draw.uniform(math.log(span_low), math.log(span_high)))
         moon_distance = _km_to_au(moon_distance_km)
         new_moon = Planet(planet.system_config, planet.star, planet.habitable_zone, moon_distance,
                           mass=moon_mass, zone_override=planet.zone,
                           distance_override=planet.distance, is_moon=True, primary_mass_kg=planet.mass,
                           moon_origin=origin, moon_disk_system=disk_system, host_eccentricity=planet.eccentricity, defer_climate=bare)
+        if impact_born or (large_tno and not planet.moons):      # GEN.2002, GEN.2050: debris forms outside the Roche limit of its own density, which the satellite's drawn composition (often ice) can put past the orbit drawn
+            held_km = impact_satellites.own_roche_orbit_km(moon_distance_km, planet.radius, planet.mass, new_moon.mass, new_moon.radius, span_high)
+            if held_km != moon_distance_km:
+                move_orbit(new_moon, _km_to_au(held_km), planet.mass)
         if new_moon.radius > limit_radius_km:    # denser or lighter than the parent could hold; its slot stays open
             draw.redrawn("moon.too_large")
             rejected += 1
@@ -2001,7 +2072,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         total_orbit_distance = _au_to_km(new_moon.distance) + _au_to_km(new_moon.min_orbit_distance)
         if host.population in hosting_gate.SATELLITE_SHARE_CLASSES:    # GEN.1996: the table's share is of bodies that are binary, each with one satellite (a triple is a gap of the table's sources, GEN.1997)
             break
-        if impact_moons and moon_count is None and draw.random() >= tuning.ROCKY_IMPACT_MOON_CHANCE:    # GEN.962: a further impact, or no more
+        if impact_moons and moon_count is None and draw.random() >= further_impact_chance:    # GEN.962: a further impact, or no more
             break
 
     # GEN.1157: a giant may also hold one moon of planet size taken by capture (`planet_moons`), drawn after its disk moons and made as a planet is; only its orbit is a captured one

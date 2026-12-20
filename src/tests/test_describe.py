@@ -309,14 +309,15 @@ def test_an_airless_body_has_a_zero_pressure_fact_and_no_atmosphere_block():
 
 
 def test_a_gas_giant_carries_its_depth_sentences_with_quantities():
+    """A giant with a liquid-metal level names a length, a temperature and a pressure; an ice giant has no such level (GEN.1935, `test_gas_giant_depth`) and its depth sentences carry the length and the pressure only (the first giants of the sample are ice giants; the metallic case is built in `test_gas_giant_depth.test_the_sentences_of_a_gas_giant_state_its_own_level`)."""
+    seen = []
     for _overrides, system in _systems(4):
         for section in model.sections(describe(system)):
             blocks = [b for b in section["blocks"] if b["type"] == "prose" and b["role"] == "depth"]
             if blocks:
-                kinds = {item["qty"]["kind"] for item in model.walk_inline(blocks) if isinstance(item, dict) and "qty" in item}
-                assert kinds == {"length", "temperature", "pressure"}
-                return
-    pytest.fail("no gas giant generated")
+                seen.append({item["qty"]["kind"] for item in model.walk_inline(blocks) if isinstance(item, dict) and "qty" in item})
+    assert seen, "no gas giant generated"
+    assert all(kinds in ({"length", "pressure"}, {"length", "temperature", "pressure"}) for kinds in seen), seen
 
 
 @pytest.mark.parametrize("overrides", _VARIANTS[:4])

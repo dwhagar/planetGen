@@ -10,6 +10,7 @@ read their factors from.
 tests/test_unit_registry_js.py runs the check, so a change to the registry fails the suite until this script has been run.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -20,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from planetgen.physics import unit_registry  # noqa: E402
 
 OUTPUT = os.path.join(ROOT, "src", "html", "static", "unitregistry.js")
+"""str: The browser's copy this writes."""
 
 FUNCTIONS = '''
 const TEN_POWERS = Array.from({ length: 23 }, (_unused, exponent) => Number(`1e${exponent}`));
@@ -76,6 +78,8 @@ export function convert(value, from, to) {
   return (value * source.factor + source.offset - target.offset) / target.factor;
 }
 '''
+"""str: The functions of the browser's copy, after its two tables: `unit` looks a key up, and `toBase`, `fromBase`,
+`scale`, `check` and `convert` do the arithmetic of the registry's functions of those names."""
 
 
 def _json(value):
@@ -84,11 +88,15 @@ def _json(value):
 
 
 def _unit(row):
+    """The row of `UNITS` in the browser's copy for the registry's unit `row` (a unit with no singular takes its
+    name)."""
     return {"kind": row.kind, "symbol": row.symbol, "name": row.name, "singular": row.singular or row.name,
             "factor": row.factor, "offset": row.offset}
 
 
 def _kind(row):
+    """The row of `KINDS` in the browser's copy for the registry's kind `row`: its base unit, its dimension (the five
+    exponents) and its bounds."""
     return {"base": row.base, "dimension": list(row.dimension), "low": row.bounds.low, "high": row.bounds.high,
             "lowOpen": row.bounds.low_open, "highOpen": row.bounds.high_open}
 
@@ -111,9 +119,20 @@ def render():
     )
 
 
+def options(argv):
+    """The parsed command line: `--check` alone (a flag the script does not know is an error and `--help` prints the usage, so neither
+    writes the file)."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
+    """Writes the file, or with `--check` writes nothing and gives 1 when the committed file differs. Returns the exit
+    status."""
+    arguments = options(argv)
     text = render()
-    if "--check" in argv:
+    if arguments.check:
         with open(OUTPUT, encoding="utf-8") as handle:
             if handle.read() != text:
                 print(f"{os.path.relpath(OUTPUT, ROOT)} is out of date: run scripts/build_unit_registry.py")

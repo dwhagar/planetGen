@@ -23,9 +23,12 @@ SUBDIVISION = 8
 OWN_SOFTENING_PC = 0.25
 """float: The Plummer softening of those point masses, parsecs (a zone edge at the default grid): they stand for a continuous density."""
 _TABLES = ("star_systems", *kind_tables.tables("star_filed"))
+"""tuple: The tables whose rows filed in a sector go into its part of the stamp (their count and newest `modified_at`): the systems and the black
+holes and neutron stars, the rows `gravity_sources.system_point_masses` reads."""
 
 
 def sector_row(conn, sector_id):
+    """The `sectors` row of `sector_id` (its id, edge, address and center), the target of a grid; `ValueError` when there is none."""
     row = conn.execute("SELECT id, edge_mpc, shell_index, band_index, wedge_index, center_x_pc, center_y_pc, center_z_pc FROM sectors WHERE id = ?",
                        (sector_id,)).fetchone()
     if row is None:

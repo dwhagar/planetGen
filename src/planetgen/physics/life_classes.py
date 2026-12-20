@@ -49,7 +49,7 @@ import numpy as np
 
 from planetgen import tuning
 from planetgen.datasets import fetch, stellar_spectra
-from planetgen.physics import acid_medium, atmosphere, constants, elements, habitability, habitability_world, life_complexity, life_supply, ocean_oxygen, planet_type, strange_solvents, surface_liquid_world, surface_refuge
+from planetgen.physics import acid_medium, aerial_habitat, atmosphere, constants, elements, habitability, habitability_world, life_complexity, life_supply, ocean_oxygen, planet_type, strange_solvents, surface_liquid_world, surface_refuge
 
 DATA_FILE = os.path.join(elements.DATA_DIRECTORY, "life_classes.json")
 
@@ -381,6 +381,15 @@ def lives_in_habitat_water(row):
     return any(window["quantity"] == "habitat_temperature_k" for window in row.windows)
 
 
+AERIAL_LIT_HOURS = 8760.0
+"""float: The hours a year a cloud droplet is lit and liquid: the whole year (the layer is in the air above the ground's night-side cold and its seasons)."""
+
+
+def aerial_layer(values):
+    """The temperate liquid water cloud (`aerial_habitat.layer`) of a body whose ground is hotter than the water life window, else none (GEN.2092)."""
+    return aerial_habitat.layer(values)
+
+
 def clock_temperature_k(row, values):
     """
     The temperature, K, that the clock of class `row` runs at on a body of `values` (a column-named mapping): where the life lives. A class of the surface reads the surface
@@ -390,6 +399,10 @@ def clock_temperature_k(row, values):
     Under an open ocean, and on a body with no liquid water, `habitat_temperature_k` returns the surface temperature, so those clocks are unchanged.
     """
     surface = values.get("surface_temperature_k")
+    if getattr(row, "habitat", None) != "acid_cloud":
+        aloft = aerial_layer(values)
+        if aloft.exists:
+            return aloft.temperature_k
     if lives_in_habitat_water(row):
         found = life_supply.habitat_temperature_k(values)
         return found if found is not None else surface
@@ -446,6 +459,11 @@ def quantities(values):
         found["habitat_temperature_k"] = habitat
     refuge = surface_refuge.refuge_of(values) if values.get("surface_temperature_k") else surface_refuge.NONE
     found["lit_liquid_hours"] = refuge.hours
+    aloft = aerial_layer(values)
+    if aloft.exists:        # GEN.2092: a ground hotter than the water life window, under an air with a temperate liquid water cloud: the cloud is the habitat, lit all year
+        found["temperature_k"], found["pressure_pa"], found["habitat_temperature_k"] = aloft.temperature_k, aloft.pressure_pa, aloft.temperature_k
+        found["lit_liquid_hours"] = AERIAL_LIT_HOURS
+        found["_aerial"] = 1.0
     temperature = found["temperature_k"]
     if temperature:
         phase = co2_phase(temperature, pressure) if found["share_co2"] >= CO2_DENSE_SHARE else "gas"
@@ -491,6 +509,25 @@ def holds(conditions, found):
 
 
 # --- Scoring ---------------------------------------------------------------------------------
+
+def pressure_shift_k(pressure_pa):
+    """How many kelvin the upper temperature limit of water life rises with the pressure of its habitat (GEN.2093): none up to `tuning.PRESSURE_LIMITS["reference_pa"]`
+    (the pressure of the vent where the 395 K record was set), then `k_per_decade` for each decade of pressure over it, at most `max_k` (high pressure stabilises
+    proteins and membranes against heat; the 395 K of the rule file is the record at 20 MPa, not a law)."""
+    limits = tuning.PRESSURE_LIMITS
+    if not pressure_pa or pressure_pa <= limits["reference_pa"]:
+        return 0.0
+    return min(limits["max_k"], limits["k_per_decade"] * math.log10(pressure_pa / limits["reference_pa"]))
+
+
+def _window_of(row, window, found, values):
+    """The window of a rule for a class on this body: a water class's upper temperature limit rises with the pressure of where it lives (`pressure_shift_k`, GEN.2093)."""
+    if row.solvent["medium"] != "water" or window["quantity"] not in ("temperature_k", "habitat_temperature_k"):
+        return window
+    pressure = found.get("pressure_pa") if "_aerial" in found else life_supply.habitat_pressure_pa(values)
+    shift = pressure_shift_k(pressure)
+    return window if shift <= 0.0 else {**window, "high": window["high"] + shift}
+
 
 def _window(window, value):
     """1 inside the window, a half Gaussian of the rule's sigma outside it."""
@@ -562,15 +599,26 @@ def retinal_supplement_w_m2(row, found, world, values):
     return RETINAL_SHARE * world.energy_flux_w_m2 * star_band_share(teff, found.get("_star_logg"), RETINAL_BAND_NM, RETINAL_BAND_NM)
 
 
+def energy_scale(values):
+    """
+    The factor the "Life energy" setting (GEN.2074, `SystemConfig.LIFE_ENERGY`, -1 to +1) puts on the energy a world's life has: 2 to the power of the setting, so 0 is today's baseline (1), +1 doubles
+    the energy and -1 halves it. It multiplies the starlight a light class uses and the heat a chemical class uses, in the energy term and in the net primary production (and so the complexity index and the
+    animal grade), and nothing else: no class, count or age is forced. A complete stand-in (registry GEN.725).
+    """
+    setting = values.get("life_energy_setting")
+    return tuning.LIFE_ENERGY_FACTOR_BASE ** setting if setting else 1.0
+
+
 def _energy_term(row, found, world, values):
     energy = row.energy
+    scale = energy_scale(values)
     if energy["source"] == "chemical":
         heat = (values.get("internal_heat_flux_w_m2") or 0.0) + (values.get("tidal_flux_w_m2") or 0.0)
-        return _energy_curve(habitability_world.CHEMICAL_SHARE * heat + retinal_supplement_w_m2(row, found, world, values))
+        return _energy_curve(scale * (habitability_world.CHEMICAL_SHARE * heat + retinal_supplement_w_m2(row, found, world, values)))
     sunlit = found.get("_refuge_sunlit") or (values.get("hydrosphere") not in ("ice-covered ocean",) and world.life_on_surface)
     if not sunlit:
         return 0.0
-    return _energy_curve(max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0)) * band_ratio(row, found))
+    return _energy_curve(scale * max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0)) * band_ratio(row, found))
 
 
 def score_class(row, found, world, values):
@@ -597,7 +645,7 @@ def score_class(row, found, world, values):
         failed = failed + ["energy"]
     windows_only = 1.0
     for window in row.windows:
-        factor = _window(window, found.get(window["quantity"]))
+        factor = _window(_window_of(row, window, found, values), found.get(window["quantity"]))
         terms[f"window:{window['quantity']}"] = factor
         windows_only *= factor
     placeholders = []
@@ -647,13 +695,13 @@ def net_primary_production(row, found, world, values):
     """
     if row.energy["source"] == "chemical":
         from_heat = tuning.LIFE_NPP["chemosynthesis_share"] * life_supply.heat_share(values)
-        return min(from_heat, sealed_fuel_npp(values)) if ocean_oxygen.is_sealed(values) else from_heat
+        return energy_scale(values) * (min(from_heat, sealed_fuel_npp(values)) if ocean_oxygen.is_sealed(values) else from_heat)      # GEN.2074: the setting scales the fuel cap too
     if not (found.get("_refuge_sunlit") or (values.get("hydrosphere") != "ice-covered ocean" and world.life_on_surface)):
         return 0.0
     teff = found.get("_teff_k")
     ratio = 1.0 if not teff else star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"]
     flux = max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0))
-    return flux / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
+    return flux * energy_scale(values) / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
 
 
 def derived_quantities(values):

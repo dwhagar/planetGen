@@ -20,6 +20,7 @@ depends_on = None
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -27,6 +28,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds the family and component columns to `galaxy_shape` with their CHECKs, in one statement, unless `family`
+    is there.
+    """
     if _has_column(op.get_bind(), "galaxy_shape", "family"):
         return
     op.execute(

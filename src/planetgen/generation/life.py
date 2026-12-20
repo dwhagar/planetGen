@@ -206,7 +206,8 @@ def _apply(planet, keep_stored, key, barred):
     result = final[row.id]
     anoxic = _anoxic_animals(planet, row, keep_stored)
     ocean_o2 = _ocean_o2_kpa(planet)
-    complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, ocean_o2)
+    ages = tuple(getattr(planet, field) for field in evolution.SCHEDULE_FIELDS)
+    complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, ocean_o2, life_timeline.takes_other_plan(ages))
     if ocean_o2 is not None:
         log.choice("Sealed ocean oxygen", f"{ocean_o2:.3g} kPa", "the lid's oxidant, the water's radiolysis and the faults' radicals over the reductants of the floor")
     _set_evolutionary_state(planet, evolution.get_evolutionary_state(
@@ -286,7 +287,7 @@ def _date(planet, cands):
     temperature for a class of the acid cloud, GEN.1307)."""
     if all(c.ages is not None for c in cands):
         return
-    factors = {c.row.id: life_timeline.rate_factor(_clock_k(planet, c.row)) for c in cands}
+    factors = {c.row.id: _pace_factor(planet, c.row) for c in cands}
     living = [life_air.Living(c.row, c.share, (c.ages or life_timeline.schedule(c.waits, factors[c.row.id], 0.0, True))[1]) for c in cands]
     rise = life_air.oxygen_rise_gyr(planet, living)
     for cand, one in zip(cands, living):
@@ -355,7 +356,7 @@ def _store_schedule(planet, cands):
     """Stores the dominant class's schedule and its pace on the body (the columns the life sentence, the timeline and the air read). One kept from the
     stored body (an edit) is stored already."""
     if cands[0].waits is not None:
-        _set_schedule(planet, cands[0].ages, life_timeline.pace_of(life_timeline.rate_factor(_clock_k(planet, cands[0].row))))
+        _set_schedule(planet, cands[0].ages, life_timeline.pace_of(_pace_factor(planet, cands[0].row)))
 
 
 def _redate(planet, cands):
@@ -385,7 +386,7 @@ def _living_entries(planet, cands, final, key):
         else:
             result = final.get(row.id) or cand.score
             anoxic = _anoxic_animals(planet, row, False, draw.Stream(f"{key}:class:{row.id}:anoxic"))
-            complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, _ocean_o2_kpa(planet))
+            complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, _ocean_o2_kpa(planet), life_timeline.takes_other_plan(cand.ages))
             state = evolution.get_evolutionary_state(planet.star, cand.ages, max_stage=complexity.top_stage)
             stage, milestone, system_age = state["stage"], state["milestone_age_gyr"], state["system_age_gyr"]
             grade = _animal_grade(complexity, stage)
@@ -393,6 +394,11 @@ def _living_entries(planet, cands, final, key):
         entries.append({"life_class": row.id, "share": cand.share, "stage": stage, "milestone_age_gyr": milestone, "system_age_gyr": system_age,
                         "animal_grade": grade, "complexity": complexity_index, "ages": list(cand.ages)})
     return entries
+
+
+def _pace_factor(planet, row):
+    """The rate factor of the class's clock (`life_timeline.rate_factor` at `_clock_k`) times the run's Life energy factor (GEN.2074, `life_classes.energy_scale`): more energy runs the five hard steps faster."""
+    return life_timeline.rate_factor(_clock_k(planet, row)) * life_classes.energy_scale({"life_energy_setting": getattr(planet, "life_energy_setting", None)})
 
 
 def _clock_k(planet, row):
@@ -464,7 +470,7 @@ def _draw_waits(planet, row, stream=None):
     dominant class draws on the body's. A request for a technological civilization raises the odds of waits that finish in the star's age (GEN.1130, `life_timeline.raised_waits`), for the
     dominant class, with the delay the class's own oxygen takes.
     """
-    factor = life_timeline.rate_factor(_clock_k(planet, row))
+    factor = _pace_factor(planet, row)
     waits = None
     if stream is None and planet.star.system_config.INTELLIGENT_LIFE is True:
         at_start = _oxidant_at_start(planet, row)

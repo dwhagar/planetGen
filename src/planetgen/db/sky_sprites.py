@@ -29,10 +29,15 @@ TABLES = {NEBULA: "nebulae", REMNANT: "supernova_remnants"}
 """dict: The table of each kind."""
 
 _POSITION = ("p.center_x_pc", "p.center_y_pc", "p.center_z_pc")
+"""tuple: The SQL of a cloud's galaxy-frame center, parsecs, on the alias `p` of `region.region_rows`."""
+
 _NEBULA_COLUMNS = ("p.id, p.nebula_type AS family, p.center_x_pc, p.center_y_pc, p.center_z_pc, p.velocity_x_kms, p.velocity_y_kms, p.velocity_z_kms, "
                    "p.epoch_unix, p.radius_ly, p.density_cm3, p.extinction_av")
+"""str: The `nebulae` columns read, its `nebula_type` as `family`."""
+
 _REMNANT_COLUMNS = ("p.id, p.morphology, p.center_x_pc, p.center_y_pc, p.center_z_pc, p.velocity_x_kms, p.velocity_y_kms, p.velocity_z_kms, "
                     "p.epoch_unix, p.radius_ly, p.density_cm3, p.extinction_av, p.age_years")
+"""str: The `supernova_remnants` columns read: a nebula's, with `morphology` (which gives the family) in place of `nebula_type`, and `age_years`."""
 
 
 class SpriteObjects(NamedTuple):
@@ -69,6 +74,11 @@ def empty():
 
 
 def _rows(conn, kind, center, radius_pc, runs):
+    """
+    The rows of `kind` with a radius whose center lies within `radius_pc` of `center` (the exact test, `detmath.dist`), each a tuple in the order of
+    the fields of `SpriteObjects`: a remnant's family from its `morphology`, a missing number `nan` (a missing extinction 0) and a nebula's age `nan`.
+    `runs` are the sphere's key runs (`cellkey.sphere_runs`).
+    """
     table = TABLES[kind]
     columns = _NEBULA_COLUMNS if kind == NEBULA else _REMNANT_COLUMNS
     found = []

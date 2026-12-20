@@ -15,8 +15,11 @@ after the star's age of collisions:
    giant did. The mass is not changed again: `belt_origin` already took the giants' share, and a second subtraction would count the same sweep twice.
    The mass the disk lost (`belt_origin`: cleared by the giant and scattered by its move) is then handed on (`hand_on`, GEN.1308, `physics/swept_hand_on.py`): the thrown-out share to the rogue builders
    (`disk_ejection`), the implanted share to the nearest inner belt, the captured share to the planets' irregular moons.
-4. The stretch is cut to the orbits the star can hold (`orbit_floor_au`, `orbit_ceiling_au`), and the belt's mass after `age` of collisions (`belt_mass`, [R4785]) must be
-   `MIN_PRESENT_MASS_EARTH` or more: a belt of dust the collisions have ground away is not a belt a survey would find.
+4. The stretch is cut to the orbits the star can hold (`orbit_floor_au`, `orbit_ceiling_au`), and the belt's mass after `age` of collisions (`belt.present_state`,
+   [R4785]) must be `MIN_PRESENT_MASS_EARTH` or more: a belt of dust the collisions have ground away is not a belt a survey would find.
+
+`build` also gives back, when asked, the stretches it does not keep that sent mass inward before they went (`lost`, GEN.1493) and the mass of
+the planetesimals the giants threw out where no stretch holds them (`ejected`, GEN.1918).
 
 The draws come from streams of the system's own, so the run's stream moves only for the belts that are kept (their composition).
 
@@ -68,6 +71,8 @@ def chain_of(planets):
 
 
 def _stream(star, chain, label):
+    """The stream of the `label` draws for the belts of `star`: seeded by the label, the star's mass and the distance and mass
+    of each body of `chain`, so it is the system's own (`draw.Stream`) and the run's stream is not drawn from."""
     return draw.Stream(f"belt-birth:{label}:{star.mass!r}:" + ":".join(f"{body.distance_au!r}:{body.mass_kg!r}" for body in chain))
 
 
@@ -172,6 +177,8 @@ def hand_on(bodies, star):
     scattered, `belt_origin` and the move of the giant) is shared among `ejected`, `implanted`, `captured` and `other` by the scatter step's rules (`swept_hand_on.hand_on`, the giant's Safronov number), and recorded in the disk's `swept_kg`. The implanted
     part goes to the inner belt (a belt that is not an outer disk) nearest to the disk's inner edge, which grows by it (`AsteroidBelt.receive`); a disk with no inner belt to receive it keeps the part in `swept_kg`
     and it is lost to the star's inner system. The disk's own mass is not changed: it is the mass left after the gone mass, which `belt_origin` already took.
+    A disk is handed on once (one whose `swept_kg` is set is passed over). When the star has giants, the part of `other` the outermost giant's swarm holds
+    (`swept_hand_on.trojan_part`, GEN.1150) is recorded in the disk's `swarm_kg`.
     """
     belts = [body for body in bodies if getattr(body, "body_type", None) == 'a' and getattr(body, "origin", None) is not None]
     disks = [belt for belt in belts if belt.origin == "outer-disk" and belt.scatter_giant_kg is not None and belt.swept_kg is None]
@@ -181,7 +188,7 @@ def hand_on(bodies, star):
         gone = units.convert(disk.cleared_mass_earth + disk.scattered_mass_earth, "Mearth", "kg")
         theta = scatter.safronov_number(_kg_to_mearth(disk.scatter_giant_kg), units.convert(disk.scatter_giant_radius_km, "km", "Rearth"), disk.scatter_giant_au, units.convert(star.mass, "kg", "Msun"))
         disk.swept_kg = swept_hand_on.hand_on(gone, theta)
-        if disk.swept_kg is not None and giants:        # GEN.1150: the part of `other` the outermost giant's swarm holds, after what its neighbours leave it
+        if disk.swept_kg is not None and giants:        # GEN.1150: the part of `other` the outermost giant's swarm holds, after what its neighbors leave it
             disk.swarm_kg = swept_hand_on.trojan_part(gone, theta, _swarm_survival(star, remnant_orbits.formation_mass_kg(star), giants))
         if disk.swept_kg is None or not disk.swept_kg["implanted"] > 0.0 or not inner:
             continue

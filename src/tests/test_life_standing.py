@@ -204,7 +204,9 @@ def test_no_light_class_is_supported_under_an_ice_covered_ocean():
 
 
 def test_the_flora_rule_can_fail():
-    body = next(body for _label, body in _lived() if getattr(body, "hydrosphere", None) == "ice-covered ocean" or _with_class(body))
+    # a body the rule applies to: put under an ice-covered ocean it has no lit liquid (a body whose lid lets light through, GEN.1723, is outside the rule, and the sample moves with every change of the draws)
+    body = next((body for _label, body in _lived() if not _lit_liquid(sweep.broken_copy(body, hydrosphere="ice-covered ocean", life_flora=3))), None)
+    assert body is not None, "the sweep holds no body the flora rule applies to (every one would have lit liquid under its ice)"
     assert flora_problems(sweep.broken_copy(body, hydrosphere="ice-covered ocean", life_flora=3))
     assert not flora_problems(sweep.broken_copy(body, hydrosphere="ice-covered ocean", life_flora=0))
     assert not flora_problems(sweep.broken_copy(body, hydrosphere="surface ocean", life_flora=3))

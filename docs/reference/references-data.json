@@ -38867,7 +38867,7 @@
      "its own draw of the initial-rotation percentile (Johnstone, Bartel and Guedel 2021): about 5 Myr for a slow solar-mass rotator, 23 Myr for the median, 300 Myr for a fast one, and gigayears for the low-mass M dwarfs. It replaces the table's single age per mass and its random scatter. The decay exponent",
      "f section 3 without the model's code: Fig. 10 of Johnstone, Bartel and Guedel 2021 (arXiv:2009.07695, READ) plots the age at which a star falls below the X-ray saturation threshold against mass for the slow, medium and fast rotators, the observed 5th, 50th and 95th percentiles of the rotation distribu",
      "f the 150 Myr distribution), read off Fig. 10 of Johnstone, Bartel and Guedel 2021. At one solar mass it matches Tu et al. 2015 (5.2, 22.8 and 297 Myr against 5.7, 23 and 226). It replaces the one set of solar-mass times that row p6 used for every mass.  <!-- saturation-time-standins:begin --> | fill_",
-     "0 | the decay of the rotation and X-ray model of Johnstone, Bartel and Guedel 2021 (the spin-down torque, not read) | test_activity::test_the_decay_exponents_hold_the_old_table_level_at_the_reference_age | <!-- decay-exponent-standins:end -->  ### 6.146 Stand-ins of the thick disc's ages (GEN.1025)  `",
+     "0 | the decay of the rotation and X-ray model of Johnstone, Bartel and Guedel 2021 (the spin-down torque, not read) | test_activity::test_the_decay_exponent_of_a_solar_mass_star_is_in_the_skumanich_band | <!-- decay-exponent-standins:end -->  ### 6.146 Stand-ins of the thick disc's ages (GEN.1025)  `",
      "mass_solar, 100*value)\"},                source=\"Johnstone, Bartel and Guedel 2021 (arXiv:2009.07695, READ): the saturation age against mass for the 5th, 50th and 95th \"                       \"percentiles of the 150 Myr rotation distribution of the clusters (Fig. 10, read off by pixel position), which",
      "istribution uniform 0.02 to 0.98\",    \"source\": \"Johnstone, Bartel and Guedel 2021 (arXiv:2009.07695, READ): the saturation age against mass for the 5th, 50th and 95th percentiles of the 150 Myr rotation distribution of the clusters (Fig. 10, read off by pixel position), which is the observed distribu"
     ],
@@ -39416,7 +39416,7 @@
     "ctx": "C1 condensation temperatures); Hirschmann 2012 and Gaillard et al. 2021/2022 (AT.a1, a2); Bensby et al. 2014 and Pinna et al. 2019b (GR6). Sharma and Hayden 2020 and Nadler 2020 (not uploaded, not o",
     "ctxs": [
      " Hirschmann 2012 and Gaillard et al. 2021/2022 (AT.a1, a2); Bensby et al. 2014 and Pinna et al. 2019b (GR6). Sharma and Hayden 2020 and Nadler 2020 (not uploaded, not on the list) are named by the readers as sources the plan leans on.  **Several items on the original list are now reachable without",
-     " 0.2 | the thick/thin split of Casagrande et al. 2011 or of Bensby et al. 2014 by age | test_alpha_and_age_metallicity::test_the_thick_disc_exists_only_past_the_gate | <!-- alpha-age-standins:end -->  ### 6.35 Stand-ins of the condensates by temperature (GEN.950)  `physics/condensate_shares.py` ho",
+     " 0.2 | the thick/thin split of Casagrande et al. 2011 or of Bensby et al. 2014 by age | test_alpha_and_age_metallicity::test_the_thick_disk_exists_only_past_the_gate | <!-- alpha-age-standins:end -->  ### 6.35 Stand-ins of the condensates by temperature (GEN.950)  `physics/condensate_shares.py` ho",
      "arXiv:1305.4663**; publisher PDF bronze free | No | | B19 | Bensby et al. 2014 | GR6: thick-disc ages | Bensby, T., Feltzing, S. and Oey, M. S. (2014) Exploring the Milky Way stellar disk. Astron. Astrophys. 562, A71 | 10.1051/0004-6361/201322631 | **arXiv:1309.2631**; publisher PDF bronze free | ",
      "ulations (young and intermediate disc 0, old disc -0.2) and Bensby et al. 2014's thin-disc floor near -0.7 sits at the thin disc's 3 sigma.  Wiring (as built): the order of the draws is kept, [Fe/H] first and the age after it. The scatter's tables, the places' own [Fe/H] distributions and the bins",
      "Mg, Si and Ca: the branch's hinge fit at the star's [Fe/H] (Bensby et al. 2014; Nissen 2014) \"                           \"plus the star's residuals (Brewer and Fischer 2016).\",     \"chemistry_metal_fraction\": \"The mass fraction of everything heavier than helium, from [Fe/H] and the star's [X/Fe] o",
@@ -42024,7 +42024,7 @@
     "ctx": " young stars average more than 0.1 away | the Geneva-Copenhagen age-metallicity relation (Casagrande et al. 2011) | test_alpha_and_age_metallicity::test_the_relation_matches_the_populations_the_generato",
     "ctxs": [
      " 0.1 away | the Geneva-Copenhagen age-metallicity relation (Casagrande et al. 2011) | test_alpha_and_age_metallicity::test_the_relation_matches_the_populations_the_generator_has_today | | AR2 | P | T6 | L1 | age_metallicity.THICK_ANCHOR_FE_H -0.10 (the thick disc's mean [Fe/H] at 8 Gyr where it ends; ",
-     "differs from 0.8 by more than 0.2 | the thick/thin split of Casagrande et al. 2011 or of Bensby et al. 2014 by age | test_alpha_and_age_metallicity::test_the_thick_disc_exists_only_past_the_gate | <!-- alpha-age-standins:end -->  ### 6.35 Stand-ins of the condensates by temperature (GEN.950)  `physics",
+     "differs from 0.8 by more than 0.2 | the thick/thin split of Casagrande et al. 2011 or of Bensby et al. 2014 by age | test_alpha_and_age_metallicity::test_the_thick_disk_exists_only_past_the_gate | <!-- alpha-age-standins:end -->  ### 6.35 Stand-ins of the condensates by temperature (GEN.950)  `physics",
      "n, GEN.943 and GEN.898 | | Metallicity of FGK-mass dwarfs | Casagrande et al. 2011 (arXiv 1103.4651) Table 1, Geneva-Copenhagen volume sample: mean -0.06/-0.07, sigma 0.22/0.25, median -0.05/-0.06 | 8,809 dwarfs of 0.8 to 1.3 solar masses: mean -0.082, sigma 0.249, skew -0.37 | Agrees | | Metallicity "
     ],
     "n": 5
@@ -50636,7 +50636,7 @@
      "hile the thick disc formed from about 13 to about 8 Gy ago (Haywood et al. 2013, `tuning.THICK_DISC_AGE_RANGE_GY`, stand-in TD1). `galaxy/thick_ages.py` builds the old population's `AgeLaw` as a mixture: the thin disc's law over 3 to 10 Gy with the weight the thin disc has among the old systems, an",
      "ent closure check).  **GR6 and GR3 thick disc, Milky Way.** Haywood et al. 2013: thick disc forms from about 13 to about 8 Gyr ago (4 to 5 Gyr long), the age scale uncertain by 1 to 1.5 Gyr; inner thin disc starts about 8 Gyr ago, outer thin disc 9 to 10 Gyr ago (so \"thin-disc start\" is two numbers",
      "tems/alpha-and-age-metallicity.md`). The slopes are read in Haywood et al. 2013 (A&A 560, A109, Section 3.3); the anchors, scatters and the thick disc's share of the old stars are choices.  <!-- alpha-age-standins:begin --> | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier |",
-     "se 8 Gyr stars average more than 0.2 away | the relation of Haywood et al. 2013 Fig. 9 fitted star by star | test_alpha_and_age_metallicity::test_the_thick_disc_ends_at_its_anchor_and_is_held_outside_its_window | | AR3 | P | T6 | L1 | age_metallicity.SIGMA (0.15 thin, 0.10 thick; the scatter about "
+     "se 8 Gyr stars average more than 0.2 away | the relation of Haywood et al. 2013 Fig. 9 fitted star by star | test_alpha_and_age_metallicity::test_the_thick_disk_ends_at_its_anchor_and_is_held_outside_its_window | | AR3 | P | T6 | L1 | age_metallicity.SIGMA (0.15 thin, 0.10 thick; the scatter about "
     ],
     "n": 33
    },
@@ -83587,6 +83587,29 @@
    "volume": "47",
    "year": 1983
   },
+  "10.1016/0016-7037(84)90285-0": {
+   "authors": [
+    [
+     "Monnin",
+     "C."
+    ],
+    [
+     "Schott",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/0016-7037(84)90285-0",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "571",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Determination of the solubility products of sodium carbonate minerals and an application to trona deposition in Lake Magadi (Kenya)",
+   "type": "journal-article",
+   "volume": "48",
+   "year": 1984
+  },
   "10.1016/0016-7037(85)90070-5": {
    "authors": [
     [
@@ -86883,6 +86906,38 @@
    "publisher": "Elsevier",
    "src": "crossref",
    "title": "Volatile evolution and atmospheres of Trans-Neptunian objects",
+   "type": "book-chapter",
+   "volume": "",
+   "year": 2020
+  },
+  "10.1016/b978-0-12-816490-7.00009-6": {
+   "arxiv": "2002.04075",
+   "authors": [
+    [
+     "Noll",
+     "K. S."
+    ],
+    [
+     "Grundy",
+     "W. M."
+    ],
+    [
+     "Nesvorný",
+     "D."
+    ],
+    [
+     "Thirouin",
+     "A."
+    ]
+   ],
+   "book": "The Trans-Neptunian Solar System",
+   "doi": "10.1016/b978-0-12-816490-7.00009-6",
+   "editors": [],
+   "journal": "The Trans-Neptunian Solar System",
+   "page": "205",
+   "publisher": "Elsevier",
+   "src": "crossref",
+   "title": "Trans-Neptunian binaries (2018)",
    "type": "book-chapter",
    "volume": "",
    "year": 2020
@@ -91472,6 +91527,49 @@
    "title": "The outgassing and composition of Comet 19P/Borrelly from radio observations",
    "type": "journal-article",
    "via": "crossref search on author, year and the citing sentences",
+   "volume": "167",
+   "year": 2004
+  },
+  "10.1016/j.icarus.2003.09.017": {
+   "authors": [
+    [
+     "Durda",
+     "D. D."
+    ],
+    [
+     "Bottke",
+     "W. F."
+    ],
+    [
+     "Enke",
+     "B. L."
+    ],
+    [
+     "Merline",
+     "W. J."
+    ],
+    [
+     "Asphaug",
+     "E."
+    ],
+    [
+     "Richardson",
+     "D. C."
+    ],
+    [
+     "Leinhardt",
+     "Z. M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2003.09.017",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "382",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The formation of asteroid satellites in large impacts: results from numerical simulations",
+   "type": "journal-article",
    "volume": "167",
    "year": 2004
   },
@@ -118600,6 +118698,25 @@
    "volume": "70",
    "year": 1965
   },
+  "10.1029/jz071i014p03369": {
+   "authors": [
+    [
+     "Eugster",
+     "H. P."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1029/jz071i014p03369",
+   "editors": [],
+   "journal": "JGR",
+   "page": "3369",
+   "publisher": "American Geophysical Union (AGU)",
+   "src": "crossref",
+   "title": "Sodium carbonate-bicarbonate minerals as indicators ofPco2",
+   "type": "journal-article",
+   "volume": "71",
+   "year": 1966
+  },
   "10.1029/rg018i004p00813": {
    "authors": [
     [
@@ -126882,6 +126999,34 @@
    "publisher": "Springer Science and Business Media LLC",
    "src": "crossref",
    "title": "Small bodies looming large in planetary science",
+   "type": "journal-article",
+   "volume": "3",
+   "year": 2019
+  },
+  "10.1038/s41550-019-0797-9": {
+   "arxiv": "1906.10833",
+   "authors": [
+    [
+     "Arakawa",
+     "S."
+    ],
+    [
+     "Hyodo",
+     "R."
+    ],
+    [
+     "Genda",
+     "H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-019-0797-9",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "802",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Early formation of moons around large trans-Neptunian objects via giant impacts",
    "type": "journal-article",
    "volume": "3",
    "year": 2019
@@ -154488,6 +154633,29 @@
    "volume": "111",
    "year": 2014
   },
+  "10.1073/pnas.1315215111": {
+   "authors": [
+    [
+     "Hu",
+     "Y."
+    ],
+    [
+     "Yang",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1073/pnas.1315215111",
+   "editors": [],
+   "journal": "PNAS",
+   "page": "629",
+   "publisher": "National Academy of Sciences",
+   "src": "crossref",
+   "title": "Role of ocean heat transport in climates of tidally locked exoplanets around M dwarf stars",
+   "type": "journal-article",
+   "volume": "111",
+   "year": 2013
+  },
   "10.1073/pnas.1316708111": {
    "authors": [
     [
@@ -161879,6 +162047,82 @@
    "volume": "643",
    "year": 2006
   },
+  "10.1086/501524": {
+   "arxiv": "astro-ph/0510029",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "van Dam",
+     "M. A."
+    ],
+    [
+     "Bouchez",
+     "A. H."
+    ],
+    [
+     "Le Mignant",
+     "D."
+    ],
+    [
+     "Campbell",
+     "R. D."
+    ],
+    [
+     "Chin",
+     "J. C. Y."
+    ],
+    [
+     "Conrad",
+     "A."
+    ],
+    [
+     "Hartman",
+     "S. K."
+    ],
+    [
+     "Johansson",
+     "E. M."
+    ],
+    [
+     "Lafon",
+     "R. E."
+    ],
+    [
+     "Rabinowitz",
+     "D. L."
+    ],
+    [
+     "Stomski, Jr.",
+     "P. J."
+    ],
+    [
+     "Summers",
+     "D. M."
+    ],
+    [
+     "Trujillo",
+     "C. A."
+    ],
+    [
+     "Wizinowich",
+     "P. L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/501524",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "L43",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Satellites of the Largest Kuiper Belt Objects",
+   "type": "journal-article",
+   "volume": "639",
+   "year": 2006
+  },
   "10.1086/502646": {
    "authors": [
     [
@@ -165749,6 +165993,30 @@
    "title": "THE PHYSICAL PROPERTIES OF THE RED SUPERGIANT WOH G64: THE LARGEST STAR KNOWN?",
    "type": "journal-article",
    "via": "crossref search on author, year and the citing sentences",
+   "volume": "137",
+   "year": 2009
+  },
+  "10.1088/0004-6256/137/6/4766": {
+   "arxiv": "0903.4213",
+   "authors": [
+    [
+     "Ragozzine",
+     "D."
+    ],
+    [
+     "Brown",
+     "M. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1088/0004-6256/137/6/4766",
+   "editors": [],
+   "journal": "AJ",
+   "page": "4766",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "ORBITS AND MASSES OF THE SATELLITES OF THE DWARF PLANET HAUMEA (2003 EL61)",
+   "type": "journal-article",
    "volume": "137",
    "year": 2009
   },
@@ -209437,6 +209705,33 @@
    "volume": "65",
    "year": 2002
   },
+  "10.1103/physrevb.65.165118": {
+   "authors": [
+    [
+     "Alfè",
+     "D."
+    ],
+    [
+     "Price",
+     "G. D."
+    ],
+    [
+     "Gillan",
+     "M. J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1103/physrevb.65.165118",
+   "editors": [],
+   "journal": "PhRvB",
+   "page": "165118",
+   "publisher": "American Physical Society (APS)",
+   "src": "crossref",
+   "title": "Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 2002
+  },
   "10.1103/physrevb.66.233402": {
    "authors": [
     [
@@ -239662,6 +239957,185 @@
    "volume": "374",
    "year": 2021
   },
+  "10.1126/science.abi7730": {
+   "authors": [
+    [
+     "Stähler",
+     "S. C."
+    ],
+    [
+     "Khan",
+     "A."
+    ],
+    [
+     "Banerdt",
+     "W. B."
+    ],
+    [
+     "Lognonné",
+     "P."
+    ],
+    [
+     "Giardini",
+     "D."
+    ],
+    [
+     "Ceylan",
+     "S."
+    ],
+    [
+     "Drilleau",
+     "M."
+    ],
+    [
+     "Duran",
+     "A. C."
+    ],
+    [
+     "Garcia",
+     "R. F."
+    ],
+    [
+     "Huang",
+     "Q."
+    ],
+    [
+     "Kim",
+     "D."
+    ],
+    [
+     "Lekic",
+     "V."
+    ],
+    [
+     "Samuel",
+     "H."
+    ],
+    [
+     "Schimmel",
+     "M."
+    ],
+    [
+     "Schmerr",
+     "N."
+    ],
+    [
+     "Sollberger",
+     "D."
+    ],
+    [
+     "Stutzmann",
+     "É."
+    ],
+    [
+     "Xu",
+     "Z."
+    ],
+    [
+     "Antonangeli",
+     "D."
+    ],
+    [
+     "Charalambous",
+     "C."
+    ],
+    [
+     "Davis",
+     "P. M."
+    ],
+    [
+     "Irving",
+     "J. C. E."
+    ],
+    [
+     "Kawamura",
+     "T."
+    ],
+    [
+     "Knapmeyer",
+     "M."
+    ],
+    [
+     "Maguire",
+     "R."
+    ],
+    [
+     "Marusiak",
+     "A. G."
+    ],
+    [
+     "Panning",
+     "M. P."
+    ],
+    [
+     "Perrin",
+     "C."
+    ],
+    [
+     "Plesa",
+     "A. C."
+    ],
+    [
+     "Rivoldini",
+     "A."
+    ],
+    [
+     "Schmelzbach",
+     "C."
+    ],
+    [
+     "Zenhäusern",
+     "G."
+    ],
+    [
+     "Beucler",
+     "É."
+    ],
+    [
+     "Clinton",
+     "J."
+    ],
+    [
+     "Dahmen",
+     "N."
+    ],
+    [
+     "van Driel",
+     "M."
+    ],
+    [
+     "Gudkova",
+     "T."
+    ],
+    [
+     "Horleston",
+     "A."
+    ],
+    [
+     "Pike",
+     "W. T."
+    ],
+    [
+     "Plasman",
+     "M."
+    ],
+    [
+     "Smrekar",
+     "S. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1126/science.abi7730",
+   "editors": [],
+   "journal": "Science",
+   "page": "443",
+   "publisher": "American Association for the Advancement of Science (AAAS)",
+   "src": "crossref",
+   "title": "Seismic detection of the martian core",
+   "type": "journal-article",
+   "volume": "373",
+   "year": 2021
+  },
   "10.1126/science.abl7164": {
    "arxiv": "2209.03871",
    "authors": [
@@ -243324,6 +243798,29 @@
    "volume": "49",
    "year": 1992
   },
+  "10.1175/1520-0477(1997)078<0197:eagmeb>2.0.co;2": {
+   "authors": [
+    [
+     "Kiehl",
+     "J. T."
+    ],
+    [
+     "Trenberth",
+     "K. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1175/1520-0477(1997)078<0197:eagmeb>2.0.co;2",
+   "editors": [],
+   "journal": "Bull. Amer. Meteor. Soc.",
+   "page": "197",
+   "publisher": "American Meteorological Society",
+   "src": "crossref",
+   "title": "Earth's Annual Global Mean Energy Budget",
+   "type": "journal-article",
+   "volume": "78",
+   "year": 1997
+  },
   "10.1175/jamc-d-11-0143.1": {
    "authors": [
     [
@@ -246608,6 +247105,29 @@
    "type": "book-chapter",
    "volume": "",
    "year": 2015
+  },
+  "10.2465/jmps.080402": {
+   "authors": [
+    [
+     "LIU",
+     "X."
+    ],
+    [
+     "FLEET",
+     "M. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.2465/jmps.080402",
+   "editors": [],
+   "journal": "Journal of Mineralogical and Petrological Sciences",
+   "page": "25",
+   "publisher": "Japan Association of Mineralogical Sciences",
+   "src": "crossref",
+   "title": "Phase relations of nahcolite and trona at high P-T conditions",
+   "type": "journal-article",
+   "volume": "104",
+   "year": 2009
   },
   "10.2472/jsms.18.240": {
    "authors": [
@@ -251682,6 +252202,34 @@
    "publisher": "American Astronomical Society",
    "src": "crossref",
    "title": "The California-Kepler Survey. VII. Precise Planet Radii Leveraging Gaia DR2 Reveal the Stellar Mass Dependence of the Planet Radius Gap",
+   "type": "journal-article",
+   "volume": "156",
+   "year": 2018
+  },
+  "10.3847/1538-3881/aae92a": {
+   "arxiv": "1809.02184",
+   "authors": [
+    [
+     "Sheppard",
+     "S. S."
+    ],
+    [
+     "Fernandez",
+     "Y. R."
+    ],
+    [
+     "Moullet",
+     "A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-3881/aae92a",
+   "editors": [],
+   "journal": "AJ",
+   "page": "270",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Albedos, Sizes, Colors, and Satellites of Dwarf Planets Compared with Newly Measured Dwarf Planet 2013 FY27",
    "type": "journal-article",
    "volume": "156",
    "year": 2018
@@ -282686,6 +283234,24 @@
    "volume": "",
    "year": 2021
   },
+  "arXiv:2107.02224": {
+   "arxiv": "2107.02224",
+   "authors": [
+    [
+     "Parker",
+     "A. H."
+    ]
+   ],
+   "doi": "",
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Trans-Neptunian Space and the Post-Pluto Paradigm",
+   "type": "preprint",
+   "volume": "",
+   "year": 2021
+  },
   "arXiv:2107.10405": {
    "arxiv": "2107.10405",
    "authors": [
@@ -283492,6 +284058,28 @@
    "volume": "",
    "year": 2023
   },
+  "arXiv:2306.08602": {
+   "arxiv": "2306.08602",
+   "authors": [
+    [
+     "Porter",
+     "S. B."
+    ],
+    [
+     "Canup",
+     "R. M."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Orbits and Masses of the Small Satellites of Pluto",
+   "type": "preprint",
+   "volume": "",
+   "year": 2023
+  },
   "arXiv:2306.09400": {
    "arxiv": "2306.09400",
    "authors": [
@@ -283544,6 +284132,28 @@
    "page": "",
    "src": "arxiv",
    "title": "Young Star Clusters Dominate the Production of Detached Black Hole-Star Binaries",
+   "type": "preprint",
+   "volume": "",
+   "year": 2023
+  },
+  "arXiv:2307.04848": {
+   "arxiv": "2307.04848",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "Butler",
+     "B. J."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Masses and densities of dwarf planet satellites measured with ALMA",
    "type": "preprint",
    "volume": "",
    "year": 2023
@@ -286146,6 +286756,44 @@
    "page": "",
    "src": "arxiv",
    "title": "Earths composition: origin, evolution and energy budget",
+   "type": "preprint",
+   "volume": "",
+   "year": 2025
+  },
+  "arXiv:2505.03325": {
+   "arxiv": "2505.03325",
+   "authors": [
+    [
+     "Walsh",
+     "K. J."
+    ],
+    [
+     "Ballouz",
+     "R. L."
+    ],
+    [
+     "Agrusa",
+     "H. F."
+    ],
+    [
+     "Hanus",
+     "J."
+    ],
+    [
+     "Jutzi",
+     "M."
+    ],
+    [
+     "Michel",
+     "P."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Satellite formation around the largest asteroids",
    "type": "preprint",
    "volume": "",
    "year": 2025
@@ -289459,7 +290107,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5398,
+ "id_next": 5421,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289812,6 +290460,7 @@
   "10.1016/0016-7037(79)90180-7": "R3156",
   "10.1016/0016-7037(82)90056-4": "R3548",
   "10.1016/0016-7037(83)90260-0": "R0942",
+  "10.1016/0016-7037(84)90285-0": "R5404",
   "10.1016/0016-7037(85)90070-5": "R3415",
   "10.1016/0016-7037(86)90348-0": "R4629",
   "10.1016/0016-7037(89)90286-x": "R0100",
@@ -289945,6 +290594,7 @@
   "10.1016/b978-0-12-066266-1.50016-8": "R0178",
   "10.1016/b978-0-12-434750-2.50049-6": "R2540",
   "10.1016/b978-0-12-816490-7.00006-0": "R4839",
+  "10.1016/b978-0-12-816490-7.00009-6": "R5398",
   "10.1016/b978-0-323-99762-1.00138-8": "R4156",
   "10.1016/b978-0-444-53802-4.00176-7": "R5115",
   "10.1016/b978-1-4832-0088-0.50009-8": "R3996",
@@ -290091,6 +290741,7 @@
   "10.1016/j.hedp.2018.12.004": "R3069",
   "10.1016/j.humov.2016.08.002": "R3260",
   "10.1016/j.icarus.2003.04.001": "R0436",
+  "10.1016/j.icarus.2003.09.017": "R5414",
   "10.1016/j.icarus.2003.09.021": "R2461",
   "10.1016/j.icarus.2003.11.013": "R2739",
   "10.1016/j.icarus.2003.11.016": "R4523",
@@ -290942,6 +291593,7 @@
   "10.1029/jz068i006p01605": "R1454",
   "10.1029/jz070i001p00248-01": "R2981",
   "10.1029/jz070i006p01553": "R2982",
+  "10.1029/jz071i014p03369": "R5403",
   "10.1029/rg018i004p00813": "R3981",
   "10.1029/sp016p0382": "R2139",
   "10.1037/e536912011-064": "R4506",
@@ -291138,6 +291790,7 @@
   "10.1038/s41550-018-0684-9": "R0456",
   "10.1038/s41550-018-0688-5": "R2678",
   "10.1038/s41550-019-0747-6": "R0401",
+  "10.1038/s41550-019-0797-9": "R5416",
   "10.1038/s41550-019-0832-x": "R1700",
   "10.1038/s41550-019-0880-2": "R0931",
   "10.1038/s41550-019-0915-8": "R4541",
@@ -291677,6 +292330,7 @@
   "10.1073/pnas.0913352107": "R4057",
   "10.1073/pnas.1002443107": "R0298",
   "10.1073/pnas.1304212111": "R2997",
+  "10.1073/pnas.1315215111": "R5406",
   "10.1073/pnas.1316708111": "R5148",
   "10.1073/pnas.1406545111": "R2688",
   "10.1073/pnas.1500954112": "R0357",
@@ -291917,6 +292571,7 @@
   "10.1086/500163": "R2770",
   "10.1086/501344": "R3521",
   "10.1086/501516": "R1333",
+  "10.1086/501524": "R5413",
   "10.1086/502646": "R0131",
   "10.1086/503357": "R2043",
   "10.1086/503623": "R1277",
@@ -292014,6 +292669,7 @@
   "10.1088/0004-6256/137/5/4424": "R4298",
   "10.1088/0004-6256/137/5/4478": "R4985",
   "10.1088/0004-6256/137/6/4744": "R2652",
+  "10.1088/0004-6256/137/6/4766": "R5419",
   "10.1088/0004-6256/137/6/5134": "R3857",
   "10.1088/0004-6256/138/5/1243": "R1826",
   "10.1088/0004-6256/139/3/994": "R0483",
@@ -293090,6 +293746,7 @@
   "10.1103/physrevb.64.125209": "R1922",
   "10.1103/physrevb.64.134406": "R0839",
   "10.1103/physrevb.65.085106": "R0911",
+  "10.1103/physrevb.65.165118": "R5402",
   "10.1103/physrevb.66.233402": "R4830",
   "10.1103/physrevb.70.054425": "R2480",
   "10.1103/physrevb.70.174446": "R0358",
@@ -293662,6 +294319,7 @@
   "10.1126/science.abb3091": "R2677",
   "10.1126/science.abc1796": "R1229",
   "10.1126/science.abg8794": "R0032",
+  "10.1126/science.abi7730": "R5401",
   "10.1126/science.abl7164": "R2774",
   "10.1126/science.ady0539": "R4261",
   "10.1127/ejm/4/1/0105": "R1989",
@@ -293811,6 +294469,7 @@
   "10.1175/1520-0469(1980)037<0515:nascia>2.0.co;2": "R1888",
   "10.1175/1520-0469(1980)037<0630:tsatrt>2.0.co;2": "R3013",
   "10.1175/1520-0469(1992)049<2256:asotge>2.0.co;2": "R3236",
+  "10.1175/1520-0477(1997)078<0197:eagmeb>2.0.co;2": "R5420",
   "10.1175/jamc-d-11-0143.1": "R4246",
   "10.1175/jas4009.1": "R5081",
   "10.1177/0146645320911864": "R4979",
@@ -293929,6 +294588,7 @@
   "10.2458/azu_uapress_9780816532131-ch026": "R3150",
   "10.2458/azu_uapress_9780816532131-ch027": "R4568",
   "10.2458/azu_uapress_9780816532131-ch035": "R2216",
+  "10.2465/jmps.080402": "R5405",
   "10.2472/jsms.18.240": "R4069",
   "10.2475/001c.118215": "R2694",
   "10.2475/ajs.254.4.239": "R5314",
@@ -294080,6 +294740,7 @@
   "10.3847/1538-3881/aad697": "R0303",
   "10.3847/1538-3881/aae370": "R3669",
   "10.3847/1538-3881/aae828": "R1477",
+  "10.3847/1538-3881/aae92a": "R5412",
   "10.3847/1538-3881/aaf22f": "R1307",
   "10.3847/1538-3881/aaf23a": "R1928",
   "10.3847/1538-3881/ab05dc": "R4724",
@@ -294619,6 +295280,7 @@
   "arxiv:0903.3040": "R4985",
   "arxiv:0903.3554": "R4013",
   "arxiv:0903.4206": "R2821",
+  "arxiv:0903.4213": "R5419",
   "arxiv:0903.4479": "R3857",
   "arxiv:0904.0592": "R2127",
   "arxiv:0905.2512": "R0202",
@@ -295342,6 +296004,7 @@
   "arxiv:1809.01109": "R5303",
   "arxiv:1809.01240": "R2208",
   "arxiv:1809.01673": "R0961",
+  "arxiv:1809.02184": "R5412",
   "arxiv:1809.03537": "R0075",
   "arxiv:1809.04336": "R1440",
   "arxiv:1809.05639": "R3640",
@@ -295417,6 +296080,7 @@
   "arxiv:1906.00812": "R3446",
   "arxiv:1906.02210": "R3192",
   "arxiv:1906.04253": "R4880",
+  "arxiv:1906.10833": "R5416",
   "arxiv:1907.02638": "R1675",
   "arxiv:1907.03198": "R5188",
   "arxiv:1907.03732": "R1735",
@@ -295486,6 +296150,7 @@
   "arxiv:2001.04499": "R0457",
   "arxiv:2001.11028": "R4718",
   "arxiv:2002.02840": "R4812",
+  "arxiv:2002.04075": "R5398",
   "arxiv:2002.05243": "R5389",
   "arxiv:2002.06466": "R2840",
   "arxiv:2002.07126": "R2518",
@@ -295621,6 +296286,7 @@
   "arxiv:2106.07648": "R3954",
   "arxiv:2106.07652": "R3721",
   "arxiv:2106.14548": "R2809",
+  "arxiv:2107.02224": "R5411",
   "arxiv:2107.04434": "R0708",
   "arxiv:2107.06120": "R2288",
   "arxiv:2107.06348": "R0884",
@@ -295750,12 +296416,14 @@
   "arxiv:2305.18408": "R0701",
   "arxiv:2306.03743": "R4425",
   "arxiv:2306.07534": "R5196",
+  "arxiv:2306.08602": "R5418",
   "arxiv:2306.08739": "R3475",
   "arxiv:2306.09400": "R2519",
   "arxiv:2306.10150": "R4904",
   "arxiv:2306.11807": "R0322",
   "arxiv:2306.12455": "R0050",
   "arxiv:2306.13121": "R1105",
+  "arxiv:2307.04848": "R5417",
   "arxiv:2307.09838": "R0116",
   "arxiv:2307.11486": "R1163",
   "arxiv:2307.11847": "R4856",
@@ -295886,6 +296554,7 @@
   "arxiv:2504.20428": "R0051",
   "arxiv:2505.00762": "R5263",
   "arxiv:2505.02641": "R2986",
+  "arxiv:2505.03325": "R5415",
   "arxiv:2505.06013": "R2752",
   "arxiv:2505.09490": "R3038",
   "arxiv:2505.13407": "R2775",
@@ -296049,6 +296718,7 @@
   "arxiv:astro-ph/0507464": "R0686",
   "arxiv:astro-ph/0507551": "R5362",
   "arxiv:astro-ph/0508460": "R4824",
+  "arxiv:astro-ph/0510029": "R5413",
   "arxiv:astro-ph/0510224": "R3999",
   "arxiv:astro-ph/0510255": "R3185",
   "arxiv:astro-ph/0510285": "R5142",

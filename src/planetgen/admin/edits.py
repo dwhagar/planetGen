@@ -186,13 +186,6 @@ def regenerate_body(system, kind, body, owner):
 # ADM.7: a system's star
 # ---------------------------------------------------------------------
 
-def _scale_belt(belt, factor):
-    """Scales a belt's orbit by `factor`: its distance and both limits, so its width scales with it."""
-    belt.distance *= factor
-    belt.lower_limit *= factor
-    belt.upper_limit *= factor
-
-
 def _rehost(body, star):
     """Points a planet (and its moons) at a new star and its habitable zone."""
     body.star = star
@@ -271,7 +264,7 @@ def change_star(system, star_type):
     planets = system.primary.orbiters
     for body in planets:
         if body.body_type == 'a':
-            _scale_belt(body, factor)
+            body.scale_by(factor)
         else:
             body.distance *= factor
             _rehost(body, new)
@@ -283,9 +276,7 @@ def change_star(system, star_type):
         shift = floor_au * 1.01 - validation.inner_edge_au(planets[0])
         for body in planets:
             if body.body_type == 'a':
-                body.distance += shift
-                body.lower_limit += shift
-                body.upper_limit += shift
+                body.shift_by(shift)
             else:
                 body.distance += shift
 

@@ -70,6 +70,19 @@ def test_usernames_are_counted_case_and_space_insensitively():
     assert throttle.normalize_username(" Admin ") == throttle.normalize_username("ADMIN") == "admin"
 
 
+@pytest.mark.parametrize("typed", ["ädmîñ", "ADMÍN", "ＡＤＭＩＮ", "ad\u200bmin", "a\u0000dmin", "admi\u0301n", " Ａdmin "])
+def test_spellings_the_accounts_table_takes_as_one_name_are_one_count(typed):
+    """SEC.58: `admin_users.username` is utf8mb4_unicode_ci (blind to case, accents, width and the characters it ignores), so each of
+    these signs in to `admin`; each was a count of its own, and a guesser spread over addresses had a fresh count per spelling."""
+    assert throttle.normalize_username(typed) == "admin"
+
+
+def test_the_fold_keeps_names_the_accounts_table_tells_apart():
+    assert throttle.normalize_username("Straße") == throttle.normalize_username("STRASSE")
+    assert throttle.normalize_username("bøb") != throttle.normalize_username("bob")     # ø is a letter of its own there too
+    assert throttle.normalize_username("x" * 500) == "x" * throttle.MAX_SUBJECT_LENGTH and throttle.normalize_username(None) == ""
+
+
 def test_success_clears_a_usernames_count(store):
     for _ in range(FREE_FAILURES):
         _fail(store, SCOPE_USER, "admin", 1000.0)
@@ -230,6 +243,17 @@ def test_route_locks_a_username_from_any_address(app, frozen_clock):
     assert response.get_json()["scope"] == "user"
     # Other usernames are unaffected.
     assert _login(client, "someone", "wrong").status_code == 401
+
+
+def test_route_counts_every_spelling_of_a_name_as_one(app, frozen_clock):
+    """SEC.58: failures spread over spellings the accounts table takes as `admin` add to one count and lock `admin` itself (this app
+    has no database: the fold alone does it)."""
+    client = app.test_client()
+    spellings = ["ädmîñ", "ADMÍN", "ＡＤＭＩＮ", "ad\u200bmin", "Admin"]
+    for n in range(FREE_FAILURES + 1):
+        assert _login(client, spellings[n % len(spellings)], "wrong").status_code == 401
+    response = _login(client, "admin", "right")
+    assert response.status_code == 429 and response.get_json()["scope"] == "user"
 
 
 def test_route_locks_unknown_usernames_the_same_way(app, frozen_clock):
@@ -409,6 +433,48 @@ def test_lockouts_shared_through_redis_and_lifted_by_an_admin(real_app):
     assert admin.post("/api/admin/lockouts/lift", json={"scope": "nope", "subject": "x"}).status_code == 400
     assert admin.post("/api/admin/lockouts/lift", json={"all": True}).status_code == 200
     assert _login(client, "admin", "a-new-long-password-1", attacker).status_code == 200
+
+
+def test_a_name_is_counted_and_lifted_under_the_account_the_table_finds(real_app, mysql_config, redis_server, key_prefix,
+                                                                       frozen_clock, monkeypatch, capsys):
+    """
+    SEC.58: the accounts table takes `カナ` (katakana) as the account `かな` (hiragana), which no fold of the name reaches, so a failure
+    typed either way adds to the account's one count; the page lifts it by either spelling, and so does the command line.
+    """
+    from planetgen.cli import lift_lockout, lockouts
+    conn = adminAuth.store.get_connection(mysql_config, ensure_schema=False)
+    try:
+        conn.execute("INSERT INTO admin_users (username, password_hash, must_change_credentials, role) VALUES (?, ?, 0, 'admin')",
+                     ("かな", adminAuth.hash_password("a-long-password-for-kana")))
+        conn.commit()
+        assert adminAuth.account_username(conn, "カナ") == adminAuth.account_username(conn, "ｶﾅ") == "かな"
+        assert adminAuth.account_username(conn, "nobody") is None and adminAuth.account_username(conn, "") is None
+    finally:
+        conn.close()
+    assert throttle.normalize_username("カナ") != "かな"      # the fold alone would count them apart
+
+    def sign_in():
+        """A browser of its own each time: one that signed in holds the account's device cookie, which passes its lock (SEC.22)."""
+        return _login(real_app.test_client(), "かな", "a-long-password-for-kana").status_code
+
+    def lock():
+        guesser = real_app.test_client()
+        for _ in range(FREE_FAILURES + 1):
+            assert _login(guesser, "カナ", "wrong").status_code == 401
+        assert sign_in() == 429
+
+    lock()
+    admin = _admin_client(real_app)
+    assert [(i["scope"], i["subject"]) for i in admin.get("/api/admin/lockouts").get_json()["items"]] == [("user", "かな")]
+    assert admin.post("/api/admin/lockouts/lift", json={"scope": "user", "subject": "カナ"}).get_json() == {"lifted": 1}
+    assert sign_in() == 200
+    lock()
+    monkeypatch.setenv("PLANETGEN_RATELIMIT_STORAGE_URI", redis_server)
+    monkeypatch.setattr(lockouts, "RATELIMIT_KEY_PREFIX", key_prefix)
+    monkeypatch.setattr(adminAuth.store, "get_control_connection", lambda: adminAuth.store.get_connection(mysql_config, ensure_schema=False))
+    assert lift_lockout.main(["--user", "カナ"]) == 0
+    assert "Lifted 1 lockout (user:かな)" in capsys.readouterr().out
+    assert sign_in() == 200
 
 
 def test_private_lockout_warns_about_a_proxy(real_app):

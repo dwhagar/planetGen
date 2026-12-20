@@ -91,7 +91,7 @@ def walk_edges_and_ceiling(limits):
     them, and the luminosity ceiling a ring leaves to the bright-star scatter (`_Context` draws with both; `cost_rings` costs with both).
     """
     if not limits.scatter_ran:
-        # OPS.256: no ceiling to leave; 0.0 would read as "the scatter drew every star", which no draw can honour
+        # OPS.256: no ceiling to leave; 0.0 would read as "the scatter drew every star", which no draw can honor
         raise ValueError("the galaxy has no star scatter yet: a sky ring has no luminosity ceiling")
     found = list(limits.tiers or ())
     edges = bright_stars.mass_band_edges([tier.mass_limit_sol for tier in found],
@@ -101,9 +101,9 @@ def walk_edges_and_ceiling(limits):
 
 def cost_rings(center, tiers, skeleton, limits, rows=RING_COST_ROWS):
     """
-    `tiers` with each mass ring costed by what its walk does (GEN.1485): `Tier.visits` of a ring is the visits `bright_stars.mass_sphere_walk_visits` counts over its drawn sphere (a
-    visit to every block of a row whose bands are on the candidate path, to every cell of a row with a band on the cell path), looked at on about `rows` rows of the sphere. Before, every
-    ring was costed one visit to each cell of its sphere (`sky_tiers.build` still does, with no galaxy to ask), which overstates a sparse ring by the cells a block holds.
+    `tiers` with each mass ring costed by what its walk does (GEN.1485): `Tier.visits` of a ring is the visits `bright_stars.mass_sphere_walk_visits` counts over its drawn sphere (one
+    visit to a row whose bands are all on the candidate path, one to every cell of the window of a row with a band on the cell path), looked at on about `rows` rows of the sphere. Before, every
+    ring was costed one visit to each cell of its sphere (`sky_tiers.build` still does, with no galaxy to ask), which overstates a sparse ring by the cells a row's window holds.
 
     Args:
         skeleton (GalaxyShape): The stored galaxy.
@@ -156,6 +156,12 @@ class _Context:
     """What a draw reads once: the connection, the stored galaxy, the scatter's limits and seed, the mass edges and the widest caps the walk must allow for."""
 
     def __init__(self, conn):
+        """
+        Reads the stored galaxy and the scatter's limits and seed, once.
+
+        Raises:
+            ValueError: The galaxy has no skeleton.
+        """
         from planetgen.generation import run_plan
         self.conn = conn
         self.skeleton = store.get_galaxy_shape(conn)
@@ -278,12 +284,21 @@ class DrawLock:
     """
 
     NAME = "planetgen-sky-tier-draw"
+    """str: The name of the MySQL lock."""
     WAIT_SECONDS = 6 * 3600
+    """int: How long a draw waits for the lock before it gives up, seconds (six hours)."""
 
     def __init__(self, conn):
+        """`conn` is the connection the lock is held on: the one the draw works with."""
         self.conn = conn
 
     def __enter__(self):
+        """
+        Takes the lock, waiting up to `WAIT_SECONDS`.
+
+        Raises:
+            RuntimeError: Another draw held the lock all that time.
+        """
         with unitbeat.waiting("sky lock"):          # OPS.136: the beat says the unit waits for the lock, not that it is stuck
             got = self.conn.execute("SELECT GET_LOCK(?, ?) AS got", (self.NAME, self.WAIT_SECONDS)).fetchone()["got"]
         if got != 1:
@@ -291,6 +306,7 @@ class DrawLock:
         return self
 
     def __exit__(self, *exc):
+        """Lets the lock go; an exception passes through."""
         self.conn.execute("SELECT RELEASE_LOCK(?)", (self.NAME,))
 
 

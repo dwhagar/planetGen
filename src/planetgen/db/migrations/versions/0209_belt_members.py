@@ -43,9 +43,11 @@ TABLE = """
             FOREIGN KEY (belt_id) REFERENCES asteroid_belts(id) ON DELETE CASCADE,
         UNIQUE KEY uq_belt_members_belt_rank (belt_id, member_rank)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `belt_members` table."""
 
 
 def upgrade():
+    """Makes `belt_members` when it is missing."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "belt_members"):
         connection.execute(sa.text(TABLE))

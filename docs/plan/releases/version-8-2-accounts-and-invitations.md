@@ -162,6 +162,10 @@ The full recursion and the code and storage rebuild of the unified orbited-body 
 | GEN.1922 | Life's energy curve per metabolism and its energy by chemistry | none | TODO, 2026-11-30 |
 | GEN.1927 | Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now | none | TODO, 2026-12-01 |
 | GEN.1930 | Stars and planets draw from separate streams in stage D | none | TODO, 2026-12-01 |
+| GEN.1466 | Galactic tide and passing stars on the outer edge of a system: the local galactic field sets the Oort-type cloud, the outer limit and the stability of very wide companions |  | Boss, 2026-11-08, approved for Train 21. |
+| GEN.1493 | The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed |  | Lane 06 finding in GEN.1453, 2026-11-09. |
+| GEN.1434 | Derived sky and clock fields from physics: gravitational time dilation, the host's sky size, the eclipse calendar and the solar-lens focus distance |  | Boss, 2026-11-08. |
+| GEN.1438 | Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning | GEN.1430 | Boss, 2026-11-08. |
 | GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | TODO, 2026-12-04 |
 | GEN.556 | `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed | GEN.315, GEN.555, GEN.565, GEN.581 |  |
 | GEN.349 | API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed |  | Split from GEN.300. Moved from 8.3. |

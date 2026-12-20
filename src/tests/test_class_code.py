@@ -39,9 +39,10 @@ def test_codes_sort_by_letter_then_digit():
 
 
 def test_the_new_letters_are_classes_now_and_the_confirmed_meanings_hold():
-    """Boss, 11:59 AM EDT 2026-10-31: Y sulfuric acid, U methane-ethane, X ammonia-water, Z hot thin-air, R Hothouse (classes since GEN.1207)."""
+    """Boss, 11:59 AM EDT 2026-10-31: Y sulfuric acid, U methane-ethane, X ammonia-water, Z hot thin-air, R Hothouse (classes since GEN.1207; R retired into M by GEN.2084)."""
     classes = {cls.letter for cls in planet_classes.CLASSES}
-    for letter in ("R", "Y", "U", "X", "Z"):
+    for letter in ("Y", "U", "X", "Z"):
         assert letter in classes and letter not in planet_classes.RESERVE
     assert "acid" in class_code.LETTERS["Y"] and "methane" in class_code.LETTERS["U"] and "ammonia" in class_code.LETTERS["X"]
-    assert "Hothouse" in class_code.LETTERS["R"] and "thin" in class_code.LETTERS["Z"]
+    assert "thin" in class_code.LETTERS["Z"]
+    assert not {"H", "O", "P", "R"} & set(class_code.LETTERS) and {"H", "O", "P", "R"} <= set(planet_classes.RESERVE)      # GEN.2084: retired into M

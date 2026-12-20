@@ -31,15 +31,20 @@ TABLES = {"nebulae": "DOUBLE NULL", "supernova_remnants": "DOUBLE NULL", "nebula
 
 
 def upgrade():
+    """Adds the new grain columns to each table of `TABLES`, has every row drawn again when the old columns were there, then
+    drops the old columns."""
     connection = op.get_bind()
     started = {}
     for table, definition in TABLES.items():
+        # `grain_sic` is added last: when it is there, an earlier run added them all and marked the rows already.
         started[table] = not helpers.exists_column(connection, table, "grain_sic")
         for column, after in NEW_AFTER:
             helpers.add_column_instant(connection, table, column, definition, after=after)
         if started[table] and helpers.exists_column(connection, table, "grain_silicate"):
             connection.execute(sa.text(f"UPDATE {table} SET mass_fraction_h = NULL"))     # every row is drawn again by the model
             connection.commit()
+    # The fills of 0214 and 0215 draw every row whose `mass_fraction_h` is NULL (a name that starts with a digit is
+    # imported by `importlib`).
     first = importlib.import_module("planetgen.db.migrations.versions.0214_nebula_composition")
     second = importlib.import_module("planetgen.db.migrations.versions.0215_nebula_field_composition")
     from planetgen.physics import nebula_columns

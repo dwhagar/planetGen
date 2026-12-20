@@ -100,13 +100,13 @@ def recording_enabled():
     return object_timing.stats_enabled()
 
 
-
 KINDS = ("sector", "scatter-mass", "scatter-bright", "phenomena", "phenomena-write")
 """tuple: What a bucket times: a sector's fill, (PERF.9) a run of shells of the
 massive-star pass or of the bright-star pass of the scatter, each by its mean
 density (PERF.54), (PERF.32) a run of shells of the phenomenon scatter, or the part of that run
 that was writing its rows (the rest is drawing them). A benchmark's kinds start with
-`BENCH_PREFIX`."""
+`BENCH_PREFIX`. Every other timed step records under a kind of its own (`steps.Step`); `steps.STEP_KINDS` names
+them all, these five among them. No code reads this tuple."""
 
 BENCH_PREFIX = "bench:"
 """str: Starts the kind of every row a benchmark (PERF.31) writes, so none
@@ -141,7 +141,8 @@ class Bucket:
     """One density bucket's decaying averages.
 
     Attributes:
-        kind (str): One of `KINDS`.
+        kind (str): One of `KINDS`, the kind of another timed step (`steps.STEP_KINDS`), or a benchmark's
+            (`BENCH_PREFIX`).
         index (int): `bucket_index`.
         workers (int): The worker count of the runs it averages (rates
             at four workers are not rates at one).
@@ -183,6 +184,7 @@ class Bucket:
         self.max_density = max(self.max_density, density or 0.0)
 
     def as_dict(self):
+        """The bucket as a row of the stats listing (`GenerationStats.rows`): its fields and its density edges."""
         low, high = bucket_bounds(self.index)
         return {
             "kind": self.kind, "workers": self.workers, "bucket": self.index,
@@ -195,6 +197,8 @@ class Bucket:
 
 _COLUMNS = ("samples", "seconds_per_task", "seconds_per_system", "systems_per_task", "stars_per_system",
             "max_density")
+"""tuple: The columns of `generation_stats` that hold a bucket's figures (beside its kind, workers and bucket), in the
+order the queries name them."""
 
 
 def _sampled(buckets, kind, workers=None):
@@ -219,10 +223,12 @@ class GenerationStats:
     """
 
     def __init__(self, control_config=None):
+        """Loads the stored rates and sizes at once when `control_config` is given (`_load`)."""
         self.control_config = control_config
         self.buckets = {}
         """dict: `(kind, workers, bucket index)` -> `Bucket`."""
         self.sizes = {}
+        """dict: Galaxy database name -> its measured size: `bytes_per_system`, `systems` and `total_bytes`."""
         self._dirty = set()
         self._dirty_sizes = set()
         self._purged = False
@@ -232,11 +238,14 @@ class GenerationStats:
             self._load()
 
     def _connect(self):
+        """A new connection to the control database."""
         from planetgen.db import store
 
         return store.get_control_connection(self.control_config)
 
     def _load(self):
+        """Reads the stored rates and sizes (`read`); `available` says whether it could (with no control database, or a
+        control schema older than v6, the defaults stand and nothing is written)."""
         try:
             conn = self._connect()
         except Exception as exc:  # noqa: BLE001 -- no control database: defaults only
@@ -385,14 +394,14 @@ class GenerationStats:
         """The measured worker seconds per star system at `density` for a
         run of `workers`: the nearest measured density bucket among the
         rows for that worker count; with none for it, the rows of the
-        neighbouring worker counts blended by distance (the nearest one
+        neighboring worker counts blended by distance (the nearest one
         when only one side has any); else `DEFAULT_SECONDS_PER_SYSTEM`."""
         found = self._blend_by_workers(kind, workers, lambda count: self._nearest_bucket(kind, density, count))
         return DEFAULT_SECONDS_PER_SYSTEM if found is None else found
 
     def _blend_by_workers(self, kind, workers, value_at):
         """`value_at(count)`, a figure read from the `kind` buckets of one worker count, for a run of `workers`: the rows of that
-        worker count when there are any; else the neighbouring counts' figures blended by distance (the nearest one when only one
+        worker count when there are any; else the neighboring counts' figures blended by distance (the nearest one when only one
         side has any); `None` with nothing recorded for `kind`."""
         workers = max(1, int(workers or 1))
         counts = sorted({b.workers for b in _sampled(self.buckets, kind)})
@@ -410,7 +419,7 @@ class GenerationStats:
 
     def _mean_for_workers(self, kind, workers, attribute):
         """`attribute` of the `kind` buckets at `workers`, averaged by their samples; with no rows for that
-        worker count the neighbouring counts' averages blended by distance (the nearest when one side has
+        worker count the neighboring counts' averages blended by distance (the nearest when one side has
         none); `None` with nothing recorded."""
         return self._blend_by_workers(kind, workers,
                                       lambda count: _sample_weighted(_sampled(self.buckets, kind, count), attribute))
@@ -431,11 +440,13 @@ class GenerationStats:
         return self._mean_for_workers(kind, workers, "seconds_per_task") or None
 
     def _nearest_bucket(self, kind, density, workers):
+        """The seconds per system of the `kind` bucket of `workers` nearest `density` (the one with more samples on a tie)."""
         index = bucket_index(density)
         nearest = min(_sampled(self.buckets, kind, workers), key=lambda b: (abs(b.index - index), -b.samples))
         return nearest.seconds_per_system
 
     def bytes_per_system(self, database):
+        """The measured bytes per star system of `database`, else `DEFAULT_BYTES_PER_SYSTEM`."""
         size = self.sizes.get(database)
         return size["bytes_per_system"] if size else DEFAULT_BYTES_PER_SYSTEM
 
@@ -449,8 +460,11 @@ class DiskSpace:
     """The drive the galaxy database's data directory lives on."""
 
     path: str
+    """str: The data directory, as the database server reports it."""
     total_bytes: int
+    """int: The size of the drive holding it, in bytes (`shutil.disk_usage`)."""
     free_bytes: int
+    """int: The bytes free on that drive."""
     mount: str = None
     """str or None: The mount point holding `path`."""
     source: str = "data directory"
@@ -468,6 +482,7 @@ class Unmeasured:
     """The drive could not be measured, and why (shown instead of any number)."""
 
     reason: str
+    """str: Why, as the estimate's `disk_note` gives it."""
 
 
 def _mount_point(path):
@@ -541,6 +556,8 @@ class Estimate:
             stored runs (otherwise defaults).
         sampled (int): How many sectors the figures were worked out from
             when the run is larger than `SAMPLE_ABOVE` (PERF.36), else 0.
+        refusal (str or None): Why the run is refused for space (`check_disk`), or `None`.
+        disk_note (str or None): Why the disk could not be measured (`check_disk`), when it could not.
     """
 
     sectors: int = 0
@@ -556,6 +573,7 @@ class Estimate:
     sampled: int = 0
 
     def as_dict(self):
+        """The estimate as a dict ready for JSON, its one-line `summary` included."""
         return {
             "sectors": self.sectors, "systems": round(self.systems), "stars": round(self.stars),
             "bytes": self.bytes, "seconds": round(self.seconds, 1), "workers": self.workers,
@@ -598,6 +616,9 @@ def time_text(seconds, measured=True):
 
 
 UNMEASURED_LOW_FACTOR = 0.4
+"""float: The low end, in times the figure, of the range given for a time worked out from `DEFAULT_SECONDS_PER_SYSTEM`
+(`time_text`; `UNMEASURED_HIGH_FACTOR` is the high end)."""
+
 UNMEASURED_HIGH_FACTOR = 3.0
 """float: The range, in times the figure, a time worked out from `DEFAULT_SECONDS_PER_SYSTEM` is a guess within (the
 same as `queue.roughtime`'s); a speed measured on this server needs none."""
@@ -688,6 +709,7 @@ def fingerprint(conn):
 
 
 def _stars_per_system(stats, kind):
+    """The stars per system the `kind` buckets recorded, averaged by their samples; 1.3 before any is recorded."""
     measured = [b for b in _sampled(stats.buckets, kind) if b.stars_per_system]
     return _sample_weighted(measured, "stars_per_system") if measured else 1.3
 
@@ -787,6 +809,7 @@ def stage_seconds(conn, stage_key, settings, limit=50):
     from planetgen.generation import stages
 
     def usable(key):
+        """Of the newest `limit` recorded runs of stage `key` (`stage_history`), those that ran (not skipped) and took time."""
         return [run for run in stage_history(conn, key, limit) if not run["skipped"] and run["seconds"] > 0]
 
     found = _matching_mean(usable(stage_key), settings)

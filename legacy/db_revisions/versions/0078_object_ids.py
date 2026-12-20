@@ -21,46 +21,61 @@ branch_labels = None
 depends_on = None
 
 _TOP_LEVEL = ("star_systems",)
+"""tuple: The table whose rows take a sector's first serials."""
 _PHENOMENA = ("black_holes", "neutron_stars", "nebulae", "supernova_remnants", "quasars", "rogue_planets",
               "interstellar_comets", "asteroid_fields")
+"""tuple: The eight phenomenon tables, numbered after the systems in this order."""
 _BODIES = ("stars", "planets", "moons", "asteroid_belts", "comets")
+"""tuple: The tables of a system's bodies, numbered within their system in this order."""
 
 # 80 bits: ring 12, biased layer 12, slot 16 | kind 2 + serial 26 | body 12
 _LAYER_BIAS = 1 << 11
+"""int: What a layer index is stored plus, so that a negative layer fits its 12 bits."""
 _SERIAL_COUNT_BITS = 26
+"""int: The bits of the serial, below the 2 bits of the kind."""
 _GENERATED, _RUNTIME = 0, 1
+"""int: The two kinds of an ID: placed by a sector's generation, or born at run time."""
 _NO_SECTOR = (0, 0, 0)
+"""tuple: The address the run-time births without a sector take."""
 _CHUNK = 1000
+"""int: How many rows one batch of `UPDATE`s writes."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar()
 
 
 def _has_index(connection, table, index):
+    """Whether `table` has an index named `index` (a count from `information_schema`, 0 when it has none)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND INDEX_NAME = :i"), {"t": table, "i": index}).scalar()
 
 
 def _pack(address, kind, serial, body=0):
+    """The 80-bit ID, as an int, of `address` (ring, layer, slot), `kind`, `serial` and `body` (0: the object itself)."""
     ring, layer, slot = address
     sector = (((ring << 12) | (layer + _LAYER_BIAS)) << 16) | slot
     return (((sector << 28) | (kind << _SERIAL_COUNT_BITS) | serial) << 12) | body
 
 
 def _bytes(value):
+    """`value` as the 10 big-endian bytes `uid` stores."""
     return value.to_bytes(10, "big")
 
 
 def _sector_scope(address):
+    """The 5 bytes of `address`'s sector part: the scope of its row in `id_counters`."""
     ring, layer, slot = address
     return ((((ring << 12) | (layer + _LAYER_BIAS)) << 16) | slot).to_bytes(5, "big")
 
 
 def _write(connection, table, pairs):
+    """Sets the `uid` of each `(row id, uid)` of `pairs` in `table`, `_CHUNK` rows a batch, keeping `modified_at` where the
+    table has one."""
     touch = "" if not _has_column(connection, table, "modified_at") else ", modified_at = modified_at"
     statement = sa.text(f"UPDATE {table} SET uid = :u{touch} WHERE id = :i")
     for first in range(0, len(pairs), _CHUNK):
@@ -68,6 +83,8 @@ def _write(connection, table, pairs):
 
 
 def _reshape(connection, table):
+    """Makes `table.uid` an empty `BINARY(10)` with a unique key of its own: an old `uid` is cleared and its unique key
+    dropped first, and a table without one gains it."""
     if _has_column(connection, table, "uid"):
         touch = "" if not _has_column(connection, table, "modified_at") else ", modified_at = modified_at"
         connection.execute(sa.text(f"UPDATE {table} SET uid = NULL{touch}"))
@@ -80,8 +97,13 @@ def _reshape(connection, table):
 
 
 def _number_top_level(connection):
-    """Generated serials by sector, systems first; returns `{system id: ID}`."""
+    """Generated serials by sector, systems first; returns `{system id: ID}`.
+
+    The systems and then the phenomena of each sector take serials 0, 1, 2 ... in id order. A row with no sector address
+    is a run-time birth at the no-sector address, and `id_counters` records how many there were. The IDs returned are ints.
+    """
     addresses = {}
+    # The sector address: the spherical columns where `sectors` has them already, else the ring columns.
     names = ("shell_index", "band_index", "wedge_index") if _has_column(connection, "sectors", "shell_index") \
         else ("ring_index", "layer_index", "ring_slot_index")
     for row in connection.execute(sa.text(f"SELECT id, {', '.join(names)} FROM sectors")):
@@ -113,6 +135,8 @@ def _number_top_level(connection):
 
 
 def _number_bodies(connection, system_uid):
+    """Numbers the bodies of each system 1, 2, 3 ... under the system's ID (`system_uid`), across `_BODIES` in that order and
+    in id order. A body whose system has no ID, or past the 4,095th of its system (12 bits), keeps NULL."""
     count = {}
     for table in _BODIES:
         pairs = []
@@ -128,6 +152,9 @@ def _number_bodies(connection, system_uid):
 
 
 def upgrade():
+    """Creates `id_counters`, reshapes `uid` on every object table and on `facilities` (which keeps NULL), then numbers
+    the systems, the phenomena and the bodies.
+    """
     connection = op.get_bind()
     connection.execute(sa.text(
         "CREATE TABLE IF NOT EXISTS id_counters ("

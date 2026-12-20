@@ -156,7 +156,30 @@ def test_a_fallen_moon_leaves_a_disrupted_moon_ring_with_its_age():
     assert planet.ring_kind is not None and planet.ring_origin == "disrupted_moon"
     assert planet.ring_age_yr == pytest.approx(5.0e8)
     lone = ring_origin.Planet(planet.mass, planet.radius, planet.distance, planet.star.mass)
-    assert planet.ring_mass_kg == pytest.approx(ring_origin.spread(ring_origin.RING_RETAINED_FRACTION * 2.0e20, 5.0e8, lone), rel=0.05) or planet.ring_origin == "captured_body"
+    assert planet.ring_origin == "disrupted_moon"
+    assert planet.ring_mass_kg == pytest.approx(ring_origin.spread(ring_origin.RING_RETAINED_FRACTION * 2.0e20, 5.0e8, lone, False))      # inside the snow line: a ring of rock
+    assert planet.ring_ice_fraction == 0.0
+
+
+@pytest.mark.parametrize("distance, moon, expected", [(1.0, False, False), (5.0, False, True), (1.0, True, False), (5.0, True, True)])
+def test_the_history_of_a_ring_is_worked_for_the_material_the_planet_can_keep(monkeypatch, distance, moon, expected):
+    """GEN.1943: `apply` worked out whether the ring keeps its ice, drew the comets and built the stored ring with the answer, and left it out of the history between the two, which
+    was always that of an icy ring. A planet takes its distance against the snow line, a moon where it was born."""
+    seen = []
+    real = ring_origin.ring_origin
+
+    def spying(planet, age_yr, fallen_moons=(), comet_passages=(), feeders=(), cold=None):
+        seen.append(cold)
+        return real(planet, age_yr, fallen_moons, comet_passages, feeders, cold)
+
+    monkeypatch.setattr(ring_origin, "ring_origin", spying)
+    planet = _planet(distance=distance, fallen=(ring_origin.FallenMoon(2.0e20, 4.0e9),))
+    host = None
+    if moon:
+        host, planet.is_moon = _planet(distance=distance), True
+    with draw.bound(draw.Stream(3)):
+        rings.apply(planet, host)
+    assert seen == [expected]
 
 
 def test_a_planet_inside_the_inner_limit_has_no_ring_even_after_a_moon_fell():

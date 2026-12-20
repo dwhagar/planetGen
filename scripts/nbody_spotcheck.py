@@ -2,11 +2,16 @@
 """
 GEN.1468: an N-body spot-check of the stability screens.
 
-Generates single-star systems from a seed list, integrates each one's planets for a short time (`planetgen.physics.nbody_check`) and compares the verdict with the screens': a system the
-generator passed (`validation.check_orbit_spacing` finds no problem, the exchange, Kozai and chain steps having run) against a system the integration breaks. Writes a Markdown report
-and a JSON of every system. Nothing in generation changes.
+Generates single-star systems from a seed list, integrates each one's planets for a short time (`planetgen.physics.nbody_check`)
+and compares the verdict with the screens': a system the generator passed (`validation.check_orbit_spacing` finds no problem, the
+exchange, Kozai and chain steps having run) against a system the integration breaks. Writes a Markdown report and a JSON of every
+system. Nothing in generation changes.
 
     python scripts/nbody_spotcheck.py --systems 60 --first-seed 1 --orbits 20000 --out reports/gen1468/report.md
+
+The JSON goes beside the report, under the same name with `.json`; the report's path is printed at the end. The defaults are
+those of the example, with `--out nbody-spotcheck.md` and `--workers 4`. A system of more than one star, or with fewer than two
+planets, is listed as skipped. The systems are drawn as the fuzz tests draw them (`tests.fuzz_support.deterministic_entropy`).
 """
 
 import argparse
@@ -42,7 +47,7 @@ def one_system(seed):
                          getattr(p, "orbital_inclination_deg", 0.0) or 0.0, getattr(p, "orbital_ascending_node_deg", 0.0) or 0.0) for p in bodies]
     gaps = [nb.hill_separation(a, b, star_mass) for a, b in zip(planets, planets[1:])]
     problems = validation.check_orbit_spacing(system.all_planets)
-    crossing = sum(a.a_au * (1.0 + a.e) > b.a_au * (1.0 - b.e) for a, b in zip(planets, planets[1:]))      # neighbours whose orbits overlap in distance: what the screen does not read
+    crossing = sum(a.a_au * (1.0 + a.e) > b.a_au * (1.0 - b.e) for a, b in zip(planets, planets[1:]))      # neighbors whose orbits overlap in distance: what the screen does not read
     pinned_e = sum(p.e >= 0.4999 for p in planets)
     pinned_i = sum(p.inc_deg >= 59.99 for p in planets)
     began = time.time()
@@ -58,6 +63,8 @@ def one_system(seed):
 
 
 def main():
+    """Integrates the systems of `--systems` seeds from `--first-seed` on `--workers` processes, writes the rows as JSON and the
+    report as Markdown, and prints the report's path."""
     global ARGS
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--systems", type=int, default=60)
@@ -77,6 +84,7 @@ def main():
 
 
 def _init(args):
+    """Gives each worker process the parsed arguments (`one_system` reads `ARGS.orbits`)."""
     global ARGS
     ARGS = args
 

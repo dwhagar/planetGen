@@ -106,10 +106,11 @@ single-year limit)."""
 SINGLE_YEAR_DOSE_SV = limit("dose_single_year_sv")
 """float: ICRP's limit for any one year, 50 mSv."""
 
-Bands = namedtuple("Bands", "armstrong o2_min o2_chronic o2_acute wet_bulb pressure temperature dose o2_high uv o2_low gas_scale gear_temperature")
+Bands = namedtuple("Bands", "armstrong o2_min o2_chronic o2_acute wet_bulb pressure temperature dose o2_high uv o2_low gas_scale gear_temperature gravity")
 """namedtuple: The limits the five core domains are scored against: the Armstrong pressure, the least inspired
 O2, the chronic and acute inspired O2 edges, the uncompensable wet bulb, and the pressure, temperature and
-dose bands with `o2_high`, the band of too much O2, and the `gas_scale` of the four gas bands of `gas_inputs`, one factor each for `GAS_ORDER` (all 1 for the human visitor). `HUMAN` is the visitor's; `bands` builds a species'
+dose bands with `o2_high`, the band of too much O2, and the `gas_scale` of the four gas bands of `gas_inputs`, one factor each for `GAS_ORDER` (all 1 for the human visitor), and the `gravity` band
+(g, log) the Pressure domain also reads (GEN.2036). `HUMAN` is the visitor's; `bands` builds a species'
 (POP.12)."""
 
 
@@ -143,7 +144,12 @@ def bands(overrides=None):
         uv=(None, None, None, None, value("uv_blue_index"), value("uv_green_index"), value("uv_lethal_index"), value("uv_outer_index")),
         gear_temperature=(value("cold_outer_c"), value("cold_suit_c"), value("cold_clothing_c"), value("comfort_low_c"),
                           value("comfort_high_c"), value("heat_garment_c"), value("heat_max_c"), value("hot_outer_c")),
-        o2_low=_o2_low_band(value("inspired_o2_min_kpa"), value), gas_scale=tuple(value(f"{gas.lower()}_scale") for gas in GAS_ORDER))
+        o2_low=_o2_low_band(value("inspired_o2_min_kpa"), value), gas_scale=tuple(value(f"{gas.lower()}_scale") for gas in GAS_ORDER),
+        # The gravity the Pressure domain also reads (GEN.2036, Boss 10:20 PM EST 12-09: the gear's limits set the colours). The edges ARE the equipment's: Blue from 0.75 g to the gravity an antigravity rig is first recommended at,
+        # Green to where it is required (and down to where a gravity rig is, GEN.2083), Yellow to where no frame helps (a vehicle) and down to where a jump leaves the body, Red beyond, 0 a decade further out.
+        # One table (`protection_limits`), so the score and the gear cannot disagree.
+        gravity=(value("gravity_outer_low_g"), value("gravity_tether_g"), value("gravity_green_low_g"), value("gravity_blue_low_g"), value("antigravity_rec_g"), value("antigravity_g"),
+                 value("vehicle_gravity_g"), value("gravity_outer_g")))
 
 
 def _o2_low_band(minimum, value):
@@ -398,8 +404,26 @@ def wet_bulb_c(temperature_c, relative_humidity):
             + 0.00391838 * rh ** 1.5 * math.atan(0.023101 * rh) - 4.686035)
 
 
-def pressure_score(world, limits=HUMAN):
+def gravity_g(world):
+    """The surface gravity of `world`, in Earth's g."""
+    return world.gravity_ms2 / constants.EARTH_GRAVITY
+
+
+def gravity_score(world, limits=HUMAN):
+    """The score of the surface gravity (`Bands.gravity`, GEN.2036, GEN.2083): 1 from the gravity a person does as well as at 1 g to the gravity an antigravity rig is first recommended at, 0.75 where one is required
+    (and at the gravity where a gravity rig is), 0.4 where no frame helps (a vehicle) and where a jump leaves the body, 0 a decade further out."""
+    return band_score(gravity_g(world), limits.gravity, log=True)
+
+
+def pressure_band_score(world, limits=HUMAN):
+    """The score of the air pressure alone (the Pressure domain's other half, `gravity_score`)."""
     return band_score(world.pressure_kpa, pressure_band(limits), log=True)
+
+
+def pressure_score(world, limits=HUMAN):
+    """The Pressure domain: the lower of the air pressure's score and the gravity's (GEN.2036). A world whose gravity needs a powered frame is no better than the colour that gear limit gives it, the one
+    `equipment.compute` lists the frame from, so a Blue or Green world never lists a frame it does not need."""
+    return min(pressure_band_score(world, limits), gravity_score(world, limits))
 
 
 def temperature_extremes_c(world):
@@ -676,11 +700,22 @@ def suitability_ceiling(core):
     return "Blue"
 
 
-def suitability_score(world, core=None, limits=HUMAN):
-    """Suitability: the lowest of the water, food and shelter rungs, held under `suitability_ceiling`."""
-    core = core if core is not None else core_scores(world, limits)
+def equipment_levels(world, limits=HUMAN):
+    """The stored equipment levels of `world` (`equipment.compute`), which cap the domains' colours (GEN.2082). Read when asked: `equipment` reads this module."""
+    from planetgen.physics import equipment
+    return equipment.compute(world, limits)
+
+
+def suitability_score(world, core=None, limits=HUMAN, levels=None):
+    """Suitability: the lowest of the water, food and shelter rungs, held under `suitability_ceiling` and under the ceiling of the weight of the whole kit (`equipment.kit_ceiling`, GEN.2082)."""
+    from planetgen.physics import equipment
+    levels = levels if levels is not None else equipment_levels(world, limits)
+    core = core if core is not None else core_scores(world, limits, levels)
     lowest = min(water_access_score(world), food_score(world), shelter_score(world, limits))
-    return min(lowest, CEILING_SCORE[suitability_ceiling(core)])
+    ceiling = suitability_ceiling(core)
+    if limits == HUMAN:      # the kit's weight is the human visitor's: a species' own gear rows (the density and heat edges of a sealed suit) are not adapted, so at home it would carry a kit it does not need
+        ceiling = max(ceiling, equipment.kit_ceiling(levels), key=TIERS.index)
+    return min(lowest, CEILING_SCORE[ceiling])
 
 
 CORE_DOMAINS = ("Pressure", "Temperature", "Air", "Water", "Radiation")
@@ -690,10 +725,13 @@ DOMAINS = (*CORE_DOMAINS, "Suitability")
 """tuple: The six domains, in the order the page lists them."""
 
 
-def core_scores(world, limits=HUMAN):
-    """The five core domains' scores by name."""
-    return {"Pressure": pressure_score(world, limits), "Temperature": temperature_score(world, limits),
-            "Air": air_score(world, limits), "Water": water_score(world), "Radiation": radiation_score(world, limits)}
+def core_scores(world, limits=HUMAN, levels=None):
+    """The five core domains' scores by name, each held under the colour the gear it asks for allows (`equipment.domain_caps`, GEN.2082: Blue means no gear)."""
+    from planetgen.physics import equipment
+    caps = equipment.domain_caps(levels if levels is not None else equipment_levels(world, limits))
+    scores = {"Pressure": pressure_score(world, limits), "Temperature": temperature_score(world, limits),
+              "Air": air_score(world, limits), "Water": water_score(world), "Radiation": radiation_score(world, limits)}
+    return {name: min(score, CEILING_SCORE[caps.get(name, "Blue")]) for name, score in scores.items()}
 
 
 def overall_score(scores):
@@ -736,8 +774,9 @@ def phi4(world, limits=HUMAN):
     """`{domain: (score, tier)}` for the six domains and `"PHI-4"`, the overall PHI-6 score
     (`overall_score`; the key and the stored name `phi4` are the ones it had with four domains). `limits` are the `Bands` of
     whoever is scored: the human visitor unless a species' (POP.12)."""
-    core = core_scores(world, limits)
-    domains = {**core, "Suitability": suitability_score(world, core, limits)}
+    levels = equipment_levels(world, limits)
+    core = core_scores(world, limits, levels)
+    domains = {**core, "Suitability": suitability_score(world, core, limits, levels)}
     result = {name: (round(score, 4), tier(score)) for name, score in domains.items()}
     overall = overall_score(domains)
     result["PHI-4"] = round(overall, 4)

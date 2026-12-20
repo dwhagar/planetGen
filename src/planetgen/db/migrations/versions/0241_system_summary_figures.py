@@ -23,6 +23,7 @@ BATCH = 20000
 COLUMNS = (("stars_mass_kg", "DOUBLE NULL"), ("system_mass_kg", "DOUBLE NULL"), ("brightest_star_luminosity_w", "DOUBLE NULL"),
            ("total_luminosity_w", "DOUBLE NULL"), ("star_count", "SMALLINT UNSIGNED NULL"), ("planet_count", "SMALLINT UNSIGNED NULL"),
            ("moon_count", "SMALLINT UNSIGNED NULL"), ("belt_count", "SMALLINT UNSIGNED NULL"), ("comet_count", "SMALLINT UNSIGNED NULL"))
+"""tuple: `(column, definition)` added to `system_summary`, in table order."""
 
 SELECT = (
     "SELECT ss.id,"
@@ -38,6 +39,8 @@ SELECT = (
     " (SELECT COUNT(*) FROM asteroid_belts b WHERE b.star_system_id = ss.id),"
     " (SELECT COUNT(*) FROM comets b WHERE b.star_system_id = ss.id)"
     " FROM star_systems ss WHERE ss.id BETWEEN :low AND :high")
+"""str: The figures of the systems with ids `:low` to `:high`, in the order of `COLUMNS`: the stars' mass, the mass of the
+stars, planets and moons, the brightest star's and the summed luminosity, and the count of each kind of body."""
 
 
 def statement():
@@ -48,6 +51,7 @@ def statement():
 
 
 def upgrade():
+    """Adds the figure columns to `system_summary`, then writes the figures of every system, `BATCH` ids a statement."""
     connection = op.get_bind()
     for name, definition in COLUMNS:
         helpers.add_column_instant(connection, "system_summary", name, definition)

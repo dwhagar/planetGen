@@ -5,11 +5,16 @@ Validation sweep of the planets, atmospheres, radiation and heat of a generated 
     python scripts/validation_sweep_planets.py draw POP.pkl --systems 300 --seed 20261107     generate systems, keep one row a body
     python scripts/validation_sweep_planets.py report POP.pkl                                 print the statistics next to the published ones
 
-The stars and the galaxy have their own sweep (`tests/test_validation_stars_galaxy.py`). This one reads what `draw` keeps (the orbit, the mass and radius, the
-air, the heat and the dose of each planet and moon, and the star's temperature, age and luminosity) and works out the statistics a survey publishes:
-the eccentricity of small planets, the spacing of neighbours in mutual Hill radii, the radius histogram of the planets close to a Sun-like star (the
-valley), the heat flow, the dose on an airless ground at 1 AU and the shares of surface pressure by starlight. The published numbers sit next to them in
-`report`; the verdicts and the sources are in `reports/gen753-planets-atmospheres-radiation-heat-2026-11-07.md`.
+The stars and the galaxy have their own sweep (`tests/test_validation_stars_galaxy.py`). This one reads what `draw` keeps (the
+orbit, the mass and radius, the air, the heat and the dose of each planet and moon, and the star's temperature, age and
+luminosity) and works out the statistics a survey publishes: the eccentricity of small planets, the spacing of neighbors in
+mutual Hill radii, the radius histogram of the planets close to a Sun-like star (the valley), the heat flow, the dose on an
+airless ground at 1 AU and the shares of surface pressure by starlight. The published numbers sit next to them in `report`; the
+verdicts and the sources are in `reports/gen753-planets-atmospheres-radiation-heat-2026-11-07.md`.
+
+The script does not put `src` on the import path itself: run it with `PYTHONPATH=src` (or the package installed). `draw` keeps
+the planets of the system's primary host (a wide pair's secondary and its planets are left out) and prints a line every 20
+systems; `POP.pkl` is a pickle of the rows.
 """
 
 import argparse
@@ -22,15 +27,20 @@ import time
 import numpy as np
 
 EARTH_MASS_KG = 5.972e24
+"""float: One Earth mass, kg."""
 EARTH_RADIUS_KM = 6371.0
+"""float: The Earth's radius, km."""
 SOLAR_LUMINOSITY_W = 3.828e26
+"""float: The Sun's luminosity, W; a body's starlight is its star's luminosity over this and its distance squared."""
 DAYS_PER_YEAR = 365.25
+"""float: Days in a year, to turn a period in years into days."""
 
 FIELDS = ("body_type", "planet_class", "mass", "radius", "density", "distance", "eccentricity", "gravity", "atmospheric_pressure", "surface_temperature",
           "orbital_inclination_deg", "rotation_period_hours", "internal_heat_flux_w_m2", "dose_gcr_msv_yr", "dose_sep_msv_yr", "dose_belt_msv_yr",
           "dose_ground_msv_yr", "water_mass_fraction", "period", "bond_albedo", "greenhouse_factor", "envelope_mass_fraction")
 """tuple: The attributes of a body that `draw` keeps (`period` in years, `mass` in kg, `radius` in km, `distance` in AU, `atmospheric_pressure` in Pa)."""
 STAR_FIELDS = ("mass", "radius", "temperature", "age", "luminosity")
+"""tuple: The attributes of the star that `draw` keeps with every row (`luminosity` in W, `age` in Gyr)."""
 
 
 def draw_population(systems, seed, progress=None):
@@ -56,6 +66,7 @@ def draw_population(systems, seed, progress=None):
 
 
 def percentile(values, q):
+    """The `q`th percentile of `values`, or NaN when there are none."""
     return float(np.percentile(values, q)) if len(values) else float("nan")
 
 
@@ -74,6 +85,7 @@ def mutual_hill_spacing(planets):
 
 
 def is_fgk(row):
+    """Whether the row's star is between 3900 and 7200 K: an F, G or K star."""
     return 3900.0 <= (row["star"].get("temperature") or 0.0) <= 7200.0
 
 
@@ -122,6 +134,7 @@ def summarize(rows):
                                    "median_age_gyr": percentile(ages, 50)})
 
     def starlight(r):
+        """The starlight of row `r` in units of the Earth's."""
         return r["star"]["luminosity"] / SOLAR_LUMINOSITY_W / r["distance"] ** 2
 
     bodies = [r for r in rows if r["body_type"] == "t" and r["dose_gcr_msv_yr"] is not None and r["distance"] and r["star"].get("luminosity")]
@@ -170,6 +183,8 @@ def report(summary):
 
 
 def main():
+    """`draw`: generates the population and writes its rows to the pickle; `report`: reads the pickle and prints the
+    statistics. Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("step", choices=("draw", "report"))
     parser.add_argument("population", help="the pickle `draw` writes and `report` reads")

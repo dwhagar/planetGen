@@ -12,7 +12,7 @@ Each column was typed out three times in `schema.sql`, once more in `column_unit
 * `c` is the comment written after it in `schema.sql`, `lead` the comment lines written above it and `post` the lines of a key written right after it (one, in `rogue_planets`);
 * `t` is the tables that have it, as letters, `p` planets, `m` moons, `r` rogue planets (all three when left out).
 
-Any of `type`, `nn`, `extra`, `unit`, `c`, `lead` and `post` can be a dict `{letters: value}` where the tables differ (a moon's `parent_type` defaults to `'planet'`, a planet's to `'star'`).
+Any of `type`, `nn`, `extra`, `unit`, `c`, `lead` and `post` can be a dict `{letters: value}` where the tables differ (a moon's `parent_type` defaults to `'planet'`, a planet's to `'star'` and a rogue planet's to `'free'`).
 The columns are in the order a new database holds them; a table keeps its own columns in that order.
 
 `scripts/build_body_tables.py` writes the three `CREATE TABLE` statements into `schema.sql` between the marker lines `-- BEGIN GENERATED body tables` and `-- END GENERATED body tables`
@@ -25,6 +25,7 @@ from dataclasses import dataclass
 TABLES = {"p": "planets", "m": "moons", "r": "rogue_planets"}
 """dict: The letter of each body table."""
 ALL = "pmr"
+"""str: The letters of all three tables, what a column's `t` is when left out."""
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,7 @@ class Field:
 
 
 F = Field
+"""type: `Field` under a short name, so each row of `FIELDS` reads `F(...)`."""
 
 FIELDS = (
     F('id', 'BIGINT UNSIGNED', extra='AUTO_INCREMENT PRIMARY KEY', unit='id'),
@@ -327,6 +329,7 @@ FIELDS = (
     F('bond_albedo', 'DOUBLE', unit='frac', c={'pm': 'v142 (GEN.412): the Bond albedo drawn for the temperature', 'r': 'v207 (GEN.1111)'}),
     F('greenhouse_factor', 'DOUBLE', unit='greenhouse', c={'pm': 'v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air', 'r': 'v207 (GEN.1111)'}),
     F('albedo_basis', 'TINYINT UNSIGNED', unit='index', c={'pm': 'v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw', 'r': 'v207 (GEN.1111)'}),
+    F('climate_heat_flux_w_m2', 'DOUBLE', unit='W_m2', c="v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before"),
     F('metal_mass_fraction', 'DOUBLE', unit='frac', c={'pm': "v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included", 'r': 'v207 (GEN.1111)'}),
     F('rock_mass_fraction', 'DOUBLE', unit='frac', c={'pm': 'v144: the silicate (or silicon carbide and graphite) share', 'r': 'v207 (GEN.1111)'}),
     F('ice_mass_fraction', 'DOUBLE', unit='frac', c={'pm': 'v144: every ice other than water, as one share', 'r': 'v207 (GEN.1111)'}),
@@ -499,7 +502,7 @@ ORDERS = {
         'temp_site_coldest_k', 'temp_site_hottest_k', 'temp_site_mean_k', 'temp_site_longest_out_days', 'outside_hours_day', 'outside_hours_limit',
         'day_night_state', 'night_hours', 'days_per_year', 'flux_variation', 'ozone_column_du', 'tau_haze',
         'tau_dust', 'tau_cloud', 'cloud_cover', 'aerosol_draw', 'c_k0_ppm', 'c_th0_ppm',
-        'c_u0_ppm', 'al26_ratio', 'urey_ratio', 'bond_albedo', 'greenhouse_factor', 'albedo_basis',
+        'c_u0_ppm', 'al26_ratio', 'urey_ratio', 'bond_albedo', 'greenhouse_factor', 'albedo_basis', 'climate_heat_flux_w_m2',
         'metal_mass_fraction', 'rock_mass_fraction', 'ice_mass_fraction', 'ice_co2_mass_fraction', 'ice_ch4_mass_fraction', 'ice_nh3_mass_fraction',
         'ice_n2_mass_fraction', 'ice_so2_mass_fraction', 'ice_co_mass_fraction', 'ice_hcn_mass_fraction', 'ice_other_mass_fraction', 'envelope_mass_fraction',
         'rock_feo_fraction', 'rock_al2o3_fraction', 'rock_mg_si_ratio', 'rock_na2o_fraction', 'rock_k2o_fraction', 'rock_tio2_fraction',
@@ -614,7 +617,10 @@ END = "-- END GENERATED body tables"
 """str: The marker lines around the generated statements in `schema.sql`; each table is written between the two lines of its own (`BEGIN`/`END` plus the table's name)."""
 
 NAME_WIDTH = 32
+"""int: The width a column's name is padded to in its line of `schema.sql` (`table_sql`)."""
+
 COMMENT_GAP = "  "
+"""str: The spaces between a column's SQL and the comment after it (`table_sql`)."""
 
 
 def fields_of(letter):

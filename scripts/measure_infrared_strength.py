@@ -27,20 +27,33 @@ import sys
 import time
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+"""str: The repository root (as `scripts/..`); its `src` goes first on the import path."""
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 OUT = os.path.join(ROOT, "src", "planetgen", "physics", "data", "infrared_strength.json")
+"""str: The file the weights are written to, the default `--out` (`greenhouse_table.INFRARED_STRENGTH_FILE` reads it)."""
 REFERENCE_AIR = {"N2": 78084.0, "O2": 20946.0, "Ar": 934.0, "CO2": 42.0, "H2O": 1000.0}
+"""dict: The reference air, Earth's, as partial pressures in Pa."""
 GRAVITY_M_S2 = 9.81
+"""float: The surface gravity of the reference, m/s2."""
 ABSORBED_FLUX_W_M2 = 240.0
+"""float: The stellar flux the reference absorbs, W/m2."""
 CURVE_SHARES = (1.0e-9, 1.0e-8, 1.0e-7, 1.0e-6, 1.0e-5, 1.0e-4, 5.0e-4, 2.0e-3)
+"""tuple: The mole shares of SO2 added to the reference for its curve."""
 GAS_SHARES = (1.0e-6, 1.0e-5, 1.0e-4)
+"""tuple: The mole shares at which each gas is added; each gives one weight."""
 NO_EFFECT_K = 0.02
+"""float: The warming, K, under which a gas counts as warming nothing at that share (no weight is taken there)."""
 MIN_WEIGHT = 1.0e-3
+"""float: The floor of a measured weight. A gas that warms nothing at every share measured does not take it: `main` writes
+such a gas under `unmeasured`, and the table counts a gas missing from `weights` as 1 (`greenhouse_table.infrared_weights`)."""
 
 
 def warming_of(item):
-    """`(gas, share, surface temperature K)` of the reference air with `share` of `gas` added (`None` when the model fails)."""
+    """`(gas, share, surface temperature K)` of the reference air with `share` of `gas` added (`None` when the model fails).
+
+    A list, ready for the work file; the temperature is also `None` when the model does not converge. `gas` `None` is the
+    reference air itself. The share is of the reference air's total pressure."""
     gas, share = item
     from planetgen.physics import radiative_convective
 
@@ -74,6 +87,9 @@ def equal_share(curve, warming):
 
 
 def main():
+    """Runs the model on the reference air, the SO2 curve and every gas at every share on `--workers` processes, keeping each
+    run in `--work` (so a run started again does only the missing ones), then writes the weights, the gases left unmeasured
+    (with the reason and the warming at each share) and the reference to `--out`, and prints a summary."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--work", default="/tmp/infrared-strength.jsonl", help="the file the model runs are kept in (resumable)")
@@ -125,7 +141,9 @@ def main():
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1)
         handle.write("\n")
-    print(f"written to {args.out}: {len(weights)} gases weighed ({min(w['weight'] for w in weights.values()):.3g} to {max(w['weight'] for w in weights.values()):.3g}), {len(unmeasured)} left at 1")
+    measured = [entry["weight"] for entry in weights.values()]
+    span = f" ({min(measured):.3g} to {max(measured):.3g})" if measured else ""  # OPS.400: a run may weigh no gas at all
+    print(f"written to {args.out}: {len(weights)} gases weighed{span}, {len(unmeasured)} left at 1")
 
 
 if __name__ == "__main__":

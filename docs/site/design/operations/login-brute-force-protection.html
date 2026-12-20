@@ -289,6 +289,13 @@ every worker and kept across restarts. The control database's
 <li><strong>SEC.31</strong> (PR #457) is a bug fix, not a library move: a sign-in
 form sent a second time after the first already signed in no longer
 ends on a &quot;form expired&quot; error (<code>web/csrf.py</code>).</li>
+<li><strong>SEC.58</strong> is a bug fix too: the accounts table compares names blind
+to case, accents and width (<code>ädmîñ</code> signs in to <code>admin</code>), so a failure
+is counted under the name of the account the database finds for what
+was typed (<code>api/loginguard.py</code> <code>account_name</code>), and a name that finds
+none is folded the same way (<code>throttle.normalize_username</code>). Every
+spelling adds to one count, and the lockouts page and <code>lift_lockout</code>
+lift a lock by any of them.</li>
 </ul>
 <p>Still open: the password hash is PBKDF2-SHA256 (OWASP lists it last) and
 user accounts add reset and invite flows that need the same throttles;

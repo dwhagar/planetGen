@@ -21,6 +21,7 @@ COLUMNS = (("density_g_cm3", "DOUBLE NULL"), ("binding_energy_j", "DOUBLE NULL")
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `dark_members` lacks, one statement a column."""
     connection = op.get_bind()
     for column, definition in COLUMNS:
         if not helpers.exists_column(connection, "dark_members", column):

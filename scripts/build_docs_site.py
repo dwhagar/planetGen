@@ -8,8 +8,9 @@ docs directory."
 
 How it works
 ============
-* Every `docs/**/*.md` file, and the top-level `README.md`, `INSTALL.md`, `CHANGELOG.md`, `DATA-LICENSE.md` and
-  `LICENSE.md` (under `docs/site/repo/`), becomes `docs/site/<same path>.html`.
+* Every `docs/**/*.md` file, and the top-level `README.md` and `INSTALL.md` (under `docs/site/repo/`), becomes
+  `docs/site/<same path>.html`; the files that keep sources by name (`KEEP_NAMES`: the reference list and its folder,
+  `CHANGELOG.md` and the two licenses) get no page.
 * Markdown is read with `markdown-it-py` (CommonMark plus tables and strikethrough; already a dependency of `rich`).
   Each heading gets a GitHub-style anchor, so every `#anchor` in the sources still works.
 * Links: a link to another Markdown file becomes a link to its page; a link to a generated page or other file under
@@ -43,10 +44,15 @@ from urllib.parse import unquote, urlsplit
 from markdown_it import MarkdownIt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout."""
 DOCS = os.path.join(ROOT, "docs")
+"""str: The docs folder the pages are made from."""
 SITE = os.path.join(DOCS, "site")
+"""str: The folder this writes."""
 GITHUB = "https://github.com/dwhagar/planetGen/blob/main/"
+"""str: The address a link to a repository file with no page of its own is made against."""
 KATEX = "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9"
+"""str: The KaTeX the pages render formulas with, pinned to its version."""
 ROOT_FILES = ("README.md", "INSTALL.md", "CHANGELOG.md", "DATA-LICENSE.md", "LICENSE.md")
 """tuple: the repository's own top-level Markdown files, published under `site/repo/`."""
 
@@ -66,6 +72,7 @@ ELEMENTS = set(
     "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb "
     "Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au "
     "Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm".split())
+"""set: The symbols of the elements a formula can be made of."""
 MOLECULES = {"H2", "N2", "O2", "F2", "Cl2", "Br2", "I2", "S2", "S8", "P4", "O3", "H2O", "D2O"}
 """set: formulas made of one element with a digit, which are only subscripted when named here (`C4`, `P100` are not formulas)."""
 UPPERCASE_FORMULAS = set(
@@ -78,7 +85,9 @@ NOT_FORMULAS = {"Tc(H2)", "F(CO2)", "F(N2)", "NH32H2O", "FeO2He", "Na2He", "FeO1
                 "La2CuO4", "CaAl12O19", "WFC3", "CF3H"}
 """set: strings that pass the element check but are not formulas worth subscripting."""
 _TOKEN = re.compile(r"([A-Z][a-z]?)(\d*)")
+"""re.Pattern: One element of a formula and its count."""
 _FORMULA = re.compile(r"(?<![\w.\-/#$&;])((?:[A-Z][a-z]?\d*){1,10}(?:\((?:[A-Z][a-z]?\d*){1,6}\)\d*)?)(?![\w$&])")
+"""re.Pattern: A run of elements and counts, with at most one bracketed group and its count, that stands on its own."""
 CHEMICALS_SEEN = {}
 """dict: formula to count, filled while pages are built (`--chemicals`)."""
 
@@ -108,6 +117,7 @@ def subscript(text):
 
 
 SKIP_TAGS = {"code", "pre", "script", "style", "kbd", "samp", "textarea"}
+"""set: The tags whose text is never subscripted."""
 
 
 def decorate(body):
@@ -133,10 +143,16 @@ def decorate(body):
 # --- math ------------------------------------------------------------------------------------------------------
 
 _FENCE = re.compile(r"^(```|~~~)")
+"""re.Pattern: The line that opens or closes a fenced code block."""
 _DISPLAY = re.compile(r"\$\$(.+?)\$\$", re.S)
+"""re.Pattern: Display math between `$$` and `$$`."""
 _INLINE = re.compile(r"(?<![\\$\w])\$(?!\s)([^$\n]{1,240}?)(?<![\s\\])\$(?![\w$])")
+"""re.Pattern: Inline math between two single `$`, with no space just inside either and no word or `$` just outside."""
 _CODE_SPAN = re.compile(r"(`+)(?:.|\n)*?\1")
+"""re.Pattern: An inline code span."""
 _MATHY = re.compile(r"[\\^_{}]|^[A-Za-z]\w{0,2}$|^[\d.]+$")
+"""re.Pattern: Text between dollars that is math: it holds a backslash, caret, underscore or brace, or is a name of up to
+three characters or a number (anything else, such as two prices, stays as written)."""
 
 
 def protect_math(text):
@@ -198,15 +214,29 @@ def slug(text, seen):
 
 
 def make_parser():
+    """The Markdown parser: CommonMark with raw HTML, tables and strikethrough."""
     return MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
 
 
 def inline_text(token):
+    """The plain text of the inline token `token`: its text and code pieces."""
     return "".join(child.content for child in (token.children or []) if child.type in ("text", "code_inline"))
 
 
 class Page:
-    """One Markdown file and where its page goes."""
+    """
+    One Markdown file and where its page goes.
+
+    Attributes:
+        source (str): The file, relative to the checkout, with slashes.
+        out (str): The page, relative to `docs/site/`, with slashes.
+        title (str): The first `#` heading, or a title made from the file name when there is none (`render` fills
+            this and the rest).
+        summary (str): The first sentence of the first paragraph after the title, cut to 240 characters.
+        headings (list): `(level, text, anchor)` of every heading.
+        body (str): The page's HTML.
+        text (str): The first 600 characters of the file as plain text, for the search.
+    """
 
     def __init__(self, source, out):
         self.source = source  # path relative to the repository root, with slashes
@@ -236,7 +266,8 @@ def discover():
 
 
 def link_target(page, href, by_source):
-    """Where `href`, written in `page`'s Markdown, points on the site."""
+    """Where `href`, written in `page`'s Markdown, points on the site: a page of the site, a file under `docs/`, the
+    file or folder on GitHub, or `href` itself (an address on the web, an anchor, or a path that is not there)."""
     parts = urlsplit(href)
     if parts.scheme or parts.netloc or href.startswith(("#", "mailto:")):
         return href
@@ -327,6 +358,7 @@ details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{pa
 nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
 main{padding:16px 16px 60px}}
 """
+"""str: The pages' style sheet, light and dark."""
 
 SCRIPT = """
 (function(){
@@ -345,10 +377,12 @@ box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(
 var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
 })();
 """
+"""str: The pages' script: the side menu from `nav.json`, the search over it, and the menu button of a narrow screen."""
 
 KATEX_TAGS = f"""<link rel="stylesheet" href="{KATEX}/katex.min.css">
 <script defer src="{KATEX}/katex.min.js"></script>
 <script defer src="{KATEX}/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{{delimiters:[{{left:'\\\\[',right:'\\\\]',display:true}},{{left:'\\\\(',right:'\\\\)',display:false}}],throwOnError:false}})"></script>"""
+"""str: The tags that load KaTeX and render the formulas, on a page that has any."""
 
 
 def shell(title, description, root, here, body, source=None):
@@ -386,6 +420,7 @@ def toc(headings):
 
 
 def section_of(page):
+    """The menu heading of `page`: that of its first folder in `SECTION_TITLES`, or the folder's own name."""
     first = page.out.split("/")[0] if "/" in page.out else ""
     return SECTION_TITLES.get(first, first.capitalize())
 
@@ -422,6 +457,7 @@ def build_files():
 
 
 def front_page(entries):
+    """The site's front page: every entry of the menu `entries` under its section's heading."""
     sections = {}
     for e in entries:
         sections.setdefault(e["section"], []).append(e)
@@ -438,6 +474,7 @@ def front_page(entries):
 
 
 def existing():
+    """Every file under `docs/site/`, relative to it, with slashes."""
     found = set()
     for folder, _dirs, files in os.walk(SITE):
         for name in files:
@@ -446,6 +483,8 @@ def existing():
 
 
 def main(argv=None):
+    """Writes the pages that changed and removes those no file makes any more; with `--check` writes nothing and gives
+    1 when the site is out of date; with `--chemicals` lists the formulas it subscripted. Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if docs/site/ is out of date")
     parser.add_argument("--chemicals", action="store_true", help="list the chemical formulas that got subscripts")

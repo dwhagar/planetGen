@@ -19,6 +19,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `atmosphere_colour` to `planets` and to `moons` where it is not there yet."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         if not helpers.exists_column(connection, table, "atmosphere_colour"):

@@ -17,9 +17,11 @@ depends_on = None
 
 TABLES = ("asteroid_belts", "stars", "comets", "black_holes", "neutron_stars", "nebulae", "supernova_remnants", "quasars",
           "interstellar_comets", "asteroid_fields")
+"""tuple: The tables that gain `flavor_key`."""
 
 
 def upgrade():
+    """Adds `flavor_key` to each table of `TABLES` where it is not there yet."""
     connection = op.get_bind()
     for table in TABLES:
         if not helpers.exists_column(connection, table, "flavor_key"):

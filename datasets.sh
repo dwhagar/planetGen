@@ -20,16 +20,19 @@
 
 set -euo pipefail
 
+# The checkout this script is in. Its own lines are log records (scripts/logrecord.sh) under the component "datasets".
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export LOG_COMPONENT=datasets
 source "$SCRIPT_DIR/scripts/logrecord.sh"
 
+# The data folder belongs to root, as update.sh and install.sh make it.
 if [[ $EUID -ne 0 ]]; then
     log_error "must be run as root, e.g.:"
     log_error "  sudo $0"
     exit 1
 fi
 
+# The download step update.sh and install.sh run (scripts/deploy-common.sh), with the virtual environment's python.
 cd "$SCRIPT_DIR"
 source "$SCRIPT_DIR/scripts/deploy-common.sh"
 
@@ -41,6 +44,7 @@ use_site_python
 
 ensure_datasets "$@"
 
+# The data check: one line per file, and an exit status of 1 while any asked for is missing.
 log_info "Where each data set stands:"
 status=0
 PLANETGEN_DATA_DIR="${PLANETGEN_DATA_DIR:-/var/cache/planetgen/datasets}" run_cli datasets status "$@" || status=$?

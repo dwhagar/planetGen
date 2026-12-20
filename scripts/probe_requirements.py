@@ -17,6 +17,8 @@ from importlib import metadata
 
 
 def key(version):
+    """The leading numbers of `version` as a tuple that sorts the way versions do (`"2.1.0rc1"` gives `(2, 1, 0)`): each
+    dotted piece adds its leading digits, and the first piece that is not all digits is the last one read."""
     parts = []
     for piece in version.split("."):
         match = re.match(r"\d+", piece)
@@ -30,6 +32,7 @@ def key(version):
 
 # Distributions whose import name isn't the pip name with "-" as "_".
 IMPORT_NAMES = {"scikit-image": "skimage", "argon2-cffi": "argon2"}
+"""dict: pip name to the name `import` takes, for the distributions where the two differ by more than "-" and "_"."""
 
 
 def _pymysql_logs_in_to_mysql_8():
@@ -42,10 +45,13 @@ def _pymysql_logs_in_to_mysql_8():
 
 # What a distribution has to be able to do beyond importing.
 EXTRA_CHECKS = {"pymysql": _pymysql_logs_in_to_mysql_8}
+"""dict: pip name to a check that raises when the installed distribution cannot do what planetGen needs of it."""
 
 
+# One line per SPEC on the command line; the script runs when it is loaded (the install test runs it with `exec`).
 for spec in sys.argv[1:]:
     name, floor = spec.split(">=")
+    # The installed distribution, under its pip name or with "-" written "_" (both spellings occur in metadata).
     dist = None
     for candidate in (name, name.replace("-", "_")):
         try:
@@ -56,10 +62,12 @@ for spec in sys.argv[1:]:
     if dist is None:
         print("missing", spec, "-", "-")
         continue
+    # The folder the distribution is installed in, so a copy in an unexpected place shows in the output.
     where = str(dist.locate_file("")).rstrip("/") or "-"
     if key(dist.version) < key(floor):
         print("old", spec, dist.version, where)
         continue
+    # Imported for real: an installed distribution whose own dependencies are missing raises here.
     try:
         importlib.import_module(IMPORT_NAMES.get(name, name.replace("-", "_")))
         if name in EXTRA_CHECKS:

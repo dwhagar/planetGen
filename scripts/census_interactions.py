@@ -12,11 +12,15 @@ world rather than that its tests passed.
 
 Every system is seeded from its star type and its index (`draw.set_run_seed`), so the same index draws the same system on both
 builds unless the change itself moves the draws; a system whose body count differs between the two builds is counted apart
-(`reshaped`) and its bodies are not matched. A body is matched by (star type, system index, planet index, moon index).
+(`reshaped`) and its bodies are not matched. A body is matched by (star type, system index, planet index, moon index). A
+system missing from the second draw, or abandoned or crashed in either, is counted as failed.
 
 The quantities per body are in `QUANTITIES`; a quantity moved when its two values differ by more than `TOLERANCE` (a relative
 tolerance, or the state name changing for the locking state). Any attribute whose name holds `kozai` is carried as a count of
 what the body lost to it, so GEN.1447's moon losses are counted as soon as that lands (a build without it records none).
+
+`draw` takes every star type of `STAR_TYPES` unless `--stars` names others, and one worker process per core unless
+`--workers` says how many. The script puts the checkout's `src` first on the import path.
 """
 
 import argparse
@@ -29,6 +33,7 @@ import sys
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The repository root; its `src` goes first on the import path."""
 sys.path.insert(0, str(ROOT / "src"))
 
 STAR_TYPES = ("M2V", "K5V", "G2V", "F5V", "A0V", "K0III")
@@ -61,6 +66,7 @@ class _Abandoned(BaseException):
 
 
 def _number(value):
+    """`value` as a float, or None when it is missing, not a number or NaN."""
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -69,6 +75,8 @@ def _number(value):
 
 
 def _body_record(body):
+    """The record of one body: the `QUANTITIES` (the locking state from its spin and orbital periods, when it has both) and,
+    under `kozai`, what each attribute whose name holds `kozai` counts, when that is not zero."""
     from planetgen.physics import spin
 
     rotation = _number(getattr(body, "rotation_period_hours", None))
@@ -96,7 +104,8 @@ def _body_record(body):
 
 
 def system_record(system):
-    """`{"planets": [{"body": record, "moons": [record, ...]}, ...]}` for the primary-star planets of one system, in their order."""
+    """`{"planets": [{"body": record, "moons": [record, ...]}, ...]}` for the planets of every host of one system, in the order
+    of `StarSystem.all_planets` (the primary's first); belts are left out."""
     planets = []
     for planet in system.all_planets:
         if planet.body_type == "a":
@@ -138,11 +147,13 @@ def draw_type(star_type, count, first=0):
 
 
 def _job(job):
+    """`draw_type` of one `(star_type, count, first)` job, for the process pool."""
     return draw_type(*job)
 
 
 def draw_all(per_type, star_types=STAR_TYPES, workers=None, chunk=5):
-    """Every star type's systems, split into chunks over worker processes so the cores stay busy."""
+    """Every star type's systems, split into chunks of `chunk` systems over `workers` processes (one per core when it is
+    None, and no more than there are chunks) so the cores stay busy."""
     jobs = [(star, min(chunk, per_type - first), first) for star in star_types for first in range(0, per_type, chunk)]
     with multiprocessing.get_context("fork").Pool(min(workers or os.cpu_count() or 1, len(jobs))) as pool:
         results = pool.map(_job, jobs, chunksize=1)
@@ -150,6 +161,8 @@ def draw_all(per_type, star_types=STAR_TYPES, workers=None, chunk=5):
 
 
 def _moved(key, a, b):
+    """Whether a quantity moved: one value is missing, the locking state changed, or the two numbers differ by more than
+    `TOLERANCE` of the larger."""
     if a is None and b is None:
         return False
     if a is None or b is None:
@@ -160,6 +173,7 @@ def _moved(key, a, b):
 
 
 def _bodies(record):
+    """`{(planet index, moon index or None): body record}` of one system's record."""
     out = {}
     for pi, planet in enumerate(record["planets"]):
         out[(pi, None)] = planet["body"]
@@ -169,7 +183,8 @@ def _bodies(record):
 
 
 def compare(before, after):
-    """Per star type and overall: systems matched, reshaped, abandoned; bodies matched; bodies moved per quantity; Kozai losses."""
+    """Per star type: systems matched, reshaped and failed; bodies matched; bodies moved per quantity, of those with a value
+    in either draw, with up to three examples each; the Kozai losses of both draws. `report` adds the totals."""
     index = {(r["star"], r["index"]): r for r in after}
     rows = {}
     for old in before:
@@ -206,10 +221,13 @@ def compare(before, after):
 
 
 def _share(n, of):
+    """`"n of of (percent)"`, or "none" when `of` is 0."""
     return f"{n} of {of} ({n / of:.1%})" if of else "none"
 
 
 def report(rows, before_name, after_name):
+    """The Markdown report: the systems table, the bodies moved per quantity, the Kozai losses and up to six examples per
+    quantity, each table with a column or row for all star types."""
     lines = ["# System interaction census (GEN.1448)", "",
              f"Before: `{before_name}`. After: `{after_name}`. A quantity counts as moved when it differs by more than "
              f"{TOLERANCE:.0%} of the larger value (the locking state when the name changes). Bodies are matched by star type, "
@@ -240,6 +258,9 @@ def report(rows, before_name, after_name):
 
 
 def main(argv=None):
+    """`draw`: draws the systems and saves their records, printing the count and the failures; `compare`: prints the report
+    and, with `--report`, writes it there too. The help text's description is the module text's first paragraph. Returns
+    0."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("draw", help="draw the seeded systems and save their records")

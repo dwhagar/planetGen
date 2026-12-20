@@ -27,7 +27,7 @@ center, so the far wings of a dense carbon dioxide air (Venus) are missing (`co2
 broadening is the tables' own (air-like for H2O and CO2, so an air of hydrogen and helium is under-broadened); the temperature grid
 holds 100 K as its lowest point and 100 bar as its highest pressure, beyond which a lookup holds the edge value.
 
-The gas table's band centers and `line_opacity`'s plateaus are the labelled fallback for a run that disregards missing data
+The gas table's band centers and `line_opacity`'s plateaus are the labeled fallback for a run that disregards missing data
 (`fetch.Located.use_stand_in`).
 """
 

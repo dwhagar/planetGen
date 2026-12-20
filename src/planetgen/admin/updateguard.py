@@ -168,15 +168,14 @@ def _write_lock(pid, by, kept):
     Writes the lock for process `pid`: a temporary file renamed into place, so a reader never finds half a lock.
     `by` says who started the update. `kept` says the site was already closed by an admin when the update began, so
     `end` leaves that closing alone.
+
+    The state folder is the web user's and update.sh runs this as root, so the lock is written through
+    `backup.core.atomic_write` (a new temporary name, mode and owner set through its descriptor), never through a
+    temporary name a link planted in the folder could sit under (SEC.62).
     """
-    path = lock_path()
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    temp = f"{path}.{os.getpid()}.tmp"
-    with open(temp, "w", encoding="utf-8") as handle:
-        json.dump({"pid": pid, "since": _now(), "by": by, "kept": kept}, handle)
-        handle.write("\n")
-    os.chmod(temp, 0o644)
-    os.replace(temp, path)
+    from planetgen.backup import core as backup_core       # here, not at import time (the module docstring)
+    text = json.dumps({"pid": pid, "since": _now(), "by": by, "kept": kept}) + "\n"
+    backup_core.atomic_write(lock_path(), text.encode("utf-8"), mode=0o644, hint=maintenance.FIX_HINT)
 
 
 def _remove_lock():
@@ -199,21 +198,22 @@ def running(kind, title, **extra):
     """
     Registers this process as running `kind` (`"orbits"`, `"warm-map"`) for the guard to list and cancel, for the
     length of the block. A folder that can't be written only means the guard does not see this run. `extra` is kept in
-    the marker (`admin/cachebuild.py` reads `refuse`).
+    the marker (`admin/cachebuild.py` reads `refuse`). The marker is written and removed through the folder opened
+    without following a link (`stop_reason.open_shared_file`, SEC.67), as root's runs write it too.
     """
-    path = None
+    name = f"{kind}-{os.getpid()}.json"
+    registered = False
     try:
-        path = os.path.join(running_dir(), f"{kind}-{os.getpid()}.json")
-        with stop_reason.open_shared_file(running_dir(), path) as handle:        # SEC.38: every user a run starts as may register
+        with stop_reason.open_shared_file(running_dir(), name) as handle:        # SEC.38: every user a run starts as may register
             json.dump({"kind": kind, "title": title, "pid": os.getpid(), "since": _now(), **extra}, handle)
+        registered = True
     except OSError:
-        path = None
+        registered = False
     try:
         yield
     finally:
-        if path:
-            with contextlib.suppress(OSError):
-                os.unlink(path)
+        if registered:
+            stop_reason.remove_shared_file(running_dir(), name)
 
 
 def process_owner(pid):
@@ -224,27 +224,34 @@ def process_owner(pid):
         return None
 
 
-def marker_is_genuine(name, path, data):
+def marker_is_genuine(name, status, data):
     """
-    Whether the marker `path` (file `name`, parsed as `data`) was left by the process it names (SEC.38): a plain file
-    (not a link) called `<kind>-<pid>.json` for that very pid, owned by the user that pid runs as. A marker anybody may
-    forge would let a local user have the guard (root, in `update.sh`) signal any process of the machine. Where the
-    owner of the process cannot be told, a guard running as root believes nothing; any other user can only signal
-    their own processes anyway.
+    Whether the marker file `name` (its `os.fstat` as `status`, parsed as `data`) was left by the process it names
+    (SEC.38): a plain file (not a link) called `<kind>-<pid>.json` for that very pid, owned by the user that pid runs
+    as. A marker anybody may forge would let a local user have the guard (root, in `update.sh`) signal any process of
+    the machine. Where the owner of the process cannot be told, a guard running as root believes nothing; any other
+    user can only signal their own processes anyway. The status is the one of the file that was read, never looked up
+    again by its name (SEC.67).
     """
     pid = data.get("pid")
     if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0 or name != f"{data.get('kind')}-{pid}.json":
         return False
-    try:
-        status = os.lstat(path)
-    except OSError:
-        return False
     if not stat.S_ISREG(status.st_mode):
         return False
+    return runs_as(pid, status.st_uid)
+
+
+def runs_as(pid, uid):
+    """
+    Whether the process `pid` runs as the user `uid` (`process_owner`), the test a pid read from a file anybody of that
+    user could have written passes before it is signaled (SEC.38: the run markers, `marker_is_genuine`; SEC.69: the step
+    of a Generate job, `web/jobs._end_step_group`). Where the owner of the process cannot be told, a caller running as
+    root believes nothing; any other user can only signal their own processes anyway.
+    """
     owner = process_owner(pid)
     if owner is None:
         return os.geteuid() != 0
-    return status.st_uid == owner
+    return owner == uid
 
 
 class MarkerSource:
@@ -255,32 +262,35 @@ class MarkerSource:
 
     def items(self):
         """The registered runs: every marker of the running folder that is a plain file, parses, names a live process
-        and is genuine (`marker_is_genuine`). The marker of a process that is gone is removed."""
+        and is genuine (`marker_is_genuine`). The marker of a process that is gone is removed. The folder is opened once,
+        never through a link, and each marker is looked at, read and removed through it (`log.opened_folder`, SEC.67): a
+        link at the folder's name had the guard, root in update.sh, remove the JSON files of whatever folder it named."""
         found = []
         try:
-            names = sorted(os.listdir(running_dir()))
+            with log.opened_folder(running_dir(), make=False) as where:
+                for name in sorted(os.listdir(where)):
+                    try:
+                        if not stat.S_ISREG(os.stat(name, dir_fd=where, follow_symlinks=False).st_mode):
+                            continue            # a link, a pipe: not a marker, and never opened (a pipe would block the guard)
+                        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=where)
+                        with os.fdopen(descriptor, "r", encoding="utf-8") as handle:
+                            status = os.fstat(descriptor)
+                            data = json.load(handle)
+                    except (OSError, ValueError):
+                        continue
+                    if not isinstance(data, dict):
+                        continue
+                    if not pid_alive(data.get("pid")):
+                        with contextlib.suppress(OSError):
+                            os.unlink(name, dir_fd=where)       # the process is gone, so whoever wrote the marker, it names nothing to signal
+                        continue
+                    if not marker_is_genuine(name, status, data):
+                        continue
+                    found.append({"source": self.name, "kind": str(data.get("kind")), "id": str(data["pid"]),
+                                  "title": str(data.get("title") or data.get("kind")), "started": data.get("since"),
+                                  "holds": "a command-line run", "queued": False, "pid": data["pid"]})
         except OSError:
-            return found
-        for name in names:
-            path = os.path.join(running_dir(), name)
-            try:
-                if not stat.S_ISREG(os.lstat(path).st_mode):
-                    continue            # a link, a pipe: not a marker, and never opened (a pipe would block the guard)
-                with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "r", encoding="utf-8") as handle:
-                    data = json.load(handle)
-            except (OSError, ValueError):
-                continue
-            if not isinstance(data, dict):
-                continue
-            if not pid_alive(data.get("pid")):
-                with contextlib.suppress(OSError):
-                    os.unlink(path)         # the process is gone, so whoever wrote the marker, it names nothing to signal
-                continue
-            if not marker_is_genuine(name, path, data):
-                continue
-            found.append({"source": self.name, "kind": str(data.get("kind")), "id": str(data["pid"]),
-                          "title": str(data.get("title") or data.get("kind")), "started": data.get("since"),
-                          "holds": "a command-line run", "queued": False, "pid": data["pid"]})
+            pass                # no folder, or not a folder of its own: no registered run to see
         return found
 
     def cancel(self, item):

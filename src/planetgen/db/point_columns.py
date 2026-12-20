@@ -64,6 +64,7 @@ class PointLayout:
     galaxy_position: tuple | None = None
 
     def __post_init__(self):
+        """Refuses an unknown frame, and a layout that names both a mass column and `mass_from`, or neither."""
         if self.frame not in FRAMES:
             raise ValueError(f"unknown frame {self.frame!r}")
         if (self.mass is None) == (self.mass_from is None):
@@ -85,6 +86,8 @@ class PointLayout:
 
     @staticmethod
     def _unit_of(table, column, kind):
+        """The unit `table.column` is stored in (`column_units.unit_of`), refused (`ValueError`) when it is not a unit of
+        `kind`."""
         unit = column_units.unit_of(table, column)
         if column_units.unit_info(unit).kind != kind:
             raise ValueError(f"{table}.{column} is stored in {unit!r}, not a {kind} unit")
@@ -123,14 +126,21 @@ class PointLayout:
 _SCATTER_POINT = dict(
     position=("position_x_mpc", "position_y_mpc", "position_z_mpc"),
     velocity=("velocity_x_kms", "velocity_y_kms", "velocity_z_kms"), epoch="epoch_unix", due="next_update_due")
+"""dict: The point of a scatter row and of a star system: a position in milliparsecs, its velocity, epoch and next move; the
+frame and the mass are each table's own."""
+
 _BODY_POINT = dict(
     frame="system", position=("position_x_km", "position_y_km", "position_z_km"),
     velocity=("velocity_x_kms", "velocity_y_kms", "velocity_z_kms"), mass="mass_kg",
     epoch="epoch_unix", due="next_update_due")
+"""dict: The point of a body inside a system (a planet, moon, comet or belt): a `system` frame position in kilometers, its
+velocity, its mass in kilograms, epoch and next move."""
 
 _FREE_POINT = dict(
     frame="galaxy", position=("center_x_pc", "center_y_pc", "center_z_pc"),
     velocity=("velocity_x_kms", "velocity_y_kms", "velocity_z_kms"), epoch="epoch_unix", due="next_update_due")
+"""dict: The point of a free-standing object: a `galaxy` frame center in parsecs, its velocity, epoch and next move; the mass
+column is each table's own."""
 
 LAYOUTS = {
     "planets": PointLayout(table="planets", **_BODY_POINT),
@@ -203,7 +213,10 @@ stores the state parent-relative (about the parent's central object, in the gala
 barycenter is the system's row point. A new entry needs a reason and a way out."""
 
 _POINT_STEMS = (("center_{}_pc",), ("position_{}_km",), ("position_{}_mpc",), ("offset_{}_au",), ("galaxy_{}_pc",))
+"""tuple: The spellings of a complete x, y, z position group (`detected_parts`), `{}` standing for the axis."""
+
 _MASS_COLUMNS = ("mass_kg", "mass_solar", "black_hole_mass_solar")
+"""tuple: The column names that hold a point mass (`detected_parts`)."""
 
 
 def detected_parts(columns):
@@ -233,13 +246,13 @@ def holds_a_point(columns):
 def spatial_from_row(layout, row, sector_center_m=(0.0, 0.0, 0.0), star_center_m=None, star_velocity_ms=(0.0, 0.0, 0.0),
                      mass_kg=None, sector_edge_pc=None):
     """
-    The row's point as a `SpatialPosition3D`, in metres (so `length_unit` "m"), m/s and kg.
+    The row's point as a `SpatialPosition3D`, in meters (so `length_unit` "m"), m/s and kg.
 
     Args:
         layout (PointLayout): The table's layout.
         row (mapping): The row, by column name.
-        sector_center_m (tuple): The sector's center, galactic metres: the origin of a `sector` frame position.
-        star_center_m (tuple or None): The nearest star's center, galactic metres: the origin of a `system` frame
+        sector_center_m (tuple): The sector's center, galactic meters: the origin of a `sector` frame position.
+        star_center_m (tuple or None): The nearest star's center, galactic meters: the origin of a `system` frame
             position, which has none without it.
         star_velocity_ms (tuple): The nearest star's velocity, galactic axes, m/s: what a `system` frame velocity is
             measured from.
@@ -267,7 +280,7 @@ def spatial_from_row(layout, row, sector_center_m=(0.0, 0.0, 0.0), star_center_m
         galactic, sector_center_m, star_center_galactic=star_center_m if relative else None, mass_kg=mass_kg,
         star_velocity_galactic=star_velocity_ms, epoch_unix=row[layout.epoch], sector_edge_pc=sector_edge_pc)
     # Kept exactly as stored: the galactic sum above loses the small number to the large one (a planet 1.5e8 km from a
-    # star 6 kpc out is good to ten kilometres as a galactic position).
+    # star 6 kpc out is good to ten kilometers as a galactic position).
     if layout.frame == "system":
         point.set_system_cartesian(*here)
         point.set_velocity_cartesian(*velocity, frame="system")

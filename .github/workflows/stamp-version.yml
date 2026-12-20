@@ -39,6 +39,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      # OPS.391: the stamp rebuilds the pages that print the version (the site and the architecture map), and the site builder reads Markdown.
+      - name: Install the site builder's reader
+        run: pip install "$(grep -m1 -o '^markdown-it-py==[0-9.]*' requirements.lock)"
+
       - name: Stamp pending notes and push
         run: |
           git config user.name "github-actions[bot]"

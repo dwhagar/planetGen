@@ -53,7 +53,7 @@ EARTH_MASS_KG = 5.972e24
 AGE_CAP_GY = 13.79
 """float: The age of the galaxy a star's age is held to in the stars table."""
 
-FAMILY = ("M", "R", "P", "O", "H")
+FAMILY = ("M",)
 """tuple: The classes of the habitable family whose conditions every body record carries."""
 
 BODY_ATTRS = """name body_type planet_type zone distance eccentricity mass radius gravity density period rotation_period_hours axial_tilt_deg

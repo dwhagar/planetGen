@@ -5,7 +5,7 @@ air's non-condensing pressure (nitrogen and every gas that is not carbon dioxide
 (`physics.radiative_convective` in its saturated clear-sky mode: the mode the published runaway limits are worked in, stand-in IR17).
 
 For each point the surface temperature is the grid's; the water vapor at the surface is `RELATIVE_HUMIDITY` of its saturation pressure at that temperature (the humidity of the generator's
-oceans, `surface_air.RELATIVE_HUMIDITY`); the outgoing flux is the model's infrared flux to space of its best profile at that surface temperature (`_Solver.outgoing`, the function
+oceans, `surface_air.RELATIVE_HUMIDITY`), held to at most 22 MPa, about the critical pressure of water; the outgoing flux is the model's infrared flux to space of its best profile at that surface temperature (`_Solver.outgoing`, the function
 whose root `solve` finds). The profile hardly depends on the absorbed flux the solver is made with (it sets the stratosphere's start and scale), which is `START_ABSORBED_W_M2`; checked
 against the search for the flux that holds the temperature (agreeing to 1 percent). The model needs the infrared k-tables (`python -m planetgen.cli.datasets fetch ir_ktables`).
 
@@ -66,6 +66,8 @@ def series(job):
 
 
 def command_run(args):
+    """The `run` command: evaluates every point not yet in the file `args.points`, one air (a non-condensing pressure, a
+    carbon dioxide pressure and a gravity) to a task on `args.workers` processes, and prints each air as it finishes."""
     path = pathlib.Path(args.points)
     done = {}
     if path.exists():
@@ -80,6 +82,9 @@ def command_run(args):
 
 
 def command_assemble(args):
+    """The `assemble` command: writes the table file from the points of `args.points`, nested by gravity, non-condensing
+    pressure, carbon dioxide pressure and temperature, null where a point is missing or did not evaluate, with the digest
+    of the infrared data it was made with (`greenhouse_table.data_digest`)."""
     rows = {}
     for line in pathlib.Path(args.points).read_text().splitlines():
         row = json.loads(line)
@@ -96,6 +101,7 @@ def command_assemble(args):
 
 
 def main():
+    """Runs the command the command line names."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run")

@@ -101,12 +101,18 @@ def test_the_schema_files_of_this_tree_pass_the_schema_step():
     assert pregate.schema_problems() == []
 
 
-def test_a_semicolon_in_a_trailing_comment_leaves_a_fragment_the_step_names():
-    """TEST.918: Train 73's first head had a `;` in a column comment: the splitter cut the statement there and the rest began with comment words."""
-    from planetgen.db import store
-    statements = store.split_script("CREATE TABLE t (\n  a INT, -- one; and more\n  b INT\n);\nSET x = 1;\n")
-    assert [text.split(None, 1)[0] for text in statements] == ["CREATE", "and", "SET"]
-    assert statements[1].split(None, 1)[0].upper() not in pregate.SQL_STARTS
+def test_a_schema_that_does_not_load_is_named_with_the_servers_own_words(monkeypatch):
+    """TEST.918, DB.139: the step loads the files the way the store does, so what it reports is what the server said."""
+    monkeypatch.setattr(pregate, "SCHEMA_LOAD", "import sys\nsys.stderr.write('(1064, \"You have an error in your SQL syntax near and more\")')\nsys.exit(1)\n")
+    found = [text for text in pregate.schema_problems() if text.startswith("the schema files did not load")]
+    assert len(found) == 1 and "1064" in found[0] and "and more" in found[0]
+
+
+def test_no_database_skips_the_load_and_says_so(monkeypatch, capsys):
+    """TEST.918: a machine with no MySQL still gets the body-table check and is told the load was not done, not that it passed."""
+    monkeypatch.setattr(pregate, "SCHEMA_LOAD", "print('NO-DATABASE refused')\nraise SystemExit(3)\n")
+    assert [text for text in pregate.schema_problems() if "scratch database" in text] == []
+    assert "were not loaded" in capsys.readouterr().out
 
 
 def test_a_body_table_that_differs_from_the_declaration_is_named(tmp_path):

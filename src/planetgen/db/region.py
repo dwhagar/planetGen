@@ -116,6 +116,10 @@ def region_rows(conn, table, columns, position, center, radius, where="", where_
     """
     The rows of `table` within `radius` of `center`, as `region_statement` reads them.
 
+    Args:
+        where_params (tuple): The values of the `?` in `where`, given to each branch of the statement (the other
+            arguments are `region_statement`'s).
+
     Returns:
         list: The rows (mappings with the selected columns and `d2`), unordered. The SQL test is a little loose: the
         caller measures the exact distance and keeps the rows within the radius.
@@ -134,6 +138,7 @@ def capped_count(conn, table, position, center, radius, cap, where="", where_par
 
     Args:
         cap (int): The most to count, 1 or more.
+        where_params (tuple): As in `region_rows`.
 
     Returns:
         int: The count, at most `cap`; `cap` means "`cap` or more".

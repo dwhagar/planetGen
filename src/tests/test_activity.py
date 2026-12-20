@@ -11,7 +11,7 @@ import pytest
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena.compact_remnant import BlackHole, NeutronStar
 from planetgen.generation.system import StarSystem
-from planetgen.physics import activity, constants, dynamo, giant_dynamo, interior_heat, magnetism, orbit_elements, radiation_field, radiogenic, spin
+from planetgen.physics import activity, constants, core_composition, dynamo, giant_dynamo, interior_heat, magnetism, orbit_elements, radiation_field, radiogenic, spin
 from planetgen.util import draw
 
 from tests.fuzz_support import deterministic_entropy
@@ -212,12 +212,16 @@ def test_core_fractions_follow_density():
     assert magnetism.core_mass_fraction(0.055, 5.43) > 0.4    # Mercury
 
 
-def _core(mass_earth, radius_km, metal, age=4.5, lid=interior_heat.STAGNANT):
+MARS_CORE = core_composition.Mix(ni=0.05, s=0.2, si=0.0, o=0.0, c=0.0, h=0.0)
+"""core_composition.Mix: A sulfur-rich core of Mars's size (the InSight reading of its liquid core, [R5401]: about a fifth of its mass light elements; GEN.1948: the Earth's alloy at Mars's pressures grows an inner core and keeps a dynamo); a check only, not a target."""
+
+
+def _core(mass_earth, radius_km, metal, age=4.5, lid=interior_heat.STAGNANT, mix=None):
     """The `core_heat.Core` of a rocky planet (`interior_heat.heat`, bulk silicate Earth's radiogenic content)."""
     k, th, u = radiogenic.BULK_SILICATE_EARTH
     content = radiogenic.Content(k * radiogenic.formation_mix("K")[1], th * radiogenic.formation_mix("Th")[1],
                                  u * radiogenic.formation_mix("U")[1], radiogenic.SOLAR_AL26_RATIO)
-    rock = radiogenic.Rock(1.0 - metal, metal, 0.0, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION)
+    rock = radiogenic.Rock(1.0 - metal, metal, 0.0, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION, *(() if mix is None else (mix,)))
     return interior_heat.heat_flow(content, interior_heat.Interior(1.0e12, 250.0), mass_earth * constants.EARTH_MASS_TO_KG, radius_km,
                                    age, rock, None, lid).core
 
@@ -300,7 +304,7 @@ def test_a_moons_core_is_run_like_a_planets():
 def test_the_core_decides_whether_a_planet_has_a_field():
     """GEN.838: a dead core (Mars) has no field at 4.5 Gyr and a young one has; a bigger planet's stronger core makes a stronger field."""
     draw.set_run_seed(5)
-    mars_old, mars_young = _core(0.107, 3390.0, 0.22), _core(0.107, 3390.0, 0.22, age=0.3)
+    mars_old, mars_young = _core(0.107, 3390.0, 0.22, mix=MARS_CORE), _core(0.107, 3390.0, 0.22, age=0.3, mix=MARS_CORE)
     assert not mars_old.running and mars_young.running
     old, young = _body(0.107, 3.93, 24.6), _body(0.107, 3.93, 24.6, age=0.3)
     magnetism.generate_field(old, mars_old)
@@ -349,7 +353,8 @@ def _jupiter():
 
 def _icy_moon(distance_m, period_days, radius_km, ocean_km, ice_km):
     return types.SimpleNamespace(hydrosphere="ice-covered ocean", ocean_depth_km=ocean_km, ice_shell_km=ice_km, ocean_class="neutral",
-                                 period=period_days / 365.25, distance=distance_m / 1.496e11, radius=radius_km)
+                                 period=period_days / 365.25, distance=distance_m / 1.496e11, radius=radius_km,
+                                 star=types.SimpleNamespace(age=4.6))        # the heat of a body needs its star's age (`star_age.of_body`): the Sun's, as the Galilean moons have
 
 
 def test_europas_ocean_gives_the_induced_dipole_galileo_saw():
@@ -364,6 +369,57 @@ def test_europas_ocean_gives_the_induced_dipole_galileo_saw():
     callisto = _icy_moon(1.8827e9, 400.5 / 24.0, 2410.0, 100.0, 100.0)
     magnetism.generate_induced_field(callisto, _jupiter())
     assert 0.02 * europa.induced_moment_a_m2 < callisto.induced_moment_a_m2 < 0.4 * europa.induced_moment_a_m2
+
+
+def test_a_thin_ocean_answers_with_a_third_of_omega_mu_sigma_h_r():
+    """GEN.1940: the thin-shell induction number is `omega mu0 sigma h r / 3`. From first principles, with no formula of the module: a field `B` turning at `omega`
+    drives the sheet `K sin(theta)`, `K = omega sigma h r B / 2` while the sheet's own field is small (Faraday's law round a circle of latitude), and a sheet
+    `K sin(theta)` on a sphere of radius `r` is a dipole of `(4 pi / 3) r^3 K`: `(2 pi / 3) omega sigma h r^4 B`, here on a moon with no ice lid, whose shell is its
+    surface (GEN.1955 for a shell under a lid). The divisor was 2 before, half again as much."""
+    parent = _jupiter()
+    radius_m, ocean_m, sigma = 1.5608e6, 0.1, magnetism.OCEAN_CONDUCTIVITY_S_M["neutral"]
+    moon = _icy_moon(6.711e8, 85.228 / 24.0, radius_m / 1000.0, ocean_m / 1000.0, 0.0)          # 10 cm of sea water with no lid: far thinner than a skin depth
+    magnetism.generate_induced_field(moon, parent)
+    omega = 2.0 * math.pi / magnetism.synodic_period_s(9.925, 85.228 / 24.0 / 365.25)
+    orbit_m = moon.distance * constants.AU_TO_M          # the helper stores the distance with a rounded AU: the field is taken where the moon is stored
+    field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * parent.magnetic_moment_a_m2 / (4.0 * math.pi * orbit_m ** 3)
+    sheet_a_m = omega * sigma * ocean_m * radius_m * field_t / 2.0
+    assert moon.induced_moment_a_m2 == pytest.approx(4.0 * math.pi / 3.0 * radius_m ** 3 * sheet_a_m, rel=1e-6)
+    x = omega * magnetism.VACUUM_PERMEABILITY * sigma * ocean_m * radius_m / 3.0
+    assert x < 1e-4
+    assert moon.induced_moment_a_m2 == pytest.approx(2.0 * math.pi * radius_m ** 3 * x / math.sqrt(1.0 + x * x) * field_t / magnetism.VACUUM_PERMEABILITY, rel=1e-12)
+
+
+def test_an_ocean_many_skin_depths_thick_answers_with_one_whatever_the_shell_number():
+    europa = _icy_moon(6.711e8, 85.228 / 24.0, 1560.8, 100.0, 20.0)
+    magnetism.generate_induced_field(europa, _jupiter())
+    field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * 1.56e27 / (4.0 * math.pi * 6.711e8 ** 3)
+    perfect = 2.0 * math.pi * 1.5408e6 ** 3 * field_t / magnetism.VACUUM_PERMEABILITY        # GEN.1955: a perfect conductor of the ocean's own radius, 20 km under the surface
+    assert 0.998 * perfect < europa.induced_moment_a_m2 < perfect
+
+
+def test_the_induced_dipole_is_that_of_the_shell_under_the_ice_not_of_the_whole_body():
+    """GEN.1955: the current runs in the ocean, at the radius `r` of its top under the lid, and the dipole of a sheet `K sin(theta)` there is `(4 pi / 3) r^3 K`. The body's radius
+    was cubed, `(R / r)^3` too much. From first principles: the dipole's field at the pole of the conducting shell is `mu0 m / (2 pi r^3)`, the answer times the field that drives
+    it, so it never passes that field; with the body's radius it was 1.05, 1.19 and 2.4 times the driving field under these three lids."""
+    parent = _jupiter()
+    for radius_km, ocean_km, ice_km, was in ((1560.8, 100.0, 25.0, 1.05), (2634.0, 100.0, 150.0, 1.19), (1200.0, 100.0, 300.0, 2.37)):
+        moon = _icy_moon(6.711e8, 85.228 / 24.0, radius_km, ocean_km, ice_km)
+        magnetism.generate_induced_field(moon, parent)
+        orbit_m = moon.distance * constants.AU_TO_M
+        field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * parent.magnetic_moment_a_m2 / (4.0 * math.pi * orbit_m ** 3)
+        shell_m = (radius_km - ice_km) * 1000.0
+        at_pole_t = magnetism.VACUUM_PERMEABILITY * moon.induced_moment_a_m2 / (2.0 * math.pi * shell_m ** 3)
+        assert 0.99 * field_t < at_pole_t <= field_t * (1.0 + 1e-12)            # a thick ocean answers with nearly the whole field at its own pole, and never with more
+        assert (radius_km / (radius_km - ice_km)) ** 3 == pytest.approx(was, rel=0.01)       # what the body's radius made of it
+        # the same ocean with no lid on a body of the shell's size has the same dipole: only the shell counts
+        bare = _icy_moon(6.711e8, 85.228 / 24.0, radius_km - ice_km, ocean_km, 0.0)
+        magnetism.generate_induced_field(bare, parent)
+        assert moon.induced_moment_a_m2 == pytest.approx(bare.induced_moment_a_m2, rel=1e-12)
+    # a lid as thick as the body leaves no shell and no dipole (it was the whole body's)
+    solid = _icy_moon(6.711e8, 85.228 / 24.0, 500.0, 10.0, 500.0)
+    magnetism.generate_induced_field(solid, parent)
+    assert solid.induced_moment_a_m2 == 0.0
 
 
 def test_induction_needs_an_ocean_a_field_and_a_changing_field():

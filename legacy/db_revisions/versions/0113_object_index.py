@@ -50,9 +50,11 @@ CREATE TABLE IF NOT EXISTS object_index (
     CONSTRAINT chk_object_index_placed CHECK (placed IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The DDL of `object_index` (see the module docstring)."""
 
 
 def upgrade():
+    """Creates the empty `object_index` table unless it is there."""
     connection = op.get_bind()
     if connection.execute(sa.text(
             "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"

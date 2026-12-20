@@ -50,6 +50,7 @@ _SELECT = """
     FROM rogue_planets
     WHERE id > :last AND phi4 IS NULL AND planet_type = 't' AND surface_temperature_k IS NOT NULL
     ORDER BY id LIMIT :n"""
+"""str: One page of the rocky rogue planets that have a surface temperature and no score yet."""
 
 
 def worked_out(row):
@@ -61,6 +62,8 @@ def worked_out(row):
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `rogue_planets` lacks, then scores every rocky rogue planet that has no score, a page
+    at a time with a commit after each page."""
     connection = op.get_bind()
     changes = [f"ADD COLUMN {column} {definition} NULL" for column, definition in COLUMNS
                if not helpers.exists_column(connection, "rogue_planets", column)]
@@ -77,7 +80,7 @@ def upgrade():
             break
         connection.execute(sa.text(f"UPDATE rogue_planets SET {assignments} WHERE id = :id"), [
             {"id": row["id"], **worked_out(row)} for row in rows])
-        connection.commit()
+        connection.commit()    # each page on its own: a restart goes on from the rows still without a score
         last = rows[-1]["id"]
         done += len(rows)
         alembic_runner.report_progress("Habitability score of rogue planets", done, total)

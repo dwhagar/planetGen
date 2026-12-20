@@ -34,11 +34,12 @@ def cloud_contents(conn, cloud_kind, cloud_id, limit=DEFAULT_LIMIT):
         conn (Connection): An open connection.
         cloud_kind (str): `"nebula"` or `"supernova_remnant"`.
         cloud_id (int): The cloud's row id.
-        limit (int): The most objects to list (nearest to a stable order: by kind, then name, then id).
+        limit (int): The most objects to list. They come in a fixed order: by kind (in `CONTENT_TABLES` order), then
+            by name, then by id.
 
     Returns:
         dict: `counts` (`{kind: how many}` for each kind with any) and `items` (`[{"kind", "id", "name"}]`, at most
-            `limit`; `id` is the row id), and `total`.
+            `limit`; `id` is the row id), and `total` (the sum of `counts`, so it counts the objects past `limit` too).
 
     Raises:
         ValueError: If `cloud_kind` can't contain anything.
@@ -51,11 +52,14 @@ def cloud_contents(conn, cloud_kind, cloud_id, limit=DEFAULT_LIMIT):
     for kind, table, extra in CONTENT_TABLES:
         # A nebula never lists itself.
         skip = " AND id <> ?" if table == "nebulae" and cloud_kind == "nebula" else ""
+        # The cloud's id fills every `?`: the column's, and the one `skip` adds.
         params = (cloud_id, cloud_id) if skip else (cloud_id,)
+        # Every object of this kind in the cloud is counted, even once the list is full.
         found = conn.execute(f"SELECT COUNT(*) AS n FROM {table} WHERE {column} = ?{extra}{skip}", params).fetchone()["n"]
         if not found:
             continue
         counts[kind] = found
+        # The list takes this kind's objects only while it has room: the kinds before it come first.
         room = limit - len(items)
         if room > 0:
             rows = conn.execute(

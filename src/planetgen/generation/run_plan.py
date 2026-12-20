@@ -9,6 +9,21 @@ The `plan` command: the galaxy's density skeleton (`galaxy_shape`/
 a run consults to decide, cheaply and exactly,
 whether an address is worth generating, and the galaxy-wide bright-star
 scatter and its per-sector bands.
+
+It also holds the other work on the planned galaxy that is not a sector fill:
+
+- the star scatter's passes and the band down to a lower level (`scatter_bright_stars`, `add_bright_star_band`), and
+  the sector-by-sector draws a backfill makes (`_draw_sector_bands`, `_draw_sector_masses`, read by `run_galaxy`);
+- the phenomenon scatter with its special phenomena and indexes, and the nebula field (`scatter_phenomena`,
+  `redraw_nebula_field`, `clean_nebula_field`);
+- the Galaxy Map's block totals (`make_block_lights`, `fill_block_totals`, `fill_nebula_blocks`), the map luminosity
+  fill, the habitability re-score and the effect ledger refill;
+- the clear of one stored scatter (`clear_scatter`), and the stages a `galaxy` run leaves out because what they would
+  make is stored, or what they would clear holds nothing (`stored_scatter_skips`, `empty_clear_skips`).
+
+Most are commands of the queue engine: an `expand_*` function cuts the command's stage into units, the `*_pieces`,
+`*_do` and `*_gather` (or `*_result`) functions run a unit in a worker, and a `followed.Follower` follows the units from
+the process that started the run.
 """
 
 import collections
@@ -138,6 +153,8 @@ def _draw_sector_bands(conn, skeleton, addresses, floors, limits, seed, ceiling_
     e_value = skeleton.expected_system_count_at_density_1
 
     def draw_one(c, address, locked, held_masses, filled, blocks):
+        """One sector of the chunk, in its transaction: `None` for a sector filled or already down to its floor, else
+        the band's rows from the sector's ceiling down to its floor, and the floor as its new level."""
         floor = floors if isinstance(floors, (int, float)) else floors[address]
         level = locked.get(address)
         galaxy_level = limits.level_at(address[0], address[1])
@@ -195,6 +212,9 @@ def _draw_sector_masses(conn, skeleton, targets, limits, seed, on_sector=None, s
     edges = brightStars.mass_band_edges([found.mass_limit_sol for found in limits.tiers or ()])
 
     def draw_one(c, address, locked, masses, filled, blocks):
+        """One sector of the chunk, in its transaction: `None` for a sector filled (or at level 0, a filled one's mark)
+        or already holding its stars down to the target, else the rows born in [target, held) and dimmer than its
+        level, and `(target, the galaxy scatter's level when the sector had none of its own)` to record."""
         target = targets[address]
         level = locked.get(address)
         galaxy_level = limits.level_at(address[0], address[1])
@@ -346,10 +366,14 @@ class _UnitPhases:
     """
 
     def __init__(self, report, total, say=None, loud=True):
+        """Starts the unit's clock, with no phase done."""
         self.report, self.total, self.done, self._say, self._loud = report, total, 0, say, loud
         self.began = time.monotonic()
 
     def next(self, text):
+        """Phase `text` begins: its line (stamped with the time since the unit began) is logged, loud or as debug, and
+        given to `say`; the unit's phase for the beat is the text (its first 120 characters); and the unit's count moves to
+        the phases done before it."""
         line = ticker.stamp(text, self.began)
         (log.normal if self._loud else log.debug)(line)
         unitbeat.phase(text[:120])
@@ -375,6 +399,7 @@ class _UnitPhases:
         self.next(text)
 
     def finish(self):
+        """Reports the unit whole: every phase done."""
         self.report(self.total, self.total)
 
 
@@ -389,6 +414,8 @@ def _battery_waiter(phases=None):
     seen = []
 
     def step(cases, total, tables):
+        """The digest has run `cases` of `total` cases and built `tables` sampling tables; a report that repeats the last
+        changes nothing."""
         if seen and seen[-1] == (cases, tables):
             return
         seen.append((cases, tables))
@@ -408,6 +435,7 @@ def _counting(report, label, total, every=100):
     pace = Ticker(label, total=total)
 
     def step(done):
+        """`done` things are walked: the unit's count and the ticker move every `every` of them, and at the last."""
         if done % every == 0 or done == total:
             report(done, max(total, 1))
             pace.tick(done)
@@ -444,7 +472,15 @@ def plan_skeleton_do(params, piece, ctx):
 
 
 def _skeleton_clear(params, ctx, st):
-    """The first piece: the checks of the request, then the scatters the old outline drew are cleared (a new outline invalidates every pre-placed bright star, schema v43)."""
+    """
+    The first piece: the checks of the request, then everything drawn on the old outline is cleared: the bright stars (a new
+    outline invalidates every pre-placed one, schema v43), the phenomena, the nebula field, the block light totals, and the
+    uncharted rows of the cells those scatters filled (MAP.402).
+
+    Raises:
+        ValueError: `reach_shells` is out of range, or a seed other than the stored one is asked for in a galaxy that
+            has sectors.
+    """
     st.reach_shell_index = params.get("reach_shells", DEFAULT_REACH_SHELL)
     try:
         spherical.check_reach(st.reach_shell_index)
@@ -493,6 +529,13 @@ def _skeleton_outline(params, ctx, st):
 
 
 def _skeleton_report(params, ctx, st):
+    """
+    The third piece: the halo's line, the outline's line and their warnings are said (`plan_outline.report`), and the
+    time of each part of the outline's build joins the unit's table.
+
+    Raises:
+        ValueError: The outline is empty (`plan_outline.EMPTY_OUTLINE_REASON`).
+    """
     ctx.phase("Working out the outline's report")
     with st.timer.step("the report lines (pins, halo, outline)"):
         halo_line, halo_warning = shapeDraw.halo_report(st.built.drawn)
@@ -509,6 +552,8 @@ def _skeleton_report(params, ctx, st):
 
 
 def _skeleton_components(params, ctx, st):
+    """The fourth piece: the globular clusters, the young open clusters and the satellite galaxies the outline drew
+    replace the stored ones, and the line that says how many systems they hold."""
     ctx.phase("Storing the clusters and satellites")
     found, young, dwarfs = st.built.clusters, st.built.young, st.built.satellites
     with st.timer.step("storing the clusters and satellites"):
@@ -523,6 +568,7 @@ def _skeleton_components(params, ctx, st):
 
 
 def _skeleton_shells(params, ctx, st):
+    """The fifth piece: the outline's shells replace the stored ones (`store.replace_galaxy_shells`)."""
     ctx.phase("Storing the shells")
     with st.timer.step("storing the shells"):
         store.replace_galaxy_shells(st.built.extents, config=st.mysql_config)
@@ -538,6 +584,9 @@ def _skeleton_battery(params, ctx, st):
 
 
 def _skeleton_shape(params, ctx, st):
+    """The seventh piece: the galaxy's shape row (`store.save_galaxy_shape`) with the edge, the outer and reach shells,
+    the seed, the cell cap and the scatter floors the request set, and the pinned levers; the seed it returns is the
+    galaxy's from then on."""
     ctx.phase("Storing the galaxy's shape")
     built, shape = st.built, st.built.shape
     with st.timer.step("storing the shape"):
@@ -555,6 +604,8 @@ def _skeleton_shape(params, ctx, st):
 
 
 def _skeleton_containers(params, ctx, st):
+    """The eighth piece: the containers (`_store_containers`), then the line of the scatter limits by place and the line
+    that says where the galaxy's seed came from."""
     ctx.phase("Storing the containers")
     with st.timer.step("storing the containers"):
         st.say(_store_containers(st.mysql_config, st.galaxy_seed, st.edge_pc, st.built.outer_shell_index))
@@ -581,6 +632,7 @@ def _skeleton_containers(params, ctx, st):
 
 
 def _skeleton_naming(params, ctx, st):
+    """The ninth piece: the galaxy's naming key (`_draw_naming_key`), a new one when the seed is new."""
     ctx.phase("Drawing the naming key")
     with st.timer.step("the naming key"):
         st.say(_draw_naming_key(st.mysql_config, st.galaxy_seed, new_seed=st.stored_seed != st.galaxy_seed))
@@ -589,6 +641,8 @@ def _skeleton_naming(params, ctx, st):
 _SKELETON_PIECE_FUNCTIONS = {"clear": _skeleton_clear, "outline": _skeleton_outline, "report": _skeleton_report, "components": _skeleton_components,
                              "shells": _skeleton_shells, "battery": _skeleton_battery, "shape": _skeleton_shape, "containers": _skeleton_containers,
                              "naming": _skeleton_naming}
+"""dict: The function of each of `SKELETON_PIECES`, called with the command's params, the unit's context and the state
+the pieces share (`plan_skeleton_do`)."""
 
 
 def plan_skeleton_result(params, results, ctx):
@@ -598,7 +652,8 @@ def plan_skeleton_result(params, results, ctx):
     galaxy's outline: one row per shell, from the core out, holding the highest band that shell reaches -- see
     `galaxy.skeleton.build_shell_extents`). Together they are the bounds every generation path checks first. The edge
     is always the standard `program_constants.DEFAULT_SECTOR_EDGE_PC`. No sector content or individual addresses are stored -- that stays lazy (a run makes it).
-    Re-running replaces the whole skeleton; a full Milky-Way-scale build takes a few milliseconds.
+    Re-running replaces the whole skeleton. The summary's `elapsed_s` is the outline's walk alone; the unit's other parts
+    (the components, the containers, the generator battery's digest for a new seed) take longer, and `timing` lists them.
 
     Returns:
         dict: `summary` (`outer_shell_index`, `reach_shell_index`, `shell_count`, `total_candidate_sectors`,
@@ -651,15 +706,19 @@ class UnitBarFollower(followed.Follower):
     """
 
     bar = None
+    """steps.Step: The stage's bar, once the stage is cut."""
 
     def on_plan(self, plan):
+        """The stage is cut: its bar, which draws itself only once the unit has run long."""
         self.bar = self.hold(steps.Step(self.label, None, 1.0, args=self.args, progress=self.progress, percent=True, record=False, predicted=0.0))
 
     def on_progress(self, unit, done, estimate):
+        """The unit's report moves the bar to its share done."""
         if self.bar is not None:
             self.bar.update(completed=min(done / max(estimate, 1e-9), 1.0), total=1.0)
 
     def on_result(self, unit, result):
+        """The unit is back: the bar is full."""
         if self.bar is not None:
             self.bar.update(completed=1.0, total=1.0)
 
@@ -678,13 +737,16 @@ class SkeletonFollower(UnitBarFollower):
     label = "Galaxy skeleton"
 
     def __init__(self, args):
+        """No summary until the unit is back."""
         super().__init__(args)
         self.summary = None
 
     def params(self):
+        """The `plan-skeleton` unit's parameters (`skeleton_params`)."""
         return skeleton_params(self.args, store.mysql_config_from_args(self.args))
 
     def on_result(self, unit, result):
+        """The unit is back: its lines are logged here, in the process that started the run, and its summary kept."""
         super().on_result(unit, result)
         for line in result["lines"]:
             log.normal(line)
@@ -748,6 +810,8 @@ class _BrightStarBook:
     the first pass opens (PERF.212) and come with its plan."""
 
     def __init__(self, min_luminosity_sol):
+        """`min_luminosity_sol` is the scatter's luminosity floor; the passes' followers are added by
+        `bright_star_followers`, and the rest comes with the first pass's plan (`begin`)."""
         self.min_luminosity_sol = min_luminosity_sol
         self.mass_limit = self.seed = self.limits_text = None
         self.followers = []
@@ -810,9 +874,11 @@ def bright_star_followers(args, passes=("mass", "luminosity"), refuse=None, tag=
         refuse (str, optional): The kind of scatter that is refused when its rows are stored (`_refuse_stored_scatter`, what
             `planetgen scatter` does), when the first pass opens.
         tag (str): Names this scatter among the others of the run that holds it (PERF.203), for what it reads when it opens.
-        prepare (bool): The clearing stage also stores the limits the scatter will run at (`store.record_bright_star_scatter`) as soon as it has emptied
-            the table, so the backfill that now runs between the clear and the passes reads the scatter's floor, mass limit and seed
-            and draws only the stars the passes leave out.
+        prepare (bool): A stage of its own after the clear (`StoreScatterLimitsFollower`, the `store-scatter-limits` command,
+            OPS.257) stores the limits the scatter will run at (`store.record_bright_star_scatter`), so the backfill that now runs
+            between the clear and the passes reads the scatter's floor, mass limit and seed and draws only the stars the passes
+            leave out. With the luminosity pass alone there is no clear (the one before the backfill emptied the table) and
+            nothing is refused.
 
     Returns:
         tuple: `(followers, book)`: a `ScatterFollower` for each pass, and the `_BrightStarBook` that adds them up.
@@ -912,7 +978,7 @@ LOOK_PIECE = "Looking at what is stored"
 def _clear_piece(ctx, piece, make_plan, holds_nothing=None, nothing=None):
     """
     One piece of a unit that clears (OPS.196): the piece `LOOK_PIECE` asks `holds_nothing(conn)` (when the clear has such a shortcut) and says `nothing` when the answer is yes; any other piece is
-    the step of `make_plan()` (`store.clear_*_plan`, a list of `(label, function)`) that its name is, said as a phase and run labelled for the beat, unless there was nothing to clear. The plan is
+    the step of `make_plan()` (`store.clear_*_plan`, a list of `(label, function)`) that its name is, said as a phase and run labeled for the beat, unless there was nothing to clear. The plan is
     made once for the unit (`ctx.kept`).
     """
     if piece == LOOK_PIECE:
@@ -957,6 +1023,8 @@ def clear_bright_stars_do(params, piece, ctx):
         return
 
     def plan():
+        """The luminosity pass's clear, split from the mass pass at the limits the params name, with the pass masses the
+        table holds; made once for the unit."""
         limits = scatter_limits.ScatterLimits.of(store.get_galaxy_shape(ctx.db), params["clear_floor_sol"], params["clear_limit_sol"])
         return store.clear_bright_star_pass_plan("luminosity", limits, store.pass_masses(ctx.db, limits))
 
@@ -997,10 +1065,12 @@ class StoreScatterLimitsFollower(UnitBarFollower):
     key, label = stages.LIMITS_STAGE.key, stages.LIMITS_STAGE.label
 
     def __init__(self, args, settings):
+        """`settings` is the mass pass's deferred settings (`bright_star_followers`), whose `prepare` holds the limits."""
         super().__init__(args)
         self._settings = settings
 
     def params(self):
+        """The unit's parameters: the deferred settings, worked out when the stage opens."""
         return {"settings": self._settings}
 
 
@@ -1012,11 +1082,13 @@ class ClearBrightStarsFollower(UnitBarFollower):
     """
 
     def __init__(self, args, first_pass, settings):
+        """The stage is the clear of `first_pass`; `settings` is that pass's deferred settings."""
         super().__init__(args)
         self.key, self.label = stages.BRIGHT_CLEAR_STAGE[first_pass].key, stages.BRIGHT_CLEAR_STAGE[first_pass].label
         self._settings = settings
 
     def params(self):
+        """The unit's parameters: the deferred settings, worked out when the stage opens."""
         return {"settings": self._settings}
 
 
@@ -1090,8 +1162,8 @@ def _bright_star_seed(skeleton, address):
     its shells and the backfill's blocks derive their own streams from:
     the top 63 bits of the unit seed `bright-stars:<address>` (GEN.39),
     since `galaxy_shape.bright_star_seed` is a `BIGINT UNSIGNED`. A galaxy
-    with no seed (planned before schema v51) draws one from the run's
-    `random` stream.
+    with no seed (planned before schema v51) draws one from the stream
+    draws come from (`util.draw`: the unit's, else the run's).
     """
     if skeleton.galaxy_seed is None:
         return draw.getrandbits(63)
@@ -1116,8 +1188,12 @@ class _ShellTracker:
 
     SLOW_TASK_SECONDS = taskprogress.SHOW_SECONDS      # PERF.147: a task gets its own bar after 15 s (it was 30 s), the one threshold every bar shares
     FAST_TASK_SECONDS = 10.0
+    """float: Once the second bar shows, it goes again when tasks finish faster than one per this many seconds; under
+    `SLOW_TASK_SECONDS`, so the bar does not flash on and off near the line."""
 
     def __init__(self, progress, label, weights, clock=time.monotonic, prior=None, bar=None, sizes=None, names=None):
+        """Opens the main bar on `progress`, over the tasks' summed `weights` and starting from the speed `prior`, or takes
+        over `bar`, a step of the run (UX.84). Without `sizes` and `names` each task is one shell, named by its key."""
         self.progress = progress
         self.bar = bar
         self.label = label
@@ -1143,6 +1219,7 @@ class _ShellTracker:
             bar.update(description=self._description())     # a step (UX.84): it draws itself when it is long
 
     def _description(self):
+        """The main bar's text: the label and the shells done."""
         return f"{self.label} ({self.done_shells:,} of {sum(self.sizes.values()):,} shells)"
 
     def task_progress(self, key, done, estimate):
@@ -1156,6 +1233,8 @@ class _ShellTracker:
                 self._refresh()
 
     def task_done(self, key):
+        """Task `key` has finished: its whole weight and its shells are credited once (a second report is ignored), and the
+        rate of finished tasks counts it."""
         with self.lock:
             if key in self.finished:
                 return
@@ -1178,6 +1257,9 @@ class _ShellTracker:
         return since > limit or (rate is not None and rate < 1.0 / limit)
 
     def _refresh(self):
+        """Moves the main bar to the finished tasks' weight plus each running task's share of its own (a share never goes
+        back), and shows, moves or takes away the second bar of the running tasks' stars as `slow` says. Called holding
+        `lock`."""
         partial = 0.0
         for key, (done, estimate) in self.in_flight.items():
             share = min(done / estimate, 1.0) if estimate > 0 else 0.0
@@ -1291,7 +1373,10 @@ class _ScatterShape:
     rows), each one's expected work (`weights`, in stars), shell count (`sizes`) and name (`names`), the stars expected
     by shell (`expected`; the components' tasks are listed under `COMPONENT_TASK_SHELL`, as one total), the key of the
     far shells' task and the components' tasks (`component_parts`: task -> the `[kind, name, slice, slices]` lists of
-    `component_pass.parts`). What a process following the run needs: it travels as JSON (`to_json`).
+    `component_pass.parts`). `first_far` is the first of the far shells and `reach_shell` the last shell of the grid's
+    reach, `reach_on` whether the pass covers the reach (`tuning.SCATTER_COVERS_REACH`), `e_value` the systems a sector
+    expects at density 1, `band_share` the pass's share of the stars (`_band_fractions`) and `component_count` the
+    galaxy's components. What a process following the run needs: it travels as JSON (`to_json`).
     """
 
     tasks: dict
@@ -1314,6 +1399,7 @@ class _ScatterShape:
         return {self.far_key, *self.component_parts}
 
     def to_json(self):
+        """The shape as plain JSON, the tasks' parts as lists in key order, for the stage's detail."""
         order = range(len(self.tasks))
         return {"tasks": [[list(row) for row in self.tasks[key]] for key in order],
                 "weights": [self.weights[key] for key in order], "sizes": [self.sizes[key] for key in order],
@@ -1325,6 +1411,7 @@ class _ScatterShape:
 
     @classmethod
     def from_json(cls, data):
+        """The shape `to_json` wrote, with its dicts keyed again."""
         order = range(len(data["tasks"]))
         return cls(
             tasks={key: [tuple(row) for row in data["tasks"][key]] for key in order},
@@ -1347,6 +1434,7 @@ class _ScatterShape:
         return sum(self.expected[shell] for shell, _high, _weight in self.tasks[key])
 
     def log_line(self, label):
+        """The line a pass says when its stage is cut: the stars expected, the shells and the components."""
         return (f"{label}: about {round(sum(self.expected.values())):,} stars expected in "
                 f"{sum(self.sizes.values()):,} shells, {self.reach_shell:,} shells being the grid's reach"
                 + (f", and {self.component_count:,} components." if self.component_count else "."))
@@ -1376,6 +1464,8 @@ _weighing = None
 
 
 def _weigh(shells, start, stop):
+    """`(weight, expected stars)` of each of `shells[start:stop]` (`brightStars.shell_weight`) on the numbers `_weighing`
+    holds: one run of shells in a forked process, or every shell in the process itself."""
     skeleton, e_value, fractions, estimates = _weighing
     return [brightStars.shell_weight(skeleton.shape, shell_index, high_band, skeleton.edge_pc, e_value, fractions,
                                      beyond=None if estimates is None else estimates[shell_index])
@@ -1485,6 +1575,7 @@ class _ScatterPass:
     skip_by_shell: dict = dataclasses.field(init=False)
 
     def __post_init__(self):
+        """Sorts the sectors left out by shell, so a task is given only its own shells' (`payload`)."""
         self.skip_by_shell = collections.defaultdict(set)
         for address in self.filled:
             self.skip_by_shell[address[0]].add(address)
@@ -1537,18 +1628,21 @@ class _ShellBars:
     """
 
     def __init__(self, args, label, stats_kind, workers, progress=None):
+        """With `progress` (a run's display) the bars go on it; without, the scatter opens a display of its own."""
         self.args, self.label, self.stats_kind, self.workers = args, label, stats_kind, workers
         self.bar = self.tracker = None
         self.progress = progress        # a run's display, which is not this scatter's to open or close
         self._display = None if progress is not None else run_common._generation_progress()
 
     def __enter__(self):
+        """Opens the scatter's own display, if it has one, and sends the console's lines through it."""
         if self._display is not None:
             self.progress = self._display.__enter__()
             log.set_console(self.progress.console)
         return self
 
     def open(self, shape):
+        """The scatter's shape is known: its bar, over the tasks' summed weights, and the tracker that moves it."""
         # PERF.33: the bar starts from the stars a second this server recorded for this many workers.
         prior = run_common._generation_stats(self.args).pool_rate(self.stats_kind, self.workers)
         self.bar = steps.Step(self.label, self.stats_kind, max(sum(shape.weights.values()), 1.0), args=self.args,
@@ -1558,6 +1652,7 @@ class _ShellBars:
                                      sizes=shape.sizes, names=shape.names)
 
     def __exit__(self, exc_type, exc, traceback):
+        """Closes the bar (a success when nothing was raised) and the scatter's own display, if it has one."""
         if self._display is None:
             if self.bar is not None:
                 self.bar.close(success=exc_type is None)
@@ -1576,15 +1671,18 @@ class _ScatterTally:
     some and the stars with companions. The speed of each task is the executor's to record (`stages.record_unit_samples`, from the `samples` its unit reports)."""
 
     def __init__(self, label, shape, tracker):
+        """Nothing counted yet; `tracker` (`_ShellTracker`) is told as each task finishes."""
         self.label, self.shape, self.tracker = label, shape, tracker
         self.counts = {population: 0 for population in brightStars.POPULATIONS}
         self.drew = set()
         self.systems = 0
 
     def on_done_for(self, key):
+        """What to do with the result of task `key` (`task_done`)."""
         shape, chunk = self.shape, self.shape.tasks[key]
 
         def task_done(result):
+            """Logs what the task added, by kind, adds its counts up and tells the tracker it is done."""
             task_counts = result["counts"]
             types = collections.Counter({(name, plural): count for name, plural, count in result["types"]})
             note = _unit_note(key + 1, len(shape.tasks), shape.expected_of(key))
@@ -1783,6 +1881,7 @@ class ScatterFollower(followed.Follower):
     """
 
     def __init__(self, args, key, label, params, seed, book=None, last=False, own_row=True):
+        """Nothing is known of the pass until its stage is cut (`on_plan`)."""
         super().__init__(args)
         self.key, self.label, self.own_row = key, label, own_row
         self._params, self._seed, self.book, self.last = params, seed, book, last
@@ -1790,9 +1889,12 @@ class ScatterFollower(followed.Follower):
         self.shape = self.tally = self.bars = None
 
     def params(self):
+        """The command's params, with the seed when the follower was given one."""
         return {**self._params, **({} if self._seed is None else {"seed": self._seed})}
 
     def on_plan(self, plan):
+        """The pass is cut: the scatter's limits (on its first pass), the marked sectors and the pass's line are said, and
+        its bar, tracker and tally are opened."""
         detail = plan["detail"]
         if self.book is not None:
             self.book.begin(detail)
@@ -1807,12 +1909,15 @@ class ScatterFollower(followed.Follower):
         self.tally = _ScatterTally(self.label, self.shape, self.bars.tracker)
 
     def on_result(self, unit, result):
+        """A unit is back: the tally logs and counts it."""
         self.tally.on_done_for(unit)(result)
 
     def on_progress(self, unit, done, estimate):
+        """A unit still drawing reports its stars: the tracker moves the bars."""
         self.bars.tracker.task_progress(unit, done, estimate)
 
     def on_done(self, conclusion):
+        """The pass is done: its stars are counted, and the scatter is summed up after its last pass."""
         self.counts = self.tally.finish()
         if self.book is not None and self.last:
             self.book.log()
@@ -1836,12 +1941,18 @@ def add_bright_star_band(args):
     the new level up to (not including) the stored one, then stores the new
     level. Sectors already filled are left out: their own systems were
     drawn below the old level, so they already hold stars that bright.
+    A sector a backfill took to its own level (GEN.44) is left out of the
+    shell scatter too and gets only what it lacks, sector by sector, and a
+    band an earlier run left unfinished is removed first (GEN.32).
 
     Returns:
         dict or None: `counts` (per population), `total`, `elapsed_s`,
             `from_luminosity_sol` and `to_luminosity_sol`; `None` when there
             was nothing to do (no scatter yet, or the level asked for is not
             below the current one).
+
+    Raises:
+        RuntimeError: The galaxy's skeleton was never built.
     """
     mysql_config = store.mysql_config_from_args(args)
     target = float(args.down_to)
@@ -1941,7 +2052,8 @@ def scatter_shells_pieces(unit_args, cursor):
 def scatter_shells_do(unit_args, piece, ctx):
     """
     One piece of a shell scatter (OPS.198): draws the shell, the far shells or the components' stars (`brightStars.scatter_shell`, `scatter_far`, `componentPass.scatter_stars`; each has its
-    own random stream, so the pieces are independent) and writes its rows in batches of 10,000 (`scatterCompanions.write_committed`, which takes its own deadlock retries), then
+    own random stream, so the pieces are independent) and writes its rows in batches of 10,000 (`scatterCompanions.write_once`: a batch an earlier try of the piece wrote is not
+    written again, OPS.264; a deadlock rolls the batch back and the engine runs the unit again), then
     `ctx.commit()`. The galaxy's shape, its components and the pass's tiers are read once for the unit (`ctx.kept`). The second level counts the stars drawn against the shell's expected number.
 
     Returns:
@@ -1960,6 +2072,7 @@ def scatter_shells_do(unit_args, piece, ctx):
     drawn_so_far = [0]
 
     def progress(done, estimate):
+        """The shell's draw has made `done` stars: the second-level count moves by the new ones."""
         ctx.advance(done - drawn_so_far[0])
         drawn_so_far[0] = done
 
@@ -2037,7 +2150,8 @@ def _phenomenon_scatter_seed(skeleton):
     The 63-bit seed of the phenomenon scatter (GEN.100): the top 63 bits of
     the unit seed `phenomenon-scatter:scatter` (GEN.39), since
     `galaxy_shape.phenomenon_scatter_seed` is a `BIGINT UNSIGNED`. A galaxy
-    with no seed draws one from the run's `random` stream.
+    with no seed draws one from the stream draws come from (`util.draw`:
+    the unit's, else the run's).
     """
     if skeleton.galaxy_seed is None:
         return draw.getrandbits(63)
@@ -2106,6 +2220,7 @@ class _PhenomenaShape:
 
     @property
     def far_key(self):
+        """The key of the far shells' task, or `None` when there is none."""
         return None if self.far is None else self.far[0]
 
     def shells_of(self, key):
@@ -2117,6 +2232,7 @@ class _PhenomenaShape:
         return self.tasks[key]
 
     def to_json(self):
+        """The shape as plain JSON, the tasks' parts as lists in key order, for the stage's detail."""
         order = range(len(self.tasks))
         return {"tasks": [[list(row) for row in self.tasks[key]] for key in order],
                 "weights": [self.weights[key] for key in order], "far": None if self.far is None else list(self.far),
@@ -2125,6 +2241,7 @@ class _PhenomenaShape:
 
     @classmethod
     def from_json(cls, data):
+        """The shape `to_json` wrote, with its dicts keyed again."""
         order = range(len(data["tasks"]))
         return cls(tasks={key: [tuple(row) for row in data["tasks"][key]] for key in order},
                    weights={key: data["weights"][key] for key in order},
@@ -2140,6 +2257,7 @@ def _plan_phenomena(skeleton, extents, galaxy_components, min_mass_solar):
     GEN.323: the pass covers the grid's whole reach, as the stars' does (GEN.322): the outline's shells also draw their
     bands beyond it, the shells past the outline one by one while they hold objects to speak of, and the faint ones
     further out together, as one task. GEN.324: the clusters' and satellites' phenomena are one more task.
+    `min_mass_solar` is a mass or the scatter's cuts by place (`phenomenon_cuts.Cuts`, GEN.377), as the estimates take it.
     """
     e_value = skeleton.expected_system_count_at_density_1
     outer_shell = max((shell for shell, _high in extents), default=0)
@@ -2339,8 +2457,9 @@ SKELETON_NEVER_BUILT = "The galaxy's skeleton has never been built -- run 'plane
 """str: What a stage that needs the plan says when the galaxy has none (said when the stage opens, PERF.203)."""
 
 NEBULA_DRAW_KEY = "nebula-draw"
-NEBULA_CLEAR_KEY = "nebula-clear"
 """str: The key of the step that draws the nebula field: a step of a run of its own, not a stage the plan lists."""
+NEBULA_CLEAR_KEY = "nebula-clear"
+"""str: The key of the stage that empties the nebula field table before it is drawn again (`EmptyNebulaFieldFollower`)."""
 
 
 def nebula_slab_cut(first, last):
@@ -2403,6 +2522,8 @@ def draw_nebula_field_do(params, slab, ctx):
     reach = [None, None]
 
     def watched(rows):
+        """The slab's rows as they are written, counted by class letter, with the lowest and highest shell each cloud
+        reaches kept in `reach`."""
         for row in rows:
             letter = row[4]
             counts[letter] = counts.get(letter, 0) + 1
@@ -2416,7 +2537,9 @@ def draw_nebula_field_do(params, slab, ctx):
 
     pace = Ticker(f"Nebula field, slab {slab:,}, columns of cells", say=log.debug)      # debug: a slab is one of many, the stage's bar carries the count
 
-    def column_done(done, total):          # OPS.185: a slab is thousands of cells and few of them hold a cloud, so a column of cells is what the unit counts
+    def column_done(done, total):
+        """`done` of the slab's `total` columns of cells are drawn: the unit is moving, and the ticker counts them."""
+        # OPS.185: a slab is thousands of cells and few of them hold a cloud, so a column of cells is what the unit counts
         ctx.moving()
         pace.total = total
         pace.tick(done)
@@ -2457,7 +2580,8 @@ def _log_nebula_slab(i, edge_pc, result):
 class NebulaFieldFollower(followed.Follower):
     """
     The nebula field as a stage of a run (DB.24): the `draw-nebula-field` command draws every kept cloud of classes M and N
-    of the galaxy's molecular cloud field from the seed, a unit per slab of field cells (`draw_nebula_field_pieces`), after
+    of the galaxy's molecular cloud field from the seed, a unit per slab of field cells (a run of slabs in a large galaxy,
+    PERF.192) and a piece per slab (`draw_nebula_field_pieces`), after
     the earlier table was emptied (`empty_nebula_field_do`, a stage of its own). A nebula already stored from the field is linked back to
     its row afterwards, and the Galaxy Map's nebula block totals are made again from the new field
     (`conclude_draw_nebula_field`).
@@ -2470,6 +2594,7 @@ class NebulaFieldFollower(followed.Follower):
     label = "Nebula field"
 
     def __init__(self, args):
+        """Nothing drawn yet; the slabs and the cell edge come with the plan."""
         super().__init__(args)
         self.written = 0
         self.slabs = self.done = 0
@@ -2477,15 +2602,18 @@ class NebulaFieldFollower(followed.Follower):
         self.bar = None
 
     def params(self):
+        """The run's id, which the conclude records the field's epoch under."""
         return {"run_id": getattr(self.args, "generation_run_id", None)}
 
     def on_plan(self, plan):
+        """The stage is cut: its bar counts the slabs."""
         self.slabs, self.cell_pc = plan["detail"]["slabs"], plan["detail"]["cell_pc"]
         self.bar = self.hold(steps.Step("Drawing the nebula field", "nebula-field", max(self.slabs, 1), args=self.args,
                                         progress=self.progress, workers=self.workers))
         self.bar.update(description=f"Drawing the nebula field (0 of {self.slabs:,} slabs)")
 
     def on_result(self, unit, result):
+        """A unit is back: a line for each of its slabs that drew clouds, and the bar moves by its slabs."""
         self.written += result["written"]
         for drawn in result["drawn"]:
             _log_nebula_slab(drawn["slab"], self.cell_pc, drawn)
@@ -2493,6 +2621,7 @@ class NebulaFieldFollower(followed.Follower):
         self.bar.update(advance=result["count"], description=f"Drawing the nebula field ({self.done:,} of {self.slabs:,} slabs)")
 
     def on_done(self, conclusion):
+        """The field is drawn: the clouds written and linked, and the nebula block totals made."""
         linked = conclusion["linked"]
         log.normal(f"Nebula field: {self.written:,} clouds of classes M and N"
                    + (f", {linked:,} already stored." if linked else "."))
@@ -2564,7 +2693,8 @@ def conclude_draw_nebula_field(params, plan, results, seconds):
 
 
 MAP_LUMINOSITY_BATCH_IDS = 200_000
-"""int: Ids per batch of the map luminosity fill: one short statement and commit each, so readers never wait."""
+"""int: Ids per unit of the map luminosity fill, the size `expand_fill_map_luminosity` suggests to the queue engine's cut; a
+unit writes them a piece of `MAP_LUMINOSITY_PIECE_IDS` at a time, one short statement and commit each, so readers never wait."""
 
 
 def map_luminosity_sql(column="mass_solar"):
@@ -2660,20 +2790,24 @@ class BatchFollower(followed.Follower):
     noun = ""
 
     def __init__(self, args):
+        """Nothing counted yet."""
         super().__init__(args)
         self.total = 0
         self.bar = None
 
     def plan_line(self, detail):
+        """The line to log when the stage is cut, from the expansion's `detail`: each subclass gives its own."""
         raise NotImplementedError
 
     def on_plan(self, plan):
+        """The stage is cut: its line is logged, and its bar counts the ids up to the highest."""
         log.normal(self.plan_line(plan["detail"]))
         self.bar = self.hold(steps.Step(self.bar_label, self.key, 1, args=self.args, progress=self.progress,
                                         workers=self.workers))
         self.bar.update(total=max(plan["detail"]["top"], 1))
 
     def on_result(self, unit, result):
+        """A unit is back: its count is added, and the bar moves by the ids it covered."""
         self.total += result[self.noun]
         self.bar.update(advance=result["ids"])
 
@@ -2687,9 +2821,11 @@ class MapLuminosityFollower(BatchFollower):
     noun = "filled"
 
     def plan_line(self, detail):
+        """The rows the fill looks at."""
         return f"Map luminosity: the scattered rows up to id {detail['top']:,} that have a mass and no value yet are filled."
 
     def on_done(self, conclusion):
+        """Says the rows filled."""
         log.normal(f"Filled the map luminosity of {self.total:,} scattered rows.")
 
 
@@ -2712,7 +2848,8 @@ def planned_map_luminosity(args):
 
 
 HABITABILITY_BATCH_SYSTEMS = 500
-"""int: Systems per batch of the habitability fill: one transaction each, so readers never wait."""
+"""int: Ids of `star_systems` per unit of the habitability re-score and of the ledger refill (`_expand_stale_systems`); a
+unit does one system at a time, each its own short transaction, so readers never wait."""
 
 
 def expand_rescore_habitability(params):
@@ -2857,15 +2994,18 @@ class HabitabilityFollower(BatchFollower):
     noun = "updated"
 
     def params(self):
+        """Whether `--all` re-scores the systems that are current too."""
         return {"all": bool(getattr(self.args, "all", False))}
 
     def plan_line(self, detail):
+        """The systems to re-score, and the ones left alone as current."""
         if detail.get("current"):
             return (f"Habitability: {detail['total']:,} systems to re-score; {detail['current']:,} already hold the numbers of this code "
                     "and are left alone (--all re-scores them too).")
         return f"Habitability: {detail['total']:,} systems to re-score."
 
     def on_done(self, conclusion):
+        """Says the bodies re-scored."""
         log.normal(f"Re-scored the habitability of {self.total:,} bodies.")
 
 
@@ -2878,15 +3018,18 @@ class EffectLedgerFollower(BatchFollower):
     noun = "updated"
 
     def params(self):
+        """Whether `--all` refills the systems that are current too."""
         return {"all": bool(getattr(self.args, "all", False))}
 
     def plan_line(self, detail):
+        """The systems to refill, and the ones left alone as current."""
         if detail.get("current"):
             return (f"Effect ledger: {detail['total']:,} systems to refill; {detail['current']:,} already hold the rows of this code "
                     "and are left alone (--all refills them too).")
         return f"Effect ledger: {detail['total']:,} systems to refill."
 
     def on_done(self, conclusion):
+        """Says the ledger rows written."""
         log.normal(f"Wrote {self.total:,} light and ultraviolet ledger rows.")
 
 
@@ -2972,9 +3115,11 @@ def make_block_lights(conn, report, say, rebuild=False):
     total = BLOCK_LIGHTS_BAR_TOTAL
 
     def units(done, count):
+        """`done` of the `count` units of shells are rolled up: the units' share of the bar."""
         report(BLOCK_LIGHTS_UNITS_SHARE * done / count, total)
 
     def above(fraction):
+        """`fraction` of the levels above the units is added up: the rest of the bar."""
         report(BLOCK_LIGHTS_UNITS_SHARE + (total - BLOCK_LIGHTS_UNITS_SHARE) * fraction, total)
 
     begun = time.monotonic()
@@ -2991,7 +3136,8 @@ def make_block_lights(conn, report, say, rebuild=False):
 
 def refresh_block_lights(mysql_config, args=None):
     """
-    MAP.259: makes the light totals of the Galaxy Map's blocks again (`db.block_lights.rebuild`) once a scatter, a
+    MAP.259: makes the light totals of the Galaxy Map's blocks again (`make_block_lights`: rolled up from the parts
+    the scatters kept, and made again from the objects only when the parts do not match, GEN.1476) once a scatter, a
     clear or the map-luminosity fill has changed the pre-placed objects, so the nodes' glow follows them. It has its
     own step with a bar over the units, and a log line before the scan, after it and every `program_constants.PROGRESS_LOG_SECONDS`
     (PERF.189). A failure only warns: `planetgen fill-block-totals` makes the totals again.
@@ -3010,6 +3156,7 @@ def refresh_block_lights(mysql_config, args=None):
                     with steps.Step("Making the block light totals", "block-lights", BLOCK_LIGHTS_BAR_TOTAL, args=args, progress=progress,
                                     force=True) as bar:
                         def on_progress(done, total):
+                            """The roll-up's report moves the bar and the ticker."""
                             bar.update(completed=done, total=total)
                             ticker.tick(done / total)
 
@@ -3091,8 +3238,8 @@ def clean_nebula_field_do(params, piece, ctx):
     checked against `cloud_kept`; the ones the rule now rejects are counted per class (the dry run, always done first).
     With `apply` they are deleted, which clears the `inside_nebula_id` of everything inside them (the foreign key sets
     it to NULL), and containment is refreshed in the sectors they reached. Nothing else is touched: a nebula with no
-    cell draw at its center was not made by the field and stays. Drawing `nebula_field` again is the starter's next
-    command (`draw-nebula-field`).
+    cell draw at its center was not made by the field and stays. The clean-up draws nothing: `planetgen scatter
+    --nebula-field` draws `nebula_field` again (the `draw-nebula-field` command).
 
     Raises:
         RuntimeError: The galaxy's skeleton has never been built.
@@ -3174,17 +3321,21 @@ class CleanNebulaFieldFollower(followed.Follower):
     label = "Nebula field"
 
     def __init__(self, args):
+        """No result until the unit is back."""
         super().__init__(args)
         self.result = None
 
     def params(self):
+        """Whether `--apply` deletes the rejected clouds."""
         return {"apply": bool(self.args.apply)}
 
     def on_plan(self, plan):
+        """The stage is cut: its step, one unit."""
         self.hold(steps.Step("Cleaning up the nebula field", "nebula-field-clean", 1, args=self.args,
                              progress=self.progress))
 
     def on_result(self, unit, result):
+        """The unit is back: its lines are logged here, and its result kept."""
         for line in result["lines"]:
             log.normal(line)
         self.result = result
@@ -3254,7 +3405,8 @@ def refresh_block_lights_pieces(params, cursor):
 
 def refresh_block_lights_do(params, piece, ctx):
     """
-    The one piece of the `refresh-block-lights` command's unit (MAP.259, PERF.172, OPS.199): makes the light totals of the Galaxy Map's blocks again (`db.block_lights.rebuild`) once a
+    The one piece of the `refresh-block-lights` command's unit (MAP.259, PERF.172, OPS.199): makes the light totals of the Galaxy Map's blocks again (`make_block_lights`: rolled up
+    from the parts the scatters kept, and made again from the objects when they do not match or `rebuild` says so) once a
     scatter, a clear or the map-luminosity fill has changed the pre-placed objects, so the nodes' glow follows them. Its own counts are the second-level count (OPS.192, as a share of
     the piece). A failure only warns: `planetgen fill-block-totals` makes the totals again.
     """
@@ -3263,6 +3415,7 @@ def refresh_block_lights_do(params, piece, ctx):
     ctx.step("Block light totals", 100)
 
     def share(done, total):
+        """The roll-up's report as the piece's second-level count, in hundredths."""
         unitbeat.step_to(100.0 * min(done / max(total, 1e-9), 1.0), 100)
 
     try:
@@ -3280,13 +3433,16 @@ def refresh_block_lights_result(params, results, ctx):
 
 
 class BlockLightsFollower(followed.Follower):
-    """The Galaxy Map's block light totals made again, as the last stage of a scatter (the `refresh-block-lights` unit): one unit."""
+    """The Galaxy Map's block light totals made again, as the last stage of a scatter or of the map luminosity fill (the
+    `refresh-block-lights` unit): one unit. Its bar moves with the unit's reports, and a line every `PROGRESS_LOG_SECONDS`
+    says how far it is (`_pulse_text`)."""
 
     key = "block-lights"
     label = "Make the block light totals"
     repeatable = True
 
     def __init__(self, args, rebuild=False):
+        """`rebuild` makes the parts and the totals again from the objects whatever the check says."""
         super().__init__(args)
         self.bar = None
         self._ticker = Ticker("Making the block light totals", total=1.0, percent=True)
@@ -3298,9 +3454,11 @@ class BlockLightsFollower(followed.Follower):
         self.rebuild = rebuild      # make the parts again from the objects whatever the check says (GEN.1476)
 
     def params(self):
+        """The run's id and whether to rebuild."""
         return {"run_id": getattr(self.args, "generation_run_id", None), "rebuild": self.rebuild}
 
     def on_plan(self, plan):
+        """The stage is cut: its line, a fresh ticker and pulse, and its bar."""
         log.normal("Making the block light totals for the Galaxy Map (rolled up from the parts the scatters kept"
                    + ("; made again from every pre-placed object)..." if self.rebuild else ")..."))
         self._ticker = Ticker("Making the block light totals", total=1.0, percent=True)
@@ -3315,6 +3473,7 @@ class BlockLightsFollower(followed.Follower):
             return max(self._fractions.values(), default=0.0)
 
     def on_progress(self, unit, done, estimate):
+        """The unit's report moves the bar to its share done."""
         with self._lock:
             self._fractions[unit] = min(done / max(estimate, 1e-9), 1.0)
         self.bar.update(completed=BLOCK_LIGHTS_BAR_TOTAL * self._share(), total=BLOCK_LIGHTS_BAR_TOTAL)
@@ -3324,11 +3483,14 @@ class BlockLightsFollower(followed.Follower):
         return self._ticker.text(self._share(), "still working")
 
     def on_done(self, conclusion):
+        """The stage is done: the pulse stops, and the totals made are said unless the unit failed."""
         self._pulse.stop()
         if not self._failed:
             log.normal(f"Made {self._written:,} block light totals.")
 
     def on_result(self, unit, result):
+        """The unit is back: its lines are logged, its rows counted, and a failure warned of (the totals can be made
+        again with `planetgen fill-block-totals`)."""
         with self._lock:
             self._fractions[unit] = 1.0
             self._written += result["written"]
@@ -3344,6 +3506,7 @@ class _PhenomenaBook:
     ones), the stars with companions, and the line that sums them up when the scatter's table is complete."""
 
     def __init__(self):
+        """Nothing counted yet; the scatter's clock starts."""
         self.shells = self.min_mass_solar = None        # the plan of the shells' stage says them (PERF.212)
         self.counts = collections.Counter()
         self.companions = 0
@@ -3381,15 +3544,18 @@ class PhenomenaFollower(followed.Follower):
     label = "Phenomena"
 
     def __init__(self, args, book, settings):
+        """`book` adds the scatter up; `settings` is the stage's deferred settings."""
         super().__init__(args)
         self._params, self.book = {"settings": settings}, book
         self.shape = self.bar = None
         self.shells_done = 0
 
     def params(self):
+        """The stage's deferred settings, worked out when the stage opens."""
         return dict(self._params)
 
     def on_plan(self, plan):
+        """The shells are cut: the phenomena expected and the cuts are said, and the bar counts the shells."""
         shape = self.shape = _PhenomenaShape.from_json(plan["detail"])
         self.book.tasks = len(shape.tasks)
         self.book.shells, self.book.min_mass_solar = plan["detail"]["outline_shells"], plan["detail"]["min_mass_solar"]
@@ -3403,6 +3569,7 @@ class PhenomenaFollower(followed.Follower):
                                         workers=self.workers, percent=True, record=False))
 
     def on_result(self, unit, result):
+        """A unit is back: what it placed is counted in the book and logged, and the bar moves by its shells."""
         shape, book = self.shape, self.book
         task_counts = result["counts"]
         book.companions += result.get("systems", 0)
@@ -3422,6 +3589,7 @@ class PhenomenaFollower(followed.Follower):
                         description=f"Phenomena ({self.shells_done:,} of {shape.shell_total:,} shells)")
 
     def on_done(self, conclusion):
+        """Notes the stage's shells and objects for its row."""
         stages.note(shells=self.shape.shell_total, shells_modified=self.book.landed, objects=sum(self.book.counts.values()))
 
 
@@ -3432,20 +3600,25 @@ class WriteSpecialPhenomenaFollower(followed.Follower):
     label = "Write the special phenomena"
 
     def __init__(self, args, book, settings):
+        """`book` adds the scatter up; `settings` is the stage's deferred settings."""
         super().__init__(args)
         self._params, self.book = {"settings": settings}, book
         self.bar = None
 
     def params(self):
+        """The stage's deferred settings, worked out when the stage opens."""
         return dict(self._params)
 
     def on_plan(self, plan):
+        """The stage is cut: its bar, one step a piece."""
         self.bar = self.hold(steps.Step("Drawing the special phenomena", "phenomena-special", 1, args=self.args, progress=self.progress, force=True))
 
     def on_progress(self, unit, done, estimate):
+        """The unit's report: the bar moves and names the piece that runs (`WRITE_SPECIAL_PIECES`)."""
         self.bar.update(completed=done, total=estimate, description=("Drawing the special phenomena", "Writing the special phenomena", "Drawing the backfill rings' neutron stars and black holes")[min(int(done), 2)])
 
     def on_result(self, unit, result):
+        """The unit is back: what it wrote is counted in the book and said."""
         special = result["special"]
         for label, count in special.items():
             self.book.counts[label] += count
@@ -3460,10 +3633,12 @@ class PhenomenaIndexFollower(UnitBarFollower):
     label = "Index the phenomena"
 
     def __init__(self, args, settings):
+        """`settings` is the stage's deferred settings."""
         super().__init__(args)
         self._settings = settings
 
     def params(self):
+        """The stage's deferred settings, worked out when the stage opens."""
         return {"settings": self._settings}
 
 
@@ -3474,13 +3649,16 @@ class RecordPhenomenaFollower(UnitBarFollower):
     label = "Record the phenomena"
 
     def __init__(self, args, book, settings):
+        """`book` adds the scatter up; `settings` is the stage's deferred settings."""
         super().__init__(args)
         self._params, self.book = {"settings": settings, "run_id": getattr(args, "generation_run_id", None)}, book
 
     def params(self):
+        """The stage's deferred settings and the run's id, which the scatter's epoch is recorded under."""
         return dict(self._params)
 
     def on_done(self, conclusion):
+        """The scatter is recorded: its book sums it up."""
         self.book.log()
 
 
@@ -3489,8 +3667,9 @@ def phenomena_followers(args, refuse=None, tag=""):
     The stages that pre-place the galaxy's black holes, neutron stars, planetary nebulae and supernova remnants
     (`phenomenon_scatter.scatter_shell`; neutron stars and black holes only from `--compact-min-mass` up, GEN.195), its
     hypervelocity stars and its nucleus into `phenomenon_scatter`, replacing any earlier scatter, and the nebula field:
-    the shells, a run of shells to a unit; the special phenomena and the indexes; and the nebula field, a slab of
-    cells to a unit. Sectors already filled are left out, as the bright-star scatter does (GEN.30), and the nucleus and
+    the earlier scatter emptied and its indexes taken off; the shells, a run of shells to a unit; the special phenomena,
+    the indexes built again and the scatter recorded; and the nebula field emptied and drawn again, a slab of cells to a
+    unit. Sectors already filled are left out, as the bright-star scatter does (GEN.30), and the nucleus and
     the hypervelocity stars are left out of a cell already filled.
 
     Args:
@@ -3626,10 +3805,13 @@ class EmptyPhenomenonScatterFollower(UnitBarFollower):
     label = "Clear the earlier phenomena"
 
     def __init__(self, args, settings):
+        """`settings` is the deferred settings of the phenomena's shells."""
         super().__init__(args)
         self._settings = settings
 
     def params(self):
+        """The deferred settings, worked out when the stage opens: a scatter refused because its rows are stored is
+        refused then, before anything is emptied."""
         return {"settings": self._settings}
 
 
@@ -3894,7 +4076,8 @@ def _refuse_stored_scatter_of(args, kind):
 
 
 STORED_SCATTER_STAGES = {"stars": ("mass-clear", "scatter-limits", "mass", "luminosity"), "phenomena": ("phenomena-clear", "phenomena-unindex", "phenomena", "phenomena-special", "phenomena-index", "phenomena-record"), "nebula-field": (NEBULA_CLEAR_KEY, NEBULA_DRAW_KEY)}
-"""dict: The stages of a `galaxy` run that each stored scatter stands for (PERF.256): the emptying of the earlier bright stars (OPS.123) and the two star passes, the phenomena clearing and index drop (OPS.123) with the shells and their indexes, the nebula clear and draw."""
+"""dict: The stages of a `galaxy` run that each stored scatter stands for (PERF.256): the emptying of the earlier bright stars (OPS.123), the stored
+limits and the two star passes; the phenomena's clearing and index drop (OPS.123), shells, special phenomena, indexes and record; the nebula clear and draw."""
 
 
 def _scatter_stands(conn, kinds, current, behind):
@@ -4017,12 +4200,14 @@ def expand_clear_scatter(params):
 
 
 class _CtxSteps(statementmark.Steps):
-    """What a clear's `run_steps` is given when one piece runs the whole clear (OPS.196): each statement is said as a phase and counted in the piece's second-level count (`ctx.step`), and labelled for the beat."""
+    """What a clear's `run_steps` is given when one piece runs the whole clear (OPS.196): each statement is said as a phase and counted in the piece's second-level count (`ctx.step`), and labeled for the beat."""
 
     def __init__(self, ctx):
+        """`ctx` is the piece's context."""
         self.ctx = ctx
 
     def sql(self, label):
+        """Statement `label` is next: said as the piece's phase, counted, and labeled for the beat while it runs."""
         self.ctx.phase(label)
         self.ctx.advance()
         return statementmark.labelled(label)
@@ -4096,11 +4281,13 @@ class ClearScatterFollower(UnitBarFollower):
     """
 
     def __init__(self, args):
+        """The stage is the clear of the kind `args` names."""
         super().__init__(args)
         kind = stages.clear_kind(args)
         self.key, self.label = stages.CLEAR_STAGE[kind].key, stages.CLEAR_STAGE[kind].label
 
     def on_result(self, unit, result):
+        """The unit is back: the bar is full, and its lines are logged here."""
         super().on_result(unit, result)
         for line in result["lines"]:
             log.normal(line)

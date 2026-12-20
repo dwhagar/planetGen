@@ -4,7 +4,7 @@
 How a facility's type, affiliation, ratings and field values read on a page
 (POP.10): the rating chips and the small text cells of the Facilities table.
 
-A rating chip never relies on colour alone (WCAG 1.4.1): each carries a
+A rating chip never relies on color alone (WCAG 1.4.1): each carries a
 distinct shape (a circle with a check, a triangle, an octagon with a cross),
 the dimension's name and its word ("Elevated"), and an `aria-label` that
 reads "Crime: Yellow, elevated". The fills are the Okabe-Ito palette the
@@ -19,7 +19,7 @@ DIMENSION_LABELS = {"crime": "Crime", "housing": "Housing", "resources": "Resour
 """dict: What each dimension is called on a chip."""
 
 COLOR_ICONS = {"green": "check-circle-fill", "yellow": "exclamation-triangle-fill", "red": "x-octagon-fill"}
-"""dict: The status shape of each colour: three silhouettes that differ without colour."""
+"""dict: The status shape of each color: three silhouettes that differ without color."""
 
 DIMENSION_ICONS = {"crime": "shield-check", "housing": "house-door", "resources": "box-seam",
                    "maintenance": "wrench-adjustable", "health": "heart-pulse"}
@@ -48,7 +48,7 @@ def rating_chips(facility):
             chips.append((ratings.COLORS.index(color), dimension, color, facility["rating_words"][dimension]))
     if not chips:
         return ""
-    chips.sort(key=lambda chip: -chip[0])        # the stable sort keeps the dimensions' order within a colour
+    chips.sort(key=lambda chip: -chip[0])        # the stable sort keeps the dimensions' order within a color
     return ('<ul class="rating-strip" aria-label="Ratings">'
             + "".join(rating_chip(dimension, color, word) for _, dimension, color, word in chips) + "</ul>")
 

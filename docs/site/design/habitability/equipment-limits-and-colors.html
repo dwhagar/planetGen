@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment sets the colors: caps per category, a shared kit, and a low-gravity band (design, not built) - planetGen docs</title>
+<meta name="description" content="Status: built (GEN.2082 equipment-capped colors and the shared kit, GEN.2083 the low-gravity band and the rigs), from Boss&#x27;s messages of 12-18 in the thread &quot;List equipment needs versus Blue rating&quot;.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/habitability/equipment-limits-and-colors.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/habitability/equipment-limits-and-colors.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="equipment-sets-the-colors-caps-per-category-a-shared-kit-and-a-low-gravity-band-design-not-built">Equipment sets the colors: caps per category, a shared kit, and a low-gravity band (design, not built)</h1><p class="meta">docs/design/habitability/equipment-limits-and-colors.md</p><details class="toc"><summary>On this page (6 headings)</summary><ul><li style="margin-left:0px"><a href="#1-what-boss-asked-for">1. What Boss asked for</a></li><li style="margin-left:0px"><a href="#2-caps-rule-a">2. Caps (rule A)</a></li><li style="margin-left:0px"><a href="#3-low-gravity-rule-b">3. Low gravity (rule B)</a></li><li style="margin-left:0px"><a href="#4-the-shared-kit-rule-c-factor-find-the-common-factor-keep-the-rest">4. The shared kit (rule C: factor, find the common factor, keep the rest)</a></li><li style="margin-left:0px"><a href="#5-what-it-changes-in-the-product">5. What it changes in the product</a></li><li style="margin-left:0px"><a href="#6-decisions-of-boss-443-pm-est-12-18">6. Decisions of Boss (4:43 PM EST 12-18)</a></li></ul></details>
+<p>Status: built (GEN.2082 equipment-capped colors and the shared kit, GEN.2083 the low-gravity band and the rigs), from Boss's messages of 12-18 in the thread &quot;List equipment needs versus Blue rating&quot;. Code: <code>physics/equipment.py</code> (<code>domain_caps</code>, <code>kit_ceiling</code>, <code>kit</code>, <code>_mobility</code>), <code>physics/habitability.py</code> (<code>core_scores</code>, <code>suitability_score</code>, <code>Bands.gravity</code>), <code>physics/protection_limits.py</code>. Tests: <code>tests/test_equipment.py</code>, <code>tests/test_habitability.py</code>. Table of today's gear and colors: <a href="survival-equipment-fields.html">survival-equipment-fields.md</a> 5.1 to 5.4 and 5.2b. Differences from the first design, all on purpose: the rig edge is 0.37 g and not 0.38 g, so that Mars (0.378 g) needs no rig, which is what &quot;down to Mars&quot; says; a middle option, the antigravity rig, sits between nothing and the powered frame on the high side (Boss, 4:45 PM EST 12-18); the tether edge is a fixed 0.03 g and does not read the body's radius yet; the shared-kit step finds no item covered by another (section 4); a species keeps the domain caps but not the kit ceiling.</p>
+<h2 id="1-what-boss-asked-for">1. What Boss asked for</h2>
+<ol>
+<li><strong>Blue means a human needs nothing more.</strong> A Blue category asks for no equipment. Green asks only for minor gear (cooling clothes, cold-weather clothes). The equipment decides part of every category's color.</li>
+<li><strong>Caps by gear</strong> (Boss's words): any pressure adaptation is Yellow at best, since even the gas-mix mask is the most cumbersome gear; gravity gear is Yellow at best; air supply cannot be Blue; a recommended dust filter may stay Blue, any other air filter may not; radiation cannot be Blue if any equipment is needed.</li>
+<li><strong>A low-gravity band</strong> (today only high gravity is scored): gravity too low for healthy living gets an artificial gravity rig (the gravity frame, so a person can move to heavier gravity as needed); gravity so low that a person cannot control an ascent (the Moon) gets magnetic boots.</li>
+<li><strong>A shared kit, found like common factors.</strong> Work out each category's gear (factor it), find the gear that serves more than one category or outranks another piece (the common factor, the &quot;shared or greater&quot; gear), and keep the per-category lines and an overall kit. The overall kit helps set Suitability's color.</li>
+</ol>
+<h2 id="2-caps-rule-a">2. Caps (rule A)</h2>
+<p>A category's color is the worse of its score's color (today's bands) and the <strong>cap</strong> its gear sets. A cap never raises a color.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Category (equipment slot)</th>
+<th>Gear</th>
+<th>Best color it allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pressure (air pressure)</td>
+<td>any: gas-mix mask for dense air, pressure suit, diving suit, mixed-gas rig, armored suit</td>
+<td>Yellow</td>
+</tr>
+<tr>
+<td>Gravity</td>
+<td>powered frame, gravity rig, magnetic boots</td>
+<td>Yellow</td>
+</tr>
+<tr>
+<td>Gravity</td>
+<td>vehicle only, or no gear helps</td>
+<td>Red</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>clothing only (body level 1)</td>
+<td>Green</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>any suit (body level 2 to 4)</td>
+<td>Yellow</td>
+</tr>
+<tr>
+<td>Temperature</td>
+<td>sealed, heat-shielded, armored suit or vehicle (level 5 and 6, and level 3)</td>
+<td>Red</td>
+</tr>
+<tr>
+<td>Air supply</td>
+<td>any required supply (gas-mix mask, own air, mixed gas, isolated air)</td>
+<td>Green</td>
+</tr>
+<tr>
+<td>Air filters</td>
+<td>a recommended dust filter alone</td>
+<td>Blue</td>
+</tr>
+<tr>
+<td>Air filters</td>
+<td>any other filter or scrubber, required dust filter or seals, chemical-barrier suit</td>
+<td>Green</td>
+</tr>
+<tr>
+<td>Radiation</td>
+<td>any radiation gear or UV clothing, required or recommended</td>
+<td>Green</td>
+</tr>
+<tr>
+<td>Radiation</td>
+<td>a shelter or hardened habitat required</td>
+<td>worse of the dose band and Yellow</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where today's score is already lower (a Red pressure of 6 kPa), nothing changes. The new effect is at the top: a world that needs a mask is no longer Green or Blue for pressure, a 1.3 g world with a recommended frame is no longer Green, and a Blue dose that still asks for sun-cover clothing is Green.</p>
+<h2 id="3-low-gravity-rule-b">3. Low gravity (rule B)</h2>
+<p>Research (searched 12-18): there is no human data between 0 and 1 g. NASA's own statement is that it is unknown whether long exposure to gravity between 0 and 1 g is tolerable, and nobody knows the least gravity that prevents the bone, muscle and heart losses of microgravity; 1 g is the only level known to be well tolerated, and the Moon (0.17 g) and Mars (0.38 g) are the lowest levels any plan treats as a long stay. So every number below is a stand-in (source tier &quot;educated guess from physics&quot;, tweak L3), registered in <code>stand-in-values.md</code> when built, and open to Boss's change.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Surface gravity</th>
+<th>Score color</th>
+<th>Gear</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.75 to 1.25 g</td>
+<td>Blue</td>
+<td>none</td>
+<td>the high edge today is 1.25 g (1 / 1.25 = 0.8, taken a little wider)</td>
+</tr>
+<tr>
+<td>0.37 to 0.75 g</td>
+<td>Green</td>
+<td>none</td>
+<td>down to just under Mars (0.378 g), the lowest level planned for a long stay</td>
+</tr>
+<tr>
+<td>0.2 to 0.37 g</td>
+<td>Yellow</td>
+<td>gravity rig</td>
+<td>too low for healthy living; a person must be able to reach heavier gravity</td>
+</tr>
+<tr>
+<td>0.03 to 0.2 g</td>
+<td>Yellow</td>
+<td>gravity rig and magnetic boots</td>
+<td>the Moon (0.17 g): a standing jump rises about six times higher and the descent cannot be controlled</td>
+</tr>
+<tr>
+<td>under 0.03 g</td>
+<td>Red</td>
+<td>tether and vehicle only (the rig and boots too)</td>
+<td>a standing jump (about 2.5 m/s) exceeds escape speed on a body of a few kilometers</td>
+</tr>
+<tr>
+<td>1.25 to 1.5 g</td>
+<td>Green</td>
+<td>antigravity rig (recommended)</td>
+<td>the high side: a light rig that takes some weight off</td>
+</tr>
+<tr>
+<td>1.5 to 2 g</td>
+<td>Yellow</td>
+<td>antigravity rig (required)</td>
+<td></td>
+</tr>
+<tr>
+<td>2 to 3 g</td>
+<td>Yellow</td>
+<td>powered frame (required)</td>
+<td>the heavy kit, where the rig is not enough</td>
+</tr>
+<tr>
+<td>over 3 g</td>
+<td>Red</td>
+<td>vehicle only</td>
+<td>no suit or frame helps</td>
+</tr>
+</tbody>
+</table></div>
+<p>The gravity rig and the antigravity rig are light and easy to put on and keep on (Boss, 12-18); a powered frame is not. The Red edge stands for a rule of physics: a person flies off when the escape speed of the body is under a standing jump's speed (<code>sqrt(2 g R)</code> under about 2.5 m/s). The built edge is a fixed gravity, 0.03 g, for a body of a few kilometers; reading each body's own radius is left for later. The score reaches 0 a decade past the Red edge, as the other bands do.</p>
+<h2 id="4-the-shared-kit-rule-c-factor-find-the-common-factor-keep-the-rest">4. The shared kit (rule C: factor, find the common factor, keep the rest)</h2>
+<p>The picture is integers. Each category's need is <strong>factored</strong> into its gear; the gear that appears in more than one category, or that outranks gear in another, is the <strong>common factor</strong>.</p>
+<ol>
+<li><strong>Factor.</strong> For each category compute its own gear, as <code>equipment.compute</code> already does per slot: the lowest item on its ladder that meets the limit (body 1 to 6, supply 1 to 4, shelter 1 to 2, radiation suit 1 to 3, frame, rig, boots, filters).</li>
+<li><strong>Common factor.</strong> Every item serves a set of categories (<code>Item.domains</code>, section 5.2b) and sits on a ladder. Item A <strong>covers</strong> item B when A serves every category B serves and A is at or above B on B's ladder (a pressure suit covers a gas-mix mask and an insulated suit; a hardened habitat covers a shielded shelter and a pressure suit's categories). The shared kit is the set of items no other item covers, taken over all categories (the greatest common cover, as the greatest common divisor is the largest number that divides both).</li>
+<li><strong>Overall equipment</strong> is that shared kit plus the single-category items it does not cover. It is what a person carries to stand anywhere on the world.</li>
+<li><strong>Per category</strong> the line lists the items of that category not covered by an Any item, with the Any items named once under Any (the display of PR 7862 lists an Any item under every non-Blue row; this changes it to once, if Boss wants).</li>
+<li><strong>Suitability.</strong> The overall kit's weight class sets a ceiling on Suitability: no gear, Blue; clothing only, Green; any suit or mask, Yellow; a sealed, armored or habitat-grade kit or a vehicle, Red. The ceiling is added to Suitability's existing ceiling from the five core domains (<code>suitability_ceiling</code>), so it only ever lowers it.</li>
+</ol>
+<p>As built: each domain's gear is already the lowest that meets its limit and the gear nests (a body level does everything the lower ones do; a pressure suit carries its own air; a hardened habitat is one value that outranks a shielded shelter), so no item of the line is covered by another: the overall kit is the line itself, and <code>equipment.kit</code> says which of it is shared (the Any items) and which is of one domain, with the ceiling the whole kit puts on Suitability. The weight classes are in <code>equipment.kit_ceiling</code>; the human visitor's Suitability is held under it, and a species' is not (its own gear rows are not adapted to it, so at home it would carry a kit it does not need). The caps of section 2 are in <code>equipment.domain_caps</code> and apply to a species too, read from its own gear.</p>
+<p>Worked examples (today's gear): Mars (0.6 kPa, -60 C, hardened pressure suit, dust seals, habitat recommended) shares one pressure suit across Pressure, Temperature and Air; the overall kit is that suit plus seals plus the recommended habitat, and Suitability is capped Red. A cold Earth-like world at -10 C needs cold-weather clothing alone: Temperature is Green, nothing else changes, Suitability is Green.</p>
+<h2 id="5-what-it-changes-in-the-product">5. What it changes in the product</h2>
+<ul>
+<li><strong>Stored output changes.</strong> Domain colors, scores and the overall PHI-6 change for worlds the caps and the low band touch (Pressure is Yellow at best for any world that needs a mask, so such a world is Yellow overall and no longer counts as habitable), so this is a generator epoch with a golden and census refresh in the end-of-train renewal; <code>rescore-habitability</code> re-derives them from stored conditions with no regeneration. No migration: the new gravity gear is new values (3, 4, 5) of the stored <code>eq_mobility</code> column.</li>
+<li><strong>Code shape.</strong> <code>equipment</code> imports <code>habitability</code>, so <code>habitability</code> reads the caps through a function-level import (<code>equipment_levels</code>), once per scoring (<code>phi4</code>).</li>
+<li><strong>Species.</strong> A species' <code>Bands</code> and tech table reuse the same caps with its own limits.</li>
+</ul>
+<h2 id="6-decisions-of-boss-443-pm-est-12-18">6. Decisions of Boss (4:43 PM EST 12-18)</h2>
+<ol>
+<li>A recommended item counts as needed equipment for the Blue caps, except a recommended dust filter (card option 1).</li>
+<li>The low-gravity edges of section 3 as tabled: Blue from 0.75 g, rig under 0.38 g, boots under 0.2 g (card option 1; the built rig edge is 0.37 g, see the status above).</li>
+<li>Open: whether an Any item is listed once under Any or under every non-Blue row. Built: under every non-Blue row, as before.</li>
+</ol>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

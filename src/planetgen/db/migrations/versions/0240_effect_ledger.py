@@ -27,7 +27,9 @@ LEDGER = """
         CONSTRAINT fk_effect_ledger_star_system
             FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `effect_ledger` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `effect_ledger` when it is missing."""
     op.get_bind().execute(sa.text(LEDGER))
