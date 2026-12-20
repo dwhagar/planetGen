@@ -8,8 +8,14 @@
 # needed, then enable it:
 #
 #   sudo a2enmod wsgi headers deflate brotli
+#   sudo a2dissite 000-default
 #   sudo a2ensite planetgen
 #   sudo systemctl reload apache2
+#
+# THE DEFAULT SITE: Ubuntu and Debian enable `000-default`, which sorts before `planetgen` and answers every host name no site claims
+# (localhost, the server's address). Left on it answers 404 for this site and update.sh's /api/health check never passes. Disable it
+# (a2dissite 000-default), or make sure THIS site claims every name used: ServerName below, plus a ServerAlias for each other name,
+# `ServerAlias localhost` when api_base_url in config.json is http://localhost/api.
 #
 # `wsgi` (`libapache2-mod-wsgi-py3` on Debian/Ubuntu) runs the app.
 # `headers` is needed for static/'s `Header ...` lines below (cache
@@ -41,6 +47,7 @@
 
 <VirtualHost *:80>
     ServerName planetgen.example.com
+    # ServerAlias localhost
     DocumentRoot /var/lib/planetGen/src/html
 
     # Security headers (Content-Security-Policy, X-Frame-Options,

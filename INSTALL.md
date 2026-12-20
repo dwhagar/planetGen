@@ -304,9 +304,17 @@ host name, check the paths, and enable it.
 ```bash
 sudo cp examples/apache/planetgen.conf.example /etc/apache2/sites-available/planetgen.conf
 sudo ${EDITOR:-nano} /etc/apache2/sites-available/planetgen.conf   # set ServerName
+sudo a2dissite 000-default      # Ubuntu's default site: see the note below
 sudo a2ensite planetgen
 sudo systemctl reload apache2
 ```
+
+**The default site.** Ubuntu and Debian ship an enabled Apache site, `000-default`, that sorts before `planetgen` and answers every
+host name no other site claims, including `localhost` and the server's address. Left on, it answers `/` and `/api/health` with a 404 and
+`update.sh`'s health check never gets a good answer. Disable it (`a2dissite 000-default`), or keep it and make sure the planetGen site
+claims every name you use. The example site's `ServerName` is `planetgen.example.com`: set it to your real name, add `ServerAlias localhost`
+for the health check on this machine, and make `api_base_url` in `config.json` (for example `http://localhost/api`) use a name the site
+claims. When the check fails with a 404, `update.sh` prints which of these is wrong.
 
 **nginx on macOS:** copy `examples/macos/planetgen-nginx.conf` to
 `$(brew --prefix)/etc/nginx/servers/planetgen.conf`, set `server_name`
