@@ -336,6 +336,9 @@ jobs:
           # they made /var/log/planetgen as root:root, which stage 8 then refused to take over (TEST.966). Install it first, as a server has it.
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apache2
+          # Stages 2 and 3 run planetGen as root, which makes /var/log/planetgen as root:root with an error.log in it; stage 8 will not take that over (not the web
+          # server's, not empty). A server that was installed before has the folder as the setup leaves it (root, the web group, 2770), so the job starts from that.
+          sudo install -d -o root -g www-data -m 2770 /var/log/planetgen
           cd "$CHECKOUT"
           sudo bash ./install.sh < /dev/null 2>&1 | tee "$LOG"
           grep -q "Database is at schema v" "$LOG"
