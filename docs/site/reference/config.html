@@ -375,6 +375,16 @@ save the setting through the same writer, so they are backed up and audited. The
 <td>Debug mode: every decision the generator makes, every random roll, every SQL statement, queue event, and request, written to the console of each planetgen command (stdout) and to log_file. The output is large.</td>
 </tr>
 <tr>
+<td><code>test_install</code></td>
+<td>Test install</td>
+<td>true or false</td>
+<td>false</td>
+<td>after a restart</td>
+<td>command line only</td>
+<td><code>PLANETGEN_TEST_INSTALL</code></td>
+<td>Marks this install as a TEST install: a machine where emptying or changing the site's own MySQL, Redis and dataset folder is acceptable. scripts/run-full-suite.sh then runs the tests on the site's servers (what --production-db does) and no longer refuses a machine whose MySQL holds a planetGen database. Nothing else in the site changes.</td>
+</tr>
+<tr>
 <td><code>debug_areas</code></td>
 <td>Debug areas</td>
 <td>text</td>
