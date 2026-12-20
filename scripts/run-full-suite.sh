@@ -176,7 +176,10 @@ production_mysql_rights() {
   if ! current="$(MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -N -e 'SELECT CURRENT_USER()' 2>&1)"; then
     die "the site's MySQL login ($MYSQL_USER@$MYSQL_HOST:$MYSQL_PORT, from $PROD_CONFIG) does not work: $current (give the right one in config.json, PLANETGEN_CONFIG_FILE or PLANETGEN_MYSQL_*)"
   fi
-  if MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -N -e 'SHOW GRANTS' 2>/dev/null | grep -Eq 'GRANT ALL PRIVILEGES ON \*\.\* .*WITH GRANT OPTION'; then
+  # In place when a global grant has WITH GRANT OPTION and either ALL PRIVILEGES or (MySQL 8 and later list a full set one by one) CREATE and DROP among them.
+  if MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -N -e 'SHOW GRANTS' 2>/dev/null \
+      | grep -E ' ON \*\.\* TO .*WITH GRANT OPTION' | grep -Eq 'ALL PRIVILEGES|CREATE,.*DROP,|DROP,.*CREATE,'; then
+    say "the site's MySQL user $current already has the rights the tests need"
     return
   fi
   case "$MYSQL_HOST" in 127.0.0.1|localhost|::1) ;; *) die "the site's MySQL user $current needs ALL PRIVILEGES ON *.* WITH GRANT OPTION on $MYSQL_HOST for the tests, and this script can only grant it on this machine" ;; esac
