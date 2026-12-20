@@ -640,6 +640,7 @@ wait_for_health() {
     log_info "Giving the workers ${HEALTH_SETTLE_SECONDS:-10} seconds to start, then asking $1 (${3:-its setting}) for /api/health (up to ${HEALTH_WAIT_SECONDS:-90} seconds):"
     sleep "${HEALTH_SETTLE_SECONDS:-10}"
     local end=$(( SECONDS + ${HEALTH_WAIT_SECONDS:-90} )) reply code body rc why last_said=-100 last_why="" started=$SECONDS noted=0
+    HEALTH_PROBE_URL="$1" HEALTH_PROBE_CODE=""
     while :; do
         rc=0
         reply="$(curl -s --max-time 5 -w '\n%{http_code}' "$1" 2>/dev/null)" || rc=$?
@@ -653,6 +654,7 @@ wait_for_health() {
             return 0
         fi
         why="HTTP ${code:-000}"
+        HEALTH_PROBE_CODE="${code:-000}"
         [[ "${code:-000}" == 000 ]] && why+=": $(curl_failure_words "$rc")"
         if (( SECONDS - started >= ${HEALTH_SLOW_NOTE_SECONDS:-25} && ! noted )); then
             noted=1
@@ -689,6 +691,35 @@ health_slow_note() {
             log_info "  Apache's error log: $(log_mask "${line:0:300}")"
         done < <(tail -n 6 "$log_file" 2>/dev/null)
         break
+    done
+    health_apache_note
+    return 0
+}
+
+# An answer of 404 (or 403) from Apache usually means another site answers the address (Debian and Ubuntu's 000-default sorts first and takes
+# every name no site claims) or that no enabled site mounts the planetGen app, so no WSGI process exists. Says which: the enabled sites, the
+# site(s) that mount the app with their ServerName, the host the probe asked, and the one fix. Debian-style Apache only (sites-enabled);
+# never fails the update. HEALTH_APACHE_DIR names another Apache folder (the tests).
+health_apache_note() {
+    local dir="${HEALTH_APACHE_DIR:-/etc/apache2}" host enabled mounts file names
+    [[ "${HEALTH_PROBE_CODE:-}" =~ ^(404|403)$ && -d "$dir/sites-enabled" ]] || return 0
+    host="${HEALTH_PROBE_URL#*://}"; host="${host%%/*}"; host="${host%%:*}"
+    enabled="$(ls "$dir/sites-enabled" 2>/dev/null | tr '\n' ' ')"
+    log_info "  the probe asked host '$host' and got ${HEALTH_PROBE_CODE}. Enabled Apache sites: ${enabled:-none}"
+    mounts=""
+    for file in "$dir"/sites-enabled/*; do
+        [[ -r "$file" ]] && grep -qiE '^[[:space:]]*WSGIScriptAlias' "$file" 2>/dev/null && mounts+="$(basename "$file") "
+    done
+    if [[ -z "$mounts" ]]; then
+        log_warning "  no enabled Apache site mounts the planetGen app (no WSGIScriptAlias in $dir/sites-enabled), so Apache answers from its default site and no site process runs. Fix: sudo cp examples/apache/planetgen.conf.example $dir/sites-available/planetgen.conf, set ServerName, then: sudo a2enmod wsgi headers && sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2"
+        return 0
+    fi
+    for file in $mounts; do
+        names="$(grep -iE '^[[:space:]]*Server(Name|Alias)' "$dir/sites-enabled/$file" 2>/dev/null | sed -E 's/^[[:space:]]*Server(Name|Alias)[[:space:]]+//I' | tr '\n' ' ')"
+        log_info "  the planetGen site $file claims: ${names:-no ServerName}"
+        if ! printf '%s\n' $names | grep -qxF "$host"; then
+            log_warning "  the probe's host '$host' is not a ServerName/ServerAlias of $file, so another site (often 000-default, which sorts first) answers it. Fix either: add 'ServerAlias $host' to $file, or sudo a2dissite 000-default, then sudo systemctl reload apache2; or point api_base_url in config.json at a name the site claims."
+        fi
     done
     return 0
 }
