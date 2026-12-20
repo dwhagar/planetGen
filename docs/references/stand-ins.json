@@ -72731,7 +72731,11 @@
           "what": "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "replace",
+            "GEN.2047",
+            "GEN.2023: the 10 kPa under which carbon dioxide does not condense on the adiabat stands in for the mesosphere the column leaves out (the ultraviolet absorbers and the cloud tops hold Venus at 170 to 200 K where the curve is 150 K); the column with a stratosphere that absorbs sunlight replaces it"
+          ],
           "fields": [
             [
               "What it is",
