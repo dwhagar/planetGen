@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5249+db291.gen150.api15] - 2026-12-20
+
+**Headline:** An ice giant's radius is the radius of its structure at its one-bar temperature, not a line through Neptune and Saturn.
+
+### Fixed
+- GEN.1974 (bug): an ice giant that the radius tables do not hold took its radius from `constants.GIANT_NEPTUNIAN_MASS_RADIUS`, a power law anchored on Saturn and bent through Neptune: Solar System content used as a law, with a flat 10 percent scatter. `giant_draw.draw_giant` now takes the radius of a body of that mass, heavy-element share, envelope metallicity, helium share and ices (the draws it already makes) from `giant_structure.radius_at_temperature_m`, the radius at which the hydrostatic model closes on the adiabat that is at the body's one-bar temperature (`giant_draw.ice_giant_radius_km`; the temperature is the effective temperature, starlight and own heat, times 1.33, and the own heat reads the radius, so the two are taken in turn four times). The spread of radii at one mass is the compositions', not a coded scatter. Neptune and Uranus are checks only: a 17.1 Earth mass ice giant at 30 AU of a Sun-like star has a median radius of 3.70 Earth radii (Neptune 3.88) over 40 seeds. The relation still sizes a giant moon, a rogue gas giant, a collision remnant and a run without the hydrogen-helium tables. The ice shares are drawn before the radius for an ice giant (the draw order of an ice giant moves).
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5248+db291.gen150.api15] - 2026-12-20
 
 **Headline:** A giant of over 500 Earth masses no longer draws a captured moon heavier than the largest rocky body the model builds, which crashed the build.
