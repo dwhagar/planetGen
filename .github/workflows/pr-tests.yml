@@ -186,6 +186,13 @@ jobs:
       - name: Reds the known-red list does not explain
         run: python scripts/train_gate.py reds --results gate-results.txt
 
+      - name: Keep the star sampling tables for the next run
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-band-tables
+          key: band-tables-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/planetgen/datasets/**') }}
+
       - name: Upload the results and the logs
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

@@ -43,6 +43,16 @@ runs:
       shell: bash
       run: python -m nltk.downloader words
 
+    - name: Restore the star sampling tables kept by an earlier run
+      # A cold first sector fill builds the bright-star tables (about 4 minutes on a lane, several times that on a hosted runner, TEST.936), which is
+      # where the 1500 s time-outs of test_fingerprint and the a11y site fixture went. The tests keep them in this folder (tests/conftest.py); the
+      # code key inside the folder (band_table_cache) keeps a table of other code from ever being read.
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: /tmp/planetgen-band-tables
+        key: band-tables-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/planetgen/datasets/**') }}
+        restore-keys: band-tables-v1-
+
     - name: Restore the datasets kept by an earlier run
       id: datasets-cache
       if: ${{ inputs.datasets == 'true' }}
