@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5278+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The install job's later steps run as root, since the checkout is no longer the runner's to enter.
+
+### Fixed
+- **`linux-update` stopped at `cd /var/lib/planetGen: Permission denied` (TEST.966).** Once `install.sh` has set the permissions (stage 6) the checkout belongs to root and the web group, so the steps that `cd` into it ran as the runner and could not. They run through `sudo -E bash`, as a server's administrator would.
+
+**Generation affects:**
+- nothing (workflow only).
+
 ## [8.0.5277+db291.gen150.api15] - 2026-12-20
 
 **Headline:** `run-full-suite.sh --console` now draws the live progress bars on your terminal while the log file keeps plain lines.
