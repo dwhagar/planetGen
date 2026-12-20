@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5269+db291.gen150.api15] - 2026-12-20
+
+**Headline:** When the update's health check gets a 404 from Apache, it now says which site answers and the one step that fixes it.
+
+### Changed
+
+- `update.sh`'s `/api/health` check, on an HTTP 404 or 403, lists the enabled Apache sites and says whether any of them mounts the planetGen app; with none it prints the commands to enable the example site, and with one that does not claim the probe's host it says to add a `ServerAlias`, disable `000-default`, or change `api_base_url`.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5268+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The suite script can stay on your terminal with `--console`, and `"test_install": true` marks a test machine.
