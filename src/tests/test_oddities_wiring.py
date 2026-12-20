@@ -528,7 +528,9 @@ def test_the_other_branch_of_a_bistable_climate_is_a_distinct_climate_from_the_f
     pair = lambda number: (_planet_at("G2V", 1.2, f"w20-G2V-{number}", force=("W20",)), _planet_at("G2V", 1.2, f"w20-G2V-{number}", dial=0.0))
     wanted = lambda both: ("W20" in both[0].oddities and both[1].oddities == ()
                            and abs(both[0].surface_temperature - both[1].surface_temperature) >= 20.0 and abs(both[0].bond_albedo - both[1].bond_albedo) >= 0.1)
-    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(200), what="a G2V planet with a second climate branch")
+    # GEN.2044: the search ran 75 keys (22 minutes on a quiet core, over the 15-minute limit of the hosted run) before key 74 gave a second branch on the refitted table, so the test names that key
+    # (a rare case found by search once, as the W19 test does, TEST.956); a change that moves the draws or the table moves it and the test says so
+    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(74, 75), what="a G2V planet with a second climate branch at key 74 (search the first 200 keys for the next one)")
     assert "W20" in other.oddities and first.oddities == ()
     assert abs(other.surface_temperature - first.surface_temperature) >= 20.0 and abs(other.bond_albedo - first.bond_albedo) >= 0.1
 
