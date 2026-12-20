@@ -121,6 +121,13 @@ jobs:
       PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
       PLANETGEN_TEST_MYSQL_USER: root
       PLANETGEN_TEST_MYSQL_PASSWORD: ""
+      PLANETGEN_TEST_MYSQL_PORT: 3306
+      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      # The tests that run the program's own commands read the server from its default settings, not from the test variables: the stock ports, as in pr-tests.yml.
+      PLANETGEN_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_MYSQL_PORT: 3306
+      PLANETGEN_MYSQL_USER: root
+      PLANETGEN_MYSQL_PASSWORD: ""
       PLANETGEN_WORKERS: ${{ inputs.workers || '1' }}
       # A database test whose server cannot be reached fails instead of skipping (TEST.723).
       PLANETGEN_REQUIRE_MYSQL: "1"
