@@ -12,7 +12,8 @@ rate, is gone.
 
 import math
 
-from planetgen.physics import brown_dwarf, constants, ice_giant_heat, mass_boundaries, relations, substellar_ceiling, unit_registry as units
+from planetgen.physics import (brown_dwarf, constants, giant_cooling, giant_radius, ice_giant_heat, mass_boundaries, relations, substellar_ceiling,
+                               unit_registry as units)
 from planetgen import tuning
 from planetgen.util import draw
 
@@ -32,38 +33,47 @@ BAR_TO_PA = constants.BAR_PA
 _SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
 
 
-def _giant_luminosity_w(mass_kg, age_gy):
-    """A giant's or brown dwarf's internal luminosity, W: a power law in
-    mass through Neptune and Jupiter below 1 Mjup, from Jupiter to the brown
-    dwarf cooling track (`physics/brown_dwarf.py`) at 13 Mjup, then that
-    track; below 13 Mjup fading as t^-1.3 (`ROGUE_GIANT_COOLING_TIME_EXPONENT`)."""
-    pc = tuning
+def default_heavy_fraction(mass_earth):
+    """The heavy-element share of a giant of `mass_earth` whose composition is not given: the median of the heavy-element law of
+    [R0710] (`giant_radius.predicted_heavy_mass_earth`), between its bounds."""
+    share = giant_radius.predicted_heavy_mass_earth(mass_earth) / mass_earth
+    return min(max(share, giant_radius.MIN_HEAVY_FRACTION), giant_radius.MAX_HEAVY_FRACTION)
+
+
+def _giant_luminosity_w(mass_kg, age_gy, heavy_fraction=None):
+    """
+    A giant's or brown dwarf's internal luminosity, W (GEN.1982): below 10 Jupiter masses the evolution models of [R0252] at the giant's
+    mass, heavy-element share (`heavy_fraction`, the heavy-element law's median where none is given) and age
+    (`giant_cooling`); from the deuterium-burning limit the brown dwarf cooling track (`physics/brown_dwarf.py`); between them the
+    logarithm of the luminosity runs straight in the logarithm of the mass from the models' last mass to the track at that limit.
+    """
     phys = constants
     deuterium_jup = mass_boundaries.jupiter("deuterium_burning_limit")
-    jupiter_l = pc.ROGUE_JUPITER_INTERNAL_FLUX_W_M2 * 4 * math.pi * (phys.JUPITER_RADIUS_KM * 1000.0) ** 2
-    neptune_mass_kg, neptune_radius_m = 1.024e26, 2.4764e7
-    neptune_l = _SIGMA * pc.ROGUE_NEPTUNE_INTERNAL_TEMPERATURE_K ** 4 * 4 * math.pi * neptune_radius_m ** 2
 
     def brown_dwarf_l(m_kg, t_gy):
         return brown_dwarf.luminosity_sol(_kg_to_msun(m_kg), t_gy) * phys.SOLAR_LUMINOSITY
 
     m_jup = _kg_to_mjup(mass_kg)
-    age_factor = (age_gy / pc.ROGUE_EARTH_REFERENCE_AGE_GY) ** pc.ROGUE_GIANT_COOLING_TIME_EXPONENT
     if m_jup >= deuterium_jup:
         return brown_dwarf_l(mass_kg, age_gy)
-    if m_jup >= 1.0:
-        at_13 = brown_dwarf_l(mass_boundaries.kg("deuterium_burning_limit"), pc.ROGUE_EARTH_REFERENCE_AGE_GY)
-        exponent = math.log(at_13 / jupiter_l) / math.log(deuterium_jup)
-        return jupiter_l * m_jup ** exponent * age_factor
-    exponent = math.log(jupiter_l / neptune_l) / math.log(phys.JUPITER_MASS_TO_KG / neptune_mass_kg)
-    return jupiter_l * m_jup ** exponent * age_factor
+    mass_earth = _kg_to_mearth(mass_kg)
+    z = default_heavy_fraction(mass_earth) if heavy_fraction is None else heavy_fraction
+    top = giant_cooling.TOP_MASS_EARTH
+    if mass_earth <= top:
+        return giant_cooling.luminosity_w(mass_earth, z, age_gy)
+    limit_kg = mass_boundaries.kg("deuterium_burning_limit")
+    at_top = math.log(giant_cooling.luminosity_w(top, z, age_gy))
+    at_limit = math.log(brown_dwarf_l(limit_kg, age_gy))
+    share = math.log(mass_earth / top) / math.log(_kg_to_mearth(limit_kg) / top)
+    return math.exp(at_top + share * (at_limit - at_top))
 
 
-def giant_internal_flux_w_m2(mass_kg, radius_km, age_gy):
+def giant_internal_flux_w_m2(mass_kg, radius_km, age_gy, heavy_fraction=None):
     """A giant's or brown dwarf's internal heat flux at its photosphere,
     W/m^2, capped at the flux of the hottest a body of its mass and age can be (`substellar_ceiling.cap_k`). An ice giant radiates the law's
-    flux or, when its interior keeps a stable composition gradient, a share of it (`ice_giant_heat`, GEN.1033)."""
-    flux = _giant_luminosity_w(mass_kg, age_gy) / (4 * math.pi * (radius_km * 1000.0) ** 2)
+    flux or, when its interior keeps a stable composition gradient, a share of it (`ice_giant_heat`, GEN.1033). `heavy_fraction` is the
+    heavy elements' share of the mass (the law's median for the mass where none is given)."""
+    flux = _giant_luminosity_w(mass_kg, age_gy, heavy_fraction) / (4 * math.pi * (radius_km * 1000.0) ** 2)
     flux *= ice_giant_heat.suppression(_kg_to_mearth(mass_kg))        # GEN.1033: an ice giant with a stable composition gradient leaks little
     cap_k = substellar_ceiling.cap_k(_kg_to_msun(mass_kg), age_gy)
     return min(flux, _SIGMA * cap_k ** 4)

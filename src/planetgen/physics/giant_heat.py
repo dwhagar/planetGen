@@ -7,9 +7,9 @@ The internal heat of a giant, an ice giant or a brown dwarf (GEN.810, registry 6
 The heat a giant radiates of its own: what it leaks from the contraction and cooling of its whole body, and what the sinking of helium
 adds.
 
-**The base.** The cooling law through Jupiter and Neptune of `rogue_surface.giant_internal_flux_w_m2` (GEN.816: luminosity as the mass to the 1.65
-below a Jupiter mass, falling as the age to the -1.3), at the body's mass, radius and age (`base_flux_w_m2`; its stand-ins are GEN.816's). The
-giant's one-bar temperature (`giant_draw.own_flux_w_m2`) is made from the same law, before the interior exists.
+**The base.** The cooling law of `rogue_surface.giant_internal_flux_w_m2` (GEN.1982: the evolution models of [R0252], `giant_cooling`), at
+the body's mass, heavy-element share, radius and age (`base_flux_w_m2`). The giant's one-bar temperature (`giant_draw.own_flux_w_m2`) is made
+from the same law, before the interior exists (from the heavy-element mass the draw gave it).
 
 **The helium rain.** A giant cold enough at one bar lets helium rain out of its molecular envelope (`giant_interior.helium_depletion`):
 the helium sinks to the helium-enriched zone, the helium shell and the dilute core below, and the energy it gives up falls as heat
@@ -75,9 +75,10 @@ class Heat:
     moved_helium_earth: float
 
 
-def base_flux_w_m2(mass_earth, radius_m, age_gy):
-    """The heat a giant of `mass_earth`, `radius_m` and `age_gy` radiates of its own before the helium rain adds to it: the cooling law of GEN.816."""
-    return rogue_surface.giant_internal_flux_w_m2(_mearth_to_kg(mass_earth), radius_m / constants.KM_TO_M_FACTOR, age_gy)
+def base_flux_w_m2(mass_earth, radius_m, age_gy, heavy_fraction=None):
+    """The heat a giant of `mass_earth`, `radius_m`, `age_gy` and heavy-element share `heavy_fraction` radiates of its own before the helium rain
+    adds to it: the cooling law of the evolution models of [R0252] (`giant_cooling`, GEN.1982)."""
+    return rogue_surface.giant_internal_flux_w_m2(_mearth_to_kg(mass_earth), radius_m / constants.KM_TO_M_FACTOR, age_gy, heavy_fraction)
 
 
 def _shell_integral(mass, top, bottom):
@@ -141,7 +142,7 @@ def rain_energy_j(interior, radius_m):
 def heat(interior, radius_m, age_gy):
     """The `Heat` of a giant with the layers `interior`, radius `radius_m` (m) and age `age_gy` (Gyr)."""
     area = 4.0 * math.pi * radius_m ** 2
-    base = base_flux_w_m2(interior.total_mass_earth, radius_m, age_gy)
+    base = base_flux_w_m2(interior.total_mass_earth, radius_m, age_gy, interior.heavy_mass_earth() / interior.total_mass_earth)
     moved, energy = rain_energy_j(interior, radius_m)
     duration_s = max(age_gy * RAIN_AGE_SHARE, 1.0e-3) * SECONDS_PER_GYR
     power = RAIN_HEAT_SHARE * energy / duration_s

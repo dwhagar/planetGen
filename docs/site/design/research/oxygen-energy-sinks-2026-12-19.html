@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oxygen, life energy and the oxygen sink (GEN.2085 to GEN.2089 study, 12-19) - planetGen docs</title>
+<meta name="description" content="Boss asked (12-19): would a higher Life energy default give more oxygen-making and carbon-cycle life; can that life be made more robust and what does the air history do; and which geological processes make the oxygen sink less of an issue.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/research/oxygen-energy-sinks-2026-12-19.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/research/oxygen-energy-sinks-2026-12-19.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="oxygen-life-energy-and-the-oxygen-sink-gen2085-to-gen2089-study-12-19">Oxygen, life energy and the oxygen sink (GEN.2085 to GEN.2089 study, 12-19)</h1><p class="meta">docs/design/research/oxygen-energy-sinks-2026-12-19.md</p><details class="toc"><summary>On this page (6 headings)</summary><ul><li style="margin-left:0px"><a href="#short-answer">Short answer</a></li><li style="margin-left:0px"><a href="#life-energy-measured">Life energy, measured</a></li><li style="margin-left:0px"><a href="#what-the-oxygen-law-does-with-more-energy">What the oxygen law does with more energy</a></li><li style="margin-left:0px"><a href="#the-oxygen-sink-processes-and-sources">The oxygen sink: processes and sources</a></li><li style="margin-left:0px"><a href="#air-history-under-more-carbon-cycle-life">Air history under more carbon-cycle life</a></li><li style="margin-left:0px"><a href="#items-numbers-reserved-12-19-gen2085-to-gen2089">Items (numbers reserved 12-19: GEN.2085 to GEN.2089)</a></li></ul></details>
+<p>Boss asked (12-19): would a higher Life energy default give more oxygen-making and carbon-cycle life; can that life be made more robust and what does the air history do; and which geological processes make the oxygen sink less of an issue. This is the measured answer. No generator code changed: none of the three levers moves Class M in the sample, for the reasons below. Method, scripts and raw records: <code>reports/oxygen-energy-sinks-2026-12-19/</code> in the project files.</p>
+<h2 id="short-answer">Short answer</h2>
+<p><strong>The biggest problem for Class M is frozen seas, not oxygen:</strong> 102 of 227 candidates have an ice-covered ocean and 7 more are frozen solid; 20 more have seas outside the producers' temperature span. With the 1 kPa CO<sub>2</sub> limit, a mild sea exists only close to the inner edge of the ecosphere (GEN.2028, GEN.2029, <code>class-m-diagnosis-2026-12-09</code>). The lever is the greenhouse and ice-cover physics (the air stack), not energy or the sink.</p>
+<ol>
+<li><strong>The Life energy default is already worth most of what energy can give.</strong> Same 157 Sun-like Abundant systems, same planets, three settings. Class M worlds: 15 at 0, 18 at +0.4 (today's default), 18 at +1.0. Fauna: 71, 74, 87. Flora 243, 248, 252. Civilizations 0, 0, 1. Oxygen on the sea worlds that could hold it: 61, 67, 68. More energy mostly buys fauna and a slightly earlier oxygen rise, not more Class M. The class meter runs at setting 0, so its 42.5 per 1,000 (12-18) reads low for a galaxy at the default: +0.4 is 18 against 15 worlds, about 51 per 1,000.</li>
+<li><strong>More carbon-cycle life does not mean more oxygen, because oxygen is already over-supplied where it forms.</strong> Of 102 sea worlds whose oxygen rose, 31 sit at the 35.5 kPa fire cap. Scaling the oxygen source with energy (x1.15 at +0.4, x1.41 at +1.0, the same square-root law the light already uses) would move worlds from the 16 to 35.4 kPa window onto the cap: 49 in the window today, 39 and 30 with the scaling. It was drafted and not built.</li>
+<li><strong>The oxygen sink is already small in generated worlds, and today's value is the best one for Class M.</strong> Measured combined sink factor over 172 rocky bodies: median 0.2 of Earth's heat-scaled value (most mantles are oxidized and sit on the floor of the 0.2 to 5 range, plus the one-third factor of quiet interiors). Multiply the sink by 0.5, 1, 1.5, 2, 3 or 6 and the window count is 45, 49, 47, 45, 41, 31. A smaller sink only adds worlds at the cap; a larger one removes oxygen.</li>
+<li><strong>What keeps sea worlds out of Class M is not oxygen.</strong> 227 candidates (rocky, 0.4 to 6 Earth masses, 0.75 to 2 g, in the ecosphere, with ground): 102 have an ice-covered ocean, 8 are dry, 7 frozen. Of the 110 with a surface ocean at +1.0: 61 hold 1 kPa or more of oxygen, 20 are outside the producers' temperature span (12 cold at 258 to 269 K, 8 hot at 350 to 430 K, so the source is nearly zero), 17 have no oxygenic producers (7 where class 3 won, 5 young stars at the abiogenesis step, 4 lifeless, 1 class 6), 12 rose late or hold under 1 kPa.</li>
+<li><strong>The class 3 takeovers are mostly not life draining its own carbon.</strong> On 4 of the 7 worlds where class 3 holds a temperate sea, the air carries 0.01 to 0.8 Pa of CO<sub>2</sub> and the oxygen class is not even among the classes the world supports (the 0.5 Pa floor of GEN.1736); the air stack branch (GEN.2031, GEN.2034, the refit) leaves 3 of those 4 as they were (the fourth turned into a cold class 4 world). That is the 1 kPa CO<sub>2</sub> limit and the weathering law drawing the abiotic CO<sub>2</sub> to nothing on some worlds, a separate item (GEN.2087).</li>
+</ol>
+<h2 id="life-energy-measured">Life energy, measured</h2>
+<p>Seeds and star types as the 12-18 meter (<code>class_m_meter</code>, Abundant, seed 30000, rotation F7V to K2V); only the 161 systems holding a rocky planet of 0.4 to 6 Earth masses and 0.75 to 2 g in the ecosphere with ground were redrawn (they hold every Class M world of the 12-18 run, 16 of 16). The setting was set on the config (<code>LIFE_ENERGY</code>); the planets and names match one to one across settings (the life draws use their own streams).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>setting</th>
+<th>Class M worlds</th>
+<th>sea worlds with 1 kPa O<sub>2</sub> or more</th>
+<th>O<sub>2</sub> inside 16 to 35.6 kPa</th>
+<th>bodies with flora</th>
+<th>with fauna</th>
+<th>with a civilization</th>
+<th>microbial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>15</td>
+<td>61</td>
+<td>39</td>
+<td>243</td>
+<td>71</td>
+<td>0</td>
+<td>1,173</td>
+</tr>
+<tr>
+<td>+0.4</td>
+<td>18</td>
+<td>67</td>
+<td>44</td>
+<td>248</td>
+<td>74</td>
+<td>0</td>
+<td>1,191</td>
+</tr>
+<tr>
+<td>+1.0</td>
+<td>18</td>
+<td>68</td>
+<td>44</td>
+<td>252</td>
+<td>87</td>
+<td>1</td>
+<td>1,205</td>
+</tr>
+</tbody>
+</table></div>
+<p>(157 systems common to the three runs; the +1.0 run on all 161: Class M 16 to 19, fauna 73 to 90.) The effect is gentle and runs through the pace of the five hard steps only: oxygen rises at a median age of 0.96 Gyr at +0.4 and 0.81 Gyr at +1.0 on 110 bodies (0.09 Gyr earlier on the 109 paired). Recommendation: keep +0.4 for Class M; going to +0.7 or +1.0 buys fauna (+4 percent, +18 percent over +0.4) and the first civilization, which is Boss's call. <strong>Decision (Boss, 3:47 PM EST 12-19): the default is now +0.7</strong> (<code>tuning.LIFE_ENERGY_DEFAULT</code>, the Life Abundance dial's Auto, registry row LE2); it was not run itself, it sits between the two measured settings.</p>
+<h2 id="what-the-oxygen-law-does-with-more-energy">What the oxygen law does with more energy</h2>
+<p><code>biogenic_oxygen.productivity</code> gives the source S as Earth's burial times sea cover over 0.55, times the active light to the 0.5, times a temperature factor. The Life energy factor reaches the pace of the steps and the net primary production of the class (GEN.2074) but not S. Making S follow it (the factor times the light inside the same square root, no new constant) was drafted. Recomputing the balance pressure from the stored S and R of the 102 sea worlds whose oxygen rose (cap 35.5 kPa, no re-generation):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>change</th>
+<th>in window 16 to 35.4 kPa</th>
+<th>at the cap</th>
+<th>under 16 kPa</th>
+<th>no oxygen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none</td>
+<td>49</td>
+<td>31</td>
+<td>22</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S x1.15 (energy +0.4)</td>
+<td>39</td>
+<td>44</td>
+<td>19</td>
+<td>0</td>
+</tr>
+<tr>
+<td>S x1.41 (energy +1.0)</td>
+<td>30</td>
+<td>59</td>
+<td>13</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Burial that follows energy puts more worlds above the window, not in it. Not built; a decision to raise the cap or the source stays with Boss.</p>
+<h2 id="the-oxygen-sink-processes-and-sources">The oxygen sink: processes and sources</h2>
+<p>R is the reductant flux (registry BO2, BO8; 3e12 mol O<sub>2</sub> a year on Earth, scaled by the interior's heat and the mantle's redox). The sources disagree on its size and history; the table gives each with tier (T1 read in the source, T3 one model or a bracket) and where it sits in the model.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Process</th>
+<th>Effect on the sink</th>
+<th>Size</th>
+<th>Tier</th>
+<th>Source</th>
+<th>In the model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mantle oxidizes with time: upper mantle fO2 up about 1.3 to 1.5 log units since the early Archean; volcanic H<sub>2</sub> over H<sub>2</sub>O goes as fO2 to the minus one half (3.2 times per log unit, 4.5 over the rise)</td>
+<td>R falls with age</td>
+<td>oxic transition 2.48 Ga in the standard case; none with the mantle held at FMQ minus 2 to FMQ</td>
+<td>T1 (equation read), T3 (history)</td>
+<td>[R5421]</td>
+<td>BO8 has 0.25 per log unit (T7, L3). The sourced slope is 0.5. Not changed: the worlds sit on the floor of BO8's range</td>
+</tr>
+<tr>
+<td>The basalt Cr/V record shows the mantle within 0.3 log units since 3.5 Ga (about 3 would be needed)</td>
+<td>disputes the row above</td>
+<td>n/a</td>
+<td>T3 (two readings)</td>
+<td>[R5425]</td>
+<td>recorded in BO8's evidence; the two readings span 0.3 to 1.5 and the clamp covers both</td>
+</tr>
+<tr>
+<td>Degassing pressure: subaerial gas is richer in H<sub>2</sub> (about 6 percent at 1 bar) than submarine; the shift to subaerial volcanism at 2.7 to 2.45 Ga sends more reductant to escape</td>
+<td>moves the sink to space, not to oxygen</td>
+<td>n/a</td>
+<td>T3 (one model; kinetics limit it)</td>
+<td>[R5422]</td>
+<td>not modelled (H escape belongs with GEN.2016)</td>
+</tr>
+<tr>
+<td>Mafic crust serpentinizes and releases H<sub>2</sub>, H<sub>2</sub>S, CH<sub>4</sub>; the shift to andesitic continents between 3.0 and 2.4 Ga (a 500 to 700 Myr transition) cut that source</td>
+<td>R falls as the crust matures</td>
+<td>n/a</td>
+<td>T3 (abstract read, full text paywalled)</td>
+<td>[R5423]</td>
+<td>not modelled; an age or tectonic-regime factor on R would carry it (a stagnant-lid world keeps its mafic crust). Candidate row</td>
+</tr>
+<tr>
+<td>Hydrogen escape from a methane-rich Archean air oxidizes the crust: about 7e12 mol O<sub>2</sub>-equivalent a year over 0.4 Gyr, 2.8e21 mol, against a reduced-carbon deficit of 1.3e21 mol</td>
+<td>shrinks the store B (the delay), not R</td>
+<td>2.5e21 mol crustal excess</td>
+<td>T3 (plausible, debated)</td>
+<td>[R5425]</td>
+<td>BO3's store (2.4e21, T3, L1) stands for it; <code>standing_methane_mol</code> adds the life's methane</td>
+</tr>
+<tr>
+<td>Subduction recycling of ferric iron and sulfate: gross redox influx to the mantle about 1.2e13 mol O<sub>2</sub>-equivalent a year, net about 3e12 (uncertain by 1.5e13); no evidence of ancient influxes large enough to offset outgassing</td>
+<td>slow mantle oxidation (gigayears)</td>
+<td>see left</td>
+<td>T1 (table read), T3 (reading)</td>
+<td>[R5424]</td>
+<td>not modelled; it feeds the first row over gigayears only</td>
+</tr>
+<tr>
+<td>Seafloor ferrous iron and low seawater sulfate: shallower ridges raise hydrothermal Fe2+</td>
+<td>raises the sink</td>
+<td>1.2 Tmol O<sub>2</sub> a year of the 6.6</td>
+<td>T3 (speculative)</td>
+<td>[R5425]</td>
+<td>inside R</td>
+</tr>
+<tr>
+<td>Today's non-weathering sinks sum to 6.6 Tmol O<sub>2</sub> a year (volcanic 1.5, metamorphic 3.1, submarine 0.8, seafloor Fe2+ 1.2)</td>
+<td>sets R at Earth</td>
+<td>6.6 against BO2's 3</td>
+<td>T1 (sum), T3 (split)</td>
+<td>[R5425] against [R5300]</td>
+<td>BO2 uses 3 (range 1 to 5); the two sources span 3 to 6.6. Kept: the window count peaks at today's value</td>
+</tr>
+</tbody>
+</table></div>
+<p>Registered: no new stand-in, because no value moved. Existing rows BO2 and BO8 carry the two sources, the measured median factor and the window counts (<code>gap-filling-plan.md</code> section 6.21, <code>stand-in-values.md</code> regenerated). If Boss later wants a lever for the sink, the age-and-crust factor in the fourth row is the one with a mechanism, a source and room: it would lower R on old, felsic-crust worlds and leave stagnant-lid worlds high.</p>
+<h2 id="air-history-under-more-carbon-cycle-life">Air history under more carbon-cycle life</h2>
+<p>On the 109 paired oxygen rises, +0.4 to +1.0 moves the rise 0.09 Gyr earlier at the median (the median rise age falls from 0.97 to 0.79 Gyr); the delay of the store (<code>Profile.delay_gyr</code>) does not move, only the start of the producers does. Burial (GEN.2031) and CO<sub>2</sub> do not move with energy because S does not; their effects were not measured separately.</p>
+<h2 id="items-numbers-reserved-12-19-gen2085-to-gen2089">Items (numbers reserved 12-19: GEN.2085 to GEN.2089)</h2>
+<ul>
+<li><strong>GEN.2085</strong> Life energy default and the oxygen source: measured, source scaling drafted and rejected by the numbers, BO2 and BO8 evidence rows updated (this PR).</li>
+<li><strong>GEN.2086</strong> Sink research: the table above; candidate row for an age and crust-maturity factor on R (not built; no gain in this sample).</li>
+<li><strong>GEN.2087</strong> (bug) Four of the seven temperate sea worlds that take class 3 in the sample hold 0.01 to 0.8 Pa of CO<sub>2</sub> before life acts; the air stack does not change that. Needs the CO<sub>2</sub> draw-down law (the 1 kPa limit and the weathering law) read for worlds that end near zero.</li>
+<li><strong>GEN.2088</strong> The class meter should read the galaxy's Life energy default (it draws at 0, 15 against 18 Class M worlds here).</li>
+<li><strong>GEN.2089</strong> spare.</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

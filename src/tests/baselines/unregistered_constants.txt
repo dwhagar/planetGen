@@ -661,7 +661,6 @@ planetgen.physics.hydrosphere:HYCEAN_MIN_H2_SHARE
 planetgen.physics.hydrosphere:ICE_CONDUCTIVITY_A_W_M
 planetgen.physics.hydrosphere:SODA_MIN_CO2_KPA
 planetgen.physics.hydrosphere:SODA_MIN_OCEAN_FRACTION
-planetgen.physics.hydrosphere:VACUUM_ICE_MAX_K
 planetgen.physics.ice_giant_heat:SEED_DIGITS
 planetgen.physics.icy_tide:MIN_FLUX_W_M2
 planetgen.physics.impact_history:AMU_KG
@@ -1263,7 +1262,6 @@ planetgen.tuning:RANDOM_START_MAX_PLACEMENT_ATTEMPTS
 planetgen.tuning:REQUEST_MAX_PLANET_ATTEMPTS
 planetgen.tuning:ROGUE_EARTH_REFERENCE_AGE_GY
 planetgen.tuning:ROGUE_GIANT_PHOTOSPHERE_PRESSURE_BAR
-planetgen.tuning:ROGUE_JUPITER_INTERNAL_FLUX_W_M2
 planetgen.tuning:ROGUE_PLANET_AGE_RANGE_GY
 planetgen.tuning:ROUND_TEMPERATURE_NEAREST_HUNDRED
 planetgen.tuning:RUNAWAY_HISTORY_STEPS

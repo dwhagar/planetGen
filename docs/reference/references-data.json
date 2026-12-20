@@ -86817,6 +86817,25 @@
    "volume": "",
    "year": 2014
   },
+  "10.1016/b978-0-08-095975-7.01307-3": {
+   "authors": [
+    [
+     "Catling",
+     "D."
+    ]
+   ],
+   "book": "Treatise on Geochemistry",
+   "doi": "10.1016/b978-0-08-095975-7.01307-3",
+   "editors": [],
+   "journal": "Treatise on Geochemistry",
+   "page": "177",
+   "publisher": "Elsevier",
+   "src": "crossref",
+   "title": "The Great Oxidation Event Transition",
+   "type": "book-chapter",
+   "volume": "",
+   "year": 2014
+  },
   "10.1016/b978-0-12-066266-1.50009-0": {
    "authors": [
     [
@@ -90291,6 +90310,25 @@
    "title": "Solubility of water in peridotite liquids and the prevalence of steam atmospheres on rocky planets",
    "type": "journal-article",
    "volume": "601",
+   "year": 2023
+  },
+  "10.1016/j.epsl.2023.118311": {
+   "authors": [
+    [
+     "Hirschmann",
+     "M. M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.epsl.2023.118311",
+   "editors": [],
+   "journal": "E&PSL",
+   "page": "118311",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The deep Earth oxygen cycle: Mass balance considerations on the origin and evolution of mantle and surface oxidative reservoirs",
+   "type": "journal-article",
+   "volume": "619",
    "year": 2023
   },
   "10.1016/j.epsl.2025.119441": {
@@ -122270,6 +122308,33 @@
    "volume": "477",
    "year": 2011
   },
+  "10.1038/nature10460": {
+   "authors": [
+    [
+     "Gaillard",
+     "F."
+    ],
+    [
+     "Scaillet",
+     "B."
+    ],
+    [
+     "Arndt",
+     "N. T."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/nature10460",
+   "editors": [],
+   "journal": "Nature",
+   "page": "229",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Atmospheric oxygenation caused by a change in volcanic degassing pressure",
+   "type": "journal-article",
+   "volume": "478",
+   "year": 2011
+  },
   "10.1038/nature10550": {
    "authors": [
     [
@@ -125545,6 +125610,29 @@
    "volume": "10",
    "year": 2017
   },
+  "10.1038/ngeo3030": {
+   "authors": [
+    [
+     "Smit",
+     "M. A."
+    ],
+    [
+     "Mezger",
+     "K."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/ngeo3030",
+   "editors": [],
+   "journal": "NatGe",
+   "page": "788",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Earth’s early O2 cycle suppressed by primitive continents",
+   "type": "journal-article",
+   "volume": "10",
+   "year": 2017
+  },
   "10.1038/nj7492-391a": {
    "authors": [
     [
@@ -125786,6 +125874,41 @@
    "publisher": "Springer Science and Business Media LLC",
    "src": "crossref",
    "title": "A magma ocean origin to divergent redox evolutions of rocky planetary bodies and early atmospheres",
+   "type": "journal-article",
+   "volume": "11",
+   "year": 2020
+  },
+  "10.1038/s41467-020-16493-1": {
+   "authors": [
+    [
+     "Kadoya",
+     "S."
+    ],
+    [
+     "Catling",
+     "D. C."
+    ],
+    [
+     "Nicklas",
+     "R. W."
+    ],
+    [
+     "Puchtel",
+     "I. S."
+    ],
+    [
+     "Anbar",
+     "A. D."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41467-020-16493-1",
+   "editors": [],
+   "journal": "NatCo",
+   "page": "2774",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Mantle data imply a decline of oxidizable volcanic gases could have triggered the Great Oxidation",
    "type": "journal-article",
    "volume": "11",
    "year": 2020
@@ -290138,7 +290261,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5421,
+ "id_next": 5426,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -290621,6 +290744,7 @@
   "10.1016/b978-0-08-095975-7.00301-6": "R3842",
   "10.1016/b978-0-08-095975-7.00315-6": "R4687",
   "10.1016/b978-0-08-095975-7.01301-2": "R5214",
+  "10.1016/b978-0-08-095975-7.01307-3": "R5425",
   "10.1016/b978-0-12-066266-1.50009-0": "R0179",
   "10.1016/b978-0-12-066266-1.50016-8": "R0178",
   "10.1016/b978-0-12-434750-2.50049-6": "R2540",
@@ -290734,6 +290858,7 @@
   "10.1016/j.epsl.2021.117255": "R1488",
   "10.1016/j.epsl.2022.117374": "R0419",
   "10.1016/j.epsl.2022.117894": "R4158",
+  "10.1016/j.epsl.2023.118311": "R5424",
   "10.1016/j.epsl.2025.119441": "R4754",
   "10.1016/j.fluid.2016.12.014": "R3261",
   "10.1016/j.freeradbiomed.2011.12.028": "R5014",
@@ -291740,6 +291865,7 @@
   "10.1038/nature10201": "R4603",
   "10.1038/nature10233": "R0868",
   "10.1038/nature10417": "R3625",
+  "10.1038/nature10460": "R5422",
   "10.1038/nature10550": "R4083",
   "10.1038/nature10684": "R0679",
   "10.1038/nature10775": "R3743",
@@ -291795,6 +291921,7 @@
   "10.1038/ngeo2719": "R0053",
   "10.1038/ngeo2742": "R3814",
   "10.1038/ngeo2916": "R1927",
+  "10.1038/ngeo3030": "R5423",
   "10.1038/nj7492-391a": "R0946",
   "10.1038/nnano.2015.294": "R1319",
   "10.1038/nrgastro.2015.186": "R4164",
@@ -291802,6 +291929,7 @@
   "10.1038/nrneurol.2010.77": "R2796",
   "10.1038/s41467-017-01082-6": "R0741",
   "10.1038/s41467-020-15757-0": "R1075",
+  "10.1038/s41467-020-16493-1": "R5421",
   "10.1038/s41467-020-19896-2": "R2628",
   "10.1038/s41467-021-26403-8": "R3627",
   "10.1038/s41467-021-27811-6": "R1318",
