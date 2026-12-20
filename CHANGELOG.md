@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5279+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The full-suite script now picks a safer worker count, protects MySQL from the out-of-memory killer and says when a machine has no swap.
+
+### Changed
+
+- `scripts/run-full-suite.sh`: before the run it takes 1,500 MB a worker after 3,000 MB kept for MySQL (at most one worker per core and eight in all) instead of test.py's 1,000 MB estimate, marks MySQL so the kernel ends a test worker before it ends MySQL, caps MySQL's buffer pool at a quarter of the free memory for the run, and prints a swap note when the machine has none. `-n N` still overrides the count.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5278+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The install job's later steps run as root, since the checkout is no longer the runner's to enter.
