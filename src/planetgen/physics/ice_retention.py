@@ -17,6 +17,12 @@ The temperature is the disk's at the body's lit distance (`comet_ice_budget.disk
 of the body in it, and the mean surface temperature is `0.98882` times it (Eq. 19). A body of a few kilometres at 3 AU of a Sun-like star has `t_D` of gigayears; a hundred metres has lost its ice, which
 is why the outer belt's bodies and the trojans keep their ice and small near-star bodies do not.
 
+**Ice at the surface (GEN.2029).** The law above is for ice the body holds under dry regolith, its vapor leaving by diffusion. Ice that lies at the surface of a body with no air to hold the vapor (the ice and the
+ice-covered ocean of `hydrosphere`, the ices of `surface_composition.ice_stable`) leaves at the Hertz-Knudsen rate, `p_s sqrt(m / (2 pi k T))` with the evaporation coefficient at its limit of 1, less what the
+air's own partial pressure of the vapor sends back (`exposed_loss_rate_kg_m2_s`): 4 mm a year at 160 K and 115 m a year at 220 K for water. It stands while the loss over the body's age is under the ice's column
+(`exposed_ice_stands`), the mass per area of that ice, `mass fraction x g / (4 pi G)`: 138 K for a body of 0.3 m/s^2 that holds a tenth of its mass as water for 4.5 Gyr, 150 K at Earth's gravity and 160 K at 25 m/s^2 with half its mass as water. The ices
+the regolith law keeps (`retain`, the belt members' grains) are not read by these: a body can hold ice under bare ground, and the surface fields read the exposed law.
+
 Limits (those of the paper unless noted). The model is spherical, a fast rotator with no axis tilt (an upper bound on the temperature, so the retention is conservative) and holds the regolith in place;
 the latent heat of sublimation, which slows the loss above about 190 K, is left out (the water ice of a body is gone or made at a temperature well under that); the vapor's mean free path in the
 regolith (`MEAN_FREE_PATH_M`) is the paper's assumption, 1 cm, not a measurement. Only water ice follows this law: the ammonium salt and hydrogen sulfide ice of `aqueous_alteration.ICE_ROWS` keep what
@@ -26,7 +32,7 @@ loses nothing here. [R5395] (a trojan's ice survives to under a hundred metres) 
 
 import math
 
-from planetgen.physics import constants, elements
+from planetgen.physics import constants, elements, saturation
 from planetgen.util.checks import finite_domain
 
 VAPOR_PRESSURE_LOG_INTERCEPT = 28.9
@@ -112,3 +118,47 @@ def retain(grains, fraction):
     scaled = {row: value * (fraction if row == ICE_ROW else 1.0) for row, value in grains.items()}
     total = math.fsum(scaled.values())
     return {row: value / total for row, value in scaled.items() if value > 0.0}
+
+
+
+def _saturation_of(formula, temperature_k):
+    """The saturation vapor pressure of the ice of `formula` at `temperature_k`, Pa: water's is `saturation_pressure_pa` (the law of the retention, [R5394: Eq. 49]), any other ice's its own curve in `saturation`; None where no law is held."""
+    if formula == WATER_FORMULA:
+        return saturation_pressure_pa(temperature_k)
+    return saturation.pressure_pa(formula, temperature_k) if saturation.has(formula) else None
+
+
+@finite_domain()
+def exposed_loss_rate_kg_m2_s(formula, temperature_k, partial_pa=0.0):
+    """
+    The mass an exposed ice of `formula` at `temperature_k` loses to the vacuum above it, kg per m^2 per second (GEN.2029): the Hertz-Knudsen flux `(p_s - p) sqrt(m / (2 pi k T))`, `p_s` the saturation vapor
+    pressure of the ice and `p` the vapor's partial pressure in the air over it (0 in a vacuum; no net loss where the air holds as much as the ice's vapor pressure), `m` the mass of a molecule. The evaporation
+    coefficient is taken as 1, the limit of the law. An ice with no vapor pressure law here loses nothing (the caller says whether it stands); above the ice's critical temperature there is no saturation pressure and the call is refused.
+    """
+    if not temperature_k > 0.0:
+        raise ValueError("the temperature must be positive")
+    if partial_pa < 0.0:
+        raise ValueError("the partial pressure must be zero or more")
+    vapor_pa = _saturation_of(formula, temperature_k)
+    if vapor_pa is None:
+        return 0.0
+    mass_kg = elements.molar_mass(formula) / constants.AVOGADRO
+    return max(vapor_pa - partial_pa, 0.0) * math.sqrt(mass_kg / (2.0 * math.pi * constants.BOLTZMANN * temperature_k))
+
+
+def surface_column_kg_m2(mass_fraction, gravity_m_s2):
+    """The mass per area of the share `mass_fraction` of a body's mass on its surface, kg/m^2: `fraction x g / (4 pi G)` (the whole body's column is `M / (4 pi R^2) = g / (4 pi G)`)."""
+    if not mass_fraction >= 0.0 or not gravity_m_s2 > 0.0:
+        raise ValueError("the mass fraction must be zero or more and the gravity positive")
+    return mass_fraction * gravity_m_s2 / (4.0 * math.pi * constants.G)
+
+
+@finite_domain()
+def exposed_ice_stands(formula, temperature_k, column_kg_m2, age_s, partial_pa=0.0):
+    """Whether an exposed ice of `formula` with `column_kg_m2` of mass per area at `temperature_k` is still there after `age_s` (GEN.2029): the loss of `exposed_loss_rate_kg_m2_s` over the age is under the column. An ice with no vapor pressure law here does not stand."""
+    if not (column_kg_m2 >= 0.0 and age_s >= 0.0):
+        raise ValueError("the column and the age must be zero or more")
+    vapor_pa = _saturation_of(formula, temperature_k)
+    if vapor_pa is None or not math.isfinite(vapor_pa):       # no law, or above the ice's critical point: no solid stands
+        return False
+    return exposed_loss_rate_kg_m2_s(formula, temperature_k, partial_pa) * age_s <= column_kg_m2
