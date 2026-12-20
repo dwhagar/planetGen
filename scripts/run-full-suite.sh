@@ -313,6 +313,7 @@ if [ "$command_word" = _run ]; then
   # shellcheck disable=SC2086   # the words of PGSUITE_TEST_ARGS are scripts/test.py's arguments
   console_flag=""
   [ "${PGSUITE_CONSOLE:-0}" = 1 ] && console_flag="--console"
+  [ -n "${PGSUITE_CONSOLE_LOG:-}" ] && console_flag="--console --log $PGSUITE_CONSOLE_LOG"
   python scripts/test.py $PGSUITE_TEST_ARGS $resume_flag $console_flag
   code=$?
   echo "run-full-suite: test.py exited with $code"
@@ -400,8 +401,14 @@ if [ "$CONSOLE" = 1 ]; then
   say "console run: scripts/test.py $PGSUITE_TEST_ARGS here, live; the log is $log (Ctrl-C stops it; 'bash scripts/run-full-suite.sh --console resume' continues it)"
   echo $$ >"$PIDFILE"
   trap 'rm -f "$PIDFILE"' EXIT
-  (cd "$ROOT" && bash "${BASH_SOURCE[0]}" _run) 2>&1 | tee "$log"
-  code="${PIPESTATUS[0]}"
+  if [ -t 1 ]; then
+    # a terminal: test.py draws its live bars here and writes the plain lines to the log itself (--log), so no tee
+    (cd "$ROOT" && PGSUITE_CONSOLE_LOG="$log" bash "${BASH_SOURCE[0]}" _run)
+    code=$?
+  else
+    (cd "$ROOT" && bash "${BASH_SOURCE[0]}" _run) 2>&1 | tee "$log"
+    code="${PIPESTATUS[0]}"
+  fi
   say "finished with exit status $code; the result file is in $RESULT_DIR/"
   exit "$code"
 fi
