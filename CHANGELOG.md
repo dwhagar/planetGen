@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5234+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A body with a molten surface gives its sulfur to the melt first, and its crust holds no sulfate or sulfide.
+
+### Fixed
+- GEN.1959 (bug): `sulfur_balance.balance` filled the crust's sulfate and sulfide sinks (one calcium or iron per sulfur) first and let the melt (`melt_sulfur`) take only the rest, at a surface of 1,862 K. A molten surface has no solid crust to hold either salt. A body with a melt now has crust sinks of 0, the melt dissolves the sulfur up to its capacity and the rest stays in the air; a body with no melt is as before. The balance still conserves sulfur and no longer leaves a tiny negative melt from rounding. The registry row MS4 and the module texts say so.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5233+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The density of a small body of a given radius is now exactly the one its mass and radius imply, so a moon built from the one and checked against the other agrees
