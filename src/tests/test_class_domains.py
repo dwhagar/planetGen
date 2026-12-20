@@ -52,12 +52,14 @@ def test_every_quantity_of_the_fit_table_has_a_domain_and_every_class_a_cell_in_
 
 def test_the_oxygen_water_family_has_the_ranges_of_the_design():
     by_letter = {cls.letter: cls for cls in class_fit.CLASSES if cls.kind == "t"}
-    for letter in "MHOPRZUY":
+    for letter in "MZUY":
         assert letter in by_letter, letter
-    thermal = {letter: [c for c in domains.matrix(by_letter[letter])["thermal"]] for letter in "MHOPR"}
-    assert {"quantity": "temperature_k", "min": 275.0} in thermal["M"] and {"quantity": "temperature_k", "lt": 305.0} in thermal["M"]
-    assert {"quantity": "temperature_k", "min": 312.0} in thermal["R"]
-    assert {"quantity": "wet_bulb_c", "min": 31.0} in domains.matrix(by_letter["R"])["wet_bulb"]
+    assert not set("HOPR") & set(by_letter)      # GEN.2084: retired into M
+    thermal = [c for c in domains.matrix(by_letter["M"])["thermal"]]
+    assert {"quantity": "temperature_k", "min": 275.0} in thermal and {"quantity": "temperature_k", "lt": 305.0} in thermal
+    alternatives = by_letter["M"].alternatives      # the old P, H, O and R, in that order
+    assert len(alternatives) == 4
+    assert {"quantity": "temperature_k", "min": 312.0} in alternatives[3] and {"quantity": "wet_bulb_c", "min": 31.0} in alternatives[3]
 
 
 def test_an_earth_like_body_scores_one_in_every_domain_of_m():

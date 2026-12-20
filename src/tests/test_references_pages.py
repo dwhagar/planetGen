@@ -210,3 +210,14 @@ def test_update_script_builds_the_pages_in_step_3_and_repeats_a_failure_at_the_e
     step3 = text.split("log_stage 3 8")[1].split("log_stage 4 8")[0]
     assert "build_reference_pages" in step3
     assert 'REFERENCE_PAGES_FAILED' in text.split("DATASETS_MISSING")[-1]
+
+
+def test_the_inspirations_page_names_every_work_with_its_notice_and_says_it_is_unchecked():
+    """Boss, 12-19: the science fiction the generator draws on is listed with a copyright notice for each work or series."""
+    from planetgen.web.lib import references_site
+    data = builder.build_inspirations()
+    assert data["works"] and all(work["id"].startswith("S") and work["notice"].startswith("(c) ") and not work["verified"] for work in data["works"])
+    assert len({work["id"] for work in data["works"]}) == len(data["works"])
+    page = references_site.inspirations(data)
+    assert data["notice"] in page["sections"][0]["paragraphs"] and len(page["sections"][0]["table"]["rows"]) == len(data["works"])
+    assert references_site.inspirations(None)["sections"][0]["id"] == "not-built"

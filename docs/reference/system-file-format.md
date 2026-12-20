@@ -148,15 +148,11 @@ web interface lists them for each letter.
 | `L` | Marginal thin-air world | terrestrial | Air of 30 kPa to 3 bar, 273.15 to 320 K, carbon dioxide 1 kPa or more, oxygen 3 to 16 kPa, 0.5 to 2 g. |
 | `K` | Thin-air world | terrestrial | Air under 3 kPa, 273.15 to 320 K, under 2 g, any oxygen. |
 | `E` | Deep-frozen world | terrestrial | Air and a mean surface under 233.15 K (-40 C). |
-| `P` | Glaciated world | terrestrial | The Earth-like world too cold: mean 240 to 270 K, the hottest region 270 K or more, poles under 245 K, oxygen 16 to 35.5 kPa, air 50 to 250 kPa, 0.75 to 2 g. |
-| `W` | Frozen world | terrestrial | Air, a mean surface of 233.15 K to 273.15 K, under 2 g (class P wins where it fits). |
+| `W` | Frozen world | terrestrial | Air, a mean surface of 233.15 K to 273.15 K, under 2 g (class M wins where it fits). |
 | `B` | Small hot world | terrestrial | Air, under 0.5 g, a mean surface above freezing. |
 | `F` | Anoxic world | terrestrial | Oxygen under 3 kPa, carbon dioxide under 20 percent of the air, 273.15 to 400 K, 0.5 to 1.4 g. |
 | `G` | Carbon dioxide world | terrestrial | Carbon dioxide 20 percent or more of the air, 273.15 to 400 K, 0.5 to 2 g. |
-| `O` | Ocean world | terrestrial | M's too wet: water over 95 percent of the surface (a global ocean with at most islands), mean 275 to 312 K, oxygen 16 to 35.5 kPa. |
-| `H` | Desert world | terrestrial | M's too dry: under 20 percent water with groundwater, mean 275 to 315 K, oxygen 16 to 35.5 kPa. |
-| `M` | Temperate world | terrestrial | Mean 275 to 305 K, liquid water over 20 to 95 percent of the surface, oxygen 16 to 35.5 kPa, carbon dioxide under 1 kPa, air 50 to 250 kPa, 0.75 to 2 g. |
-| `R` | Hothouse world | terrestrial | M's too hot: mean 312 to 345 K, wet bulb 31 C or more. |
+| `M` | Temperate world | terrestrial | The oxygen-water family (GEN.2084: it holds the worlds that were classes P, H, O and R): oxygen 16 to 35.5 kPa, carbon dioxide under 1 kPa, air 50 to 250 kPa, 0.75 to 2 g, and any of: a mean 275 to 305 K with liquid water over 20 to 95 percent of the surface; a mean 240 to 270 K with a melting region in season (the old P); under 20 percent water with groundwater at a mean 275 to 315 K (the old H); water over 95 percent at a mean 275 to 312 K (the old O); a mean 312 to 345 K with a wet bulb of 31 C or more (the old R). Habitability scoring says which of them people can live on. |
 | `Z` | Hot thin-air world | terrestrial | 340 to 1500 K, air of 1 to 10 kPa, no ocean, 0.5 to 2 g. |
 | `U` | Methane-ethane world | terrestrial | 91 to 130 K, air of 50 to 500 kPa with methane, methane-ethane liquid stable, seas of methane or ethane stored over half a percent of the surface. |
 | `Y` | Sulfuric acid world | terrestrial | 300 to 350 K, sulfuric acid liquid stable, liquid acid stored at the ground. |

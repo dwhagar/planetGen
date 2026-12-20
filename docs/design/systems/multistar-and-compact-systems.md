@@ -275,7 +275,7 @@ which may account for part of it; the cause is not settled [R]). `tests/test_pla
 ### 5.1 Criteria
 
 A pair node with children masses m1, m2 (m_in = m1 + m2) orbits a sibling of mass
-m3 in its parent's orbit (a_out, e_out). q_out = m3 / m_in, q_in = m1 / m2, and i
+m3 in its parent's orbit (a_out, e_out). q_out = m3 / m_in, q_in = m2 / m1 (at most 1), and i
 is the mutual inclination of the two orbital planes (0 coplanar prograde, pi
 coplanar retrograde).
 
@@ -283,8 +283,10 @@ coplanar retrograde).
   [(1 + q_out)(1 + e_out) / sqrt(1 - e_out)]^(2/5) * (1 - 0.3 i / pi)`. Valid for
   m3 / m_in below about 5.
 - **[R1221]** [S, as quoted in arxiv.org/pdf/1408.5431]:
-  `a_out (1 - e_out) / (a_in (1 + e_in)) > Y`, `Y = 1 + 3.7 / q^(1/3) - 2.2 /
-  (1 + q^(1/3)) + 1.4 / q_in^(1/3) * (q^(1/3) - 1) / (q^(1/3) + 1)` with q = q_out.
+  `a_out (1 - e_out) / (a_in (1 + e_in)) > Y`, `Y = 1 + 3.7 q^(1/3) - 2.2 q^(1/3) /
+  (1 + q^(1/3)) + 1.4 q_in^(1/3) * (1 - q^(1/3)) / (1 + q^(1/3))` with q = q_out. The
+  source writes it in the inverse ratios, Q = (m1 + m2) / m3 and m1 / m2 (GEN.1979:
+  the form was quoted here with q_out as its Q, and the code followed).
 - **Observed period ratios** [R]: P_out / P_in above about 5, mostly above 10; the
   generator gives a minimum of 4.8, a 5th percentile of 11.3 and a median of 233
   over 600 levels [C]. Mardling and Aarseth is stricter: a period ratio of 5 is an

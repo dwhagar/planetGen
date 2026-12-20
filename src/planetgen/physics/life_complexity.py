@@ -11,7 +11,7 @@ what it breathes, times the temperature rate factor of its clock (`life_timeline
 * the yield is 1 for aerobic respiration and about a ninth for none (`tuning.LIFE_COMPLEXITY["anaerobic_yield"]`); an oxygen breather's follows
   the oxygen of the air, from the anaerobic yield with none to 1 at `oxygen_full_yield_kpa`; any other oxidant has the class's own yield;
 * `tuning.LIFE_COMPLEXITY["thresholds"]` give the C for complex cells, multicellular bodies and the animal grades A1 (sessile, sponge-like),
-  A2 (small mobile) and A3 (large, active). A civilization needs A3.
+  A2 (small mobile) and A3 (large, active). A civilization needs A3, or A2 with an index a tenth of A3's on a world whose life took another body plan to sentience (GEN.2091; `other_plan_share`).
 
 An oxygen-breathing class also needs oxygen for the grade, whatever its C: `oxygen_floor_kpa`, about 0.1 to 0.8 kPa for sponge-grade animals
 rising with body size (GEN.877; [R3084] and [R0689, R0691], recalled). A few anoxic worlds get animals that have lost aerobic
@@ -66,11 +66,11 @@ def grade_by_index(row, index, o2_kpa, animals_breathe=False):
     return grade
 
 
-def top_stage(index, grade):
+def top_stage(index, grade, other_plan=False):
     """The highest `tuning.LIFE_MILESTONES` milestone the index and the grade allow: a civilization needs grade 3, multicellular bodies and
     complex cells their thresholds, and producers need nothing."""
     thresholds = tuning.LIFE_COMPLEXITY["thresholds"]
-    if grade >= 3:
+    if grade >= 3 or (other_plan and grade >= 2 and index >= tuning.LIFE_COMPLEXITY["other_plan_index"]):
         return "technological_civilization"
     if index >= thresholds["multicellularity"]:
         return "multicellularity"
@@ -79,7 +79,7 @@ def top_stage(index, grade):
     return "first_producers"
 
 
-def assess(row, npp, o2_kpa, temperature_k, anoxic_animals=False, ocean_o2_kpa=None):
+def assess(row, npp, o2_kpa, temperature_k, anoxic_animals=False, ocean_o2_kpa=None, other_plan=False):
     """The `Complexity` of class `row` on a world: its net primary production `npp`, the oxygen partial pressure `o2_kpa` of its air and
     the temperature its clock runs at (`life_classes.clock_temperature_k`: the surface's, or the cloud layer's for a class of the cloud). `anoxic_animals` (route R4) gives a world whose index allows multicellular bodies but no animal a grade of 1.
     `ocean_o2_kpa` (GEN.1824) is the oxygen of a sealed ocean (`ocean_oxygen.ocean_o2_kpa`; `None` for any other body): the life there breathes the larger of its air's and the ocean's, and the animals of every class, not
@@ -91,7 +91,7 @@ def assess(row, npp, o2_kpa, temperature_k, anoxic_animals=False, ocean_o2_kpa=N
     grade = min(grade_by_index(row, index, o2_kpa, sealed), row.max_animal_grade)       # GEN.1307: a class of plankton and mats has no animals however high its index
     if anoxic_animals and grade == 0 and index >= tuning.LIFE_COMPLEXITY["thresholds"]["multicellularity"] and row.max_animal_grade >= 1:
         grade = 1
-    return Complexity(index, oxidant_yield(row, o2_kpa), life_timeline.rate_factor(temperature_k), grade, top_stage(index, grade))
+    return Complexity(index, oxidant_yield(row, o2_kpa), life_timeline.rate_factor(temperature_k), grade, top_stage(index, grade, other_plan))
 
 
 def complex_factor(index):

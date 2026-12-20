@@ -52,8 +52,8 @@ LIQUID_ROW = 5
 CLASS_M_ROW = 6
 
 
-FAMILY = ("M", "H", "O", "P", "R")
-"""tuple: The classes of the habitable family, the temperate one first (they share one air: oxygen, carbon dioxide, pressure; they differ by water and temperature)."""
+FAMILY = ("M",)
+"""tuple: The classes of the habitable family: M alone since GEN.2084 (the cold, dry, wet and hot ends that were H, O, P and R are alternatives of M's own conditions)."""
 
 SHAPE_QUANTITIES = ("temperature_k", "ocean_fraction", "gravity_g")
 """tuple: The quantities whose limits are the shape of a family class in the family table (mean temperature, water cover, gravity)."""
@@ -133,14 +133,14 @@ def family(records):
     the systems holding one. The rest count rocky planets (never moons) by the class's own rules (`class_fit.CLASSES`, each limit tested with `class_fit.overshoot`
     on the record's stored `found` quantities): `shape` passes every limit the class puts on `SHAPE_QUANTITIES`; of those, each column of `AIR_COLUMNS` passes the
     class's limits on that quantity, `all` passes every limit of the class, and `got` is the classes they were given (letter -> count, most common first). The
-    shapes of two classes can overlap (a hot desert has the shape of H and of R), so the shape counts do not add up to a total.
+    a class that is several lists of conditions (M and its ends, `FitClass.alternatives`) passes a limit when any one of its lists does.
     """
     from planetgen.physics import class_fit
-    rules = {row.letter: row.when for row in class_fit.CLASSES if row.letter in FAMILY}
+    rules = {row.letter: (row.when, *row.alternatives) for row in class_fit.CLASSES if row.letter in FAMILY}
     out = {letter: {"worlds": 0, "systems": 0, "shape": 0, "all": 0, "got": {}, **{text: 0 for text, _ in AIR_COLUMNS}} for letter in FAMILY}
 
-    def passes(conditions, found):
-        return all(class_fit.overshoot(condition, found) == 0.0 for condition in conditions)
+    def passes(lists, found, only=None):
+        return any(all(class_fit.overshoot(condition, found) == 0.0 for condition in conditions if only is None or only(condition)) for conditions in lists)
 
     for record in records:
         held = set()
@@ -152,14 +152,14 @@ def family(records):
             found = body.get("found")
             if body.get("body_type") != "t" or body.get("is_moon") or not isinstance(found, dict):
                 continue
-            for name, conditions in rules.items():
-                if not passes([c for c in conditions if c["quantity"] in SHAPE_QUANTITIES], found):
+            for name, lists in rules.items():
+                if not passes(lists, found, lambda c: c["quantity"] in SHAPE_QUANTITIES):
                     continue
                 numbers = out[name]
                 numbers["shape"] += 1
                 for text, quantity in AIR_COLUMNS:
-                    numbers[text] += passes([c for c in conditions if c["quantity"] == quantity], found)
-                numbers["all"] += passes(conditions, found)
+                    numbers[text] += passes(lists, found, lambda c, quantity=quantity: c["quantity"] == quantity)
+                numbers["all"] += passes(lists, found)
                 numbers["got"][letter or "none"] = numbers["got"].get(letter or "none", 0) + 1
         for letter in held:
             out[letter]["systems"] += 1

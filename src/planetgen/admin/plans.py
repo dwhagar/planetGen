@@ -455,8 +455,8 @@ def _move_orbit(sim, op):
     star = _host(system, owner)
     ceiling = validation.orbit_ceiling_au(star)
     if op.target.kind == BELT:
-        shift = distance - body.distance
-        body.distance, body.lower_limit, body.upper_limit = distance, body.lower_limit + shift, body.upper_limit + shift
+        body.shift_by(distance - body.distance)      # ADM.158: the belt's stored members move with it
+        body.distance = distance
     else:
         body.distance = distance
     if validation.reach_au(body) > ceiling * (1 + validation.RELATIVE_TOLERANCE):
@@ -576,8 +576,8 @@ def _apply_remove(sim, op):
 def _add_planet(sim, op, system):
     """
     Adds a planet to the system's primary star, generated at the asked distance, which must lie inside the star's
-    farthest stable orbit. When the generator settles the planet at another distance it is set back to the one asked
-    for and brought in line with it (`validation.reconcile_moved_planet`). The planet goes by the asked name and the
+    farthest stable orbit and outside the star (`_outside_floor`, the same floor a move keeps).
+    When the generator settles the planet at another distance it is set back to the one asked for and brought in line with it (`validation.reconcile_moved_planet`). The planet goes by the asked name and the
     provisional id; a moon it was generated with goes by `<provisional id>-<moon name>`.
     """
     if op.target.kind != SYSTEM:
@@ -591,8 +591,11 @@ def _add_planet(sim, op, system):
     if distance > ceiling * (1 + validation.RELATIVE_TOLERANCE):
         raise PlanError(f"{distance:.4g} AU is beyond the farthest stable orbit ({ceiling:.4g} AU)")
     planet = Planet(system.system_config, star, star.habitable_zone, distance)
-    if planet.distance != distance:
-        planet.distance = distance
+    settled = planet.distance
+    planet.distance = distance
+    if _outside_floor(system, star, planet):
+        raise PlanError(f"{distance:.4g} AU is inside the star")
+    if settled != distance:
         validation.reconcile_moved_planet(planet)
     planet.name, planet.db_id = name, op.new_id
     system.primary.orbiters.append(planet)
