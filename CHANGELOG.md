@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5264+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The test that reads a giant's stored temperature back from its air now knows a giant held at its star's limit.
+
+### Fixed
+- **`test_every_generated_body_stores_the_density_scale_height_and_greenhouse_its_mixture_gives` was red on main.** A giant whose air asks for more than its star can give is held at the star's limit (GEN.1957); its stored greenhouse factor is the one at the held temperature, as for a surface held at the moist limit (GEN.1579), and the test expected the unheld warming. It checks the stored factor against the held temperature now. No generator change.
+
+**Generation affects:**
+- nothing (test only).
+
 ## [8.0.5263+db291.gen150.api15] - 2026-12-20
 
 **Headline:** A hot-zone body that is not tidally locked and is called a lava world by its mean surface temperature no longer stops the air with "a surface at 334 K is not molten": the vapor is read at the temperature the family was chosen by.
