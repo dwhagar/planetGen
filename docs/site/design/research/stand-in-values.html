@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2139 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2140 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2112</td>
+<td>2113</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -210,12 +210,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T3</td>
-<td>145</td>
+<td>146</td>
 <td>83</td>
 <td>14</td>
 <td>10</td>
 <td>0</td>
-<td>252</td>
+<td>253</td>
 </tr>
 <tr>
 <td>T4</td>
@@ -273,12 +273,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>All</td>
-<td>1203</td>
+<td>1204</td>
 <td>455</td>
 <td>116</td>
 <td>294</td>
 <td>71</td>
-<td>2139</td>
+<td>2140</td>
 </tr>
 </tbody>
 </table></div>
@@ -5647,7 +5647,7 @@ main{padding:16px 16px 60px}}
 <td>the oxygen balance</td>
 <td>the same</td>
 <td>the same</td>
-<td>READ ([R5300: Table 1]: reduced volcanic and metamorphic gases, minus (3 plus or minus 1) x 10^12 mol O<sub>2</sub> a year,; the same paper finds the mantle changes the H<sub>2</sub> over CO<sub>2</sub> ratio by only about 1.8 and metamorphic gases do not follow it; GEN.1789; earlier RECALLED [R1980])</td>
+<td>READ ([R5300: Table 1]: reduced volcanic and metamorphic gases, minus (3 plus or minus 1) x 10^12 mol O<sub>2</sub> a year,; the same paper finds the mantle changes the H<sub>2</sub> over CO<sub>2</sub> ratio by only about 1.8 and metamorphic gases do not follow it; GEN.1789; earlier RECALLED [R1980]; GEN.2085, 12-19: [R5425] sums the non-weathering sinks to 6.6 Tmol O<sub>2</sub> a year (volcanic 1.5, metamorphic 3.1, submarine 0.8, seafloor Fe2+ 1.2), twice this row's 3, so the two sources span 3 to 6.6 and the range here is the low end of them; measured on 102 sea worlds whose oxygen rose, the count inside 16 to 35.4 kPa is highest at this value, 49 against 45 at half and 47 at 1.5 times, so it is kept)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -5737,7 +5737,7 @@ main{padding:16px 16px 60px}}
 <td>rocky bodies</td>
 <td>test_biogenic_oxygen.test_a_more_reduced_mantle_puts_out_more_reductants_inside_the_range</td>
 <td>a mantle gas model</td>
-<td>design</td>
+<td>design; GEN.2085, 12-19: the sourced slope for a buffered gas is 0.5 per log unit ([R5421], equation S-26: H<sub>2</sub> over H<sub>2</sub>O goes as the fugacity to the minus one half; the upper mantle rose 1.3 to 1.5 log units since the early Archean), while [R5425] reads the basalt Cr/V record as under 0.3 log units since 3.5 Ga; not changed, because the 172 generated bodies measured hold a median combined factor of 0.2 (most on the floor of the range) and a steeper slope moves almost none of them</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
@@ -35364,12 +35364,12 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L4</td>
-<td><code>tuning.LIFE_ENERGY_DEFAULT</code> 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32</td>
+<td><code>tuning.LIFE_ENERGY_DEFAULT</code> 0.7 (GEN.2074, raised from 0.4 by GEN.2085): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.62</td>
 <td>-1 to +1</td>
 <td>galaxies planned with the dial on Auto</td>
 <td>a census of 5,000 systems showing flora, fauna or civilizations outside Boss's bands (flora and fauna very common, civilizations somewhat uncommon but more common than before)</td>
 <td>a census-calibrated value</td>
-<td>needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance</td>
+<td>needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance; Boss chose 0.7 on 12-19 from a meter of 0, 0.4 and 1.0 (Class M 15, 18, 18; fauna 71, 74, 87; reports/oxygen-energy-sinks-2026-12-19/)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
@@ -38339,6 +38339,21 @@ main{padding:16px 16px 60px}}
 <td>a belt just outside a giant of 10 to 30 Earth masses that carries inclusions, or an inner system that does inside a giant's orbit</td>
 <td>the paper's gap in the Hill radius (a Gaussian of x = (r - r_J) / R_H, Eq. 12) from a model of the star's own disk</td>
 <td>test_cai_zone::test_a_belt_in_the_bump_has_inclusions_and_one_inside_the_gap_has_none</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO15</td>
+<td>P</td>
+<td>T3</td>
+<td>L0</td>
+<td>ice_retention.exposed_loss_rate_kg_m2_s: the evaporation coefficient of an ice at the surface of a body with no air is 1, the Hertz-Knudsen flux at its limit <code>(p_s - p) sqrt(m / (2 pi k T))</code> (GEN.2029; the ices of <code>hydrosphere</code> and <code>surface_composition.ice_stable</code> stand while this loss over the body's age is under their mass per area, replacing the fixed 220 K vacuum limit)</td>
+<td>0.1 to 1 (measured water ice about 0.1 to 1 depending on the surface's state; a coefficient of 0.1 moves the limit up by about 10 K at 160 K)</td>
+<td>ice that lies bare on an airless body</td>
+<td>a measured sublimation rate of an ice at the surface of a body held for a gigayear (the water ice of the Moon's cold traps, or a comet's) far from the law</td>
+<td>the coefficient of each ice from laboratory sublimation, or a regolith lid on a body's ice that the loss goes through</td>
+<td>test_ice_retention::test_exposed_ice_loses_what_the_hertz_knudsen_flux_says</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
