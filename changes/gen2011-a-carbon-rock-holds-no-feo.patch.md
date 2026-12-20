@@ -1,0 +1,7 @@
+**Headline:** A planet or moon of silicon carbide and graphite no longer holds FeO, so its core is carbide-regime metal and not that of an oxidized body.
+
+### Fixed
+- GEN.2011 (bug): `bulk_draw.draw_terrestrial` drew `rock_feo` (0.02 to 0.18) for every body and `dry_partition` applied it when `carbon_rock` was true, though silicon carbide and graphite hold no FeO (`dry_oxidation.oxidation` already returns fayalite 0 and `reduced` for a carbon-rich star's belt). The drawn FeO took up to a third of the core's iron, `_store_core` read it as a silicate's FeO (redox IW-3.55 to IW-1.60, where silicon carbide needs about IW-6 or lower), the core's light elements split as an oxidized body's (oxygen and sulfur led), and `sedimentary_deposits._bif` could give such a planet a banded iron formation. `dry_partition` now takes FeO 0 for a carbon rock, one law for the bodies of a carbon star and for its belts: the stored `rock_feo_fraction` is 0, the core split reads `core_composition.delta_iw`'s no-FeO floor, and `_bif` gives a rock with no FeO nothing. The FeO is still drawn, so no other draw of the run moves (300 carbon bodies of seeds 1000 to 1299: the next draw after each body is the same before and after). On those bodies the median core mass fraction goes from 0.27 to 0.34, the core's oxygen from 2.2 to 0 percent of the metal and its silicon from 2.1 to 6.1 percent. About 3.6 percent of stars make carbon rock.
+
+generation-affects: fill
+generation-output: changed
