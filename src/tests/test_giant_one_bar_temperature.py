@@ -43,7 +43,7 @@ def _stored_temperature_k(mass_earth, radius_km, distance_au):
 @pytest.mark.parametrize("mass_earth, radius_km, distance_au, measured_k, tolerance, internal_w_m2", GIANTS)
 def test_the_stored_temperature_lands_near_the_measured_one(monkeypatch, mass_earth, radius_km, distance_au, measured_k, tolerance, internal_w_m2):
     if internal_w_m2 is not None:
-        monkeypatch.setattr(giant_draw, "own_flux_w_m2", lambda planet: internal_w_m2)
+        monkeypatch.setattr(giant_draw, "own_flux_w_m2", lambda planet, *args, **kwargs: internal_w_m2)
     assert _stored_temperature_k(mass_earth, radius_km, distance_au) == pytest.approx(measured_k, rel=tolerance)
 
 
@@ -61,5 +61,5 @@ def test_a_uranus_mass_giant_can_radiate_what_uranus_does_and_another_what_neptu
 
 def test_without_its_own_heat_a_jupiter_would_be_colder(monkeypatch):
     with_heat = _stored_temperature_k(317.8, 69911.0, 5.2)
-    monkeypatch.setattr(giant_draw, "own_flux_w_m2", lambda planet: 0.0)
+    monkeypatch.setattr(giant_draw, "own_flux_w_m2", lambda planet, *args, **kwargs: 0.0)
     assert _stored_temperature_k(317.8, 69911.0, 5.2) < with_heat - 10.0
