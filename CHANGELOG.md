@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5272+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The full-suite script now says its MySQL grant line is information only and prints the exact command if the grant fails.
+
+### Changed
+
+- `scripts/run-full-suite.sh`: the "lacks the rights the tests need" line says the script grants them itself with `sudo mysql`; if that fails, the stop message prints the one `sudo mysql -e "GRANT ..."` line to run by hand.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5271+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The install job starts with the log folder as an earlier setup leaves it.
