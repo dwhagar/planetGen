@@ -326,6 +326,33 @@ CONSOLE_LINE_SECONDS = 30
 """int: `--console` without a terminal leaves a progress line at most this often (the log cadence, OPS.99) and only after ten more percentage points."""
 
 
+class Tee:
+    """`--log FILE`: stands in for `sys.stdout`. Every line goes to the terminal and, as plain text, to the log file; while the live bars are drawn
+    the terminal copy is printed above them (rich's `Console.out`), so the bars stay at the foot and the log never holds a bar's control codes."""
+
+    def __init__(self, real, log):
+        self.real, self.log = real, log
+
+    def write(self, text):
+        self.log.write(text)
+        bars = CONSOLE.bars if CONSOLE else None
+        if bars:
+            bars.console.out(text, end="", highlight=False)
+        else:
+            self.real.write(text)
+        return len(text)
+
+    def flush(self):
+        self.log.flush()
+        self.real.flush()
+
+    def isatty(self):
+        return self.real.isatty()
+
+    def fileno(self):
+        return self.real.fileno()
+
+
 class ConsoleProgress:
     """
     The `--console` progress, by the system's progress rules (docs/design/operations/work-queue-audit.md; `cli/warm_progress.py` states them, OPS.88/OPS.99): real counts
@@ -349,8 +376,10 @@ class ConsoleProgress:
         try:
             if sys.stdout.isatty():
                 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
+                from rich.console import Console
+                real = getattr(sys.stdout, "real", sys.stdout)
                 self.bars = Progress(TextColumn("{task.description}"), BarColumn(), MofNCompleteColumn(), TimeElapsedColumn(), TextColumn("left"),
-                                     TimeRemainingColumn())
+                                     TimeRemainingColumn(), console=Console(file=real), redirect_stdout=False)
                 self.bars.start()
                 self.all_task = self.bars.add_task("phases", total=max(1, phases))
         except Exception:             # no rich on this machine: the lines still say everything
@@ -824,6 +853,9 @@ def main(argv=None):
     parser.add_argument("--console", action="store_true",
                         help="stay on this terminal and show everything live: one line per test as it finishes (name and outcome), and every failure's full "
                         "report the moment it happens, not at the end of the phase; the run log and this console then say the same")
+    parser.add_argument("--log", default="", metavar="FILE",
+                        help="with --console: also write everything this command prints, as plain text, to FILE (the terminal keeps its live bars; "
+                        "scripts/run-full-suite.sh --console uses it)")
     parser.add_argument("--check", action="store_true",
                         help="for `full`: list the failing tests `changed` would not have selected")
     parser.add_argument("--global-docs", action="store_true",
@@ -885,6 +917,10 @@ def main(argv=None):
     if args.global_docs:
         os.environ["PLANETGEN_GLOBAL_DOCS"] = "1"
     # the map's options go ahead of what came after `--`; `failed` gets its limit as seconds of test time: minutes x 60 x workers
+    if args.log:
+        if not args.console:
+            parser.error("`--log` goes with `--console`")
+        sys.stdout = Tee(sys.stdout, open(args.log, "a", encoding="utf-8", errors="replace", buffering=1))
     if args.console:    # one line per test (-v) ahead of whatever came after `--`, which can still say -q; failures are echoed by tests/failure_capture.py
         extra = ["-v"] + extra
         os.environ["PLANETGEN_CONSOLE_ECHO"] = "1"
