@@ -26,6 +26,7 @@ ALLOWED = {
     ("generation/generator_battery.py", "start_running_digest.finish"): "the battery digest wait of OPS.184: it waits on the digest's own thread and shows its progress line every poll",
     ("datasets/fetch.py", "_download_from"): "the pause between two tries of one download at setup; the line `trying again (n of N)` is shown through `progress.note` first",
     ("datasets/gaia_nearby.py", "esa_async"): "the poll of ESA's own job during the setup download; each poll is a request the download's progress line reports",
+    ("web/warmup.py", "_Visitor._wait_while_generating"): "the warm-up visitor, not a unit, waits for a generation run to end between two polls of the run record and says so first (`answered 503 while a generation run changes the galaxy ... waiting for it to end`)",
     ("util/log.py", "RelayReader.finish"): "a tenth of a second for the last lines of a child to arrive",
     ("queue/unitstuck.py", "request_dump"): "the starter waits a tenth of a second for a stack dump to land",
     ("admin/updateguard.py", "wait_until_idle"): OUTSIDE + " (update.sh)",

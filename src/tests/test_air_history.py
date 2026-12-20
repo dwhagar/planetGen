@@ -9,6 +9,7 @@ import math
 
 import pytest
 
+from planetgen.generation.build_record import record_of
 from planetgen.generation import evolution
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
@@ -145,12 +146,13 @@ def test_the_water_escape_had_not_yet_stripped_is_still_on_the_body_at_an_earlie
     total = 1.0e-4 * body.mass
     trace_of = [(1.0e6, 0.2 * total), (1.0e8, 0.6 * total), (body.star.age * 1.0e9, total)]
 
-    def loss(star, distance_au, mass_kg, radius_km, trace=None):
+    def loss(star, distance_au, mass_kg, radius_km, trace=None, locked=None):
         trace.extend(trace_of)
         return total
 
     monkeypatch.setattr(air_history.runaway_history, "loss_kg", loss)
     bulk_kg = (body.water_mass_fraction or 0.0) * body.mass
+    record_of(body).first_surface_w = (setting.water_kg + total) / body.mass       # GEN.2014: the water the mantle first left is what the final water and the whole loss add up to
     now = air_history.aged_setting(setting, body, body.star.age)
     assert now.water_kg == setting.water_kg and now.ocean_cover == setting.ocean_cover and now.mantle_water_kg == setting.mantle_water_kg
     before_loss = air_history.aged_setting(setting, body, 1.0e-4)             # 0.1 Myr: nothing is gone yet

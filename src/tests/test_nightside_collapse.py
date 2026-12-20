@@ -83,3 +83,13 @@ def test_no_air_is_nothing_lost_and_bad_inputs_are_refused():
         nc.fit_critical_pressure_pa(0.0)
     with pytest.raises(ValueError):
         nc.fit_critical_pressure_pa(EARTH_FLUX, albedo=1.0)
+
+
+def test_an_air_over_the_highest_pressure_of_the_runs_holds_at_any_flux_and_for_any_gas():
+    """GEN.2015: the paper ran 0.01 to 10 bar; over its top no run collapses, and the grey balance of the other gases is not asked what it was not made to answer."""
+    top = nc.FIT_PRESSURE_RANGE_PA[1]
+    assert top == 1.0e6
+    for formula, flux in (("H2O", 300.0), ("CO2", 300.0), ("N2", 30.0)):
+        held = nc.collapse(formula, 100.0 * top, EARTH_G, flux)
+        assert held.retained_fraction == 1.0 and not held.collapsed and held.source == "above-the-runs" and held.residual_pressure_pa == 100.0 * top
+    assert nc.collapse("N2", top, EARTH_G, 30.0).source == "radiative-balance"      # the top itself is inside the runs

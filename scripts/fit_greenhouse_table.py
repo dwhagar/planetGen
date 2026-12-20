@@ -892,6 +892,23 @@ def solve_one(item):
         return [index, None, False, time.time() - started, repr(error)]
 
 
+def column_changed(air):
+    """GEN.2044, GEN.2023: whether the radiative-convective column of Train 76 can answer this air differently from the column of Train 74: its condensable is water or methane (the effective humidity replaced the
+    Manabe and Wetherald profile) or it holds carbon dioxide at 5 kPa or more (the carbon dioxide curve of the adiabat). A dry air with neither is solved to the same temperature (checked on 40 rock-vapor airs: 0.0 K)."""
+    partials = air[0]
+    return partials.get("H2O", 0.0) > 0.0 or partials.get("CH4", 0.0) > 0.0 or partials.get("CO2", 0.0) >= 5.0e3
+
+
+HOT_CARBON_DIOXIDE_K = 560.0
+"""float: GEN.2023: the surface temperature (K) from which the carbon dioxide curve of the adiabat changes a dense dry air by a few percent at most (the model's 617.5 K of Ilpekkos A III stays 617.5, its 837 K of Otanis Racyon IIIb reads 805 K); a cooler dense air (the 430 K of the dip air was 461, the 241 K of the dense sulfur air was 361) is the model's to answer, not held."""
+
+
+def humidity_changed(air):
+    """GEN.2044: whether the effective humidity (0.45, which replaced the Manabe and Wetherald profile) can change the model's answer for this air: it holds water or methane. The carbon dioxide curve of the adiabat (GEN.2023) moved the dense airs
+    by a few percent at most where it matters (the model's 617.5 K of Ilpekkos A III stays 617.5), so a hot dense carbon dioxide air (`HOT_CARBON_DIOXIDE_K`) the model was not asked about is held at the starting file's answer, as is any air the new column cannot change at all (`column_changed`)."""
+    return air[0].get("H2O", 0.0) > 0.0 or air[0].get("CH4", 0.0) > 0.0
+
+
 def solve(args):
     """The model's answer for every sample, in a random order so that any prefix of the file is a fair sample; resumable."""
     from planetgen.physics import constants, greenhouse_table
@@ -911,6 +928,10 @@ def solve(args):
     if args.cold_dense:
         # GEN.1796: the airs a set holds at the starting file's answer where that answer was the thing wrong (a clear air of 0.5 MPa or more under an effective temperature of 170 K)
         todo = [(i, air) for i, air in todo if air[3] == 0.0 and sum(air[0].values()) >= 5.0e5 and (air[2] / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25 < 170.0]
+    if args.affected:
+        todo = [(i, air) for i, air in todo if column_changed(air)]
+    if args.limit:
+        todo = todo[: max(args.limit - len(done), 0)]
     print(f"{len(done)} solved, {len(todo)} to go", flush=True)
     with multiprocessing.Pool(args.workers) as pool, open(path, "a", encoding="utf-8") as out:
         for count, row in enumerate(pool.imap(solve_one, todo, chunksize=4), 1):
@@ -960,7 +981,7 @@ def runtime_ratio(sample):
     return greenhouse_table.log_ratio(greenhouse_table.features(partials, gravity, flux, share, pressure_aloft))
 
 
-def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=False, pairs=None):
+def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=False, pairs=None, unchanged_only=False):
     """The feature matrix and the target `ln(T_s / T_e)` of the converged samples of `name`. With `distill` (a network), every sample the model was not asked about
     (not in the jsonl) that the starting file puts at `distill_from_k` or hotter (a set held whole, `hold`, also takes the airs above the model's top pressure, which the network reads at its edge, GEN.1854) (the airs `solve --cool-below` leaves out, which cost minutes each) takes that network's own
     answer as its target (GEN.1304); the cool ones it was not asked about are a random part of the set (`solve` takes them in a random order) and are left out."""
@@ -1000,7 +1021,8 @@ def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=Fal
         else:
             held_index = [index for index, sample in enumerate(samples)
                           if index not in asked and (hold or sum(sample[0].values()) <= greenhouse_table.PRESSURE_MAX_PA) and (hold or not temperate_wet(sample))
-                          and (hold or greenhouse_table.warming(*sample).surface_temperature_k >= distill_from_k)]
+                          and (hold or (not column_changed(sample) if unchanged_only else greenhouse_table.warming(*sample).surface_temperature_k >= distill_from_k)
+                               or (unchanged_only and not humidity_changed(sample) and greenhouse_table.warming(*sample).surface_temperature_k >= HOT_CARBON_DIOXIDE_K))]
             held_airs = [samples[index] for index in held_index]
             answers = None
             if held_airs:
@@ -1014,6 +1036,8 @@ def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=Fal
             held = np.array([greenhouse_table.features(*sample) for sample in held_airs])
             rows.extend(held)
             targets.extend(answers)
+    if not rows:
+        return np.zeros((0, len(greenhouse_table.FEATURE_NAMES))), np.zeros(0)
     return np.array(rows), np.array(targets)
 
 
@@ -1316,7 +1340,7 @@ def fit(args):
     pairs, loaded, offset = [], [], 0
     for name in args.train:
         local = []
-        loaded.append(load(args.work, name, start if args.distill else None, hold=name in args.hold, runtime=args.runtime_hold, pairs=local))
+        loaded.append(load(args.work, name, start if args.distill else None, hold=name in args.hold, runtime=args.runtime_hold, pairs=local, unchanged_only=args.unchanged_only))
         pairs.extend((a + offset, b + offset) for a, b in local)
         offset += len(loaded[-1][1])
     features, targets = np.concatenate([f for f, _ in loaded]), np.concatenate([t for _, t in loaded])
@@ -1356,6 +1380,8 @@ def main():
     parser.add_argument("--no-perturb", action="store_true")
     parser.add_argument("--count", type=int, default=6000)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--affected", action="store_true", help="solve: only the airs the column of GEN.2044 and GEN.2023 can answer differently (`column_changed`); the others keep their old answers")
+    parser.add_argument("--limit", type=int, default=0, help="solve: stop at this many solved samples (the order is random, so a prefix is a fair sample; GEN.2044 refit)")
     parser.add_argument("--hidden", type=int, nargs="+", default=(96, 96))
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--iterations", type=int, default=6000)
@@ -1390,6 +1416,7 @@ def main():
     parser.add_argument("--sweep-airs", default=None, help="fixture: a pickle of the radiation sweep's airs `(partials, gravity, flux, class, seed)` kept under `sweep` for the doubling check")
     parser.add_argument("--near-file", default=None, help="slope: a pickle of `(partials, gravity, flux)` centers; `--count` bases are drawn around each (GEN.1894: the airs of the radiation sweep at which the table cooled the ground for twice the infrared gases)")
     parser.add_argument("--pair-boost", type=float, default=10.0, help="fit: how much more a doubled twin reading under its base air counts than the base air's own error (GEN.1854)")
+    parser.add_argument("--unchanged-only", action="store_true", help="fit with --distill: hold only the airs the effective humidity cannot change (no water, no methane; `humidity_changed`): a vapor or methane air the model was not asked about is left out, never held at the old answer")
     parser.add_argument("--distill", action="store_true", help="fit with --start: an air the model was not asked about takes the starting file's answer")
     args = parser.parse_args()
     os.makedirs(args.work, exist_ok=True)

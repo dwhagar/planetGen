@@ -198,3 +198,18 @@ def test_the_balance_of_a_hot_air_has_one_root_across_the_water_tables_top():
     assert crossings == 1, residual
     assert residual[0] < 0.0 < residual[-1]
     assert rc.solve(HOT_HYDROGEN_STEAM, 11.6, 212.8).surface_temperature_k < 600.0
+
+
+def test_a_world_past_the_three_dimensional_runaway_threshold_holds_no_cool_ocean():
+    """GEN.2044: Leconte and others (2013, [R2605]) put the runaway near 375 W/m2 absorbed (Earth 341). A Venus twin at 1.74 times its one-dimensional limit (595 W/m2 absorbed, 252 kPa of vapor and
+    90 kPa of nitrogen, g 9.16) found a 407 K ocean under Manabe and Wetherald's humidity, which falls to nothing aloft and lets 595 W/m2 out; the column's effective humidity puts it over 500 K, where
+    no ocean stands, and the Earth (240 W/m2) stays where it was."""
+    twin = rc.solve({"N2": 90055.0, "H2O": 252259.0, "Ar": 64.0}, 9.163, 594.6)
+    assert twin.converged and twin.surface_temperature_k > 480.0
+    assert rc.solve(EARTH, 9.81, EARTH_FLUX).surface_temperature_k == pytest.approx(288.0, abs=3.0)
+
+
+def test_a_dense_carbon_dioxide_air_that_condenses_does_not_warm_without_limit():
+    """GEN.2023: a 136 bar carbon dioxide air under 5 W/m2 (a cold far world) read 300.4 K with carbon dioxide held a dry gas at 2.3 times its saturation at 285 K; condensing, it reads under 270 K."""
+    far = rc.solve({"CO2": 134.8e5, "N2": 1.62e5, "CO": 0.0378e5, "H2O": 0.0358e5, "H2": 0.004e5, "CH4": 0.00145e5}, 10.4, 5.0)
+    assert far.converged and far.surface_temperature_k < 270.0

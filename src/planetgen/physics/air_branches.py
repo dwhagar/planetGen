@@ -92,12 +92,14 @@ def main_gas(partials_pa):
 @oddities.register("collapse_air")
 def collapse_air(body, row):
     """
-    The effect of oddity W19: the air of a locked planet freezes onto its dark side. Declines (False) when the planet is not locked, has no air, has no main gas the model knows or keeps
-    half of its gas. Otherwise the air is lost: `_air_choice` is the string `"lost"` and the caller makes the airless state.
+    The effect of oddity W19: the air of a locked planet freezes onto its dark side. Declines (False) when the planet is not locked, has no air, is past its runaway limit with water (`context.steam`, GEN.2015), has no main gas the model knows or keeps
+    half of its gas (an air over the highest pressure of the paper's runs, 10 bar, keeps all of it, `nightside_collapse.FIT_PRESSURE_RANGE_PA`). Otherwise the air is lost: `_air_choice` is the string `"lost"` and the caller makes the airless state.
     """
     context = getattr(body, CONTEXT_ATTRIBUTE, None)
     if context is None or context.air is None or not context.air.partials_pa or getattr(body, "is_moon", False):
         return False
+    if context.steam:
+        return False        # GEN.2015: past the runaway limit the night side of a world with water is a hot bare rock the steam keeps warm, not a cold trap
     law = surface_air.cloud_law_of(body, context.starlight_w_m2, context.distance_au)
     if not law.locked:
         return False

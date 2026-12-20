@@ -506,12 +506,12 @@ def _planet_at(star_type, distance_au, seed, force=(), dial=None, mass_earth=1.0
 
 
 def test_a_locked_planet_with_a_thin_air_loses_it_to_its_dark_side_and_is_left_airless():
-    from tests.fuzz_support import first_seed_with
-    # TEST.714: a draw key whose locked planet holds a thin air to lose, found by search (the draws behind a key move with every change to the generator)
-    pair = lambda number: (_planet_at("M3V", 0.12, f"w19-M3V-{number}", force=("W19",)), _planet_at("M3V", 0.12, f"w19-M3V-{number}", dial=0.0))
-    wanted = lambda both: both[0].oddities == ("W19",) and both[0].atmospheric_pressure == 0.0 and both[1].oddities == () and both[1].atmospheric_pressure > 0.0
-    _seed, (lost, kept) = first_seed_with(pair, wanted, seeds=range(40), what="a locked M3V planet that holds a thin air and loses it to its dark side")
-    assert lost.oddities == ("W19",) and lost.atmospheric_pressure == 0.0
+    # TEST.956: a pinned draw key, no run-time search. The key is the one a scan of keys 0 to 89 at 0.30 au found (GEN.2044, GEN.2023, GEN.2015): at 0.12 au a locked M3V planet holds its air (a nitrogen air of
+    # 26 to 560 kPa stands far over the 150 to 600 Pa the night side holds as ice, and a carbon dioxide one of 170 to 330 kPa over its 29 to 82 kPa), so no key of 400 collapses there; at the cool edge, 0.30 au, key 29 draws a
+    # 598 Pa nitrogen air that freezes onto the dark side (the same draws with the lever off keep it). The draws behind a key move with every change to the generator: when this fails, scan the keys again and pin the next.
+    forced = _planet_at("M3V", 0.30, "w19-M3V-29", force=("W19",))
+    kept = _planet_at("M3V", 0.30, "w19-M3V-29", dial=0.0)
+    assert forced.oddities == ("W19",) and forced.atmospheric_pressure == 0.0
     assert kept.oddities == () and kept.atmospheric_pressure > 0.0
 
 
@@ -528,7 +528,9 @@ def test_the_other_branch_of_a_bistable_climate_is_a_distinct_climate_from_the_f
     pair = lambda number: (_planet_at("G2V", 1.2, f"w20-G2V-{number}", force=("W20",)), _planet_at("G2V", 1.2, f"w20-G2V-{number}", dial=0.0))
     wanted = lambda both: ("W20" in both[0].oddities and both[1].oddities == ()
                            and abs(both[0].surface_temperature - both[1].surface_temperature) >= 20.0 and abs(both[0].bond_albedo - both[1].bond_albedo) >= 0.1)
-    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(200), what="a G2V planet with a second climate branch")
+    # GEN.2044: the search ran 75 keys (22 minutes on a quiet core, over the 15-minute limit of the hosted run) before key 74 gave a second branch on the refitted table, so the test names that key
+    # (a rare case found by search once, as the W19 test does, TEST.956); a change that moves the draws or the table moves it and the test says so
+    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(74, 75), what="a G2V planet with a second climate branch at key 74 (search the first 200 keys for the next one)")
     assert "W20" in other.oddities and first.oddities == ()
     assert abs(other.surface_temperature - first.surface_temperature) >= 20.0 and abs(other.bond_albedo - first.bond_albedo) >= 0.1
 
@@ -812,3 +814,16 @@ def test_a_forced_eccentricity_is_held_where_the_neighbours_keep_their_spacing()
         assert outer.distance * (1.0 - e_out - kappa / 2.0) >= inner.distance * (1.0 + e_in + kappa / 2.0) - 1e-12
     far = [types.SimpleNamespace(distance=distance, eccentricity=0.0, mass=1.5e24) for distance in (0.5, 1.0, 2.0)]
     assert resonant_chains._clear_of_neighbours(far, [0.01, 0.02, 0.03], host) == [0.01, 0.02, 0.03]    # a wide gap changes nothing
+
+
+def test_a_locked_world_past_its_runaway_limit_with_water_does_not_lose_its_air_to_the_night_side():
+    """GEN.2015: the night side of a steam world is a hot rock the steam keeps warm; the rule for thin air freezing onto it is not asked, whatever main gas the grey balance gives."""
+    import types
+
+    from planetgen.physics import air_branches
+
+    air = types.SimpleNamespace(partials_pa={"H2O": 1.0e7}, pressure_pa=1.0e7)
+    body = types.SimpleNamespace(is_moon=False, mass=1.0e25, radius=7000.0)
+    setattr(body, air_branches.CONTEXT_ATTRIBUTE, types.SimpleNamespace(air=air, steam=True))
+    assert air_branches.collapse_air(body, None) is False
+    assert getattr(body, air_branches.CHOICE_ATTRIBUTE, None) is None

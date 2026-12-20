@@ -1,0 +1,8 @@
+**Headline:** A world whose oxygen stands buries the registered carbon, the reductant flux `R`, and the carbon sink's change reaches the air as a partial pressure, so the strong burial of a young oxygen world no longer drains its air under the floor and drops its oxygen makers (GEN.2031).
+
+### Fixed
+- **The burial of a world with oxygen was a difference of two large numbers read at two temperatures (GEN.2031).** `carbon_burial.oxygenic_net_mol_yr` took the source `S` at the temperature the oxygen rise left and the oxidative weathering `W` at the oxygen balanced at another: nothing to nine times `R` on seven balanced worlds, 7 to 15 times `R` at the fire limit (fire burns the surplus back to carbon dioxide), nearly all of `S` on the plateau. Once oxygen stands it is `min(R, S)` now, as registry 6.322 CB3 says; while none stands it is all of `S`.
+- **The sink's change was added to the air in the wrong unit (GEN.2031).** `surface_air._shares` holds the carbon as a column weight (`kept_bar` against `supply_bar`); `biogenic_oxygen.rebalance_co2` added that weight to the air's CO2 partial pressure, which is `M / 44` of it (0.65 in nitrogen air). A strong burial left 0.005 to 0.1 Pa, under the 0.5 Pa floor, and `life.CARBON_GATE` dropped the class that made the oxygen (Alaputor III, Ifredatzae III). The shift is `_column_to_partial` of the trial air now.
+
+**Generation affects:**
+- the temperature and carbon dioxide of every world with oxygen-making life, and which oxygen-making classes survive their own air (class 1a/1b/1c drops, GEN.1736); Class M candidates of the Sun-like sample (Alaputor III, Eongahti III, Ilidunnes III in the find's sample).

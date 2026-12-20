@@ -281,3 +281,19 @@ def test_an_abiotic_oxygen_air_takes_its_sulfur_and_nitrogen_from_the_share_the_
         assert share(sunk) < 0.01 * share(free)
         compared += 1
     assert compared
+
+
+def test_the_oxygen_a_gas_holds_beyond_its_water_and_oxides_goes_to_the_element_that_lacks_it():
+    """GEN.2016: the part of a reduced gas's lack of oxygen that belongs to its carbon (carbon monoxide), its sulfur (hydrogen sulfide) and its hydrogen (molecular hydrogen) is each its own, and the three
+    add to the gas's `O - H/2 - 2 C - 2 S`; the carbon sink that empties the old gas of carbon no longer scales the hydrogen's part by the ratio of new carbon to old."""
+    import types
+
+    from planetgen.physics import mixture_base, mixture_evolved
+
+    gas = types.SimpleNamespace(moles={"H2O": 5.0, "CO2": 2.0, "SO2": 0.5, "H2": 3.0, "CO": 0.5, "H2S": 0.25, "CH4": 1.0})
+    hydrogen, carbon, sulfur = mixture_evolved._redox_oxygen_by_element(gas)
+    atoms = mixture_base.atoms_of(gas)
+    assert hydrogen + carbon + sulfur == pytest.approx(atoms["O"] - atoms["H"] / 2.0 - 2.0 * atoms["C"] - 2.0 * atoms["S"])
+    assert carbon == pytest.approx(-0.5 - 2.0)       # carbon monoxide lacks one oxygen per molecule (0.5), methane two (2)
+    assert sulfur == pytest.approx(-0.5)                   # hydrogen sulfide lacks two oxygen per molecule
+    assert hydrogen == pytest.approx(-3.0 - 0.25 - 2.0)      # molecular hydrogen's 3, hydrogen sulfide's half atom of hydrogen per hydrogen, methane's 2

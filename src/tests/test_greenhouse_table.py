@@ -29,7 +29,7 @@ DENSE_SULFUR_AIR = {"H2O": 4971.489333229643, "SO2": 61.464628203349136, "H2S": 
 the ground for twice the carbonyl sulfide (-18.5 K), sulfur dioxide (-8.9), carbon monoxide (-6.5) and vapor (-5.2) where the model warms it. The model's answers are in `DENSE_SULFUR_MODEL_K`."""
 DENSE_SULFUR_GRAVITY = 1.1485906127299683 * constants.EARTH_GRAVITY
 DENSE_SULFUR_FLUX = 29.87652659125291
-DENSE_SULFUR_MODEL_K = {None: 360.98, "OCS": 366.74, "SO2": 361.11, "H2S": 360.99, "CO": 360.99, "H2O": 362.32, "all": 409.27}
+DENSE_SULFUR_MODEL_K = {None: 241.16, "OCS": 243.83, "SO2": 241.39, "H2S": 241.16, "CO": 241.16, "H2O": 241.18, "all": 265.32}
 """dict: The model's surface temperature (`radiative_convective.warming`, K) of `DENSE_SULFUR_AIR` as it is (`None`), with each minor infrared gas doubled and with every infrared-active gas doubled (`all`)."""
 DENSE_SULFUR_ACTIVE = ("H2O", "SO2", "H2S", "CO2", "OCS", "CO", "SO", "CS2", "SO3", "CH4")
 
