@@ -1381,7 +1381,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.568 | One registry of every unit the project uses | none | done, PR #2476 |
 | GEN.569 | The Quantity value class: the number as given, every other unit answered on first read and kept, declared relations, checks | none | done, PR #2490 |
 | GEN.570 | Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer | none | open |
-| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group, bit-identical on the golden set | none | open |
+| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1 | none | open |
 | GEN.572 | The two rounded unit factors become exact: 63241.077 AU per light-year and 3.26156 light-years per parsec, as one epoch-changing change | none | done, PR #2243 |
 | GEN.573 | The position class reads its units from the registry: length unit by key, no bare 1000 or copy of c, mass and mu a declared relation | none | done, PR #2490 |
 | GEN.574 | Describe and API: qty() builds a Quantity and the {kind, si} shape becomes {kind, value, unit} | none | done, PR #2806 |
@@ -1397,7 +1397,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.584 | The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped | none | open |
 | GEN.585 | Dimensions and unit systems in the registry: every unit carries its exponent vector, the derived kinds are listed, and a constant's number in any coherent system follows from its dimension | none | done, PR #2542 |
 | GEN.586 | physics/relations.py: the named laws declared once as data, with a fast float kernel in SI and a Quantity wrapper generated from the same declaration, and a dimension test in the mathcheck gate | none | done, PR #2542 |
-| GEN.587 | Replace the hand-written relation sites with the relations module, by file group, bit-identical on the golden set | none | open |
+| GEN.587 | Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1 | none | open |
 | GEN.588 | Optional: operator arithmetic on Quantity for the edges (mass divided by volume gives a density), unscheduled | none | open |
 | GEN.589 | Research: the central molecular zone's upper cluster mass and its cloud-shock disruption, so the young clusters of the core match the few that are observed | none | done, research report (gen589-cmz-clusters-2026-10-31.md) |
 | GEN.590 | Wire the downloaded isochrones, white-dwarf sequences and neutron-star tables into star composition (after Boss answers the Require / Stand-in card) | none | done, PR #2282 |
@@ -4091,7 +4091,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1571 | Re-run the ocean cover histogram after the water-law decision and check that O is rarer than M | GEN.1566 | done (measured, Lane 05, 11:18 PM EST 11-17: ocean cover bimodal; O is not rarer than M only because M is 0, carried by GEN.1791) |
 | GEN.1572 | Optional ice-capped flag when sea ice plus land ice exceeds 25 percent of the surface (not counted in liquid cover) | GEN.1567 | done (PR 7189, Lane 05, merged 1:58 AM EST 11-18: derived Ice-capped flag over 25 percent ice, registry row CC18, nothing stored) |
 | GEN.1573 | Water-load basin deepening in hydrosphere.ocean_fraction: ocean-crust depth grows with the water load up to d_o^max = 11.4 km / (g / g_Earth), so a wet planet keeps some land ([R0914: Eq. 10]), with the Earth anchor kept | GEN.1567 | done, Train 25 PR 6236, 2:55 AM EST 11-13 |
-| GEN.1574 | Mantle water partition as a seafloor-pressure feedback instead of the log-uniform 1 to 8 ocean mantle buffer (MANTLE_CAP_OCEANS), so the mantle takes up less when the seafloor pressure is high | GEN.1566 | open |
+| GEN.1574 | Mantle water partition as a seafloor-pressure feedback instead of the log-uniform 1 to 8 ocean mantle buffer (MANTLE_CAP_OCEANS), so the mantle takes up less when the seafloor pressure is high | GEN.1566 | done (release 8.0.5211, 2026-12-18) |
 | GEN.1575 | Check the delivered-water high tail (GEN.849) against the formation papers: read [R2381] in full plus [R3193, R3683] for the spread of water delivered to terrestrial planets | none | done, report /mnt/project-files/reports/gen1575-delivered-water-tail-2026-11-13.md (Lane 15): high tail sourced as a range, shape is stand-in DW3; follow-up GEN.1678 (stellar-mass snow line) |
 | GEN.1576 | (bug) A planet whose thermal and gravitational tides balance away from synchronism (body_spin kind asynchronous) can spin past the breakup limit, because the balance rate is not capped at spin.BREAKUP_FRACTION (0.85) of the breakup rate | none | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
 | GEN.1577 | Upper-atmosphere temperature-pressure profile of a hot giant (1e-6 to 1e3 bar), so the cloud decks and trace-gas ceilings of GEN.994 (hot_condensates) have a profile to read | GEN.994 | done (PR 7295, Lane 07, Train 51, PR 7339, merged 11:26 PM EST 11-20; migration 0269 planets.cloud_decks) |
@@ -4263,7 +4263,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1743 | A balanced C, H, O, N, S reaction ledger for every life class with a balance test, replacing the life_ledger.json rows | GEN.1742 | done, PR #6697 (12:47 PM EST 11-15) |
 | GEN.1744 | Oxygenic life variants 1b and 1c use their own light bands in biogenic_oxygen.active_light_ratio (all use 400 to 700 nm today; Science output changes) | none | done, Train 35 PR #6763 (9:35 PM EST 11-15), PR #6744 |
 | GEN.1745 | A forward air history engine (physics/air_history.py): light, heat, escape, weathering and oxygen laws at stepped ages; the final solve takes its stores from the history; removes the backwards life_air.air_history rebuild and the one-shot apply_gases and _build_oxygen; a packed air_history column on planets, moons and rogues with a migration; progress counts | GEN.1743, GEN.1741 | done (slice 4b PR 7306, Lane 02, Train 51, PR 7339, merged 11:26 PM EST 11-20; migration 0270 air_history) |
-| GEN.1746 | Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page | GEN.1745, GEN.1740 | open (Lane 02; Boss 11-19: life age ends at 30 percent of species killed) |
+| GEN.1746 | Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page | GEN.1745, GEN.1740 | open (unassigned, was Lane 02; Boss 11-19: life age ends at 30 percent of species killed) |
 | GEN.1747 | (bug) life_ledger.json and three source sites cite R3394 and R3395 (two 2018 aurora papers) for the photoferrotroph iron supply and Earth H2 outgassing; the paper meant is R3393 (Ozaki et al., primitive photosynthesis and Earth's early climate) | none | done, PR #6697 (12:47 PM EST 11-15) |
 | GEN.1748 | Nebular hydrogen envelopes for bodies under 1 Earth mass (source in reports/early-envelope-gen1741-2026-11-15.md): small rocky bodies capture and lose an envelope in the disk, changing their water and finished state | GEN.1741 | done, Train 35 PR #6763 (9:35 PM EST 11-15), PRs #6751, #6760 |
 | GEN.1749 | (bug) A rocky body with no stored rock P2O5 (rock_p2o5_fraction None) gets ocean phosphate None, so the life law's chemistry term is 0 and any liquid sea on it is lifeless (seed 30391, Oleodzo II, Abundant) | none | done, Train 35 PR #6763 (9:35 PM EST 11-15), PR #6724 |
@@ -4320,7 +4320,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1800 | Build the quiet interior lever, sink factor inside the published range | GEN.1791 | done (PR 7260, Train 50, PR 7294, merged 1:38 PM EST 11-19) |
 | GEN.1801 | Build second oxygen rise ratio 2 (BO12) | GEN.1791 | done (PR 7260, Train 50, PR 7294, merged 1:38 PM EST 11-19; the four layers measured Plentiful Class M 9 to 12 per 1,000) |
 | GEN.1802 | Planets spaced at birth from dials drawn for the first zone (dial reach) | GEN.1797 | done (PR 7264, Lane 06, Train 50, PR 7294, merged 1:38 PM EST 11-19; zone crossings 0.25 to 0 per system; reconcile_zone kept for belts) |
-| GEN.1803 | Untabled infrared gases get sourced band strengths, not a per-kilogram stand-in | GEN.1621 | open (Lane 02) |
+| GEN.1803 | Untabled infrared gases get sourced band strengths, not a per-kilogram stand-in | GEN.1621 | open (unassigned, was Lane 02) |
 | GEN.1804 | Moons held in the evection resonance only while the tide and the spin allow it | none | done (PR 7288, Lane 07, Train 51, PR 7339, merged 11:26 PM EST 11-20) |
 | GEN.1805 | (bug report) The same seed seemed to differ after other seeds in one process | none | closed (not a bug: a log-parsing mistake; guard test PR 7302, Lane 14, merged 3:42 PM EST 11-19) |
 | GEN.1806 | (bug) A NaN effect contribution stops a sector save (effect_ledger.split_sources via save_sector) | none | done (PR 7318, Lane 15, Train 52, PR 7368, merged 11:05 AM EST 11-21) |
@@ -4361,7 +4361,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1837 | The oxygen source scales by the world's own ocean area | GEN.1835 | done (Lane 02, PR 7410, Train 59, 2026-11-23; Boss yes 11:25 PM EST 2026-11-22; stand-in row BO16) |
 | GEN.1838 | (bug) A fixture fauna count fails after Trains 58 and 59 | none | done (PR 7419, 2026-11-23) |
 | GEN.1839 | Density modes of small planets (Luque and Palle) | none | done (Lane 04, PR 7439, 2026-11-23) |
-| GEN.1840 | The smallest ice mass scales with the star's mass | none | open (8.2, Lane 04) |
+| GEN.1840 | The smallest ice mass scales with the star's mass | none | open (8.2, unassigned, was Lane 04) |
 | GEN.1841 | A test of the white dwarf mantle range | none | done (Lane 04, PR 7441, 2026-11-23) |
 | GEN.1842 | Central ring maximum cluster calibration | none | done (Lane 16, Train 62) |
 | GEN.1843 | Bubble radius power law | GEN.391 | done (Lane 06, with GEN.392, PR 7522) |
@@ -4370,7 +4370,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1846 | Nuclear ring radius distribution | GEN.282 | done (Lane 16, Train 62) |
 | GEN.1847 | Ring gas dispersion by ring size | none | done (Lane 16, Train 62) |
 | GEN.1848 | A moon's stable range after Kozai and resonance pumps | none | done (Lane 07, Train 61) |
-| GEN.1849 | Free brown dwarfs get a star-like table | none | open (8.2, Lane 05) |
+| GEN.1849 | Free brown dwarfs get a star-like table | none | open (8.2, unassigned, was Lane 05) |
 | GEN.1850 | Peculiar velocities and non-circular galactic orbits | GEN.554 | open (8.2) |
 | GEN.1851 | (bug) Neutron star and white dwarf pairs skip the gravitational-wave survival check | none | done (Lane 16, Train 63) |
 | GEN.1852 | Life ages end at a 60 percent extinction | none | done (Lane 02, Train 65) |
@@ -4392,7 +4392,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1868 | (bug) Steam-start worlds above 2,000 K | none | done (Lane 02, Train 65) |
 | GEN.1869 | GEN.448's companion laws are called only by tests | GEN.448 | done (Train 68, PR 7616, 2026-11-30) |
 | GEN.1870 | Planet masses against the RV mass function | none | done (PR 7537, Train 66, 2026-11-29) |
-| GEN.1871 | Too few small planets at 256 to 500 days | none | open (Lane 04, study) |
+| GEN.1871 | Too few small planets at 256 to 500 days | none | open (unassigned, was Lane 04, study) |
 | GEN.1872 | (bug) The sulfur cloud UV-C used a blackbody share | none | done (Lane 02, Train 65) |
 | GEN.1873 | (bug) Bug sweep finds (supervisor and engine) | none | done (PR 7518) |
 | GEN.1874 | (bug) Chaotic tilt and fallen moons were not restored on load | none | done (Lane 07, Train 65) |
@@ -4448,73 +4448,73 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1924 | (bug) A pushed belt kept its old mass | none | done (Train 71, PR 7693, 2026-12-02) |
 | GEN.1925 | Ejected planetesimals held to the giants' cores | GEN.1918 | done (Train 71, PR 7693, 2026-12-02) |
 | GEN.1926 | The enclosed-mass build screens empty columns | GEN.395 | done (PR 7644, 2026-12-01) |
-| GEN.1927 | Research: Sector-Lite probed sectors | none | open (8.2, research) |
+| GEN.1927 | Research: Sector-Lite probed sectors | none | open (8.2, unassigned, was the research thread) |
 | GEN.1928 | (bug) Spin tide torque factor 3 against 3/2 | GEN.957 | open (unassigned) |
 | GEN.1929 | (bug) Uncharted-system job config differs from the fill | GEN.1927 | done (PR 7656, 2026-12-01) |
 | GEN.1930 | Stars and planets on separate stage D streams | GEN.1927 | open (8.2) |
 | GEN.1931 | (bug) The seasonal temperature map closes its energy | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1932 | (bug) A lit body keeps its own heat in its balance | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.1933 | (bug) Light gases escape before the rest freeze out | none | open (physics review) |
+| GEN.1933 | (bug) Light gases escape before the rest freeze out | none | done (release 8.0.5176, 2026-12-18) |
 | GEN.1934 | (bug) The orbital period uses both masses, not the primary's alone | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1935 | (bug) A giant's depth text reads the stored levels | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.1936 | The oxygen buffer of a molten surface follows the melt's own chemistry | none | open (physics review) |
+| GEN.1936 | The oxygen buffer of a molten surface follows the melt's own chemistry | none | done (release 8.0.5177, 2026-12-18) |
 | GEN.1937 | One melting-curve set | none | open (unassigned) |
 | GEN.1938 | Giant ices capped at the stored 1 bar level | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.1939 | Class T has no pressure floor | none | open (physics review) |
+| GEN.1939 | Class T has no pressure floor | none | done (release 8.0.5178, 2026-12-18) |
 | GEN.1940 | Thin-shell induction takes the derived factor 1/3 | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1941 | (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | open (unassigned, PR 7749) |
+| GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | done (release 8.0.5179, 2026-12-18) |
 | GEN.1943 | (bug) A ring's cold flag was always true | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1944 | A giant's heat refuses a missing age instead of taking 4.6 Gyr | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.1945 | (bug) An airless rogue with surface water was stored at 2.725 K | none | open (physics review, PR 7719) |
-| GEN.1946 | (bug) A rogue's temperature map had a day side | none | open (physics review, PR 7719) |
+| GEN.1945 | (bug) An airless rogue with surface water was stored at 2.725 K | none | done (release 8.0.5149, 2026-12-11) |
+| GEN.1946 | (bug) A rogue's temperature map had a day side | none | done (release 8.0.5149, 2026-12-11) |
 | GEN.1947 | (bug) Same seed gave another system under load | none | done (false alarm: the census script asked for habitable systems on the first seeds) |
-| GEN.1948 | (bug) The iron core adiabat is a straight line | none | open (unassigned, PR 7774) |
-| GEN.1949 | (bug) A rogue planet draws a star's cosmic-ray modulation | none | open (Lane 05, PR 7745) |
+| GEN.1948 | (bug) The iron core adiabat is a straight line | none | done (release 8.0.5212, 2026-12-18) |
+| GEN.1949 | (bug) A rogue planet draws a star's cosmic-ray modulation | none | done (release 8.0.5191, 2026-12-18) |
 | GEN.1950 | (bug) The 20 K night floor becomes the body's own heat, then 2.725 K | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.1951 | (bug) Sea relief is bounded by the body's size | none | open (unassigned) |
-| GEN.1952 | (bug) A water table is bounded by the radius | none | open (unassigned) |
+| GEN.1951 | (bug) Sea relief and a water table are bounded by the body's size | none | open (unassigned) |
+| GEN.1952 | (bug) A water table is bounded by the radius | none | merged into GEN.1951 |
 | GEN.1953 | (bug) Ground heat uses the half-space form | none | open (unassigned) |
-| GEN.1954 | (bug) The stored bands read the map | none | open (unassigned) |
-| GEN.1955 | (bug) Magnetic induction uses the conducting shell's radius | none | open (physics review) |
-| GEN.1956 | (bug) The 4.5 Gyr no-age fallback in 13 more places | none | open (unassigned) |
-| GEN.1957 | (bug) A thick air's greenhouse runs past the star's own temperature | none | open (physics review) |
+| GEN.1954 | (bug) The stored bands read the map | none | done (release 8.0.5180, 2026-12-18) |
+| GEN.1955 | (bug) Magnetic induction uses the conducting shell's radius | none | done (release 8.0.5181, 2026-12-18) |
+| GEN.1956 | (bug) The 4.5 Gyr no-age fallback in 13 more places | none | done (release 8.0.5182, 2026-12-18) |
+| GEN.1957 | (bug) A thick air's greenhouse runs past the star's own temperature | none | done (release 8.0.5183, 2026-12-18) |
 | GEN.1958 | (bug) A lava-family body ends under the melting point | none | open (unassigned, PR 7751) |
-| GEN.1959 | (bug) Sulfur fills the crust's sinks while the surface is molten | none | open (unassigned) |
-| GEN.1960 | A sourced solidus | none | open (unassigned) |
-| GEN.1961 | (bug) Diffusion-limited escape uses the rest of the air's mass | none | open (physics review) |
+| GEN.1959 | (bug) Sulfur fills the crust's sinks while the surface is molten | none | done (release 8.0.5213, 2026-12-18) |
+| GEN.1960 | A sourced solidus | none | merged into GEN.1937 |
+| GEN.1961 | (bug) Diffusion-limited escape uses the rest of the air's mass | none | done (release 8.0.5184, 2026-12-18) |
 | GEN.1962 | A main light gas drags heavier gases with it | none | open (unassigned) |
 | GEN.1963 | (bug) The temperature series aliases and rings the day | none | open (unassigned) |
 | GEN.1964 | How deep starlight reaches in a thick air over ground | none | open (unassigned) |
 | GEN.1965 | (bug) Each ring draws its own stream | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1966 | (bug) A moon's climate reads its planet's year, not its month | none | open (physics review) |
-| GEN.1967 | (bug) Work days per year count standard-year hours | none | open (physics review) |
+| GEN.1966 | (bug) A moon's climate reads its planet's year, not its month | none | done (release 8.0.5185, 2026-12-18) |
+| GEN.1967 | (bug) Work days per year count standard-year hours | none | done (release 8.0.5186, 2026-12-18) |
 | GEN.1968 | (bug) Airless icy rogue at 2.725 K | none | closed (duplicate of GEN.1945) |
 | GEN.1969 | (bug) The band law spreads only the starlight's share | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1970 | (bug) Generator maths go through util.detmath | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1971 | A star above the heaviest track node holds that node's shares | none | open (unassigned, PR 7749) |
+| GEN.1971 | A star above the heaviest track node holds that node's shares | none | done (release 8.0.5179, 2026-12-18) |
 | GEN.1972 | Moon occurrence by planet mass and orbit | none | done (report, Lane 07, 2026-12-02) |
 | GEN.1973 | Seasons of an eccentric orbit | none | open (unassigned) |
 | GEN.1974 | (bug) An ice giant's radius comes from giant_structure | none | open (unassigned) |
-| GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | open (unassigned, PR 7755) |
+| GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | done (release 8.0.5187, 2026-12-18) |
 | GEN.1976 | The second hard life milestone is named for the class's energy source | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.1977 | (bug) A giant's regular moons follow circumplanetary disk physics | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.1978 | Small-body binary rate | none | done (report, Lane 07, 2026-12-03; found GEN.1996) |
-| GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | open (unassigned, PR 7770) |
+| GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | done (merged on main, release note pending) |
 | GEN.1980 | (bug) A sub-Neptune's radius includes R_atm | none | closed (Boss card 2026-12-09: the current law stays) |
-| GEN.1981 | (bug) Cassini state tilt sign | none | open (unassigned, PR 7758) |
+| GEN.1981 | (bug) Cassini state tilt sign | none | done (release 8.0.5188, 2026-12-18) |
 | GEN.1982 | (bug) A giant's own heat comes from a sourced cooling law | none | open (unassigned) |
-| GEN.1983 | (bug) The planetesimal share counts per radian, not per orbit | none | open (unassigned) |
-| GEN.1984 | (bug) A resonant pair's outer coefficient takes the outer body's own term | none | open (unassigned, PR 7766) |
-| GEN.1985 | (bug) The cascade ratio takes the star's mass | none | open (unassigned) |
-| GEN.1986 | (bug) Lava vapor reads the body's own rock | none | open (physics review) |
-| GEN.1987 | (bug) One white dwarf mass-radius relation | none | open (Lane 05, PR 7745) |
-| GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | open (unassigned, PR 7746) |
+| GEN.1983 | (bug) The planetesimal share counts per radian, not per orbit | none | done (release 8.0.5189, 2026-12-18) |
+| GEN.1984 | (bug) A resonant pair's outer coefficient takes the outer body's own term | none | done (merged on main, release note pending) |
+| GEN.1985 | (bug) The cascade ratio takes the star's mass | none | done (merged on main, release note pending) |
+| GEN.1986 | (bug) Lava vapor reads the body's own rock | none | done (release 8.0.5190, 2026-12-18) |
+| GEN.1987 | (bug) One white dwarf mass-radius relation | none | done (release 8.0.5191, 2026-12-18) |
+| GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | done (release 8.0.5214, 2026-12-18) |
 | GEN.1989 | Why a solver-tolerance difference flips a class | none | done (report, Lane 02, 2026-12-02) |
 | GEN.1990 | Life-stage carbon burial and the CO2 floor | none | closed (not a bug: the cold floor is the sealed ocean carbonate capacity, 2026-12-03) |
 | GEN.1991 | Belt members keep the water ice their size, temperature and age allow | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1992 | The refractory-inclusion share of a zone sets every dry body's inclusions | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | open (Lane 04) |
+| GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | open (unassigned, was Lane 04) |
 | GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | open (unassigned) |
 | GEN.1995 | The ice an icy body keeps at formation | none | done (Train 72, PR 7711, 2026-12-04; formation part a reported gap) |
 | GEN.1996 | (bug) Small bodies get the moons their draw gives them | none | done (Train 73, PR 7721, 2026-12-05) |
@@ -4523,94 +4523,94 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1999 | (bug) A moon's tide rate takes the sign of its planet's spin | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.2000 | A formation law for the ice comet-forming pebbles lose | none | closed (no source found, search 2026-12-03; gap kept on GEN.1995) |
 | GEN.2001 | The tide on small-body moons | none | done (report, Lane 07, 2026-12-03) |
-| GEN.2002 | A small-body binary is built as one fission pair | none | open (unassigned) |
+| GEN.2002 | A small-body binary is built as one fission pair | none | done (release 8.0.5192, 2026-12-18) |
 | GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | done (Train 73, PR 7721, 2026-12-05) |
-| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (unassigned, PR 7754) |
+| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (unassigned, slice d) |
 | GEN.2005 | (bug) Trojan regions after Train 71 | none | closed (not a bug: chance, 2026-12-04) |
 | GEN.2006 | (bug) A close moon's tide heats the Earth analog 90 K | none | closed (not a tide fault, 2026-12-04) |
 | GEN.2007 | How steep the air history is in a planet's heat flow | none | done (report, Lane 02, 2026-12-04) |
 | GEN.2008 | (bug) The air is made on the lid the body ends with | none | open (unassigned) |
-| GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | open (unassigned, PR 7723) |
+| GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | done (release 8.0.5195, 2026-12-18) |
 | GEN.2010 | (bug) A collision remnant's ice share is the field's mass-weighted mean | none | done (PR 7724, 2026-12-09) |
-| GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | open (unassigned, PR 7729) |
+| GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | done (release 8.0.5196, 2026-12-18) |
 | GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | open (unassigned) |
 | GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | open (unassigned) |
 | GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | open (unassigned) |
 | GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | open (unassigned) |
 | GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | open (unassigned) |
-| GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | open (Lane 05, PR 7745) |
-| GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | open (Lane 05, PR 7745) |
-| GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | open (Lane 05, PR 7745) |
-| GEN.2020 | (bug) clusters.py holds unregistered literals | none | open (Lane 05, PR 7745) |
-| GEN.2021 | (bug) Three modules hold their own Earth mass | none | open (unassigned, PR 7738) |
+| GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | done (release 8.0.5191, 2026-12-18) |
+| GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | done (release 8.0.5191, 2026-12-18) |
+| GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | done (release 8.0.5191, 2026-12-18) |
+| GEN.2020 | (bug) clusters.py holds unregistered literals | none | done (release 8.0.5191, 2026-12-18) |
+| GEN.2021 | (bug) Three modules hold their own Earth mass | none | done (release 8.0.5197, 2026-12-18) |
 | GEN.2022 | (bug) The API neighborhood fill backfills bright stars from the center sector only | none | done (PR 7760, 2026-12-09) |
 | GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | open (unassigned) |
-| GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | open (Lane 05, PR 7748) |
-| GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | open (unassigned) |
+| GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | done (release 8.0.5198, 2026-12-18) |
+| GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | done (release 8.0.5199, 2026-12-18) |
 | GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | open (unassigned) |
-| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | open (unassigned, PR 7747) |
+| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | done (release 8.0.5215, 2026-12-18) |
 | GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | open (unassigned) |
 | GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | open (unassigned) |
 | GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | open (unassigned) |
-| GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | open (Lane 07, PR 7758) |
+| GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | open (unassigned, was Lane 07, PR 7758) |
 | GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | open (unassigned) |
 | GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | open (unassigned) |
-| GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | open (unassigned) |
-| GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | open (unassigned, PR 7792) |
-| GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | open (Lane 05) |
-| GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | open (unassigned) |
-| GEN.2039 | The land-life weathering factor (fringe F1) | none | open (Lane 05) |
-| GEN.2040 | Early photosystem II shortens the steps from first life to oxygen (fringe F29) | none | open (Lane 05) |
-| GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | open (Lane 05) |
+| GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | done (merged on main, release note pending) |
+| GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | done (release 8.0.5200, 2026-12-18) |
+| GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | open (unassigned, was Lane 05) |
+| GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | done (release 8.0.5216, 2026-12-18) |
+| GEN.2039 | The land-life weathering factor (fringe F1) | none | open (unassigned, was Lane 05) |
+| GEN.2040 | Early photosystem II shortens the steps from first life to oxygen (fringe F29) | none | open (unassigned, was Lane 05) |
+| GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | open (unassigned, was Lane 05) |
 | GEN.2042 | (bug) Far too many planets are tidally locked | none | closed (Boss card 2026-12-09: the law stays, 114 of 129 locked habitable-zone worlds orbit M dwarfs; GEN.2038 fixes locked climates; the real star mix stays) |
 | GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | open (unassigned) |
 | GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | open (unassigned) |
-| GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | open (unassigned, PR 7805) |
-| GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | open (unassigned) |
+| GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | done (release 8.0.5201, 2026-12-18) |
+| GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | done (release 8.0.5202, 2026-12-18) |
 | GEN.2047 | The column's stratosphere absorbs no sunlight | none | open (unassigned) |
 | GEN.2048 | (bug) The air table read a silicate-vapor air far too hot | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.2049 | (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate | none | open (unassigned, PR 7817) |
-| GEN.2050 | The moons of large trans-Neptunian bodies are too heavy | none | open (unassigned) |
-| GEN.2051 | (bug) The further moons of large trans-Neptunian bodies sit outside every measured system | none | open (unassigned, PR 7824) |
-| GEN.2052 | (bug) A rogue planet's kind label is always Terrestrial | none | open (unassigned) |
+| GEN.2049 | (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate | none | done (release 8.0.5203, 2026-12-18) |
+| GEN.2050 | The moons of large trans-Neptunian bodies are too heavy | none | done (release 8.0.5204, 2026-12-18) |
+| GEN.2051 | (bug) The further moons of large trans-Neptunian bodies sit outside every measured system | none | done (release 8.0.5205, 2026-12-18) |
+| GEN.2052 | (bug) A rogue planet's kind label is always Terrestrial | none | merged into GEN.2075 |
 | GEN.2053 | (bug) The cluster field file's version hash covers 8 of the 34 modules its numbers come from | none | done (PR 7833, 2026-12-10) |
 | GEN.2054 | (bug) A system name of only white space crashes naming | none | done (PR 7844, 2026-12-10) |
 | GEN.2055 | (bug) System file values are applied unchecked | none | done (PR 7848, 2026-12-10) |
 | GEN.2056 | (bug) A directive minimum under about 70 loops forever | none | done (PR 7845, 2026-12-10) |
 | GEN.2057 | (bug) A phase quantity of no family is accepted as a request and never met | none | open (unassigned) |
-| GEN.2058 | The nahcolite and trona line in a drying brine is the sourced line, not a stand-in | none | open (unassigned, PR 7843) |
+| GEN.2058 | The nahcolite and trona line in a drying brine is the sourced line, not a stand-in | none | done (release 8.0.5217, 2026-12-18) |
 | GEN.2059 | (bug) A directive type with an empty star type is accepted | none | done (PR 7845, 2026-12-10) |
 | GEN.2060 | (bug) A directive minimum of 0 is kept in the digest but not the record | none | done (PR 7845, 2026-12-10) |
 | GEN.2061 | (bug) Plain sector run directive minimums are never judged | none | done (PR 7845, 2026-12-10) |
 | GEN.2062 | (bug) test_generated_moons_draw_their_origin_first raises CeilingReached | none | closed (duplicate of GEN.2067; not red on main, the Train 75 head's own red) |
 | GEN.2063 | (bug) A giant's planet-size captured moon crashes the build for parents over about 500 Earth masses | none | open (unassigned, PR 7847) |
 | GEN.2064 | (bug) A huge sector run's estimate runs out of memory | none | open (unassigned) |
-| GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | open (unassigned, PR 7852) |
-| GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | open (unassigned, PR 7849) |
-| GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | open (unassigned, PR 7850) |
-| GEN.2068 | (bug) A gas giant's day is drawn with no breakup check | none | open (unassigned) |
-| GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | open (unassigned) |
+| GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | done (release 8.0.5218, 2026-12-18) |
+| GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | done (release 8.0.5206, 2026-12-18) |
+| GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | done (release 8.0.5207, 2026-12-18) |
+| GEN.2068 | (bug) A body's spin passes what it can hold: a gas giant's day has no breakup check and the rocky cap is past a balanced body's limit | none | open (unassigned) |
+| GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | merged into GEN.2068 |
 | GEN.2070 | (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries | none | open (unassigned) |
 | GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | open (unassigned) |
 | GEN.2072 | (bug) The class digit is not in the help | none | open (unassigned) |
 | GEN.2073 | The life section says why a world has no animal, plant or sentient life | none | open (unassigned) |
 | GEN.2074 | Life Abundance slider (energy scale on life) | none | done (PR 7856, 2026-12-18) |
 | GEN.2075 | Rogue planets get a letter class like any other world | none | open (unassigned) |
-| GEN.2076 | Planet Material slider: scales the material that accretes into the planets around a star | none | open (unassigned, PR 7858) |
+| GEN.2076 | Planet Material slider: scales the material that accretes into the planets around a star | none | done (release 8.0.5220, 2026-12-19) |
 | GEN.2077 | The first system of a run that makes more than one system is a large, bright star | none | open (unassigned) |
 | GEN.2078 | (bug) Relative humidity clamps at 99 percent on a hot ocean world | none | open (unassigned) |
 | GEN.2079 | (bug) Ocean pH and water activity ignore temperature and air | none | open (unassigned) |
-| GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | open (unassigned) |
+| GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | done (release 8.0.5208, 2026-12-18) |
 | GEN.2081 | (title not recorded here) | none | done (shipped on main before this pass; the map's counter was stale) |
 | GEN.2082 | Cap each domain's color by its gear | none | done (PR 7865) |
 | GEN.2083 | The low-gravity band and rigs of the survival equipment | none | done (PR 7865) |
-| GEN.2084 | Retire classes H, O, P and R into Class M | none | open (unassigned, PR 7867 (merge as a pair with PR 7868)) |
+| GEN.2084 | Retire classes H, O, P and R into Class M | none | done (PR 7867, merged 2026-12-19) |
 | GEN.2085 | Measure the Life energy default and the oxygen sink | none | open (unassigned, PR 7869) |
 | GEN.2086 | Oxygen sink research: an age and crust-maturity factor on the reductant flux R | none | open (unassigned, PR 7869 holds the research) |
 | GEN.2087 | (bug) Carbon dioxide on class 3 worlds ends near zero | none | open (unassigned) |
 | GEN.2088 | The Class M meter reads the galaxy's Life energy default | none | open (unassigned) |
-| GEN.2089 | Reserved by the oxygen thread, never used | none | closed (spare, never used) |
+| GEN.2089 | Reserved by the oxygen thread, never used | none | dropped (reserved by the oxygen thread, never used) |
 | GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | none | open (unassigned, PR 7866) |
 | GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | none | open (unassigned, PR 7866) |
 | GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | none | open (unassigned, PR 7866) |
@@ -4622,7 +4622,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2098 | Weatherability is a per-planet draw (fringe F2) | none | open (unassigned) |
 | GEN.2099 | The weathering law follows land by a sourced exponent, not linearly | none | open (unassigned) |
 | GEN.2100 | Water made in place and the Al-26 water budget (fringe F11, F12) | none | open (unassigned) |
-| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | none | open (unassigned) |
+| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | none | dropped (covered by GEN.1574, Boss 12-20) |
 | GEN.2102 | Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25) | none | open (unassigned) |
 | GEN.2103 | Day length gates the oxygen a mat exports (fringe F30) | none | open (unassigned) |
 | GEN.2104 | Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index | none | open (unassigned) |
