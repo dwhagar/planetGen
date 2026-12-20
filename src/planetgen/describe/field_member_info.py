@@ -6,7 +6,7 @@ The bodies an interstellar asteroid field keeps one by one, and the page of one 
 
 `members_of(conn, field_id)` reads the `field_members` rows of a stored field and answers the list its page shows (heaviest first, each under `<field ID>.<rank hex>`, with its mass, diameter, density,
 makeup and status word); `member_info(conn, field_id, rank)` answers one of them with its share of the field's mass, the field it belongs to (its name, where it came from and its history) and the
-designations of the heavier and the lighter neighbour. A field has no star, so a body has no orbit of its own here: where it is at any age follows from the field's seed (`field_dispersal.member_position_m`).
+designations of the heavier and the lighter neighbor. A field has no star, so a body has no orbit of its own here: where it is at any age follows from the field's seed (`field_dispersal.member_position_m`).
 `GET /api/objects/<ref>/field-members` and `GET /api/objects/<ref>/field-members/<rank>` serve them and the pages show them. Nothing here is stored.
 """
 

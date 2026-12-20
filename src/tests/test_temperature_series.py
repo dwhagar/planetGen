@@ -21,8 +21,21 @@ SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
 COSMIC_K = constants.COSMIC_BACKGROUND_TEMPERATURE_K
 
 
+LOCKED_ALBEDO, LOCKED_MEAN_K = 0.30, 285.0
+LOCKED_GREENHOUSE_AT_ONE_BAR = 1.13       # the greenhouse quantity of the 285 K world that this fixture has always held under one atmosphere (285 K over its equilibrium 236 K, to the fourth, less one)
+
+
+def locked_flux(pressure_pa):
+    """The flux at which the greenhouse of `pressure_pa` of air (the one atmosphere's in proportion to the pressure) keeps the world at its 285 K."""
+    greenhouse = LOCKED_GREENHOUSE_AT_ONE_BAR * pressure_pa / 101325.0
+    return 4.0 * SIGMA * (LOCKED_MEAN_K / (1.0 + greenhouse) ** 0.25) ** 4 / (1.0 - LOCKED_ALBEDO)
+
+
 def locked(pressure_pa):
-    return (720.0, 720.0, 0.0, 285.0, 1000.0, 0.30, pressure_pa, 9.8, 0.0)
+    """A world that keeps one face to its star at 285 K under `pressure_pa` of air. GEN.2038: the heat the air and the sea carry across such a world is [R2434]'s, which reads the air's
+    longwave thickness, which grows with the greenhouse; the greenhouse of a hundredth of an atmosphere is a hundredth of the one atmosphere's, and the flux that keeps the world at its
+    285 K is the one that greenhouse needs, where the pressure-only share it had before held every pressure at one flux."""
+    return (720.0, 720.0, 0.0, LOCKED_MEAN_K, locked_flux(pressure_pa), LOCKED_ALBEDO, pressure_pa, 9.8, 0.0)
 
 
 def livable_share(series, low_c=-20.0, high_c=45.0):
@@ -94,9 +107,12 @@ def test_a_thick_air_locked_world_is_livable_everywhere_and_a_thin_one_about_a_q
     thick, thin, bare = (ss.temperature_series(*locked(p)) for p in (101325.0, 10132.0, 1013.0))
     assert livable_share(thick) == pytest.approx(1.0, abs=0.02)
     assert 0.12 < livable_share(thin) < 0.35
-    assert livable_share(bare) < livable_share(thin) and livable_share(bare) < 0.25
-    assert thick.share > 0.9 and thin.share < 0.6
-    assert thick.share == pytest.approx(regional_temperature.transport_share(1.0, locked=True), abs=1.0e-3)
+    # GEN.2038: a tenth of an atmosphere with a tenth of its greenhouse is optically thin and carries 15 percent of the contrast [R2434] where the pressure-only share gave it half; on this
+    # grid the terminator belt alone is livable (7 cells of 36) with that air and with a hundredth of it, so the air's share is what is told apart
+    assert livable_share(bare) <= livable_share(thin) and livable_share(bare) < 0.25
+    assert bare.share < thin.share < 0.3 and thick.share > 0.9
+    equilibrium_k = ((1.0 - LOCKED_ALBEDO) * locked_flux(101325.0) / 4.0 / SIGMA) ** 0.25
+    assert thick.share == pytest.approx(regional_temperature.locked_transport_share(101325.0, 9.8, equilibrium_k, LOCKED_GREENHOUSE_AT_ONE_BAR), abs=2.0e-3)
 
 
 def test_a_locked_world_is_hot_under_its_star_and_cold_away_from_it():
@@ -159,8 +175,7 @@ def _stepped(world, capacity, years, max_steps):
     rows, columns, steps = sunlight.shape
     weights = np.repeat(light.grid.row_weight / columns, columns).reshape(rows, columns)
     emission = min((1.0 - albedo) * flux / 4.0 / (SIGMA * mean_k ** 4), 1.0) * SIGMA
-    share = min(regional_temperature.transport_share(regional_temperature.column_in_earths(pressure, gravity),
-                                                     regional_temperature.is_locked(rotation, orbital / (365.25 * 24.0))), ss.MAX_SHARE)
+    share = min(regional_temperature.transport_share(regional_temperature.column_in_earths(pressure, gravity)), ss.MAX_SHARE)
     carried = 4.0 * emission * mean_k ** 3 * share / (1.0 - share)
     forcing = emission * mean_k ** 4 / float(np.sum(sunlight.mean(axis=2) * weights)) * sunlight
     dt = light.step_days * 86400.0

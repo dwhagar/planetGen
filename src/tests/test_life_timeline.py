@@ -64,7 +64,7 @@ def test_an_air_with_oxygen_from_the_start_does_not_wait():
 
 
 def test_a_world_that_never_makes_oxygen_stops_at_photosynthesis():
-    ages = timeline.schedule(UNIT, 1.0, None)
+    ages = timeline.schedule((1.0, 1.0000000005, 1.0, 1.0, 1.0), 1.0, None)       # a world that does not take the anoxic route (GEN.2090)
     assert ages[2:] == (None,) * (timeline.STEPS - 2) and None not in ages[:2]
 
 
@@ -75,6 +75,21 @@ def test_a_requested_civilization_moves_the_run_by_one_draw():
     with draw.bound("request-a"):
         draw.random()
         assert draw.random() == after, "one draw of the run's stream however many tries it took"
+
+
+def test_the_anoxic_route_share_of_worlds_without_oxygen_still_get_complex_cells():
+    """GEN.2090: a world that never has free oxygen takes the anoxic route in `anoxic_route_share` of draws, starting at once and slower."""
+    with draw.bound("anoxic-route"):
+        waits = [timeline.unit_waits() for _ in range(4000)]
+    taken = [w for w in waits if timeline.takes_anoxic_route(w)]
+    assert len(taken) / 4000 == pytest.approx(tuning.LIFE_COMPLEXITY["anoxic_route_share"], abs=0.03)
+    ages = timeline.schedule(taken[0], 1.0, None)
+    assert None not in ages
+    step = tuning.LIFE_STEP_MEANS_GYR[timeline.OXYGEN_STEP] * tuning.LIFE_STEP_SCALE * tuning.LIFE_COMPLEXITY["anoxic_route_slowdown"] * taken[0][timeline.OXYGEN_STEP]
+    assert ages[timeline.OXYGEN_STEP] == pytest.approx(ages[1] + step)
+    other = next(w for w in waits if not timeline.takes_anoxic_route(w))
+    assert timeline.schedule(other, 1.0, None)[timeline.OXYGEN_STEP] is None
+    assert timeline.schedule(taken[0], 1.0, 0.0, oxygen_at_start=True) == timeline.schedule(taken[0], 1.0, 0.0)
 
 
 def test_a_request_raises_the_odds_of_a_timeline_that_finishes_and_forces_none():
@@ -127,3 +142,14 @@ def test_every_pace_reaches_complex_cells_inside_the_age_of_the_universe(pace, f
     ages = timeline.schedule(median, factor, 1.0)
     assert ages[timeline.OXYGEN_STEP] < tuning.UNIVERSE_AGE_GY
     assert ages[timeline.OXYGEN_STEP + 1] < tuning.UNIVERSE_AGE_GY
+
+
+def test_the_other_body_plan_route_takes_its_share_and_is_kept_by_the_schedule():
+    """GEN.2091: a fifth of worlds, by the finer digits of the first age, reach sentience in a body plan other than the large active animal."""
+    import random
+    chance = random.Random(5)
+    taken = sum(timeline.takes_other_plan((chance.uniform(0.1, 1.0), 2.0)) for _ in range(4000))
+    assert taken / 4000 == pytest.approx(tuning.LIFE_COMPLEXITY["other_plan_share"], abs=0.03)
+    ages = timeline.schedule(UNIT, 1.0, 0.0)
+    assert timeline.takes_other_plan(ages) == timeline.takes_other_plan(ages)
+    assert not timeline.takes_other_plan(None) and not timeline.takes_other_plan((None, None))

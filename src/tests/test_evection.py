@@ -134,3 +134,42 @@ def test_a_moon_the_tide_damps_faster_than_the_resonance_grows_is_not_held():
     assert plain.fate == "stays" and plain.held
     assert run(lambda axis: 0.0).held                                          # no damping at all: held, as with none given
     assert not run(lambda axis: 1.0 / constants.SECONDS_PER_YEAR).held        # cut by e in a year: faster than any growth the resonance has
+
+
+def test_a_held_moons_eccentricity_is_the_one_its_heated_mantle_can_sustain():
+    """GEN.2067: the tide of a held moon warms its mantle and takes back more of the resonance's growth than its cold `k2/Q` says, so a lower eccentricity is held, not the cold one with a tidal heat
+    of 145 kW per m2 (an impact moon of 2,185 km at 5.9 radii of a 0.635 Earth-mass planet, held at 0.323 by the cold rate alone, asked for 36,201 K and tripped the ionization ceiling)."""
+    resonance = evection.Resonance(False, YEAR_RATE)
+    axis = 5.9 * EARTH_RADIUS
+    coupling = evection.coupling_rad_s(resonance, EARTH_MASS, axis)
+    cold = 0.01 * coupling
+    plain = evection.held_state(axis, EARTH_RADIUS, coupling, cold)
+    assert plain[0] == evection.held_eccentricity(axis, EARTH_RADIUS, 0.01) and plain[1] == pytest.approx(0.01) and plain[2] == cold      # no heated rate: the cold hold
+    mild = evection.held_state(axis, EARTH_RADIUS, coupling, cold, lambda e: 0.5 * cold)      # a heated rate under the cold one changes nothing
+    assert mild == plain
+
+    def heated(e):      # the power of a tide grows as e squared and the rate is that over e squared times the orbit's energy: flat in e, but a softened mantle makes it climb with e
+        return cold * (1.0 + 400.0 * e ** 2)
+    e, share, rate = evection.held_state(axis, EARTH_RADIUS, coupling, cold, heated)
+    assert 0.0 < e < plain[0]
+    assert rate == pytest.approx(heated(e)) and share == pytest.approx(rate / coupling)
+    assert e == pytest.approx(evection.held_eccentricity(axis, EARTH_RADIUS, share), abs=1e-6)      # held where the two agree
+    assert evection.sustained(share)
+    boiling = evection.held_state(axis, EARTH_RADIUS, coupling, cold, lambda e: 10.0 * coupling)      # a rate over the coupling at every eccentricity: nothing held
+    assert boiling[0] == 0.0
+
+
+def test_a_moon_whose_heated_tide_outruns_the_resonance_is_not_held():
+    """GEN.2067: the hold of a moon the cold rate lets stay is ended by the tide it makes once it is hot (the `heated_damping_rate_s` of the moon)."""
+    resonance = evection.Resonance(False, YEAR_RATE)
+    age = 4.0e9 * constants.SECONDS_PER_YEAR
+    spin = 4.0e-4
+    start = 0.8 * evection.distance_m(resonance, spin, EARTH_MASS, EARTH_RADIUS)
+    star = spin_torques.Raiser(1.989e30, 1.496e11, YEAR_RATE)
+
+    def run(heated):
+        moons = [moon_orbits.Moon(1.0e21, start, 3300.0, False, lambda axis: 0.0, heated)]
+        return moon_orbits.evolve(_planet(), star, spin_torques.constant_dissipation(0.3, 12.0), moons, spin, age, resonance=resonance).moons[0]
+    assert run(None).held
+    assert run(lambda axis, e: 0.0).held
+    assert not run(lambda axis, e: 1.0 / constants.SECONDS_PER_YEAR).held

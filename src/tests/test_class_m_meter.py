@@ -34,7 +34,7 @@ def _body(**fields):
 def _records():
     return [
         {"tag": "sunlike", "seed": 30000, "bodies": [_body(planet_class="M", overall_tier="Blue"), _body(zone="h"), _body(mass=1.0e22)]},
-        {"tag": "sunlike", "seed": 30001, "bodies": [_body(hydrosphere=None), _body(planet_class="O", overall_tier="Green"), _body(is_moon=True, planet_class="M")]},
+        {"tag": "sunlike", "seed": 30001, "bodies": [_body(hydrosphere=None), _body(planet_class="G", overall_tier="Green"), _body(is_moon=True, planet_class="M")]},
         {"tag": "sunlike", "seed": 30002, "bodies": []},
         {"tag": "sunlike", "seed": 30003, "error": "boom", "bodies": [_body(planet_class="M")]},
     ]
@@ -59,7 +59,7 @@ def test_the_report_of_a_small_file_is_fixed(meter, tmp_path, capsys):
     assert "| science | 3 | 4 | 666.7 (" in out and " | none (what the laws give) |" in out
     assert "### science: 3 Sun-like systems" in out
     assert "| Class M" in out and "| Blue" in out
-    assert "The habitable family" in out and "| H | 0 | 0 | 0.0 (" in out
+    assert "The habitable family" in out and "| M | 0 | 0 | 0.0 (" not in out
     assert out == _again(meter, tmp_path, capsys)
 
 
@@ -73,18 +73,16 @@ def test_the_family_table_counts_the_worlds_the_shapes_and_the_air_limits_of_eac
     records = [
         {"bodies": [_body(planet_class="M", found=earth),
                     _body(planet_class="G", found={**earth, "ocean_fraction": 0.99, "co2_partial_pa": 9.0e4, "pressure_pa": 3.0e5}),
-                    _body(planet_class="H", is_moon=True, found={**earth, "ocean_fraction": 0.05})]},
+                    _body(planet_class="M", is_moon=True, found={**earth, "ocean_fraction": 0.05})]},
         {"bodies": [_body(planet_class="C", found={**earth, "ocean_fraction": 0.1, "o2_partial_pa": 0.0}), _body(planet_class="T")]},
     ]
     numbers = meter.family(records)
-    assert list(numbers) == list(meter.FAMILY) == ["M", "H", "O", "P", "R"]
+    assert list(numbers) == list(meter.FAMILY) == ["M"]
     row = lambda letter: [numbers[letter][key] for key in ("worlds", "systems", "shape", "pressure", "oxygen", "carbon dioxide", "all")]  # noqa: E731
-    assert row("M") == [1, 1, 1, 1, 1, 1, 0] and numbers["M"]["got"] == {"M": 1}       # `all` is 0: the small record stores none of the class's other quantities
-    assert row("O") == [0, 0, 1, 0, 1, 0, 0] and numbers["O"]["got"] == {"G": 1}       # an ocean world under thick carbon dioxide has the shape and not the air
-    assert row("H") == [1, 1, 1, 1, 0, 1, 0] and numbers["H"]["got"] == {"C": 1}       # the Class H moon is a world of the class; the shapes count planets only
-    assert row("P") == row("R") == [0] * 7
+    # GEN.2084: class M holds the cold, dry, wet and hot ends that were H, O, P and R, so a shape or an air limit passes when any one of M's lists passes it
+    assert row("M") == [2, 1, 3, 2, 2, 2, 0] and numbers["M"]["got"] == {"C": 1, "G": 1, "M": 1}       # the moon counts as a world, not as a shape; `all` is 0: the small record stores none of the class's other quantities
     table = meter.family_table(numbers, 2)
-    assert table.count("\n") == 6 and "| O | 0 | 0 | 0.0 (" in table and "| G 1 |" in table
+    assert table.count("\n") == 2 and "| M | 2 | 1 |" in table and "| C 1, G 1, M 1 |" in table
 
 
 def test_the_wilson_interval_brackets_the_rate(meter):

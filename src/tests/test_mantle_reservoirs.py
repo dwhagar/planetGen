@@ -8,6 +8,7 @@ inside the transition zone) and the Moon (no transition zone); the capacities to
 """
 
 import json
+import math
 import types
 
 import pytest
@@ -106,10 +107,63 @@ def test_the_hydrosphere_keeps_what_the_mantle_cannot():
     mass, radius, rock = 5.0 * EARTH_KG, 1.6 * EARTH_M, 0.67
     capacity = hy.mantle_max_water_fraction(mass, radius, rock)
     assert capacity == pytest.approx(mr.water_capacity_fraction(mass, radius, rock))
-    highest_buffer = types.SimpleNamespace(uniform=lambda low, high: high)                  # the buffer at its top (the mantle keeps an eighth)
+    highest = types.SimpleNamespace(uniform=lambda low, high: high)       # the steepest uptake and the wettest mantle: far past its capacity here, so the capacity is what it keeps
     water = 40.0 * hy.EARTH_OCEAN_FRACTION / 5.0
-    assert hy.surface_water_fraction(water, mass, radius, rock, rng=highest_buffer) == pytest.approx(water - capacity)
+    assert hy.surface_water_fraction(water, mass, radius, rock, rng=highest) == pytest.approx(water - capacity)
     assert hy.mantle_max_water_fraction(mass, radius, 0.0) == 0.0
+
+
+EARTH_TOTAL_WATER = 6.255e-4
+
+
+def _law(exponent=2.0, factor=1.0):
+    """A stand-in for the generator's stream that returns the exponent and the Earth's-mantle factor asked for."""
+    values = iter((exponent, math.log(factor)))
+    return types.SimpleNamespace(uniform=lambda low, high: next(values))
+
+
+def test_an_earth_twin_keeps_earths_surface_water_for_any_exponent():
+    """GEN.1574: with Earth's mass, radius and rock and Earth's total water, the surface keeps Earth's 2.34e-4 and the mantle 5.8e-4 of itself, whatever phi is."""
+    for exponent in (1.0, 2.0, 3.0):
+        surface = hy.surface_water_fraction(EARTH_TOTAL_WATER, EARTH_KG, EARTH_M, 0.675, rng=_law(exponent))
+        assert surface == pytest.approx(hy.EARTH_OCEAN_FRACTION, rel=2e-3)
+
+
+def test_the_same_water_on_a_heavier_body_leaves_less_at_the_surface_while_the_minerals_have_room(monkeypatch):
+    """GEN.1574: the sea floor of a body of several Earth masses is pressed harder, so its mantle takes more of the same share of water (the old buffer ignored gravity).
+    The mineral capacity of GEN.1365 falls with the mass (1.1e-3 of an Earth, 3.0e-4 of five), so it is lifted here to show the law alone."""
+    monkeypatch.setattr(hy, "mantle_max_water_fraction", lambda mass, radius, rock: 1.0)
+    total = 1.0e-3
+    surfaces = [hy.surface_water_fraction(total, m * EARTH_KG, (m ** 0.27) * EARTH_M, 0.675, rng=_law()) for m in (0.5, 1.0, 2.0, 5.0)]
+    assert surfaces == sorted(surfaces, reverse=True) and surfaces[-1] < 0.5 * surfaces[1]
+
+
+def test_where_the_minerals_are_full_the_mantle_keeps_its_capacity_and_a_heavy_body_keeps_the_rest_at_the_surface():
+    mass, radius = 5.0 * EARTH_KG, (5.0 ** 0.27) * EARTH_M
+    capacity = hy.mantle_max_water_fraction(mass, radius, 0.675)
+    assert hy.surface_water_fraction(1.0e-3, mass, radius, 0.675, rng=_law()) == pytest.approx(1.0e-3 - capacity, rel=1e-6)
+
+
+def test_the_surface_water_rises_with_the_total_and_the_mantle_never_keeps_more_than_its_capacity():
+    mass, radius, rock = 2.0 * EARTH_KG, 1.2 * EARTH_M, 0.67
+    capacity = hy.mantle_max_water_fraction(mass, radius, rock)
+    last = 0.0
+    for total in (1e-4, 3e-4, 1e-3, 1e-2, 1e-1):
+        surface = hy.surface_water_fraction(total, mass, radius, rock, rng=_law())
+        assert surface >= last and total - surface <= capacity * (1.0 + 1e-9) and 0.0 <= surface <= total
+        last = surface
+
+
+def test_a_body_with_no_rock_keeps_all_its_water_at_the_surface_and_the_draw_is_the_same_for_every_body():
+    assert hy.surface_water_fraction(1e-3, EARTH_KG, EARTH_M, 0.0, rng=_law()) == pytest.approx(1e-3)
+    draw.set_run_seed(21)
+    first = hy.surface_water_fraction(1e-3, EARTH_KG, EARTH_M, 0.675)
+    draw.set_run_seed(21)
+    hy.surface_water_fraction(5e-2, 3.0 * EARTH_KG, 1.4 * EARTH_M, 0.3)
+    after_other = draw.random()
+    draw.set_run_seed(21)
+    hy.surface_water_fraction(2e-3, EARTH_KG, EARTH_M, 0.675)
+    assert draw.random() == after_other and first > 0.0
 
 
 def test_the_page_of_a_rocky_planet_shows_its_mantle():

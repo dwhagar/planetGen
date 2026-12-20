@@ -2151,7 +2151,11 @@ without it. See <a href="../../reference/testing.html">testing.md</a>.</p>
 <tbody>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/blob/main/.github/workflows/ci.yml"><code>ci.yml</code></a></td>
-<td>Never on a push or PR (Boss, 2026-10-10): daily at 07:00 UTC on <code>main</code>, and by hand on any branch except <code>claude/*</code>. A math check (<code>planetgen.physics.mathcheck</code>) gates the rest: <code>pytest</code> on Python 3.12 and 3.13 against MySQL 8.0 and 8.4 and MariaDB 11.4 (with 2 and 4 generation workers in two legs), the browser layout and accessibility tests in Chromium, <code>install.sh</code> then <code>update.sh</code> run for real on Linux, the installers on macOS under bash 3.2, a dependency audit, and the dispatch of <code>dev-*</code> branches.</td>
+<td>Daily at 07:00 UTC on <code>main</code>, and by hand on any branch (never on a push or PR). A math check (<code>planetgen.physics.mathcheck</code>, after the datasets are fetched) gates the rest: the browser layout and accessibility tests in Chromium, <code>install.sh</code> then <code>update.sh</code> run for real on Linux, the installers on macOS under bash 3.2, a dependency audit, and the dispatch of <code>dev-*</code> branches. A manual run also runs the full suite (<code>full-suite</code>): every test file, split over 32 machines by its last duration, each file in a pytest of its own with MySQL and Redis services (Boss, 2026-12-15).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/blob/main/.github/workflows/pr-tests.yml"><code>pr-tests.yml</code></a></td>
+<td>On every PR into main, on the merge with main (Boss, 2026-12-15): <code>scripts/pregate.py</code>, then the test files the changes reach (<code>scripts/train_gate.py files</code>, split over as many machines as their last durations need, run file by file against MySQL 8.0 and Redis, reds listed in <code>scripts/data/known_reds.json</code> excepted). The shared setup is <a href="https://github.com/dwhagar/planetGen/blob/main/.github/actions/test-env/action.yml"><code>.github/actions/test-env</code></a>.</td>
 </tr>
 <tr>
 <td><code>deep-fuzz.yml</code></td>

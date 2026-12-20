@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Running CI on your own computers (optional) - planetGen docs</title>
-<meta name="description" content="The CI workflow runs on a schedule (main, and every dev- branch) and when started by hand (Actions &gt; CI &gt; Run workflow); never on a push or a pull request, and never on a claude/ or claude- branch.">
+<meta name="description" content="CI runs on GitHub&#x27;s machines by default: pr-tests.yml on every pull request into main, and ci.yml on a schedule (main, and every dev- branch) and when started by hand (Actions &gt; CI &gt; Run workflow), where the full test suite is one of its...">
 <style>
 :root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
 @media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
@@ -44,10 +44,9 @@ main{padding:16px 16px 60px}}
 <nav id="nav" data-root="../" data-here="reference/ci-runners.html"><a href="../index.html">Site index</a></nav>
 <main>
 <h1 id="running-ci-on-your-own-computers-optional">Running CI on your own computers (optional)</h1><p class="meta">docs/reference/ci-runners.md</p><details class="toc"><summary>On this page (8 headings)</summary><ul><li style="margin-left:0px"><a href="#what-runs-where">What runs where</a></li><li style="margin-left:0px"><a href="#security">Security</a></li><li style="margin-left:0px"><a href="#linux-runner">Linux runner</a></li><li style="margin-left:0px"><a href="#macos">macOS</a></li><li style="margin-left:0px"><a href="#the-installer-jobs">The installer jobs</a></li><li style="margin-left:0px"><a href="#several-runners-and-adding-a-machine">Several runners, and adding a machine</a></li><li style="margin-left:0px"><a href="#upkeep">Upkeep</a></li><li style="margin-left:0px"><a href="#troubleshooting">Troubleshooting</a></li></ul></details>
-<p>The CI workflow runs on a schedule (main, and every dev-* branch) and when
-started by hand (Actions &gt; CI &gt; Run workflow); never on a push or a pull
-request, and never on a claude/* or claude-* branch. When it runs, it uses GitHub's machines by default (<code>ubuntu-latest</code>,
-<code>macos-latest</code>), and nothing in this guide is needed for
+<p>CI runs on GitHub's machines by default: <code>pr-tests.yml</code> on every pull request into main, and <code>ci.yml</code> on a schedule (main, and every
+dev-* branch) and when started by hand (Actions &gt; CI &gt; Run workflow), where the full test suite is one of its jobs. When a workflow
+runs, it uses GitHub's machines (<code>ubuntu-latest</code>, <code>macos-latest</code>), and nothing in this guide is needed for
 it to work. Self-hosted runners are <strong>off by default</strong>. This guide is for
 turning them back on later: it covers what each machine needs, how to
 register it, and the security settings to apply first.</p>
@@ -77,7 +76,7 @@ self-hosted default in the table.</p>
 <tbody>
 <tr>
 <td><code>RUNNER_LINUX</code></td>
-<td>tests (four legs: MySQL 8.0 and MySQL 8.4 with Redis, plus the 2- and 4-worker generation legs), browser checks, dependency audit, deep fuzz, release note, version stamp</td>
+<td>pull request tests, the 16 shards of the full suite (MySQL and Redis), browser checks, dependency audit, deep fuzz, release note, version stamp</td>
 <td><code>[&quot;self-hosted&quot;, &quot;Linux&quot;]</code></td>
 <td>Linux with Docker</td>
 </tr>

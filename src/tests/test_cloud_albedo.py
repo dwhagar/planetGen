@@ -54,7 +54,7 @@ def test_the_lock_estimate_follows_the_tide():
 
 
 def _setting(cloud_law):
-    return sa.Setting(gravity_m_s2=9.8, radius_m=6.371e6, mantle_kg=4.0e24, released_j=0.0, heat_flux_w_m2=0.087, ocean_cover=0.71, water_kg=1.4e21,
+    return sa.Setting(age_gy=4.5, gravity_m_s2=9.8, radius_m=6.371e6, mantle_kg=4.0e24, released_j=0.0, heat_flux_w_m2=0.087, ocean_cover=0.71, water_kg=1.4e21,
                       absorbed_flux_w_m2=240.0, released_at_seal_j=0.0, subject_of=lambda *_: None, starlight_w_m2=1361.0, albedo_law=cb.IceAlbedoLaw(),
                       cloud_law=cloud_law)
 

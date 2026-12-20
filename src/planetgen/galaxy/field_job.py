@@ -397,19 +397,24 @@ def conclude_field(params, plan, results, seconds):
     return {"components": len(field), "parts": plan["parts"]}
 
 
-def warm_inline(database):
+def warm_inline(database, progress=None):
     """The same work in this process, part after part (`web/warmup.warm_family`'s inline twin): the number of parts worked
-    out and the number that were there."""
+    out and the number that were there. `progress(done, total, built, cached)`, when given, is called before the first part (`done` 0) and after each one, so a caller can say how far the field is."""
     plan = expand_field({"database": database})
     built = cached = 0
-    for args, _cost in plan.units:
+    total = len(plan.units)
+    if progress is not None:
+        progress(0, total, built, cached)
+    for done, (args, _cost) in enumerate(plan.units, 1):
         result = run_unit(args)
         built, cached = built + result["built"], cached + result["cached"]
+        if progress is not None:
+            progress(done, total, built, cached)
     conclude_field({"database": database}, plan.plan, [], 0.0)
     return built, cached
 
 
-def ensure_file(database):
+def ensure_file(database, progress=None):
     """
     Makes sure the galaxy's cluster field is a file before the workers of a generation run need it, so that the process
     that cuts the stage builds it once and every worker reads the file, instead of each worker building it for itself (a
@@ -419,6 +424,7 @@ def ensure_file(database):
 
     Args:
         database: The database's name, or a `store.MySQLConfig` (`wrapper.database_args`).
+        progress (callable, optional): `progress(done, total, built, cached)` as `warm_inline` calls it, when the file is made here.
 
     Returns:
         tuple | None: `(parts worked out, parts that were there)` when the file was made here, `None` when it was already
@@ -432,4 +438,4 @@ def ensure_file(database):
         conn.close()
     if key is None or is_published(signature(key)):
         return None
-    return warm_inline(database)
+    return warm_inline(database, progress)

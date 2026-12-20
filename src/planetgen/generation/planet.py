@@ -136,9 +136,13 @@ class Planet(PlanetaryObject):
                                          plane, in degrees, relative to its
                                          primary's reference plane: a
                                          planet's, the star's; a moon's, the
-                                         equator of its planet (GEN.1352,
-                                         `planets.orient_moons` sets its
-                                         position and velocity in the
+                                         plane its orbit is held to (GEN.1352,
+                                         GEN.2045): its local Laplace plane for
+                                         a regular moon, which is its planet's
+                                         equator close in and its planet's
+                                         orbit plane far out, the equator for
+                                         a captured one (`planets.orient_moons`
+                                         sets its position and velocity in the
                                          system's frame by it).
         orbital_ascending_node_deg (float): The longitude of the ascending
                                             node, in degrees -- together
@@ -672,7 +676,7 @@ class Planet(PlanetaryObject):
         `satellite-share` table for its population and size (GEN.761), for a rocky planet the impact moon's chance (GEN.962), moved by the run's moons prevalence (GEN.52)."""
         chance = planetPhysics.satellite_share(self)
         if chance is None and self.body_type != "g":
-            chance = tuning.ROCKY_IMPACT_MOON_CHANCE    # GEN.962: a rocky planet's massive moon comes from a giant impact
+            chance = planetPhysics.impact_moon_chances(self)[0]    # GEN.962: a rocky planet's massive moon comes from a giant impact; GEN.2049: a large trans-Neptunian body's from the measured rate
         elif chance is None:
             chance = giant_disk.regular_system_chance(self)      # GEN.1977: a giant has a regular system when it formed a disk of its own, which its mass against the disk's thermal mass allows
         if prevalence.percent(self.system_config, "moons"):

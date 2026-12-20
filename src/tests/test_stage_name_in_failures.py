@@ -80,12 +80,13 @@ def test_an_opening_logs_each_step_with_the_memory_the_process_holds(monkeypatch
     assert all(fields["kind"] == "stage.opening" and fields["stage"] == 9 for _text, fields in logged)
 
 
-def test_the_run_waits_to_start_more_workers_while_the_stage_is_opening(run, monkeypatch):
-    """PERF.226: the run's `ensure` does not start more workers until the cut of the next stage is done (OPS.231: the workers beside the opener are not asked to leave, the memory controller yields them when memory is short)."""
+def test_the_follower_still_asks_for_a_supervisor_while_a_stage_is_marked_as_opening(run, monkeypatch):
+    """A stage's opening is a process the supervisor forked: a supervisor that died with it left the mark behind, and a follower that stopped asking for a supervisor while the mark stood waited for ever
+    (a run stood 6 hours at "Waiting for the plan of stage 9: job opening of stage mass is running")."""
     seen = []
     monkeypatch.setattr(wrapper, "_open", lambda conn, run_id, index: seen.append(runrecord.opening(conn, run_id)) or 0)
     wrapper._expand(run, "r1", 2)
-    assert seen == [2]
+    assert seen == [2] and runrecord.opening(run, "r1") is None
     ensured = []
     clock = iter(range(0, 1000, 10))
     runrecord.begin_opening(run, "r1", 2)
@@ -93,13 +94,11 @@ def test_the_run_waits_to_start_more_workers_while_the_stage_is_opening(run, mon
 
     def sleep(_seconds):
         ticks.append(1)
-        if len(ticks) == 2:
-            runrecord.end_opening(run, "r1")
         if len(ticks) > 5:
             raise RuntimeError("never ensured")
     monkeypatch.setattr(planrows, "read_plan", lambda conn, run_id, index: {"units": 1} if ensured else None)
     result = wrapper._await_plan(run, "r1", 2, lambda: ensured.append(len(ticks)), clock=lambda: next(clock), sleep=sleep, touch=False)
-    assert result == {"units": 1} and ensured and ensured[0] >= 2          # not while the opening lasted
+    assert result == {"units": 1} and runrecord.opening(run, "r1") == 2 and ensured and ensured[0] == 0      # asked at the first look, the opening still marked
 
 
 def test_a_run_that_failed_says_why_and_at_which_stage_and_a_cancel_is_only_a_notice():

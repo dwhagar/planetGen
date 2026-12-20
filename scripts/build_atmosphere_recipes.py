@@ -23,6 +23,7 @@ takes that state, one they name `derived` counts as DERIVED, and the rows the da
 part as the record but not in the file.
 """
 
+import argparse
 import json
 import os
 import re
@@ -197,11 +198,20 @@ def render(document):
     return json.dumps(document, indent=1, ensure_ascii=False) + "\n"
 
 
+def options(argv):
+    """The parsed command line: `--check` alone (a flag the script does not know is an error and `--help` prints the usage, so neither
+    writes the file)."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Writes the file, or with `--check` writes nothing and gives 1 when the committed file differs. Returns the exit
     status."""
+    arguments = options(argv)
     text = render(build())
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if handle.read() != text:
                 print(f"{OUT} is not what this builder writes; run it without --check", file=sys.stderr)

@@ -109,23 +109,6 @@
       "note": "sulfur dioxide 3 percent or more of the air, from a body whose interior heat (with the tide's) melts rock (GEN.1617: at least the middle of the volcanism floor of the ground, `surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2`)"
     },
     {
-      "letter": "T",
-      "name": "Gas dwarf",
-      "kind": "t",
-      "air": true,
-      "when": [
-        {
-          "quantity": "share_h2",
-          "min": 0.3
-        },
-        {
-          "quantity": "mass_earth",
-          "lt": 10.0
-        }
-      ],
-      "note": "hydrogen-dominated envelope under 10 Earth masses"
-    },
-    {
       "letter": "N",
       "name": "Hot dense world",
       "kind": "t",
@@ -138,13 +121,9 @@
         {
           "quantity": "temperature_k",
           "min": 400.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
         }
       ],
-      "note": "10 bar, 400 K, not hydrogen"
+      "note": "10 bar, 400 K"
     },
     {
       "letter": "Q",
@@ -171,10 +150,6 @@
         {
           "quantity": "pressure_pa",
           "lt": 1000000.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
         }
       ],
       "note": "GEN.1618, registry AW9 (Boss): the hot world with a moderate air, 400 K and up, 10 kPa to 10 bar, 0.5 to 2 g; thinner air at 340 K and up is class Z, thicker air is class N, 2 g and up is class V, and a cooler anoxic or carbon dioxide air stays F or G"
@@ -190,15 +165,11 @@
           "min": 2.0
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "2 g or more; not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
+      "note": "2 g or more; not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "L",
@@ -243,15 +214,11 @@
           "lt": 2.0
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "Earth-like but hard to breathe: 3 to 16 kPa of oxygen (GEN.1321: judged by oxygen pressure), carbon dioxide 1 kPa or more (a pressure, GEN.1321); not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
+      "note": "Earth-like but hard to breathe: 3 to 16 kPa of oxygen (GEN.1321: judged by oxygen pressure), carbon dioxide 1 kPa or more (a pressure, GEN.1321); not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "K",
@@ -276,15 +243,11 @@
           "lt": 2.0
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "air under 3 kPa, 273 to 320 K, whatever the oxygen share (GEN.1306, registry AW4: at 3 kPa even pure oxygen is under the 6.3 kPa Armstrong line); not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
+      "note": "air under 3 kPa, 273 to 320 K, whatever the oxygen share (GEN.1306, registry AW4: at 3 kPa even pure oxygen is under the 6.3 kPa Armstrong line); not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "E",
@@ -301,84 +264,11 @@
           "lt": 2.0
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "mean surface under -40 C; not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
-    },
-    {
-      "letter": "P",
-      "name": "Glaciated world",
-      "kind": "t",
-      "air": true,
-      "when": [
-        {
-          "quantity": "o2_partial_pa",
-          "min": 16000.0
-        },
-        {
-          "quantity": "o2_partial_pa",
-          "lt": 35500.0
-        },
-        {
-          "quantity": "co2_partial_pa",
-          "lt": 1000.0
-        },
-        {
-          "quantity": "reducing_share",
-          "lt": 0.05
-        },
-        {
-          "quantity": "pressure_pa",
-          "min": 50000.0
-        },
-        {
-          "quantity": "pressure_pa",
-          "lt": 250000.0
-        },
-        {
-          "quantity": "gravity_g",
-          "min": 0.75
-        },
-        {
-          "quantity": "gravity_g",
-          "lt": 2.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
-          "quantity": "share_so2",
-          "lt": 0.03
-        },
-        {
-          "quantity": "temperature_k",
-          "min": 240.0
-        },
-        {
-          "quantity": "temperature_k",
-          "lt": 270.0
-        },
-        {
-          "quantity": "hottest_region_k",
-          "min": 270.0
-        },
-        {
-          "quantity": "coldest_region_k",
-          "lt": 245.0
-        },
-        {
-          "quantity": "wet_bulb_c",
-          "lt": 15.0
-        }
-      ],
-      "note": "M's too cold (GEN.1221): mean 240 to 270 K, the hottest region melts in season (270 K or more), poles under 245 K, wet bulb under 15 C; no phase gate, its liquid is under ice or seasonal; up to 2 g (GEN.1306, registry AW3)"
+      "note": "mean surface under -40 C; not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "W",
@@ -395,10 +285,6 @@
           "lt": 273.15
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         },
@@ -407,7 +293,7 @@
           "lt": 2.0
         }
       ],
-      "note": "GEN.1306 part 4, registry AW8 (Boss, 11-06): a cold air world between class E (under -40 C) and freezing that class P (the Earth-like world about -40 C, with near-standard air) does not hold: any air, under 2 g, not a hydrogen envelope and not a volcanic air. P holds more conditions, so a body that fits both fully is P"
+      "note": "GEN.1306 part 4, registry AW8 (Boss, 11-06): a cold air world between class E (under -40 C) and freezing that class P (the Earth-like world about -40 C, with near-standard air) does not hold: any air, under 2 g, not a volcanic air. P holds more conditions, so a body that fits both fully is P"
     },
     {
       "letter": "B",
@@ -424,15 +310,11 @@
           "min": 273.15
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "under 0.5 g, above freezing; not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
+      "note": "under 0.5 g, above freezing; not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "F",
@@ -447,10 +329,6 @@
         {
           "quantity": "share_co2",
           "lt": 0.2
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
         },
         {
           "quantity": "pressure_pa",
@@ -477,7 +355,7 @@
           "lt": 0.03
         }
       ],
-      "note": "GEN.1281: no free oxygen and not carbon-dioxide-rich (a reducing methane or hydrogen air, or a plain inert nitrogen air), not a hydrogen envelope, a warm world of 0.5 to 1.4 g, under 400 K (a hotter dense air is class N; from 1.4 g the thin hot air is class Z and from 2 g class V); not a volcanic air (sulfur dioxide under 3 percent)"
+      "note": "GEN.1281: no free oxygen and not carbon-dioxide-rich (a reducing methane or hydrogen air, or a plain inert nitrogen air), a warm world of 0.5 to 1.4 g, under 400 K (a hotter dense air is class N; from 1.4 g the thin hot air is class Z and from 2 g class V); not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "G",
@@ -510,173 +388,11 @@
           "lt": 400.0
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "share_so2",
           "lt": 0.03
         }
       ],
-      "note": "carbon dioxide 20 percent or more whatever the oxygen (GEN.1306, registry AW5), a warm world of 0.5 to 2 g, under 400 K (a hotter dense air is class N); not a hydrogen envelope and not a volcanic air (sulfur dioxide under 3 percent)"
-    },
-    {
-      "letter": "O",
-      "name": "Ocean world",
-      "kind": "t",
-      "air": true,
-      "when": [
-        {
-          "quantity": "o2_partial_pa",
-          "min": 16000.0
-        },
-        {
-          "quantity": "o2_partial_pa",
-          "lt": 35500.0
-        },
-        {
-          "quantity": "co2_partial_pa",
-          "lt": 1000.0
-        },
-        {
-          "quantity": "reducing_share",
-          "lt": 0.05
-        },
-        {
-          "quantity": "pressure_pa",
-          "min": 50000.0
-        },
-        {
-          "quantity": "pressure_pa",
-          "lt": 250000.0
-        },
-        {
-          "quantity": "gravity_g",
-          "min": 0.75
-        },
-        {
-          "quantity": "gravity_g",
-          "lt": 2.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
-          "quantity": "share_so2",
-          "lt": 0.03
-        },
-        {
-          "quantity": "temperature_k",
-          "min": 275.0
-        },
-        {
-          "quantity": "temperature_k",
-          "lt": 312.0
-        },
-        {
-          "quantity": "hottest_region_k",
-          "lt": 315.0
-        },
-        {
-          "quantity": "coldest_region_k",
-          "min": 250.0
-        },
-        {
-          "quantity": "wet_bulb_c",
-          "lt": 31.0
-        },
-        {
-          "quantity": "ocean_fraction",
-          "min": 0.95
-        },
-        {
-          "quantity": "phase_water",
-          "equals": 1.0
-        }
-      ],
-      "note": "M's too wet (GEN.1221, GEN.1342): mean 275 to 312 K (M's floor to the old ceiling), equator at most 315 K, poles at least 250 K, wet bulb under 31 C, liquid water over 95 percent of the surface (GEN.1570, Boss's edge: a global ocean with at most islands, registry CL6); up to 2 g (GEN.1306, registry AW3)"
-    },
-    {
-      "letter": "H",
-      "name": "Desert world",
-      "kind": "t",
-      "air": true,
-      "when": [
-        {
-          "quantity": "o2_partial_pa",
-          "min": 16000.0
-        },
-        {
-          "quantity": "o2_partial_pa",
-          "lt": 35500.0
-        },
-        {
-          "quantity": "co2_partial_pa",
-          "lt": 1000.0
-        },
-        {
-          "quantity": "reducing_share",
-          "lt": 0.05
-        },
-        {
-          "quantity": "pressure_pa",
-          "min": 50000.0
-        },
-        {
-          "quantity": "pressure_pa",
-          "lt": 250000.0
-        },
-        {
-          "quantity": "gravity_g",
-          "min": 0.75
-        },
-        {
-          "quantity": "gravity_g",
-          "lt": 2.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
-          "quantity": "share_so2",
-          "lt": 0.03
-        },
-        {
-          "quantity": "temperature_k",
-          "min": 275.0
-        },
-        {
-          "quantity": "temperature_k",
-          "lt": 315.0
-        },
-        {
-          "quantity": "hottest_region_k",
-          "lt": 330.0
-        },
-        {
-          "quantity": "coldest_region_k",
-          "min": 250.0
-        },
-        {
-          "quantity": "wet_bulb_c",
-          "lt": 25.0
-        },
-        {
-          "quantity": "ocean_fraction",
-          "lt": 0.2
-        },
-        {
-          "quantity": "groundwater_present",
-          "equals": 1.0
-        },
-        {
-          "quantity": "phase_water",
-          "equals": 1.0
-        }
-      ],
-      "note": "M's too dry (GEN.1221, GEN.1342): mean 275 to 315 K (M's floor to the old ceiling), hottest region at most 330 K, poles at least 250 K, wet bulb under 25 C, some water (groundwater present) but under 20 percent of the surface; up to 2 g (GEN.1306, registry AW3)"
+      "note": "carbon dioxide 20 percent or more whatever the oxygen (GEN.1306, registry AW5), a warm world of 0.5 to 2 g, under 400 K (a hotter dense air is class N); not a volcanic air (sulfur dioxide under 3 percent)"
     },
     {
       "letter": "M",
@@ -715,10 +431,6 @@
         {
           "quantity": "gravity_g",
           "lt": 2.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
         },
         {
           "quantity": "share_so2",
@@ -761,80 +473,265 @@
           "equals": 1.0
         }
       ],
-      "note": "the Earth-like sweet spot (GEN.1221, families report section 3): mean 275 to 305 K, equator at most 310 K, poles at least 250 K, night at least 245 K, wet bulb under 28 C, liquid water over 20 to 95 percent (GEN.1570: ocean and continents, up to a global ocean with islands), oxygen 16 to 35.5 kPa (GEN.1321: a pressure, so a thick air with that much oxygen counts); up to 2 g (GEN.1306, registry AW3)"
-    },
-    {
-      "letter": "R",
-      "name": "Hothouse world",
-      "kind": "t",
-      "air": true,
-      "when": [
-        {
-          "quantity": "o2_partial_pa",
-          "min": 16000.0
-        },
-        {
-          "quantity": "o2_partial_pa",
-          "lt": 35500.0
-        },
-        {
-          "quantity": "co2_partial_pa",
-          "lt": 1000.0
-        },
-        {
-          "quantity": "reducing_share",
-          "lt": 0.05
-        },
-        {
-          "quantity": "pressure_pa",
-          "min": 50000.0
-        },
-        {
-          "quantity": "pressure_pa",
-          "lt": 250000.0
-        },
-        {
-          "quantity": "gravity_g",
-          "min": 0.75
-        },
-        {
-          "quantity": "gravity_g",
-          "lt": 2.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
-          "quantity": "share_so2",
-          "lt": 0.03
-        },
-        {
-          "quantity": "temperature_k",
-          "min": 312.0
-        },
-        {
-          "quantity": "temperature_k",
-          "lt": 345.0
-        },
-        {
-          "quantity": "hottest_region_k",
-          "min": 315.0
-        },
-        {
-          "quantity": "coldest_region_k",
-          "min": 295.0
-        },
-        {
-          "quantity": "wet_bulb_c",
-          "min": 31.0
-        },
-        {
-          "quantity": "phase_water",
-          "equals": 1.0
-        }
-      ],
-      "note": "M's too hot (GEN.1221, Boss): mean 312 to 345 K, equator 315 K or more, poles 295 K or more, wet bulb 31 C or more (the uncompensable limit); up to 2 g (GEN.1306, registry AW3)"
+      "note": "the Earth-like sweet spot (GEN.1221, families report section 3): mean 275 to 305 K, equator at most 310 K, poles at least 250 K, night at least 245 K, wet bulb under 28 C, liquid water over 20 to 95 percent (GEN.1570: ocean and continents, up to a global ocean with islands), oxygen 16 to 35.5 kPa (GEN.1321: a pressure, so a thick air with that much oxygen counts); up to 2 g (GEN.1306, registry AW3); since GEN.2084 (Boss, 12-19) the class holds the whole oxygen-water family: a body fits M by `when` (the sweet spot) or by any list of `or`, which are the conditions of the retired classes P (too cold), H (too dry), O (too wet) and R (too hot), kept as they were",
+      "or": [
+        [
+          {
+            "quantity": "o2_partial_pa",
+            "min": 16000.0
+          },
+          {
+            "quantity": "o2_partial_pa",
+            "lt": 35500.0
+          },
+          {
+            "quantity": "co2_partial_pa",
+            "lt": 1000.0
+          },
+          {
+            "quantity": "reducing_share",
+            "lt": 0.05
+          },
+          {
+            "quantity": "pressure_pa",
+            "min": 50000.0
+          },
+          {
+            "quantity": "pressure_pa",
+            "lt": 250000.0
+          },
+          {
+            "quantity": "gravity_g",
+            "min": 0.75
+          },
+          {
+            "quantity": "gravity_g",
+            "lt": 2.0
+          },
+          {
+            "quantity": "share_so2",
+            "lt": 0.03
+          },
+          {
+            "quantity": "temperature_k",
+            "min": 240.0
+          },
+          {
+            "quantity": "temperature_k",
+            "lt": 270.0
+          },
+          {
+            "quantity": "hottest_region_k",
+            "min": 270.0
+          },
+          {
+            "quantity": "coldest_region_k",
+            "lt": 245.0
+          },
+          {
+            "quantity": "wet_bulb_c",
+            "lt": 15.0
+          }
+        ],
+        [
+          {
+            "quantity": "o2_partial_pa",
+            "min": 16000.0
+          },
+          {
+            "quantity": "o2_partial_pa",
+            "lt": 35500.0
+          },
+          {
+            "quantity": "co2_partial_pa",
+            "lt": 1000.0
+          },
+          {
+            "quantity": "reducing_share",
+            "lt": 0.05
+          },
+          {
+            "quantity": "pressure_pa",
+            "min": 50000.0
+          },
+          {
+            "quantity": "pressure_pa",
+            "lt": 250000.0
+          },
+          {
+            "quantity": "gravity_g",
+            "min": 0.75
+          },
+          {
+            "quantity": "gravity_g",
+            "lt": 2.0
+          },
+          {
+            "quantity": "share_so2",
+            "lt": 0.03
+          },
+          {
+            "quantity": "temperature_k",
+            "min": 275.0
+          },
+          {
+            "quantity": "temperature_k",
+            "lt": 315.0
+          },
+          {
+            "quantity": "hottest_region_k",
+            "lt": 330.0
+          },
+          {
+            "quantity": "coldest_region_k",
+            "min": 250.0
+          },
+          {
+            "quantity": "wet_bulb_c",
+            "lt": 25.0
+          },
+          {
+            "quantity": "ocean_fraction",
+            "lt": 0.2
+          },
+          {
+            "quantity": "groundwater_present",
+            "equals": 1.0
+          },
+          {
+            "quantity": "phase_water",
+            "equals": 1.0
+          }
+        ],
+        [
+          {
+            "quantity": "o2_partial_pa",
+            "min": 16000.0
+          },
+          {
+            "quantity": "o2_partial_pa",
+            "lt": 35500.0
+          },
+          {
+            "quantity": "co2_partial_pa",
+            "lt": 1000.0
+          },
+          {
+            "quantity": "reducing_share",
+            "lt": 0.05
+          },
+          {
+            "quantity": "pressure_pa",
+            "min": 50000.0
+          },
+          {
+            "quantity": "pressure_pa",
+            "lt": 250000.0
+          },
+          {
+            "quantity": "gravity_g",
+            "min": 0.75
+          },
+          {
+            "quantity": "gravity_g",
+            "lt": 2.0
+          },
+          {
+            "quantity": "share_so2",
+            "lt": 0.03
+          },
+          {
+            "quantity": "temperature_k",
+            "min": 275.0
+          },
+          {
+            "quantity": "temperature_k",
+            "lt": 312.0
+          },
+          {
+            "quantity": "hottest_region_k",
+            "lt": 315.0
+          },
+          {
+            "quantity": "coldest_region_k",
+            "min": 250.0
+          },
+          {
+            "quantity": "wet_bulb_c",
+            "lt": 31.0
+          },
+          {
+            "quantity": "ocean_fraction",
+            "min": 0.95
+          },
+          {
+            "quantity": "phase_water",
+            "equals": 1.0
+          }
+        ],
+        [
+          {
+            "quantity": "o2_partial_pa",
+            "min": 16000.0
+          },
+          {
+            "quantity": "o2_partial_pa",
+            "lt": 35500.0
+          },
+          {
+            "quantity": "co2_partial_pa",
+            "lt": 1000.0
+          },
+          {
+            "quantity": "reducing_share",
+            "lt": 0.05
+          },
+          {
+            "quantity": "pressure_pa",
+            "min": 50000.0
+          },
+          {
+            "quantity": "pressure_pa",
+            "lt": 250000.0
+          },
+          {
+            "quantity": "gravity_g",
+            "min": 0.75
+          },
+          {
+            "quantity": "gravity_g",
+            "lt": 2.0
+          },
+          {
+            "quantity": "share_so2",
+            "lt": 0.03
+          },
+          {
+            "quantity": "temperature_k",
+            "min": 312.0
+          },
+          {
+            "quantity": "temperature_k",
+            "lt": 345.0
+          },
+          {
+            "quantity": "hottest_region_k",
+            "min": 315.0
+          },
+          {
+            "quantity": "coldest_region_k",
+            "min": 295.0
+          },
+          {
+            "quantity": "wet_bulb_c",
+            "min": 31.0
+          },
+          {
+            "quantity": "phase_water",
+            "equals": 1.0
+          }
+        ]
+      ]
     },
     {
       "letter": "Z",
@@ -904,10 +801,6 @@
           "min": 0.01
         },
         {
-          "quantity": "share_h2",
-          "lt": 0.3
-        },
-        {
           "quantity": "gravity_g",
           "min": 0.05
         },
@@ -943,10 +836,6 @@
         {
           "quantity": "pressure_pa",
           "min": 3000.0
-        },
-        {
-          "quantity": "share_h2",
-          "lt": 0.3
         },
         {
           "quantity": "gravity_g",
@@ -1001,7 +890,7 @@
       ]
     }
   ],
-  "domains_note": "GEN.1221: the table is read as a class-by-domain matrix (`physics/class_domains.py`): each quantity belongs to one domain (structure, gravity, thermal, air_amount, air_chemistry, water, and the regional, day, night, wet_bulb and phase cells of a family), a class with no condition in a domain has the full range there, and `weights` tilt the six main domains in the overall score. The oxygen-water family (M, R, P, O, H) has the ranges of reports/class-families-and-positions-design-2026-10-31.md section 3; the families with their own liquid (U methane-ethane, Y sulfuric acid) are gated by `phase_<family>` (`physics/phase_gate.py`); Z is the hot thin-air world (GEN.1211). The ammonia-water family (X) waits for a stored ammonia-water fraction.",
+  "domains_note": "GEN.1221: the table is read as a class-by-domain matrix (`physics/class_domains.py`): each quantity belongs to one domain (structure, gravity, thermal, air_amount, air_chemistry, water, and the regional, day, night, wet_bulb and phase cells of a family), a class with no condition in a domain has the full range there, and `weights` tilt the six main domains in the overall score. The oxygen-water family (M, which since GEN.2084 holds the retired P, O, H and R as alternatives) has the ranges of reports/class-families-and-positions-design-2026-10-31.md section 3; the families with their own liquid (U methane-ethane, Y sulfuric acid) are gated by `phase_<family>` (`physics/phase_gate.py`); Z is the hot thin-air world (GEN.1211). The ammonia-water family (X) waits for a stored ammonia-water fraction.",
   "weights": {
     "structure": 1.0,
     "gravity": 1.0,

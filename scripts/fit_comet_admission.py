@@ -31,6 +31,7 @@ out. The file records the retrieval date of the environment variable `COMET_RETR
 Needs network access for the queries. Without `--check` it writes `src/planetgen/physics/data/comet_admission.json`.
 """
 
+import argparse
 import csv
 import io
 import json
@@ -144,14 +145,24 @@ def build(database_text, sbdb_text, retrieved):
     }
 
 
+def options(argv):
+    """The parsed command line. A flag the script does not know is an error and `--help` prints the usage, so neither fetches or writes."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n\n")[0])
+    parser.add_argument("--csv", metavar="PATH", help="the database of comets, a file in place of the web")
+    parser.add_argument("--sbdb", metavar="PATH", help="the orbits of comets, a file in place of the web")
+    parser.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Reads the database and the orbits (from `--csv` and `--sbdb` when given, else from the web), then writes the file and
     prints its path, or with `--check` compares it with the file and prints `ok` or exits with a message."""
-    csv_path = argv[argv.index("--csv") + 1] if "--csv" in argv else DATABASE_URL
-    sbdb_path = argv[argv.index("--sbdb") + 1] if "--sbdb" in argv else SBDB_URL
+    arguments = options(argv)
+    csv_path = arguments.csv or DATABASE_URL
+    sbdb_path = arguments.sbdb or SBDB_URL
     retrieved = os.environ.get("COMET_RETRIEVED", "2026-10-23")
     rendered = json.dumps(build(load(csv_path), load(sbdb_path), retrieved), indent=1) + "\n"
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if handle.read() != rendered:
                 raise SystemExit(f"{OUT} is not what this writes; run the script")

@@ -74,6 +74,8 @@ ACTION_TEXT = {
                             "runs as a queue run you can follow here, stop, and start again."),
     "clear-finished": ("Clear finished runs", "Every finished run's record is deleted, leaving the ones still running. "
                                               "Nothing they generated is touched."),
+    "clear-all": ("Clear ALL runs", "Cancels every run that is not over, held ones included, stops what they are doing, and deletes every run's record, whatever its state. Nothing they "
+                                    "generated is touched. A run cleared this way cannot be finished any more."),
     "queue-pause": ("Pause the queue", "No run starts or takes another unit until you resume the queue. "
                                        "Running units finish first."),
     "queue-resume": ("Resume the queue", "Runs waiting for the queue start again, one at a time."),
@@ -87,7 +89,7 @@ ACTION_TEXT = {
 `retry` has no fixed text: its page says what will run again (`_confirm_text`, `_retry_plan`)."""
 
 
-QUEUE_WIDE_ACTIONS = ("clear-finished",)
+QUEUE_WIDE_ACTIONS = ("clear-finished", "clear-all")
 """tuple[str]: The controls that act on the whole queue, not one run."""
 
 FILL_COMMANDS = {"fill-habitability": "rescore-habitability", "fill-map-luminosity": "fill-map-luminosity"}
@@ -151,8 +153,8 @@ def _progress_text(run):
     stage = run["stage"]
     if stage is None:
         return ""
-    where = f"{logrecord.counting_text('Stage', stage['index'] + 1, stage['count'])}: {stage['label']}" if run["live"] else \
-        f"{stage['count']} stage{'s' if stage['count'] != 1 else ''}"
+    where = f"{logrecord.counting_text('Stage', stage['number'], stage['of'])}: {stage['label']}" if run["live"] else \
+        f"{stage['of']} stage{'s' if stage['of'] != 1 else ''}"
     units = f", {run['units_done']} of {run['units']} {counted('unit', run['units'])}" if run["units"] else ""
     return where + units
 
@@ -940,6 +942,10 @@ def admin_queue_action():
             cleared = apiclient.admin_work_clear_finished(cookie_header)
             message = f"Cleared {cleared} finished {'run' if cleared == 1 else 'runs'}." if cleared \
                 else "There were no finished runs to clear."
+        elif action == "clear-all":
+            canceled, cleared = apiclient.admin_work_clear_all(cookie_header)
+            message = (f"Cleared {cleared} {'run' if cleared == 1 else 'runs'}" + (f", {canceled} of them canceled first" if canceled else "") + ".") if cleared \
+                else "There were no runs to clear."
         elif action in ("tuning-pin", "tuning-unpin", "tuning-clear"):
             kind = (request.form.get("kind") or "").strip()
             try:

@@ -9,6 +9,7 @@ call these; nothing here knows a page.
   process it forked stops between two pieces and the run's rows end) and ends the run `canceled`, which frees the machine. OPS.235: the RQ queue's units and its stop command are gone.
 * `clear_run` -- the Queue page's "Clear" for a run that shows no sign of life (`runrecord.is_stale`), or whose process
   is gone (`runrecord.holder_is_dead`): the same stop, ending it `failed` with who cleared it.
+* `clear_all` -- the Queue page's "Clear ALL runs": cancels every run that is not over (held ones too) and deletes every run's record.
 * `write_log` -- the run's event stream as `<jobs dir>/runs/<run id>.log`, the last `KEEP_LOGS` kept, for the download
   link. Best effort: a log is a nicety.
 """
@@ -80,6 +81,22 @@ def clear_finished(conn):
     return cleared
 
 
+def clear_all(conn, who=None):
+    """
+    Ends every run that is not over, held ones included (`cancel_run`: its jobs are stopped and it ends `canceled`), then deletes every run's record (`runrecord.delete_run`): the Queue page's "Clear ALL runs".
+    `clear_finished` leaves the live and the held; this takes them too, for the day a run no one can finish stands in the way. Nothing the runs generated is touched.
+
+    Returns:
+        tuple[int, int]: How many runs it canceled and how many records it deleted (the canceled ones are among them).
+    """
+    canceled = cleared = 0
+    for run_id in runrecord.recent_runs(conn, limit=10_000):
+        if cancel_run(conn, run_id, who=who) is not None:
+            canceled += 1
+        cleared += runrecord.delete_run(conn, run_id)
+    return canceled, cleared
+
+
 def log_directory():
     """
     The folder of run logs, created if needed (`<jobs dir>/runs`), or `None` when no jobs directory can be written.
@@ -118,4 +135,4 @@ def write_log(conn, run_id, directory=None):
         return None
 
 
-__all__ = ["cancel_run", "clear_finished", "clear_run", "is_clearable", "log_directory", "log_path", "write_log"]
+__all__ = ["cancel_run", "clear_all", "clear_finished", "clear_run", "is_clearable", "log_directory", "log_path", "write_log"]

@@ -31,7 +31,8 @@ def test_parse_reads_each_kind_and_keeps_the_larger_repeat():
     assert d.minimums == {"systems": 7, "habitable": 2, "type:G": 3, "type:wd": 1}
 
 
-@pytest.mark.parametrize("text", ["systems=5", "type:Z>=1", "planets>=2", "systems>=-1", ""])
+@pytest.mark.parametrize("text", ["systems=5", "type:Z>=1", "planets>=2", "systems>=-1", "",
+                                  "type:>=1", "TYPE:>=3", "type: >= 2"])       # GEN.2059: no star type was taken, and no sector could meet it
 def test_parse_refuses_what_it_cannot_read(text):
     with pytest.raises(directives.DirectiveError):
         directives.parse([text])
@@ -179,3 +180,136 @@ def test_the_command_line_refuses_an_impossible_directive_before_drawing(capsys,
             generate_cli.main()
         assert stopped.value.code == 2
         assert quoted in capsys.readouterr().err
+
+
+def _densest_mean():
+    """The mean a galaxy or sectors run is judged at (`cli.generate._impossible_directive`): the densest sector of the model."""
+    from planetgen import tuning
+    from planetgen.galaxy.sector import SpaceSector
+    return SpaceSector("directive check").expected_system_count() * tuning.PEAK_RELATIVE_DENSITY
+
+
+@pytest.mark.timeout(60)
+def test_both_tails_answer_at_the_galaxys_densest_mean():
+    """GEN.2056: at the densest mean (about 1,000) the first term of a small minimum underflows; the plain tail looped on a total of
+    0.0 for ever. Each answers 1 under the mean and 0 far over it, and the loop's own answer near the mean is untouched."""
+    mean = _densest_mean()
+    assert mean > 745.0, "the case this test is for: exp(-mean) underflows"
+    assert directives._poisson_tail(mean, 5) == 1.0 and directives._poisson_tail(mean, 70) == 1.0
+    assert directives._poisson_tail(mean, round(mean)) == pytest.approx(0.5, abs=0.02)
+    assert directives._poisson_tail(mean, 3 * round(mean)) == 0.0
+    assert directives._poisson_tail(mean, 10 ** 400) == 0.0, "a count past the largest float is out of reach"
+    tails = [directives._poisson_tail(mean, need) for need in range(3 * round(mean))]
+    assert all(0.0 <= tail <= 1.0 for tail in tails)
+    assert all(later <= earlier + 1e-9 for earlier, later in zip(tails, tails[1:])), "the tail never rises with the minimum"
+    assert directives._compound_poisson_tail(mean, 2) == 1.0 and directives._compound_poisson_tail(mean, 200) == 1.0
+    assert directives._compound_poisson_tail(mean, 100_000) == 0.0
+
+
+@pytest.mark.timeout(60)
+@pytest.mark.parametrize("argv", [
+    ["sectors", "--shell", "1", "--directive", "systems>=5", "--estimate-only"],
+    ["galaxy", "--directive", "habitable>=2", "--directive", "type:G>=3", "--estimate-only"],
+    ["sector", "--density", "200", "--directive", "habitable>=2"],
+], ids=["sectors", "galaxy", "dense sector"])
+def test_a_small_minimum_on_a_dense_run_passes_the_command_line_checks(argv):
+    """GEN.2056: these never got past `validate_shared_generation_args` (the Generate page's sectors job with an Override minimum the same)."""
+    from planetgen.cli import generate as generate_cli
+    assert generate_cli.process_args(argv).directive == [text for text in argv if ">=" in text]
+
+
+@pytest.mark.timeout(60)
+def test_a_huge_habitable_minimum_is_refused_at_once(capsys, monkeypatch):
+    """GEN.2056: the compound tail took one step for each world asked for (`habitable>=100000000` held the checks at 1.2 GB)."""
+    from planetgen.cli import generate as generate_cli
+    assert directives._compound_poisson_tail(6.3, 10 ** 8) == 0.0
+    monkeypatch.setattr("sys.argv", ["planetgen", "sector", "--density", "1", "--directive", "habitable>=100000000"])
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.main()
+    assert stopped.value.code == 2
+    assert "habitable >= 100000000 cannot be met" in capsys.readouterr().err
+
+
+
+def test_every_star_type_a_minimum_can_name_is_read_in_either_case():
+    """GEN.2059: the refusal of a `type:` with no star type leaves every letter and short name readable, in either case."""
+    for letter in directives.STAR_LETTERS:
+        assert directives.parse([f"type:{letter.lower()}>=1"]).minimums == {f"type:{letter}": 1}
+        assert directives.parse([f"Type:{letter}>=2"]).minimums == {f"type:{letter}": 2}
+    for short in directives.SPECIAL_TYPES:
+        assert directives.parse([f"type:{short.upper()}>=1"]).minimums == {f"type:{short}": 1}
+    assert not directives.parse(["type:G>=0"])      # a minimum of 0 asks for nothing
+
+
+def test_a_minimum_with_no_star_type_is_refused_before_any_sector_is_drawn(capsys):
+    """GEN.2059: `--directive type:>=1` passed the checks, and the sector was drawn `tuning.DIRECTIVE_ATTEMPTS` (200) times for a key
+    no star counts under (`_star_key` always names a letter or a short name) before it was kept as unmet."""
+    from planetgen.cli import generate as generate_cli
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.process_args(["sector", "--directive", "type:>=1"])
+    assert stopped.value.code == 2
+    assert "'type:>=1': star type must be one of O, B, A, F, G, K, M, wd, bh, ns" in capsys.readouterr().err
+
+
+def test_a_minimum_of_zero_asks_for_nothing_and_leaves_the_digest_alone():
+    """GEN.2060: a minimum of 0 stayed in the directive, so its digest (the attempt seeds) differed from the same run without it, and
+    the record kept only the minimums over 0: a repair could not make the digest again and refused to draw the sector."""
+    assert directives.parse(["systems>=5", "habitable>=0"]).minimums == {"systems": 5}
+    assert directives.parse(["systems>=5", "type:G>=0", "habitable>=0"]).digest() == directives.parse(["systems>=5"]).digest()
+    assert directives.parse(["systems>=0", "systems>=5"]).minimums == directives.parse(["systems>=5", "systems>=0"]).minimums == {"systems": 5}
+    nothing = directives.parse(["habitable>=0", "type:wd>=0"])
+    assert not nothing and nothing.minimums == {}
+    for text in ("planets>=0", "type:Z>=0", "type:>=0"):       # a 0 does not excuse a key that is not one
+        with pytest.raises(directives.DirectiveError):
+            directives.parse([text])
+
+
+@pytest.mark.parametrize("texts", [["systems>=5", "habitable>=0"], ["habitable>=2", "type:G>=0", "type:K>=1"], ["systems>=3"]])
+def test_the_record_of_a_directed_sector_makes_its_directive_again(texts):
+    """GEN.2060: the minimums a sector's record keeps give back the texts of a directive with the record's digest, so `repair-db
+    --regenerate` can draw the sector again under it (`db/repair.py`)."""
+    directive = directives.parse(texts)
+    sector = _Sector([_Entry("G2", hab=1), _Entry("K5")])
+    record = directives.record_of(directive, directives.Outcome(directives.MET_NATURALLY, 1, {}), sector)
+    again = directives.directive_texts_of(record.digest, [(key, wanted) for key, wanted, _got in record.minimums])
+    assert again is not None and directives.parse(again).digest() == directive.digest()
+
+
+def test_a_sector_stored_under_a_minimum_of_zero_before_the_fix_is_still_refused_by_a_repair():
+    """GEN.2060: a sector drawn before the fix under `systems>=5 habitable>=0` holds the digest made with the 0, which its record
+    does not keep. Its redraws were seeded from that digest, so drawing it under the digest without the 0 would make another sector:
+    the texts its record gives back still do not make its digest, and a repair still refuses it (`db/repair.py`)."""
+    stored = directives.Directive({"systems": 5, "habitable": 0}).digest()      # what such a sector holds: 853dc74364ae846e
+    assert stored != directives.parse(["systems>=5"]).digest()
+    assert directives.directive_texts_of(stored, [("systems", 5)]) is None
+
+
+@pytest.mark.parametrize("argv, refusal", [
+    (["sector", "--directive", "systems>=50"], "systems >= 50 cannot be met in a sector of 10 systems"),
+    (["sector", "--num-sectors", "3", "--directive", "systems>=11"], "systems >= 11 cannot be met in a sector of 10 systems"),
+    (["sector", "--directive", "habitable>=100000000"], "habitable >= 100000000 cannot be met in a sector of 10 systems"),
+    (["sector", "--density", "-1", "--directive", "systems>=5"], "--density must be a positive number."),
+    (["galaxy", "--density", "-2", "--directive", "habitable>=2"], "--density must be a positive number."),
+    (["sectors", "--density", "0", "--directive", "type:G>=1"], "--density must be a positive number."),
+])
+def test_a_sector_run_judges_its_minimums_from_the_count_it_will_have(argv, refusal, capsys):
+    """GEN.2061: a `sector` run given neither --num-systems nor --density gets 10 systems, but its minimums were judged before
+    that count was set, that is not at all: `systems>=50` was drawn 200 times and kept unmet, and `habitable>=100000000` was
+    drawn 200 times and then filled with a sector of 100,000,000 systems (`run_sector.iter_sector_configs` ran out of memory
+    choosing them). A --density of 0 or less was judged as a count of no systems or fewer (and on a galaxy run its chance
+    overflowed) before it was refused."""
+    from planetgen.cli import generate as generate_cli
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.process_args(argv)
+    assert stopped.value.code == 2
+    err = capsys.readouterr().err
+    assert refusal in err and ("--density" not in refusal or "cannot be met" not in err)
+
+
+@pytest.mark.parametrize("argv", [["sector", "--directive", "systems>=10"], ["sector", "--directive", "habitable>=2", "--directive", "type:G>=1"],
+                                  ["sector", "--num-sectors", "2", "--directive", "systems>=3"]])
+def test_a_sector_run_takes_minimums_its_ten_systems_can_hold(argv):
+    """GEN.2061: the minimums a sector of 10 systems can hold are taken as before, with the count the run will draw."""
+    from planetgen.cli import generate as generate_cli
+    args = generate_cli.process_args(argv)
+    assert args.num_systems == 10 and args.density is None and directives.parse(args.directive)

@@ -35,6 +35,40 @@ def test_the_altered_share_and_degrees_follow_the_isotope():
         aa.degrees(SOLAR_RATIO, 1.5, WATER)
 
 
+def _counted_degrees(ratio, upper_share, n=20000):
+    """The degrees counted body by body: n bodies accreted at even times over the spread, each altered by min((first - t) / width, 1) if its ice melted, B the most altered `upper_share` of them."""
+    threshold = aa.ice_melting_ratio(WATER)
+    first = math.log(ratio / threshold)
+    width = math.log(taxon_kernel.melting_ratio() / threshold)
+    span = min(taxon_kernel.ACCRETION_SPREAD_MYR / taxon_kernel.ALUMINIUM_26_MEAN_LIFE_MYR, first)
+    degrees = [min((first - (i + 0.5) / n * span) / width, 1.0) for i in range(n)]
+    cut = int(round(upper_share * n))
+    return math.fsum(degrees[cut:]) / (n - cut), math.fsum(degrees[:cut]) / cut
+
+
+@pytest.mark.parametrize("ratio", [4.6e-6, 5.0e-6, 7.0e-6, 1.0e-5, 1.2e-5, 2.0e-5, SOLAR_RATIO])
+def test_the_degrees_are_the_mean_of_the_bodies_degrees_for_every_star(ratio):
+    rest, most = aa.degrees(ratio, 0.15, WATER)
+    counted_rest, counted_most = _counted_degrees(ratio, 0.15)
+    assert rest == pytest.approx(counted_rest, abs=5e-3) and most == pytest.approx(counted_most, abs=5e-3)
+    assert 0.0 < rest <= most <= 1.0
+
+
+def test_a_star_between_the_ice_and_the_rock_melting_ratios_alters_its_bodies_little():
+    """Where the heat melts the ice but cannot reach the rock's solidus no body reaches degree 1: the degree starts at (first / width) and falls from there."""
+    low, high = aa.degrees(5.0e-6, 0.15, WATER)
+    assert low == pytest.approx(0.046, abs=2e-3) and high == pytest.approx(0.101, abs=2e-3), "5e-6 is just above the ice-melting ratio of 4.55e-6"
+    assert high < 0.2, "the rock itself never reached its solidus"
+    melting = taxon_kernel.melting_ratio()
+    just_above = aa.ice_melting_ratio(WATER) * 1.0001
+    assert max(aa.degrees(just_above, 0.15, WATER)) < 1e-3, "a star that just melts the ice alters nothing"
+    below, above = aa.degrees(melting * (1.0 - 1e-6), 0.15, WATER), aa.degrees(melting * (1.0 + 1e-6), 0.15, WATER)
+    assert below == pytest.approx(above, abs=1e-4), "the degrees are continuous where the heat starts to reach the rock's solidus"
+    ratios = [aa.ice_melting_ratio(WATER) * 1.001 * (3.0 * melting / aa.ice_melting_ratio(WATER)) ** (i / 200) for i in range(201)]
+    degrees = [aa.degrees(r, 0.15, WATER) for r in ratios]
+    assert all(b[0] >= a[0] - 1e-12 and b[1] >= a[1] - 1e-12 for a, b in zip(degrees, degrees[1:])), "more aluminium-26 never alters the bodies less"
+
+
 def test_an_altered_body_is_serpentine_and_magnetite_made_from_the_belts_own_grains():
     mix = aa.altered_grains(DRY, 1.0, CARBON)
     assert math.fsum(mix.values()) == pytest.approx(1.0)

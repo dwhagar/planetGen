@@ -2548,9 +2548,16 @@ class StarSystem:
             planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
             planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
             magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
+            self._set_life_energy(obj)
             planetLife.apply_life_data(obj)
             planetLife.decide_flavor_text(obj)
         bodybeat.settled()      # OPS.265: a world's final pass (its seasons alone can take seconds) starts the unit's quiet clock again
+
+    def _set_life_energy(self, body):
+        """GEN.2074: give a body the run's Life energy setting (`SystemConfig.LIFE_ENERGY`) as an instance attribute only when it is not 0, so a default system carries no new field."""
+        setting = getattr(self.system_config, "LIFE_ENERGY", None)
+        if setting:
+            body.life_energy_setting = float(setting)
 
     def _finish_moon(self, moon, obj):
         """The end of a moon's making (the life data pass), after its parent's (`_finish_planet`)."""
@@ -2560,6 +2567,7 @@ class StarSystem:
             planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
             magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
             radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
+            self._set_life_energy(moon)
             planetLife.apply_life_data(moon)
             planetLife.decide_flavor_text(moon)
         bodybeat.settled()
@@ -2951,8 +2959,10 @@ class StarSystem:
                 architecture = architecture._replace(planets=tuple(s for s in architecture.planets if s.distance_au >= floor_au))
             return planet_architecture.Plan(self._strip_by_cluster(star, architecture), star.mass, star.snow_line_au, metal_ratio, fe_h, limit, sublimation_au, gas_factor)
 
+        material = planet_mass.material_scale(getattr(config, "DISK_MATERIAL", None))      # GEN.2076: the run's Planet Material setting, 1.0 at 0
+
         def built(maximum=False):
-            return planet_architecture.build(star.mass, star.snow_line_au, metal_ratio, fe_h, outer_au, maximum=maximum, floor_au=sublimation_au, gas_factor=gas_factor, disk_time_yr=disk_time_yr)
+            return planet_architecture.build(star.mass, star.snow_line_au, metal_ratio, fe_h, outer_au, maximum=maximum, floor_au=sublimation_au, gas_factor=gas_factor, disk_time_yr=disk_time_yr, material=material)
 
         if config.PLANETS is False:
             return plan_of(planet_architecture.Architecture((), 1.0, tuning.OLIGARCH_SEPARATION_MEDIAN, 0, planet_architecture.Lost(0.0, 0.0, 0, 0.0, 0, (), (), (), 0.0, 0.0, ())), 0), 0

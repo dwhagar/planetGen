@@ -27,7 +27,11 @@ EQUIPMENT_ITEMS = (
     ("Armored suit", f"A rigid suit that holds one atmosphere inside: crushing pressure or heat past {limit('armoured_heat_c'):g} C."),
     ("Vehicle only", f"No suit exists for it: heat past {limit('vehicle_heat_c'):g} C, pressure past {limit('vehicle_pressure_kpa') / 1000:g} MPa "
                       f"or gravity past {limit('vehicle_gravity_g'):g} g."),
-    ("Powered frame", f"The gravity is past {limit('frame_gravity_g'):g} g (recommended from {limit('frame_gravity_rec_g'):g} g)."),
+    ("Powered frame", f"The gravity is past {limit('frame_gravity_g'):g} g, more than an antigravity rig takes off (up to {limit('vehicle_gravity_g'):g} g)."),
+    ("Antigravity rig", f"The gravity is past {limit('antigravity_g'):g} g (recommended from {limit('antigravity_rec_g'):g} g). A light rig, easy to put on and keep on, that takes some of the weight off."),
+    ("Gravity rig and magnetic boots", f"The gravity is under {limit('gravity_green_low_g'):g} g, too low for healthy living: a light rig, easy to put on and keep on, that gives the body "
+                                      f"the load of weight (see the Gravity row of Pressure). Under {limit('gravity_boots_g'):g} g, as on the Moon, a person cannot control an ascent, "
+                                      "so magnetic boots hold them to the floor."),
     ("Dust filter or seals", "Fine regolith dust wrecks open seals (a rocky body with almost no air), or the dust in the "
                             f"air passes {limit('dust_recommended_mg_m3'):g} mg/m3 (recommended) or "
                             f"{limit('dust_required_mg_m3'):g} mg/m3 (required)."),
@@ -43,7 +47,8 @@ EQUIPMENT_ITEMS = (
     ("Shielded garment, storm vest, hardened suit", "Three steps of radiation shielding worn on the body, from a "
                                                     "thin shielded layer to a hardened suit with storm warning."),
     ("Shielded shelter and hardened habitat", "Thick shielding to stay in: water or regolith walls, or a buried "
-                                              "habitat when cosmic rays are the problem."),
+                                              "habitat when cosmic rays are the problem. A hardened habitat has its own "
+                                              "air and climate, so it is an Any item."),
 )
 """tuple: `(item, what makes it needed)` for the survival equipment line (GEN.655; UX.153 builds the page from the
 limits table)."""
@@ -56,6 +61,8 @@ EQUIPMENT_ROW_IDS = {
     "Armored suit": "equipment-armored-suit",
     "Vehicle only": "equipment-vehicle",
     "Powered frame": "equipment-powered-frame",
+    "Antigravity rig": "equipment-antigravity-rig",
+    "Gravity rig and magnetic boots": "equipment-gravity-rig",
     "Dust filter or seals": "equipment-dust",
     "Gas filter, full-face, or powered": "equipment-gas-filter",
     "CO2 scrubber": "equipment-co2-scrubber",
@@ -120,6 +127,8 @@ def domains(bands=habitability.HUMAN):
         ("Pressure", [
             ("Air pressure", _between(pressure[3], pressure[4], "kPa"), _between(pressure[2], pressure[5], "kPa"),
              _between(pressure[1], pressure[6], "kPa")),
+            ("Gravity (the limits of the rigs and the frame)", _between(bands.gravity[3], bands.gravity[4], "g"), _between(bands.gravity[2], bands.gravity[5], "g"),
+             _between(bands.gravity[1], bands.gravity[6], "g")),
         ]),
         ("Temperature", [
             ("Air temperature", _between(temperature[3], temperature[4], "C"),
@@ -187,7 +196,9 @@ EQUIPMENT_RULE = (
     "cosmic rays and how much is storm particles. Where no lighter gear brings the year under the Green edge (cosmic "
     "rays on Mars or the Moon) the hardened suit is required and the hardened habitat recommended. "
     f"Air hotter than {limit('heat_shielded_c'):g} C burns a mask-only "
-    "visitor's skin at the seal, so it needs a heat-shielded suit."
+    "visitor's skin at the seal, so it needs a heat-shielded suit. An item that answers more than one domain (a pressure "
+    "suit, which also keeps out the cold and the bad air, or a hardened habitat) is in the category Any, the seventh beside "
+    "the six domains, and shows under every domain row that is not Blue."
 )
 """str: The page's paragraph on what the equipment line lists and when an item is required or recommended; the heat limit is read from
 `protection_limits`."""

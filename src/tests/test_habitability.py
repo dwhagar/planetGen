@@ -11,9 +11,10 @@ import math
 
 import pytest
 
-from planetgen.physics import equipment, radiation
+from planetgen.physics import constants, equipment, radiation
 from planetgen.physics import habitability as hab
 from planetgen.physics.habitability import World, scores
+from planetgen.physics.protection_limits import limit
 
 
 EARTH = World(101.3, 15, {"N2": 0.78, "O2": 0.21, "CO2": 0.0004}, ph=8.1, relative_humidity=0.7)
@@ -21,16 +22,16 @@ EARTH = World(101.3, 15, {"N2": 0.78, "O2": 0.21, "CO2": 0.0004}, ph=8.1, relati
 EXAMPLES = {
     "Earth": (EARTH, ("Blue",) * 6, 1.0, 0.969, 0.968, ""),
     "Dense CO2": (World(300, 40, {"CO2": 0.95, "N2": 0.05}, ph=6.5, relative_humidity=0.8, energy_flux_w_m2=40),
-                  ("Green", "Yellow", "Red", "Blue", "Blue", "Red"), 0.6892, 0.969, 0.0, "B1h S2"),
+                  ("Yellow", "Yellow", "Red", "Blue", "Blue", "Red"), 0.6682, 0.969, 0.0, "B1h S2"),
     "Hycean": (World(2000, 60, {"H2": 0.9, "He": 0.1}, ph=7, relative_humidity=0.99, energy_flux_w_m2=20,
                      life_stage="microbial"),
                ("Yellow", "Yellow", "Red", "Blue", "Blue", "Yellow"), 0.6504, 0.969, 0.0, "B2d S3"),
     "Photochemical CO": (World(100, 10, {"N2": 0.9, "CO2": 0.05, "CO": 0.05}, ph=7.5),
-                         ("Blue", "Blue", "Red", "Blue", "Blue", "Red"), 0.7368, 0.969, 0.0, "S2"),
+                         ("Yellow", "Blue", "Red", "Blue", "Blue", "Red"), 0.7023, 0.969, 0.0, "S2"),
     "Ice-sealed ocean": (World(1e-6, -170, {}, gravity_ms2=1.3, ph=8, energy_flux_w_m2=1e-3, surface_dose_sv_yr=0.05,
                                habitat_dose_sv_yr=0.002, water_source="ice", relative_humidity=0.05,
                                life_stage="microbial", life_on_surface=False),
-                         ("Red", "Red", "Red", "Blue", "Green", "Red"), 0.0, 0.533, 0.0, "B4p F100 S2"),
+                         ("Red", "Red", "Red", "Blue", "Green", "Red"), 0.0, 0.533, 0.0, "B4p F100 S2 L B"),
     "Mars-analog brine": (World(0.6, -60, {"CO2": 0.95, "N2": 0.03}, gravity_ms2=3.71, water_activity=0.5,
                                 chaotropicity_kj_kg=90, ph=8, inventories={"C": 0.05, "N": 0.01, "H": 0.05},
                                 phosphate_umol_l=0.5, energy_flux_w_m2=40, water_source="ice",
@@ -44,7 +45,7 @@ EXAMPLES = {
                             habitat_dose_sv_yr=0.002, water_source="ice", relative_humidity=0.05,
                             life_stage="microbial", life_on_surface=False),
                       ("Red", "Red", "Red", "Green", "Red", "Red"), 0.0, 0.395, 0.0,
-                      "B4p F100 S2 H3 R2"),
+                      "B4p F100 S2 L B H3 R2"),
 }
 """dict: `(world, the six tiers, PHI-4, PHI_bio, PHI_cpx, the equipment code)`. The Earth world has a
 biosphere (its `life_stage` is set below); the others carry the stage the example needs."""
@@ -370,3 +371,60 @@ def test_hydrogen_sulfide_and_sulfur_dioxide_leave_less_of_animal_life_as_they_r
         idlh = World(101.3, 15, {"N2": 0.68, "O2": 0.21, gas: 0.1}, ph=8.1, relative_humidity=0.7)
         assert hab.toxin_factor(idlh) < 1e-6, gas
     assert hab.H2S_TOX_KPA == 2.0 * hab.GAS_LIMITS_KPA["H2S"][0] and hab.SO2_TOX_KPA == 2.0 * hab.GAS_LIMITS_KPA["SO2"][0]
+
+
+def _earth_air_at(gravity_g):
+    return World(101.3, 15, {"N2": 0.78, "O2": 0.21, "CO2": 0.0004}, ph=8.1, relative_humidity=0.7, gravity_ms2=gravity_g * constants.EARTH_GRAVITY)
+
+
+def test_gravity_is_scored_in_the_pressure_domain_at_the_edges_of_the_rigs_and_the_frame():
+    """GEN.2036 (Boss 10:20 PM EST 12-09) and GEN.2083 (Boss, 12-18): the gear's limits set the colours. Earth's air is Blue from 0.75 g up to the gravity an antigravity rig is first recommended at (1.25 g),
+    Green out to where one is required (1.5 g) and down to where a gravity rig is (0.37 g, just under Mars), Yellow out to where no frame helps (3 g) and down to where a jump leaves the body (0.03 g), Red
+    beyond; the edges are the rows of `protection_limits`, not numbers of the score."""
+    edge = {"Blue": limit("antigravity_rec_g"), "Green": limit("antigravity_g"), "Yellow": limit("vehicle_gravity_g")}
+    assert (edge["Blue"], edge["Green"], edge["Yellow"]) == (1.25, 1.5, 3.0)
+    assert (limit("gravity_blue_low_g"), limit("gravity_green_low_g"), limit("gravity_boots_g"), limit("gravity_tether_g")) == (0.75, 0.37, 0.2, 0.03)
+    for gravity, colour in ((1.0, "Blue"), (1.25, "Blue"), (1.26, "Green"), (1.5, "Green"), (1.51, "Yellow"), (3.0, "Yellow"), (3.01, "Red"), (6.0, "Red"),
+                            (0.75, "Blue"), (0.74, "Green"), (0.38, "Green"), (0.37, "Green"), (0.36, "Yellow"), (0.17, "Yellow"), (0.03, "Yellow"), (0.029, "Red"), (0.001, "Red")):
+        assert hab.tier(hab.pressure_score(_earth_air_at(gravity))) == colour, gravity
+    assert hab.pressure_score(_earth_air_at(30.0)) == 0.0 and hab.pressure_score(_earth_air_at(0.003)) == pytest.approx(0.0, abs=1e-9)
+    assert hab.pressure_score(_earth_air_at(1.0)) == pytest.approx(hab.pressure_band_score(_earth_air_at(1.0)))
+
+
+def test_a_world_that_lists_gravity_gear_never_reads_blue_in_pressure_and_one_that_needs_it_never_reads_green():
+    for gravity in (0.02, 0.1, 0.3, 0.5, 0.8, 1.0, 1.2, 1.24, 1.26, 1.4, 1.49, 1.51, 1.9, 2.0, 2.9, 3.1, 4.0):
+        world = _earth_air_at(gravity)
+        mobility = equipment.compute(world)["eq_mobility"]
+        colour = hab.tier(hab.pressure_score(world))
+        assert not (mobility >= 1 and colour == "Blue"), gravity
+        assert not (mobility in (2, 3, 4, 5) and colour in ("Blue", "Green")), gravity
+
+
+def test_the_gravity_limits_can_be_widened_for_a_species():
+    heavy = hab.bands({"antigravity_rec_g": 2.0, "antigravity_g": 2.5, "vehicle_gravity_g": 5.0})
+    world = _earth_air_at(1.8)
+    assert hab.tier(hab.pressure_score(world)) == "Yellow"
+    assert hab.tier(hab.pressure_score(world, heavy)) == "Blue"
+    assert hab.gravity_score(world, heavy) == 1.0
+
+
+def _colours(world):
+    got = scores(world)
+    return {domain: got[domain][1] for domain in hab.DOMAINS}
+
+
+def test_a_domain_is_never_better_than_the_gear_it_asks_for_allows():
+    """GEN.2082 (Boss, 12-18): Blue means a human needs nothing more. Earth's air with a gas-mix mask, a scrubber's CO2, strong UV and low gravity."""
+    from dataclasses import replace
+    assert set(_colours(EARTH).values()) == {"Blue"}
+    mask = _colours(replace(EARTH, pressure_kpa=40.0, gases={"N2": 0.85, "O2": 0.15}))           # a mask for the thin air
+    assert mask["Pressure"] in ("Yellow", "Red") and mask["Air"] != "Blue"
+    assert _colours(replace(EARTH, gases={**EARTH.gases, "CO2": 0.03}))["Air"] != "Blue"           # a scrubber
+    assert _colours(replace(EARTH, uv_index=5.0))["Radiation"] != "Blue"                          # sun-cover clothing
+    assert _colours(replace(EARTH, gravity_ms2=0.3 * constants.EARTH_GRAVITY))["Pressure"] == "Yellow"
+
+
+def test_the_whole_kit_holds_suitability_under_its_weight():
+    """GEN.2082: a world whose whole kit is a sealed suit or heavier has Suitability no better than Red (the human's kit only: a species' own gear rows are not adapted)."""
+    from dataclasses import replace
+    assert _colours(replace(EARTH, temperature_c=150.0, relative_humidity=0.05))["Suitability"] == "Red"

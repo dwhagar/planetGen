@@ -1,9 +1,8 @@
 # Running CI on your own computers (optional)
 
-The CI workflow runs on a schedule (main, and every dev-* branch) and when
-started by hand (Actions > CI > Run workflow); never on a push or a pull
-request, and never on a claude/* or claude-* branch. When it runs, it uses GitHub's machines by default (`ubuntu-latest`,
-`macos-latest`), and nothing in this guide is needed for
+CI runs on GitHub's machines by default: `pr-tests.yml` on every pull request into main, and `ci.yml` on a schedule (main, and every
+dev-* branch) and when started by hand (Actions > CI > Run workflow), where the full test suite is one of its jobs. When a workflow
+runs, it uses GitHub's machines (`ubuntu-latest`, `macos-latest`), and nothing in this guide is needed for
 it to work. Self-hosted runners are **off by default**. This guide is for
 turning them back on later: it covers what each machine needs, how to
 register it, and the security settings to apply first.
@@ -25,7 +24,7 @@ self-hosted default in the table.
 
 | Variable | Jobs | Default when `SELF_HOSTED` is `true` | Needs |
 |---|---|---|---|
-| `RUNNER_LINUX` | tests (four legs: MySQL 8.0 and MySQL 8.4 with Redis, plus the 2- and 4-worker generation legs), browser checks, dependency audit, deep fuzz, release note, version stamp | `["self-hosted", "Linux"]` | Linux with Docker |
+| `RUNNER_LINUX` | pull request tests, the 16 shards of the full suite (MySQL and Redis), browser checks, dependency audit, deep fuzz, release note, version stamp | `["self-hosted", "Linux"]` | Linux with Docker |
 | `RUNNER_LINUX_INSTALLERS` | `install.sh` and `update.sh` on Linux against a live database | `"ubuntu-latest"` | Linux with Docker; see [The installer jobs](#the-installer-jobs) |
 | `RUNNER_MACOS_INSTALLERS` | `install.sh` on macOS | `"macos-latest"` | see [macOS](#macos) |
 

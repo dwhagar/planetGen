@@ -135,6 +135,18 @@ def test_the_diffusion_limit_applies_only_to_a_gas_lighter_than_the_air():
     assert ts.diffusion_limited_flux("H2", {"N2": 0.99, "H2": 0.01}, gravity, 200.0) > 0.0
 
 
+def test_the_diffusion_limit_is_set_by_the_rest_of_the_air_and_not_by_the_mean_of_the_whole():
+    """GEN.1961: hydrogen with the rest of the air as carbon monoxide has one limit per unit of its share, whatever share it has; the mean of the whole air (hydrogen
+    included) gave a limit that fell to nothing as hydrogen became the air."""
+    gravity, temperature = 0.4, 25.0
+    trace = ts.diffusion_limited_flux("H2", {"H2": 0.01, "CO": 0.99}, gravity, temperature) / 0.01
+    for share in (0.5, 0.9, 0.99):
+        limit = ts.diffusion_limited_flux("H2", {"H2": share, "CO": 1.0 - share}, gravity, temperature)
+        assert limit / share == pytest.approx(trace, rel=1e-12)
+    assert math.isinf(ts.diffusion_limited_flux("H2", {"H2": 1.0}, gravity, temperature))
+    assert math.isinf(ts.diffusion_limited_flux("N2", {"N2": 0.5, "H2": 0.5}, gravity, temperature))      # nitrogen is not lighter than the rest of its air (hydrogen)
+
+
 def test_hydrogen_in_nitrogen_diffuses_at_the_measured_rate():
     # the binary diffusion coefficient of H2 in N2 at 273 K and 1 atm is 0.68 cm2/s [R2890]
     number_density = 101325.0 / (constants.BOLTZMANN * 273.0)
@@ -277,14 +289,11 @@ def test_no_air_in_the_swept_range_comes_near_the_panel_bound(monkeypatch):
     assert [ts.exobase(*c) for c in corners] == full
 
 
-def test_the_cached_diffusion_parameter_and_the_precomputed_mean_change_no_value():
+def test_the_cached_diffusion_parameter_changes_no_value():
     uncached = ts.binary_diffusion_parameter.__wrapped__
     for a, b, t in [("H2", "N2", 150.0), ("He", "CO2", 400.0), ("H2O", "Ar", 250.0), ("CH4", "SO2", 300.0)]:
         assert ts.binary_diffusion_parameter(a, b, t) == uncached(a, b, t)
         assert ts.binary_diffusion_parameter(a, b, t) == ts.binary_diffusion_parameter(a, b, t)
-    air = {"N2": 0.8, "H2": 0.15, "CO2": 0.05}
-    mean = ts.mean_mass_kg(air)
-    assert ts.diffusion_limited_flux("H2", air, 9.81, 200.0, mean) == ts.diffusion_limited_flux("H2", air, 9.81, 200.0)
 
 
 def test_a_starved_xuv_flux_loses_next_to_nothing_instead_of_overflowing():
@@ -302,3 +311,11 @@ def test_the_exobase_of_a_repeated_question_is_the_same_numbers():
     for _ in range(2):
         with pytest.raises(ValueError):
             ts.exobase(6.371e6, 9.81, 4.8e-26, float("nan"), 250.0)
+
+
+def test_a_trace_whose_column_is_zero_in_floating_point_keeps_everything_instead_of_dividing_by_zero():
+    """GEN.2080: a hydrogen air with an S2 share of 9.4e-323 (the air solve left a denormal, found in block 7 of the radius valley sweep) made a column of 0.0 and a division by zero in the share kept; the trace keeps 1."""
+    air = {"H2": 0.9999929010497791, "N2": 4.2276218498230594e-08, "SO": 7.056227504418381e-06, "S2": 9.4e-323, "Ar": 3.5050134886889125e-10}
+    kept, _exobase = ts.kept_shares(air, 5.8527154904473e+22, 1922640.0176255733, 22.78311906973242, 0.013261437135425795, 4.998519865936379, 2.588769510116829e-05,
+                                    0.9922569434603361, 3.8523295772810955e+26, magnetopause_rp=None, log_lx_lbol=-7.327766357577823, companions=())
+    assert kept["S2"] == 1.0

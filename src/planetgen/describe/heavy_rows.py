@@ -53,7 +53,7 @@ def _star_and_body(conn, kind, object_id):
 
 def rows(conn, kind, object_id):
     """The derived heavy-element rows of a planet or moon, `(group, key, label, value, raw)` each (see the module text)."""
-    from planetgen.describe import sheet            # the sheet imports this module's neighbours, so it is read late
+    from planetgen.describe import sheet            # the sheet imports this module's neighbors, so it is read late
     star, body = _star_and_body(conn, kind, object_id)
     if star is None or body is None or star["metallicity_fe_h"] is None or star["age_gy"] is None or not star["mass_kg"]:
         return []

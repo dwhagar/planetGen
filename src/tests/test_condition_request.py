@@ -29,7 +29,8 @@ def test_text_that_is_not_a_request_is_refused_in_words(text, word):
 
 def test_conditions_that_are_not_conditions_are_refused():
     for bad in ([], (), "mass_earth>=1", [{"quantity": "mass_earth"}], [{"quantity": "mass_earth", "min": 1, "lt": 2}], [{"min": 1}], [5],
-                [{"quantity": "mass_earth", "min": "heavy"}], [{"quantity": "mass_earth", "min": True}], [{"quantity": "bogus", "min": 1}]):
+                [{"quantity": "mass_earth", "min": "heavy"}], [{"quantity": "mass_earth", "min": True}], [{"quantity": "bogus", "min": 1}],
+                [{"quantity": 5, "min": 1}], [{"quantity": ["mass_earth"], "min": 1}]):     # GEN.2055: a quantity that is not text
         with pytest.raises(cr.ConditionError):
             cr.checked(bad)
     assert isinstance(cr.ConditionError("x"), ValueError)
@@ -51,7 +52,8 @@ def test_the_air_gate_of_a_class_is_a_condition():
     assert {"quantity": "pressure_pa", "lt": class_fit.GATE_PRESSURE_PA} in cr.conditions_of_class("D")
     assert not any(condition["quantity"] == "pressure_pa" and condition.get("min") == class_fit.GATE_PRESSURE_PA for condition in cr.conditions_of_class("X"))
     assert cr.conditions_of_class("T") == cr.conditions_of_class("T", kind="g")
-    assert cr.conditions_of_class("T", kind="t") != cr.conditions_of_class("T")
+    with pytest.raises(cr.ConditionError, match="has no row of kind"):      # GEN.1939: a gas dwarf is a body with a real envelope, so class T has its giant row alone
+        cr.conditions_of_class("T", kind="t")
     for bad in ("1", "", "AB", None):
         with pytest.raises(cr.ConditionError, match="not a planet class"):
             cr.conditions_of_class(bad)

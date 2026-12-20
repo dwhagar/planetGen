@@ -30,6 +30,7 @@ The one-bar temperature that decides helium rain is the effective temperature (s
 import math
 
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.physics import (bulk_composition, bulk_draw, climate_draws, composition_text, constants, eclipses, giant_interior,
                                giant_radius, orbit_elements, radiation_field, rogue_surface, unit_registry as units)
 from planetgen.util import draw
@@ -100,7 +101,7 @@ def own_flux_w_m2(planet):
     `rogue_surface.giant_internal_flux_w_m2` (L ~ M^1.65 below a Jupiter mass, t^-1.3 in age; GEN.816). It stands in for the heat a
     body of this mass and age has left until the cooling tracks of the radius tables give it, and it has no helium-rain share yet
     (GEN.810), which is why a Saturn-like giant comes out cooler than Saturn."""
-    age_gy = getattr(getattr(planet, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_body(planet, "a giant's own heat flux")
     return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy)
 
 

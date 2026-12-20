@@ -268,7 +268,7 @@ def test_the_public_view_has_what_a_banner_needs_and_nothing_private():
     view = runeta.public_view(run, now=40.0)
     assert set(view) == {"active", "state", "title", "stage", "percent", "eta_seconds", "eta_low", "eta_high",
                          "eta_source", "from_earlier_runs", "partial", "stalled", "eta_rough", "updated"}
-    assert view["active"] and view["stage"] == {"index": 0, "count": 2, "label": "Mass scatter", "done": 4, "units": 10}
+    assert view["active"] and view["stage"] == {"index": 0, "count": 2, "number": 1, "of": 2, "label": "Mass scatter", "done": 4, "units": 10}
     assert view["percent"] == 20.0 and view["eta_source"] == "live"
     assert "boss" not in json.dumps(view) and "g1" not in json.dumps(view)
     assert runeta.public_view(_run(stage, state="done"), now=1.0) == {"active": False}
@@ -424,3 +424,15 @@ def test_with_no_unit_judged_the_old_rule_stands(conn):
     run_id = runrecord.start_run(conn, "Fill", _stages(), now=1000.0)
     run = runrecord.read_run(conn, run_id)
     assert not runrecord.is_stale(run, now=1000.0 + 100.0) and runrecord.is_stale(run, now=1000.0 + 200.0)
+
+
+def test_a_stage_is_numbered_by_the_commands_whole_list_not_by_the_stages_a_run_queues(conn):
+    """A run queues only the stages with units; the command line and the Generate page count the inline ones too. The record said "Stage 8 of 20" where the log said "Stage 11 of 23"."""
+    stages = [Stage("sectors", "Sectors", units=2, number=9, of=23), Stage("mass", "Mass scatter", units=4, number=11, of=23)]
+    run_id = runrecord.start_run(conn, "Galaxy", stages, now=100)
+    runrecord.begin_stage(conn, run_id, 1, now=101)
+    lines = [fields["message"] for _id, fields in runrecord.read_events(conn, run_id)]
+    run = runrecord.read_run(conn, run_id)
+    assert runrecord.stage_place(run["stages"], 1) == (11, 23) and runrecord.stage_place(run["stages"], 0) == (9, 23)
+    assert any(line.startswith("Stage 11 of 23: Mass scatter") for line in lines), lines
+    assert runrecord.stage_place([{"key": "a"}, {"key": "b"}], 1) == (2, 2)          # a record with no place counts its own stages

@@ -102,6 +102,7 @@ def test_the_ceiling_is_the_gate_of_the_zone_the_giant_formed_in(made):
 def test_a_planet_at_a_point_is_saved_with_its_giants_row_and_read_back_beside_it(mysql_config, monkeypatch):
     system, config = _system(4)
     giant = _giant(system)
+    system.primary.orbiters[:] = [body for body in system.primary.orbiters if body.body_type == "a" or not getattr(body, "lagrange_point", None)]      # a seed that made trojan planets of its own would save them beside the test's
     _force(monkeypatch)
     found = trojan_planet.build(system, system.star, [giant])      # the one giant: the sample's other giants would hold planets of their own
     assert found
@@ -111,7 +112,7 @@ def test_a_planet_at_a_point_is_saved_with_its_giants_row_and_read_back_beside_i
         with conn:
             system_id = store.insert_star_system(conn, system, config)
         rows = conn.execute("SELECT id, orbital_index, lagrange_point, lagrange_host_id FROM planets WHERE star_system_id = ? ORDER BY orbital_index", (system_id,)).fetchall()
-        giant_row = rows[system.primary.orbiters.index(giant)]
+        giant_row = next(row for row in rows if row["orbital_index"] == system.primary.orbiters.index(giant))      # a belt before the giant takes a place of the list and none of the planets' rows
         trojan_rows = [row for row in rows if row["lagrange_point"] is not None]
         assert len(trojan_rows) == len(found) and all(row["lagrange_host_id"] == giant_row["id"] for row in trojan_rows)
         assert all(row["lagrange_point"] is None and row["lagrange_host_id"] is None for row in rows if row not in trojan_rows)
