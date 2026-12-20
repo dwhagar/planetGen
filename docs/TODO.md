@@ -2070,10 +2070,10 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
     research re-scope it holds a sampling algorithm with a statistical
     test harness, the per-block choice between two draw paths wired into
     the backfill, and an addition to another item's golden test.
-  Owner: Lane 15 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
+  Owner: unassigned (was Lane 15) (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
   assignment
   /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-  Owner: Lane 15 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
+  Owner: unassigned (was Lane 15) (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
   in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
   owner line).
   Research (2026-10-09, Update): Lane 15 (6:51 AM EDT 2026-10-24, as the
@@ -2088,7 +2088,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   it, confirmed with TODO, one lock-free item at a time.
   Decided (Boss, 10:55 AM EST on 2026-11-07, option 2): keep working on it. Do: weed out sectors by star density before the backfill so it visits and records fewer sectors, without over-filtering (bright stars in odd places stay), measured against the 20 times speedup already in; report the sector counts before and after.
   Prerequisites: TEST.182.
-  Owner (TODO sweep, 2026-11-12): Lane 16 (galaxy fill).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (galaxy fill).
 
 - [ ] **GEN.105 Orbital updates**
   Boss (2026-10-03 and 2026-10-07) asked for an orbital update that
@@ -2629,7 +2629,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   becomes a Wolf-Rayet star or explodes, at the real count, with an
   ejecta nebula. Later: not part of the whole-sphere train and nothing
   in it waits on this; plan after it. Owner: Core, later (2026-10-15).
-  Owner: Lane 13 (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
+  Owner: unassigned (was Lane 13) (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
   replaces any earlier owner named above). Lane 11 still owns every
   migration revision: ask it before adding a table or column.
   Scatter note (Lane 13, 2026-10-16,
@@ -2679,7 +2679,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   on the object pages and the maps. Done: each of the three kinds shows
   a jet along its spin axis at its own rate. Later. Owner: Core then
   Interface, later (2026-10-15).
-  Owner: Lane 13 (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
+  Owner: unassigned (was Lane 13) (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
   replaces any earlier owner named above). Lane 11 still owns every
   migration revision: ask it before adding a table or column.
   Scatter note (Lane 13, 2026-10-16,
@@ -2699,7 +2699,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   radiation term; a flag within 10 pc of an active magnetar. Done: a
   system page shows its score and the terms behind it. Later. Owner:
   Core, later (2026-10-15).
-  Owner: Lane 13 (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
+  Owner: unassigned (was Lane 13) (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
   replaces any earlier owner named above). Lane 11 still owns every
   migration revision: ask it before adding a table or column.
   Scatter note (Lane 13, 2026-10-16,
@@ -2722,7 +2722,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   overlay on the Galaxy Map, no objects. Done: the overlay can be shown
   and hidden and sits where the data puts it. Later. Owner: Interface,
   later (2026-10-15).
-  Owner: Lane 13 (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
+  Owner: unassigned (was Lane 13) (Boss, 2026-10-16 12:16 AM EDT, goal issue #1677;
   replaces any earlier owner named above). Lane 11 still owns every
   migration revision: ask it before adding a table or column.
   Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
@@ -3616,7 +3616,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   (MAP.235 and MAP.236). Nothing in the chain is built before Boss reads
   the table of effects. No fixed content (Boss, 4:11 and 4:14 PM EDT):
   the bubbles stay derived from the seed; every strength is a calculated
-  or drawn law with its source named. Owner: Lane 13 proposed (it edits
+  or drawn law with its source named. Owner: unassigned (was Lane 13) proposed (it edits
   object_first.py, density.py and profile.py for the scatters now); Core
   4 informed (GEN.134 edits density.py).
   Prerequisites: none. Related: GEN.254, GEN.298, GEN.244, GEN.282,
@@ -3626,7 +3626,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   clusters and satellites unchanged); the drawn layer stays as an
   optional overlay, off by default; the chain stays in 8.1. The checked
   design sets the strengths, not these choices.
-  Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
+  Owner: unassigned (was Lane 11) (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
   assignment
   /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
   Design: [docs/design/galaxy/superbubble-density.md](design/galaxy/superbubble-density.md)
@@ -3666,11 +3666,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   random wrapper. No compatibility shim: the old constant goes in the
   same change. A change that alters the generator output follows the
   epoch rule.
-  Owner (coordinator, 2026-10-16, 10:16 PM EDT): Lane 03 proposed (it
+  Owner (coordinator, 2026-10-16, 10:16 PM EDT): unassigned (was Lane 03) proposed (it
   owns the metallicity and star-density work in GEN.103 and GEN.134); it
   starts after GEN.368 and GEN.400 merge, so Lane 14's current queue does
   not change.
-  Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
+  Owner: unassigned (was Lane 14) (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
   in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
   owner line).
   Prerequisites: none. Related: GEN.319, GEN.320, GEN.134,
@@ -3824,7 +3824,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   from Sources 1 at its request. This replaces any earlier owner line.
   Lock-free step first; the wiring step rides train 6. Brief:
   /mnt/project-files/handoffs/sources-2-brief-2026-10-29.md.
-  Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 04) (composition).
 
 - [ ] **GEN.475 Meteorite groups become outputs and not inputs: regions of composition space reachable from the drawn bulk, with the measured groups kept as calibration**
   Body composition research lane, section 14.4 of
@@ -3868,7 +3868,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   nearest-group label, registry MG1 and MG2 (section 6.44),
   wiring-register lines name the GEN.475 wiring, which also replaces the
   taxon_kernel TK6 splits. No output change. The wiring stays open here.
-  Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 04) (composition).
   TODO, 2026-11-29: slice 1 merged in Train 67 (PR 7579, Lane 04, stand-ins DO1 to DO3 in section 6.342). Slices 2 (dry and igneous grains through rock_assemblage) and 3 (hydrated bodies from the disk's water and carbon, read through GEN.1911's one disk temperature law) remain; the taxon letter becomes an output label.
   TODO, 2026-11-30: slice 2 done (Train 69); slices 3a (7623, Train 70), 3b (7625) and 3c-i (7626, Train 71) in trains; 3c-ii scoped next.
   TODO, 2026-12-02: slices 3b and 3c-i done in Train 71 (PR 7693); 3c-ii is PR 7659 (Train 72).
@@ -3922,7 +3922,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   (stand-in-values.md, 316 rows) lists every constant with its source.
   Catalog sections 3 and 4.
   Prerequisites: none. Related: GEN.478, GEN.472, TEST.214.
-  Owner (TODO sweep, 2026-11-12): Lane 02 (air).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 02) (air).
 
 - [ ] **GEN.519 Tuned draw builder B11: aerosol amplitude**
   Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
@@ -3945,7 +3945,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   passes within the stated sigma, no value rests on a Solar System body
   alone, and the part 09 row carries its state (Decided 3:02 AM EDT
   rule). A retune changes the table version and is a generator epoch
-  bump. Owner: Lane 14 (proposed, with the composition chain).
+  bump. Owner: unassigned (was Lane 14) (proposed, with the composition chain).
   Decided (Boss, 2026-10-17, between 11:19 AM and 11:23 AM EDT, card
   answers relayed in words by the coordinator;
   docs/design/research/gap-filling-plan.md section 8): AT.n7 haze yield: ships as
@@ -3969,7 +3969,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   draws lane (handoff reports/lane-m-handoff-2026-10-24.md).
   Prerequisites: GEN.506. Related: GEN.503, GEN.478, GEN.472.
   Design: [docs/design/composition/tunable-gaps.md](design/composition/tunable-gaps.md)
-  Owner (TODO sweep, 2026-11-12): Lane 02 (air).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 02) (air).
 
 
 - [ ] **GEN.538 The plan configuration is the single source of the plan's boundaries, scatter reach and valid sector addresses: scatter and sector generation read it and never decide them**
@@ -4005,7 +4005,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   test finds `SCATTER_COVERS_REACH`, the `min(high, reach)` clamps and
   the like gone); the migration sets the stored values for an existing
   galaxy from what it holds; the interior is the same stars for the same
-  seed whatever the configuration. Owner: Lane 11 or Lane 13 (proposed,
+  seed whatever the configuration. Owner: unassigned (was Lane 11) or Lane 13 (proposed,
   whichever holds the plan and scatter code after 8.1).
   Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
   2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 11
@@ -4082,7 +4082,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   configuration (GEN.538) and the wrapper lists the halo scatter
   commands; with it off they are never selected; default off for a new
   galaxy; the interior is unchanged either way (a test); the Generate
-  page and the API run it as a step (UX.137). Owner: Lane 11 or Lane 13
+  page and the API run it as a step (UX.137). Owner: unassigned (was Lane 11) or Lane 13
   (proposed).
   Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
   2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 11
@@ -4135,7 +4135,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   only called when the configuration says so, and nothing else decides),
   and the satellite commands are never selected; default off for a new
   galaxy; a test per switch state and for each combination of the two
-  switches. Owner: Lane 11 or Lane 13 (proposed).
+  switches. Owner: unassigned (was Lane 11) or Lane 13 (proposed).
   Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
   2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 11
   held it before; this replaces any earlier owner line).
@@ -4529,7 +4529,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   saving that was not measured. Done: the nine classes are gone with no
   shim, every kind loads and stores through the core and its profile,
   and the golden output is unchanged by the refactor itself (it bumps no
-  epoch unless folded into GEN.553's changes). Owner: Lane 14 (Boss's
+  epoch unless folded into GEN.553's changes). Owner: unassigned (was Lane 14) (Boss's
   card D7, 11:28 to 11:31 PM EDT as relayed), built with GEN.553 and
   GEN.557; 8.4 phase 1.
   Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
@@ -5105,7 +5105,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: none. Related: GEN.550, GEN.576,
   GEN.578.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
-  Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): stays in 8.1 as a light version: mark the Star, Planet and Moon fields as origin (drawn once at birth) or present state (recomputed), and a test that a remake recomputes every present field; built with GEN.1611, GEN.1596, GEN.1606, GEN.1605, GEN.1591 and GEN.1546 (the bug sweep's birth-against-present findings). The full Field-table version waits for GEN.565 in 8.2. Owner: Lane 21, with Lane 05 for the star side.
+  Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): stays in 8.1 as a light version: mark the Star, Planet and Moon fields as origin (drawn once at birth) or present state (recomputed), and a test that a remake recomputes every present field; built with GEN.1611, GEN.1596, GEN.1606, GEN.1605, GEN.1591 and GEN.1546 (the bug sweep's birth-against-present findings). The full Field-table version waits for GEN.565 in 8.2. Owner: unassigned (was Lane 21), with Lane 05 for the star side.
   Prerequisite GEN.565, GEN.570 lifted (TODO, 2026-11-12): moved to 8.2 under Boss's 9:19 PM EST plan; this item does not wait for it.
   Light version built (PR 6169, Lane 21, 2026-11-12: generation/body_state_fields.py classifies Star, Planet and Moon fields as birth or present, with a remake test). What is left is the full Field-table version with GEN.565 in 8.2.
 
@@ -5160,7 +5160,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: none. Related: GEN.550, GEN.565, GEN.576.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Folded in (2026-11-07, Boss approved the TODO plan): TEST.244 Tests: re-primary and reparent invariants, frame round trips, momentum conservation, a moon's velocity as the sum of its hops, a locked body's rate follows a primary change. Its Done line: all pass at several depths.
-  Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check): stays in 8.1 as the state-preserving reparent used by GEN.1597 (a moved planet keeps its birth spin and state). Owner: Lane 23.
+  Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check): stays in 8.1 as the state-preserving reparent used by GEN.1597 (a moved planet keeps its birth spin and state). Owner: unassigned (was Lane 23).
   Prerequisite GEN.578 lifted (TODO, 2026-11-12): moved to 8.2 under Boss's 9:19 PM EST plan; this item does not wait for it.
 
 - [ ] **GEN.584 The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped**
@@ -5505,7 +5505,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   systems under one day). Decide the weight or add the missing physics,
   and record the residual in the generation-output line.
   Prerequisites: GEN.270.
-  Owner (TODO sweep, 2026-11-12): Lane 16 (galaxy laws).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (galaxy laws).
 
 - [ ] **GEN.684 Albedo and greenhouse come from the composition; delete the two class ranges**
   Slice A merged in Train 27 (PR #6215, 11:13 AM EST 2026-11-14); the rest stays open.
@@ -5539,7 +5539,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   owners Composition K and L are retired. Owner now: Aux 3 (proposed by
   the TODO thread; the lane says if it cannot take it).
   Prerequisites: GEN.462.
-  Owner (TODO sweep, 2026-11-12): Lane 02 (air).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 02) (air).
 
 - [ ] **GEN.688 Generation requests name conditions, not class letters: slots and the admin class change take conditions, +habitable_world steers on the PHI-6, the directive counts is_habitable**
   REDRAW REMOVAL (audit /mnt/project-files/reports/redraw-sites-audit-2026-11-08.md): also delete the class part of planet.request_missed (generation/system.py lines 1944-1980, REQUEST_MAX_PLANET_ATTEMPTS, CLASS_REQUEST_*), the class part of system.planets_regenerated (system.py lines 391-445, _forced_class_present) and of planets_regenerated_after_age (line 482), and the late_core and log-uniform mass steering that served them. Keep the habitable-world and belt parts only as a capped request retry (8 attempts, 60-draw budget) judged by habitable_request.meets, never by class. Keep every physical-fit redraw (moon.too_large, moon.disk_full, giant.heavy_mass, comet.*, snow_line.scatter, hill and belt spacing pushes). A violation is reported as unmet, not redrawn away.
@@ -5559,7 +5559,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   +habitable_world and +intelligent_life only tweak probabilities (see
   GEN.1130); the PHI-6 steering is not built.
   Prerequisites: GEN.684.
-  Owner (TODO sweep, 2026-11-12): Lane 03 (classes).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 03) (classes).
   TODO, 2026-12-09: slice 1 done in Train 73 (PR 7721, migration 0287).
 
 - [ ] **GEN.774 Settlement draw streams: the named draw.py streams for nation count, dominance, city sizes, city names, city positions and the city to nation assignment, and their stand-in registry rows**
@@ -5694,7 +5694,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   downloaded and used; proton_range.json and ozone_chappuis.json are in
   the repo. Catalog sections 1 to 4.
   Prerequisites: GEN.804. Related: GEN.800, GEN.445.
-  Owner (TODO sweep, 2026-11-12): Lane 02 (air and radiation).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 02) (air and radiation).
 
 - [ ] **GEN.864 Sentient life per life class: sentient species and civilizations draw from the life class scores of a world**
   Boss (2026-10-28, 7:41 PM EDT): the sentient life portion is left for
@@ -5804,7 +5804,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   P8 + P9, 11 = P10; each lock part rides its train, the lock-free
   pieces merge freely first.
   Prerequisites: GEN.1017, GEN.1014, GEN.1015, GEN.1016.
-  Owner (TODO sweep, 2026-11-12): Lane 16 (multi-star overlap).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (multi-star overlap).
 
 - [ ] **GEN.1086 System map and pages for irregular moons (eccentric, inclined, retrograde orbits on the moon-orbit view, a body page per irregular) and the clearance ledger taking the irregular zone as occupied space**
   Captured asteroid moons (Boss, 4:27 PM EDT 2026-10-30: "Jupiter has so
@@ -5821,7 +5821,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   train 7.
   Prerequisites: GEN.1084. Related: GEN.1014.
   Design: [docs/design/systems/captured-asteroid-moons.md](design/systems/captured-asteroid-moons.md)
-  Owner (TODO sweep, 2026-11-12): Lane 07 (moons).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 07) (moons).
 
 - [ ] **GEN.1105 Field members (individual bodies by the belt cut rule) with `<field ID>.<rank hex>` designations, status flags, and the sector and field pages**
   Interstellar asteroid fields from rogue-planet collisions and the
@@ -5871,7 +5871,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   seven-band climate item GEN.1108. Owner of storage: Aux 2.
   Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): the band winds are stored and shown in 8.1.
   Prerequisites: GEN.1108. Related: GEN.1108.
-  Owner (TODO sweep, 2026-11-12): Lane 02 (climate).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 02) (climate).
 
 - [ ] **GEN.1128 Region run command: a sphere of a given radius from a start point becomes whole sectors, cut into units of a block of sectors by the galaxy's own (shell, band) arcs, nearest bands first, with `--grow-shells K`, all writing the chart ledger**
   Region object store (Boss, 5:15 to 5:42 PM EDT 2026-10-30; study
@@ -5893,7 +5893,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Where we think it belongs (best guess, can move): Lane 15 and Lane 11,
   after GEN.1127.
   Prerequisites: none. Related: GEN.1118.
-  Owner (TODO sweep, 2026-11-12): Lane 16 (galaxy runs).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (galaxy runs).
 
 - [ ] **GEN.1129 Fingerprint split: a sector's digest (GEN.58) becomes "made here" and "arrived here" so rogues landing from other sectors do not change the sector's own digest**
   Region object store (Boss, 5:15 to 5:42 PM EDT 2026-10-30; study
@@ -5913,7 +5913,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   19). Where we think it belongs (best guess, can move): Lane 11
   (reproducible galaxies), with the GEN.1111 train.
   Prerequisites: none. Related: GEN.1118, GEN.1111, GEN.58.
-  Owner (TODO sweep, 2026-11-12): Lane 16 (galaxy runs).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (galaxy runs).
 
 - [ ] **GEN.1151 Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row**
   Epoch lock, train 8 or 9. Report
@@ -5926,7 +5926,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   are allowed when the secondary is under 4 percent of the primary.
   Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): build after the swarm trojans (GEN.1150), in that order.
   Prerequisites: GEN.1150.
-  Owner (TODO sweep, 2026-11-12): Lane 07 (moons and orbits).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 07) (moons and orbits).
   Progress (TODO, 2026-11-21): slice A (star and giant trojans, migration 0272) merged in PR 7307, Train 52, PR 7368, merged 11:05 AM EST 11-21. Later slices stay open.
 
 - [ ] **GEN.1175 Porosity weakening of body strength from a sourced law instead of the placeholder exponential**
@@ -5962,7 +5962,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   form, wrong material) at tweak L1. Report:
   reports/uploaded-ice-rock-papers-check-2026-10-31.md.
   Prerequisites: none. Related: GEN.1158, GEN.725.
-  Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 04) (composition).
 
 - [ ] **GEN.1179 Optional: Hoek-Brown geological strength index as a body parameter for rock**
   A fractured versus intact rock dial (Hoek-Brown GSI) gives the 4 to 30
@@ -5974,7 +5974,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   merged); no generation output changes until GEN.1159 to GEN.1162 wire
   it, so lock-free until then.
   Prerequisites: none. Related: GEN.1158, GEN.725.
-  Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 04) (composition).
 
 - [ ] **GEN.1228 Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug)**
     Finding from Aux 4's MAP.274 build (as the lane reported, 12:52 PM
@@ -9379,7 +9379,7 @@ clears each one.
   tests are scripts/test.py changed --resume; no fixed content from the
   Milky Way or the Solar System; built code needs a caller.
   Prerequisites: GEN.1371. Related: GEN.798.
-  Owner (TODO sweep, 2026-11-12): Lane 08 (materials, reserved; a waiting lane may take it).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 08) (materials, reserved; a waiting lane may take it).
 
 - [ ] **GEN.1383 Ore processes build, carbonatite, kimberlite and unconformity uranium deposits**
   Real-material gaps (research, 2026-11-07; Boss, 5:24 PM EST on
@@ -9405,7 +9405,7 @@ clears each one.
   fixed content from the Milky Way or the Solar System; built code needs
   a caller.
   Prerequisites: GEN.1382. Related: GEN.798.
-  Owner (TODO sweep, 2026-11-12): Lane 08 (materials, reserved; a waiting lane may take it).
+  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 08) (materials, reserved; a waiting lane may take it).
 
 - [ ] **TEST.686 Real-material closing gate: a composition census over a generated sample (each new element and mineral appears where physics says and nowhere it should not) and a check that every stand-in the set added has its GEN.725 row**
   Boss, 10:38 AM EST on 2026-11-08: all real materials always exist. The census also checks that every stable isotope of the elements present and the major compounds can be drawn (GEN.1420, GEN.1421).
@@ -9449,7 +9449,7 @@ clears each one.
   niningerite, alabandite and daubreelite on enstatite-like and
   Mercury-like bodies), remove the vocabulary-only tags the swap makes
   stale (TEST.685), and register the stand-ins. Size S. Lock item,
-  target train 18. Owner (proposed by TODO): Lane 02. Rules: draws
+  target train 18. Owner (proposed by TODO): unassigned (was Lane 02). Rules: draws
   through draw.py; every stand-in gets a GEN.725 row with tier and tweak
   level; a change to drawn output carries tests.golden_update --reason
   ... --affects fill and the next epoch; tests are scripts/test.py
@@ -9458,19 +9458,19 @@ clears each one.
   Prerequisites: none (runs after GEN.1356 merges). Related: GEN.1356, GEN.475, GEN.477, TEST.685.
 
 - [ ] **GEN.1391 Minor core elements: Cr, Mn, P and Cu partition between the core and the mantle, read from the star element set (GEN.1360) and the core split (GEN.1364)**
-  Lane 23 (as the lane reported 9:33 PM EST on 2026-11-07), follow-on to GEN.1364 (core composition split). Do: add Cr, Mn, P and Cu to the core make-up by their partition between metal and silicate (redox and pressure dependent), taking the totals from the star element set; store as columns with units; stand-ins in GEN.725 with tier and tweak level. Size M; lock (epoch and a migration). Target: train 19. Owner (proposed by TODO): Lane 07, after GEN.1364 and GEN.1360 have merged. Rules: tests are
+  Lane 23 (as the lane reported 9:33 PM EST on 2026-11-07), follow-on to GEN.1364 (core composition split). Do: add Cr, Mn, P and Cu to the core make-up by their partition between metal and silicate (redox and pressure dependent), taking the totals from the star element set; store as columns with units; stand-ins in GEN.725 with tier and tweak level. Size M; lock (epoch and a migration). Target: train 19. Owner (proposed by TODO): unassigned (was Lane 07), after GEN.1364 and GEN.1360 have merged. Rules: tests are
   scripts/test.py changed --resume.
   Prerequisites: GEN.1364. Related: GEN.842.
   Filed by the TODO thread.
 
 - [ ] **GEN.1392 Reduced cores and the dynamo energy scale: let rock FeO reach below IW-3.3 so Mercury-like Si-rich cores occur, and re-tune the compositional dynamo energy that stopped most small-body dynamos**
-  Lane 23 (as the lane reported 9:33 PM EST on 2026-11-07), follow-on to GEN.1364 (core composition split). From GEN.1364's known limits: the rock FeO only reaches IW-3.3, so Mercury-like Si-rich cores are never drawn; and scaling the compositional energy by core size stopped most small-body dynamos, so it was left unscaled. Do: widen the redox range with a physical lower bound, check the census of dynamo on and off against the measured magnetic fields of small bodies (tier and tweak level in GEN.725), keep Earth's mix unchanged. Size M; lock. Target: train 19. Owner (proposed by TODO): Lane 07, after GEN.1364. Rules: tests are
+  Lane 23 (as the lane reported 9:33 PM EST on 2026-11-07), follow-on to GEN.1364 (core composition split). From GEN.1364's known limits: the rock FeO only reaches IW-3.3, so Mercury-like Si-rich cores are never drawn; and scaling the compositional energy by core size stopped most small-body dynamos, so it was left unscaled. Do: widen the redox range with a physical lower bound, check the census of dynamo on and off against the measured magnetic fields of small bodies (tier and tweak level in GEN.725), keep Earth's mix unchanged. Size M; lock. Target: train 19. Owner (proposed by TODO): unassigned (was Lane 07), after GEN.1364. Rules: tests are
   scripts/test.py changed --resume.
   Prerequisites: GEN.1364. Related: GEN.842.
   Filed by the TODO thread.
 
 - [ ] **GEN.1395 Tune a gas giant's carbon-to-oxygen ratio to observed Sun-like giants and to what physics expects**
-  Boss (9:43 PM EST on 2026-11-07, as the coordinator relayed), answering Lane 14's two findings from GEN.1363. Boss: yes, tune it as best we can to observed Sun-like giants and what physics expects. GEN.1363 part C makes a giant's C/O come from the disc where it formed; the disc alone puts sampled Sun-like giants' median near 0.34 where the retrieved giants' median is 0.57, because the recipe draws heavy-element enrichments of 3 to 80 times the star's and the solids are oxygen-rich (docs/design/composition/disc-condensation.md sections 3 and 4). Do: find which of the enrichment range, the solid accretion share, and the carbon-rich gas accretion window moves the median and the spread toward the retrieved distribution without leaving what the disc physics allows; register every tuned number in GEN.725 with tier and tweak level (L2 when tuned to a published statistic); keep the spread; census before and after. Lock (epoch). Size M. Target: train 19, after GEN.1363 merges. Owner (proposed by TODO): Lane 03. Rules: tests are
+  Boss (9:43 PM EST on 2026-11-07, as the coordinator relayed), answering Lane 14's two findings from GEN.1363. Boss: yes, tune it as best we can to observed Sun-like giants and what physics expects. GEN.1363 part C makes a giant's C/O come from the disc where it formed; the disc alone puts sampled Sun-like giants' median near 0.34 where the retrieved giants' median is 0.57, because the recipe draws heavy-element enrichments of 3 to 80 times the star's and the solids are oxygen-rich (docs/design/composition/disc-condensation.md sections 3 and 4). Do: find which of the enrichment range, the solid accretion share, and the carbon-rich gas accretion window moves the median and the spread toward the retrieved distribution without leaving what the disc physics allows; register every tuned number in GEN.725 with tier and tweak level (L2 when tuned to a published statistic); keep the spread; census before and after. Lock (epoch). Size M. Target: train 19, after GEN.1363 merges. Owner (proposed by TODO): unassigned (was Lane 03). Rules: tests are
   scripts/test.py changed --resume.
   Measured by Lane 14 (report /mnt/project-files/reports/gen1395-giant-co-measure-2026-11-08.md); the build is GEN.1471, and GEN.1395 retires when GEN.1471 merges.
   Prerequisites: GEN.1363. Related: GEN.1268, GEN.1471.
