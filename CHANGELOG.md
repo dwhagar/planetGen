@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5262+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Old-style owner lines of closed lanes in the TODO list now read unassigned.
+
+### Changed
+- Docs: the owner lines of GEN.42, GEN.246, GEN.255 to GEN.257, GEN.391, GEN.405, GEN.473 and others that still named a closed lane read "unassigned (was Lane NN)"; the number map follows.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5261+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The TODO list and the GitHub goal issues are swept: shipped items leave, every open item sits on a goal, and old labels are gone.
