@@ -47,14 +47,33 @@ main{padding:16px 16px 60px}}
 <p>Boss (2026-10-15): issues are groups of TODO items, the goals we are working toward. Each row is one GitHub issue and the items it covers. <code>scripts/build_todo_docs.py</code> reads this table and links every item to its issues in the version plan, the TODO tree and the TODO reference; <code>docs/generated/execution-plan.html</code> links them too.</p>
 <p>Rules:</p>
 <ul>
-<li>One issue per goal. An item belongs to the issue that groups it; an item may appear in more than one row.</li>
-<li>Issues Boss opened keep his text. The TODO lane adds a &quot;TODO sync&quot; comment that lists their items and does not edit his words.</li>
-<li>Findings from any thread that belong to a goal (a failed test, a bug noticed in passing, an oddity) go to the TODO thread, which attaches them to the goal's issue as a comment headed <code>Finding (date, source, kind)</code> with the test or object, the failure text, whether it fails on main, how often, and a reproducer. An item with no goal yet gets a new issue.</li>
-<li>Every test or investigation on an item gets a dated comment on its goal issue (fix, failure or could not reproduce), with the date and time in EDT, what was run, the result and what is needed next time; a bug that could not be reproduced or needs more information is flagged so (Boss, 2026-10-16, 11:48 PM EDT).</li>
-<li>Issue labels: <code>goal</code> marks a goal issue; one label per TODO ID (for example <code>GEN.250</code>) lets the issue list filter to an item's issue. Bugs also carry <code>bug</code>.</li>
-<li>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a lane is working an item of the goal), <code>queued for 8.1</code> and <code>paused until 8.1</code> (the goal's open items wait in a lane queue or for 8.1), <code>lane: &lt;name&gt;</code> (one per active lane, each with its own colour), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. When a lane retires, its <code>lane:</code> label comes off and goes unless another goal still carries it.</li>
-<li>An issue closes when every item in its row is done or dropped; the row stays so the reference page keeps its links.</li>
-<li>A finished or dropped item stays in its row (Boss, 2026-10-21, 9:15 PM EDT): the pages list an open goal's finished items checked off and crossed out and its dropped items marked dropped, so the row reads as how far along the goal is. The open lists (the version plan's threads, the tree) do not list finished items; a thread of the version plan shows its finished items from <code>docs/plan/progress-ledger.md</code> above its open ones. Retiring an item therefore never removes its ID from a row; the label sync adds or drops GitHub labels for open items only.</li>
+<li>
+<p>One issue per goal. An item belongs to the issue that groups it; an item may appear in more than one row.</p>
+</li>
+<li>
+<p>Issues Boss opened keep his text. The TODO lane adds a &quot;TODO sync&quot; comment that lists their items and does not edit his words.</p>
+</li>
+<li>
+<p>Findings from any thread that belong to a goal (a failed test, a bug noticed in passing, an oddity) go to the TODO thread, which attaches them to the goal's issue as a comment headed <code>Finding (date, source, kind)</code> with the test or object, the failure text, whether it fails on main, how often, and a reproducer. An item with no goal yet gets a new issue.</p>
+</li>
+<li>
+<p>Every test or investigation on an item gets a dated comment on its goal issue (fix, failure or could not reproduce), with the date and time in EDT, what was run, the result and what is needed next time; a bug that could not be reproduced or needs more information is flagged so (Boss, 2026-10-16, 11:48 PM EDT).</p>
+</li>
+<li>
+<p>Issue labels: <code>goal</code> marks a goal issue; one label per TODO ID (for example <code>GEN.250</code>) lets the issue list filter to an item's issue. Bugs also carry <code>bug</code>.</p>
+</li>
+<li>
+<p>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a thread is working an item of the goal right now), <code>queued for 8.1</code> and <code>paused until 8.1</code> (the goal's open items wait in a lane queue or for 8.1), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. The <code>lane:</code> labels were all deleted on 2026-12-20 (12:20 AM EST): every lane thread is closed (2026-12-15), so no issue carries one.</p>
+</li>
+<li>
+<p>An issue closes when every item in its row is done or dropped; the row stays so the reference page keeps its links.</p>
+</li>
+<li>
+<p>A finished or dropped item stays in its row (Boss, 2026-10-21, 9:15 PM EDT): the pages list an open goal's finished items checked off and crossed out and its dropped items marked dropped, so the row reads as how far along the goal is. The open lists (the version plan's threads, the tree) do not list finished items; a thread of the version plan shows its finished items from <code>docs/plan/progress-ledger.md</code> above its open ones. Retiring an item therefore never removes its ID from a row; the label sync adds or drops GitHub labels for open items only.</p>
+</li>
+<li>
+<p>Sweep of 2026-12-20 (Boss, 12:20 AM EST): 16 goals whose items had all left the TODO list were closed (#1667, #1668, #1678, #1680, #1686, #1845, #3227, #3231, #3238, #3239, #3790, #4589, #4899, #5432, #5433, #5434); 13 goals (#7872 to #7884) were made for the 289 open items that had none; every open item now has its label on its goal; 605 labels of retired items, all <code>lane:</code> labels and <code>Needs Information</code> (a duplicate of <code>needs more information</code>) were deleted; the <code>queued for 8.1</code> and <code>paused until 8.1</code> labels were recomputed and <code>in progress</code> was cleared (no thread works an item now).</p>
+</li>
 </ul>
 <div class="table"><table>
 <thead>
@@ -66,6 +85,84 @@ main{padding:16px 16px 60px}}
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7872">#7872</a></td>
+<td>open</td>
+<td>Bug hunt finds: web pages, templates and maps</td>
+<td>UX.324, UX.325, UX.326, UX.327, UX.328, UX.329, UX.330, UX.331, UX.332, UX.333, UX.337, UX.338, UX.339, UX.340, UX.341, UX.342, UX.343, UX.344, UX.345, UX.346, UX.347, UX.348, UX.349, UX.350, UX.351, UX.352, UX.353, UX.354, UX.355, UX.357, UX.358, MAP.437, MAP.439, MAP.440, MAP.441, NAV.82, NAV.83, NAV.84, VIEW.49</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7873">#7873</a></td>
+<td>open</td>
+<td>Bug hunt finds: API, database, admin and security</td>
+<td>API.52, API.53, API.54, API.55, API.56, API.60, API.61, API.62, DB.138, DB.140, DB.141, DB.146, DB.147, DB.149, DB.150, DB.151, ADM.156, ADM.157, ADM.159, ADM.160, ADM.162, SEC.51, SEC.52, SEC.53, SEC.54, SEC.55, SEC.57</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7874">#7874</a></td>
+<td>open</td>
+<td>Job engine finds: supervisor, cancel, memory gate and queue</td>
+<td>OPS.296, OPS.307, OPS.308, OPS.309, OPS.310, OPS.313, OPS.315, OPS.317, OPS.318, OPS.338, OPS.343, OPS.351, OPS.352, OPS.353, OPS.354, OPS.358, OPS.359, OPS.362, OPS.363, OPS.364, OPS.367, OPS.368, OPS.371, OPS.372, OPS.373, OPS.374, OPS.375, OPS.376, OPS.377, OPS.378, OPS.379, OPS.380, OPS.381, OPS.382, OPS.384, OPS.385, OPS.388, OPS.389, OPS.393, OPS.402, OPS.407, OPS.408, OPS.410, OPS.411, OPS.412</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7875">#7875</a></td>
+<td>open</td>
+<td>Stalled generation run, warm-up and slow generation (Boss, 12-18)</td>
+<td>OPS.299, OPS.300, OPS.413, OPS.414, OPS.415, OPS.416, OPS.419, OPS.420, PERF.287, PERF.289, PERF.299, PERF.301, PERF.302, PERF.303, PERF.304</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7876">#7876</a></td>
+<td>open</td>
+<td>Admin redesign: queue first, data pages, search, Orbital update, Clear and Idealize (Boss, 12-18)</td>
+<td>UX.356, UX.359, UX.360, UX.361, UX.362, UX.363, ADM.163, ADM.164, ADM.165, ADM.166, OPS.417, OPS.418</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7877">#7877</a></td>
+<td>open</td>
+<td>Tests: slow, red and flaky files, and the test tooling</td>
+<td>TEST.822, TEST.831, TEST.832, TEST.840, TEST.853, TEST.878, TEST.880, TEST.882, TEST.889, TEST.891, TEST.892, TEST.908, TEST.912, TEST.913, TEST.914, TEST.916, TEST.917, TEST.926, TEST.932, TEST.933, TEST.936, TEST.937, TEST.938, TEST.941, TEST.944, TEST.949, TEST.950, TEST.952, TEST.953, TEST.956, TEST.957, TEST.959, TEST.960, TEST.963, TEST.964, OPS.392</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7878">#7878</a></td>
+<td>open</td>
+<td>GitHub CI: the hosted full suite, runner-image failures and the cloud setup script</td>
+<td>TEST.965, TEST.966, TEST.967, TEST.969, OPS.403, OPS.404, OPS.421</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7879">#7879</a></td>
+<td>open</td>
+<td>Measure and rerun: Class M meter, air stack, life baseline and the paired lever harness</td>
+<td>TEST.968, TEST.970, TEST.971, TEST.972, TEST.973, TEST.974</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7880">#7880</a></td>
+<td>open</td>
+<td>Class M air stack: frozen seas, carbon and weathering cycle, oxygen and the water budget</td>
+<td>GEN.1962, GEN.1964, GEN.1993, GEN.1994, GEN.2008, GEN.2012, GEN.2013, GEN.2014, GEN.2015, GEN.2016, GEN.2023, GEN.2026, GEN.2028, GEN.2029, GEN.2031, GEN.2033, GEN.2034, GEN.2037, GEN.2039, GEN.2040, GEN.2043, GEN.2044, GEN.2047, GEN.2078, GEN.2079, GEN.2085, GEN.2086, GEN.2087, GEN.2088, GEN.2097, GEN.2098, GEN.2099, GEN.2100, GEN.2102, GEN.2103, GEN.2125</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7881">#7881</a></td>
+<td>open</td>
+<td>Life from chemistry: removing the Earth assumptions, and the fiction setting</td>
+<td>GEN.1916, GEN.1917, GEN.1922, GEN.2073, GEN.2090, GEN.2091, GEN.2092, GEN.2093, GEN.2094, GEN.2095, GEN.2096, GEN.2104, GEN.2105, GEN.2106, GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7882">#7882</a></td>
+<td>open</td>
+<td>Spin, tides, moons and giants: finds and fixes</td>
+<td>GEN.1928, GEN.1937, GEN.1973, GEN.1974, GEN.1982, GEN.2032, GEN.2063, GEN.2068, GEN.2071, GEN.2124</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7883">#7883</a></td>
+<td>open</td>
+<td>Generator finds and small physics fixes (12-20 sweep)</td>
+<td>GEN.1840, GEN.1849, GEN.1850, GEN.1871, GEN.1927, GEN.1930, GEN.1951, GEN.1953, GEN.1958, GEN.1963, GEN.2004, GEN.2041, GEN.2057, GEN.2064, GEN.2070, GEN.2072, GEN.2075, GEN.2077</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7884">#7884</a></td>
+<td>open</td>
+<td>Documentation upkeep: comments pass, References page, spelling guard and Object ID example</td>
+<td>DOC.121, DOC.126, DOC.127, DOC.129, DOC.130, DOC.131</td>
+</tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/5428">#5428</a></td>
 <td>open</td>
@@ -92,19 +189,19 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/5432">#5432</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Fudge table: stand-in widths from a sensitivity sweep, read by class fit and outcomes, regenerated by update</td>
 <td>GEN.1311, GEN.1312, GEN.1313, GEN.1314, GEN.1315, GEN.1316, GEN.1318</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/5433">#5433</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Security audit findings (SEC.33 first pass) and the release-gate hardening that follows</td>
 <td>SEC.39, SEC.40, SEC.41, SEC.42, SEC.44, SEC.45, DOC.109, OPS.112, OPS.113, OPS.115, OPS.116, OPS.117, OPS.118, OPS.119, OPS.120, OPS.121</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/5434">#5434</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Uncharted sectors: index the sectors scattered objects land in, and filter charted, uncharted and empty sectors</td>
 <td>MAP.402, MAP.403</td>
 </tr>
@@ -116,13 +213,13 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/4899">#4899</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Names from the Object ID: scatter uids, short local names with the sector beside them, one scheme for every ID-named object</td>
 <td>GEN.1254, GEN.1256, GEN.1257, UX.259, API.38</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/4589">#4589</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Help &gt; References menu and the plain-words rules: out-of-universe pages for sources, stand-ins and method, and the Oxford comma</td>
 <td>DOC.86, DOC.87, DOC.88, DOC.95, DOC.96, DOC.97, DOC.98, DOC.99, DOC.100, DOC.101, DOC.103</td>
 </tr>
@@ -146,7 +243,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3790">#3790</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Tides and spin built out in full: rheology, torque sum, moon orbits, ice, birth spin and the eccentricity-first order (8.1)</td>
 <td>GEN.842, GEN.953, GEN.954, GEN.955, GEN.956, GEN.957, GEN.958, GEN.959, GEN.1034, GEN.1035, GEN.960, GEN.961, GEN.976, GEN.977, GEN.978, GEN.979, GEN.778, GEN.985, GEN.986, GEN.987, GEN.1244</td>
 </tr>
@@ -176,7 +273,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3239">#3239</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Property sheet fill audit: every applicable column is filled or has a rule that says why not</td>
 <td>UX.208, GEN.778, GEN.779, GEN.780, GEN.781, GEN.782, GEN.783, GEN.784, GEN.787, GEN.788, GEN.789, GEN.790, GEN.791, GEN.835, GEN.1303</td>
 </tr>
@@ -200,7 +297,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3238">#3238</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Every displayed number states its unit, and temperature differences are ranges</td>
 <td>GEN.769, GEN.770, GEN.771, GEN.772, GEN.773, GEN.795, GEN.796, UX.210, UX.212, API.33</td>
 </tr>
@@ -242,7 +339,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3231">#3231</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Stand-ins carry a tier and a registry row, and the ones with data in hand are replaced by it</td>
 <td>GEN.797, GEN.707, GEN.711, GEN.724, GEN.754, GEN.775, GEN.776, GEN.777, GEN.794, GEN.802, GEN.813, GEN.820, GEN.1005, GEN.1021, GEN.1022</td>
 </tr>
@@ -266,7 +363,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3227">#3227</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Search, lists, Nearby and the API filter and sort on every stored physical number (unused values G4)</td>
 <td>UX.226, UX.227, UX.214, UX.150, UX.232, UX.239</td>
 </tr>
@@ -380,7 +477,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1845">#1845</a></td>
-<td>open</td>
+<td>closed</td>
 <td>One configuration file and the settings page (8.1)</td>
 <td>ADM.43, ADM.44, ADM.50, ADM.83, ADM.84, ADM.85, ADM.86, ADM.87, ADM.96, GEN.303, USR.31</td>
 </tr>
@@ -506,7 +603,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1686">#1686</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Database repair and migration helpers</td>
 <td>DB.9, DB.17, DB.18, DB.31, DB.43, DB.44, DB.45, DB.46, DB.47, DB.48, DB.84, DB.97, DB.98, UX.159</td>
 </tr>
@@ -542,7 +639,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1680">#1680</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Courses that steer around gravity wells and keep-out spheres</td>
 <td>NAV.6, NAV.56</td>
 </tr>
@@ -554,7 +651,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1678">#1678</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Same seed, same data: determinism, fingerprint and generator version</td>
 <td>GEN.55, GEN.57, GEN.135, GEN.136, OPS.15, OPS.28, OPS.37, DB.16, TEST.77, DB.49, GEN.304, GEN.305, GEN.306, GEN.307, OPS.56, OPS.57, OPS.58, TEST.181, GEN.764, DB.102, OPS.71</td>
 </tr>
@@ -614,13 +711,13 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1668">#1668</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Nearby-object queries by cell key (stage C)</td>
 <td>NAV.61, TEST.165, TEST.166, DOC.51, GEN.376</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1667">#1667</a></td>
-<td>open</td>
+<td>closed</td>
 <td>Multi-star systems and the scatter member tree (stage M)</td>
 <td>GEN.373, GEN.261, GEN.263, GEN.264, GEN.267, GEN.268, GEN.269, GEN.270, GEN.271, GEN.272, GEN.273, GEN.274, GEN.275, GEN.129, TEST.162, TEST.164, DOC.50, GEN.311, GEN.312, GEN.313, GEN.315, GEN.316, GEN.327, GEN.328, GEN.329, GEN.330, GEN.331, GEN.332, MAP.255, TEST.196, GEN.229, GEN.593, GEN.596, GEN.130, GEN.317, GEN.318, GEN.631, GEN.640, ADM.128, GEN.832, MAP.337, MAP.338</td>
 </tr>
