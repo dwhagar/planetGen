@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5252+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Life energy default is now +0.7, and the report shows why neither more energy nor a smaller oxygen sink adds Class M worlds.
+
+### Changed
+- GEN.2085: the Life energy default and the oxygen sink were measured on 157 Sun-like Abundant systems; the report (`docs/design/research/oxygen-energy-sinks-2026-12-19.md`) says why neither a higher default, an oxygen source that follows energy, nor a smaller sink adds Class M worlds. No generator code changes. Registry rows BO2 and BO8 carry the new sources and the measured counts; four new sources are in the references list.
+- GEN.2085: the Life energy default a galaxy takes on Auto is +0.7 (was +0.4), Boss's choice from the measured runs; flora, fauna and civilizations rise a little, Class M does not move.
+
 ## [8.0.5251+db291.gen150.api15] - 2026-12-20
 
 **Headline:** A body that is not tidally locked is in the lava family only when its mean surface is molten, while a locked body keeps it from its dayside.
