@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5238+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Life can reach complex cells without oxygen and sentience in other body plans, and no life class is barred by type.
+
+### Changed
+- GEN.2090: a world that never has free oxygen no longer stops at microbes by rule. A quarter of them (`anoxic_route_share`, registered stand-in LF58) reach complex cells by an anoxic route that starts at once and runs three times slower; the complexity index still limits how far it goes.
+- GEN.2091: no life class is barred from animals or a civilization by what it is (Boss, 12-19). The cloud-deck class 5a loses its animal cap. A fifth of worlds (`other_plan_share`, LF58) reach sentience in another body plan (octopus, colony, flock): a small mobile animal (A2) with an index a tenth of the large-animal line.
+
 ## [8.0.5237+db291.gen150.api15] - 2026-12-20
 
 **Headline:** Classes H, O, P and R are retired into Class M, so every world with an Earth-like air (oxygen, nitrogen, little carbon dioxide) is one class, and habitability scoring says which of them people can live on.
