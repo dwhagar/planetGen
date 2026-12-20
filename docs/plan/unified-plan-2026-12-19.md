@@ -32,10 +32,10 @@ Order 4 to 9 are Class M and life work that Boss's priority list names; orders 1
 
 Every fiction and fringe tweak discussed in the reports now sits in a filed item and a table of the design notes:
 
-- **Fringe formation ideas F1 to F35** (reports/fringe-earthlike-formation-2026-12-10.md): F8, F26 and F27, F1, F29, F14 were filed on 12-09 as GEN.2037 to GEN.2041; F2 is GEN.2098, the weathering exponent (Abbot 2012) is GEN.2099, F11 and F12 are GEN.2100, F15 and F16 are GEN.2101, F24 and F25 are GEN.2102, F30 is GEN.2103. F7 (giant impacts strip air) is realism that loses worlds and F9, F10 and F32 are sink changes measured to add nothing, so they are not filed; F17 to F20, F34 and F35 are retired as rebutted. The table is section 4 of the obstacle note.
+- **Fringe formation ideas F1 to F35** (reports/fringe-earthlike-formation-2026-12-10.md): F8, F26 and F27, F1, F29, F14 were filed on 12-09 as GEN.2037 to GEN.2041; F2 is GEN.2098, the weathering exponent [R0009] is GEN.2099, F11 and F12 are GEN.2100, F15 and F16 are GEN.2101, F24 and F25 are GEN.2102, F30 is GEN.2103. F7 (giant impacts strip air) is realism that loses worlds and F9, F10 and F32 are sink changes measured to add nothing, so they are not filed; F17 to F20, F34 and F35 are retired as rebutted. The table is section 4 of the obstacle note.
 - **Fiction F1 to F4** are built in PR 7866 as GEN.2090 to GEN.2093; **F5 (Gaia)** is GEN.2094 and **F6 (dormancy)** is GEN.2095. They register as stand-ins when built.
 - **The 21 fiction ideas, ranked most scientific to least**, and the rule that those under index 50 are on by default behind an "inspired by fiction" tag and those at 50 and over sit behind the fiction setting (GEN.2126), are section 4 of the removal plan.
-- **The xenomorph** (Alien 1979 and Aliens 1986 only): egg stasis feeds dormancy, the parasitoid and the eusocial hive feed GEN.2123 and GEN.2109; acid blood, fast growth and cross-origin hosts are excluded. The filter table is section 3 of the removal plan.
+- **The xenomorph** (the first two Alien films only): egg stasis feeds dormancy, the parasitoid and the eusocial hive feed GEN.2123 and GEN.2109; acid blood, fast growth and cross-origin hosts are excluded. The filter table is section 3 of the removal plan.
 - **The source ladder** (Verified, then Reality by index, then Fiction by index, then Excluded), the standing assumption that every life type could reach every stage, and the rule that Gaia is a feature are section 1 of the removal plan.
 
 ## What was reorganized and archived (2026-12-19)

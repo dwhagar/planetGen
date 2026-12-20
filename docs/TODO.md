@@ -6396,7 +6396,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Boss, 12-20 (sweep card): stays a separate sweep from GEN.2039 (sweep card 8).
 
 - [ ] **GEN.2099 The weathering law follows land by a sourced exponent, not linearly**
-  Abbot 2012 says weathering is not linear in land area; the law today is linear (Lane 02, 12-10). Replace it with the sourced exponent and check the frozen-sea count. Same family as fringe F16, which is merged into this item (sweep, 2026-12-20: the weathering law's missing land fraction is the same change); do this one first. Related: GEN.2098 (a per-planet spread), GEN.2039 (the land-life factor) and GEN.2094 (the biotic term), which all act on the same weathering constant: measure and build them in this order with one before-and-after meter each.
+  [R0009] says weathering is not linear in land area; the law today is linear (Lane 02, 12-10). Replace it with the sourced exponent and check the frozen-sea count. Same family as fringe F16, which is merged into this item (sweep, 2026-12-20: the weathering law's missing land fraction is the same change); do this one first. Related: GEN.2098 (a per-planet spread), GEN.2039 (the land-life factor) and GEN.2094 (the biotic term), which all act on the same weathering constant: measure and build them in this order with one before-and-after meter each.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
@@ -6432,7 +6432,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 - [ ] **GEN.2107 Power per genome replaces the oxygen gate on complex cells (plan H1)**
-  Replace BO7's hard gate (200 Pa of free oxygen) and GEN.2090's flat 1 in 4 share with an energy-per-genome ratio (Lane and Martin; Mills 2022: complex cells began without oxygen). Oxygen enters only through energy yield. Earth stays a test. Each merge alone, with a before and after meter.
+  Replace BO7's hard gate (200 Pa of free oxygen) and GEN.2090's flat 1 in 4 share with an energy-per-genome ratio (Lane and Martin; a 2022 study: complex cells began without oxygen). Oxygen enters only through energy yield. Earth stays a test. Each merge alone, with a before and after meter.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2090, GEN.2105, TEST.973.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
@@ -6442,7 +6442,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 - [ ] **GEN.2109 Sentience from energy and pace per class, with no cap (plan H14, N2)**
-  Replace the A3 and 6 kPa oxygen floor and GEN.2091's flat 1 in 5 with a per-class rate from the brain-energy budget (Pfeiffer 2001) and the pace of the class. Includes other body plans (index 25), arthropod and eusocial hive minds (20 to 35). Standing assumption: every life type could reach sentience; limits are rates, never caps; a civilization is never forced.
+  Replace the A3 and 6 kPa oxygen floor and GEN.2091's flat 1 in 5 with a per-class rate from the brain-energy budget (a 2001 brain-energy review) and the pace of the class. Includes other body plans (index 25), arthropod and eusocial hive minds (20 to 35). Standing assumption: every life type could reach sentience; limits are rates, never caps; a civilization is never forced.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2091, GEN.2105, TEST.973.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
@@ -6467,7 +6467,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 - [ ] **GEN.2114 Layer habitats from droplet residence time (plan H10)**
-  Derive GEN.2092's aerial layer rows from how long a droplet stays aloft (cloud microbes on Earth; Seager 2024 acid-stable amino acids) instead of a fixed layer band. After the stability window exists.
+  Derive GEN.2092's aerial layer rows from how long a droplet stays aloft (cloud microbes on Earth; [R3989] acid-stable amino acids) instead of a fixed layer band. After the stability window exists.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2092, GEN.2108.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 

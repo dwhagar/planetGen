@@ -174,7 +174,7 @@ def carbon_gas(chemistry_k, gas_pressure, log_fugacity):
     raise MixtureError(f"the carbon gas over the melt does not settle at {chemistry_k:g} K with the oxygen held at 10^{log_fugacity:.2f} bar up to {gas_pressure:.4g} bar")
 
 
-def vapor_mixture(subject, recipe, *, temperature_name="tp_k", oxides_wt_percent=None):
+def vapor_mixture(subject, recipe, *, temperature_name="tp_k", oxides_wt_percent=None, temperature_k=None):
     """
     The vapor over `subject`'s molten surface.
 
@@ -184,12 +184,13 @@ def vapor_mixture(subject, recipe, *, temperature_name="tp_k", oxides_wt_percent
         recipe (RecipeDraw): With the redox (`a1` or `a4`) and the lava rows drawn.
         temperature_name (str): The quantity the temperature is read from.
         oxides_wt_percent (dict, optional): The melt's stored oxide composition (see `melt_composition`).
+        temperature_k (float, optional): The temperature the melt is read at, when the caller has chosen it (the family's own, GEN.1958: the dayside of a locked body, the mean surface of one that is not); it replaces `temperature_name`.
 
     Raises:
         MixtureError: The surface is colder than `MELT_MIN_K`, or the redox is missing.
     """
     constants = {}
-    temperature = subject.get(temperature_name)
+    temperature = temperature_k if temperature_k is not None else subject.get(temperature_name)
     if temperature is None:
         require(subject, ("ts_k",))
         temperature = subject["ts_k"]

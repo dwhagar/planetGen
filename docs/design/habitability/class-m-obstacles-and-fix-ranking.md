@@ -70,17 +70,17 @@ Each fringe idea carries the id it was filed under. "Likely gain" is INFERRED fr
 
 | Idea | Item | Hits | Likely M gain | Source and reliability |
 |---|---|---|---|---|
-| F26 and F27: heat redistribution replaces hottest = mean x 1.109 | GEN.2038 | E | medium for red dwarfs and locked worlds | Koll 2022, Hu and Yang 2014 (abstracts read) |
+| F26 and F27: heat redistribution replaces hottest = mean x 1.109 | GEN.2038 | E | medium for red dwarfs and locked worlds | [R2434], a 2014 heat-transport study (abstracts read) |
 | F2: weatherability is a per-planet draw | GEN.2098 | A | medium | physics, sourced |
-| Weathering exponent in land (Abbot 2012); the law is linear in land today | GEN.2099 | A, B | medium | physics |
-| F1: land life enhances weathering (about 3x) | GEN.2039 | A, F | low to medium; can hurt | Porada 2016 |
+| Weathering exponent in land [R0009]; the law is linear in land today | GEN.2099 | A, B | medium | physics |
+| F1: land life enhances weathering (about 3x) | GEN.2039 | A, F | low to medium; can hurt | a 2016 land-life weathering study |
 | F8: soot-line mantle carbon | GEN.2037 | F | low, inner third only; a supply cap may bind | Li 2021 |
-| F29: early photosystem II (about 3.5 Ga) | GEN.2040 | C | low to medium | Cardona 2019, debated |
+| F29: early photosystem II (about 3.5 Ga) | GEN.2040 | C | low to medium | a 2019 photosystem-age study, debated |
 | F30: day length gates oxygen export | GEN.2103 | C | low | one mat study |
 | F11 and F12: water made in place, Al-26 water budget | GEN.2100 | B | medium; nothing else touches the 39 percent water-cover cut | speculative to confident |
 | F15 and F16: mantle water cycling, land fraction | GEN.2101 | B | low to medium | physics |
 | F24 and F25: zone edges shift with mass; rotation not locked | GEN.2102 | E, pool | low to medium; the zone-edge moves of GEN.1807 gave +3 to +5 per 400, the only lever past noise | physics |
-| F14: pebble-flux mass mode | GEN.2041 | pool size | low; the harness cannot test it | Lambrechts 2019 |
+| F14: pebble-flux mass mode | GEN.2041 | pool size | low; the harness cannot test it | a 2019 pebble-accretion study |
 | F7: giant impacts strip air | not filed | loses worlds | negative; realism, not a gain | physics |
 | F9, F10, F32: mantle redox with mass, volcanic supply with age, methane loss oxidising | not filed | G, C | none (sink changes measured no gain) | sourced; do not build for M |
 | F19, F20, F34, F35, F17, F18 | retired | | none | rebutted |
