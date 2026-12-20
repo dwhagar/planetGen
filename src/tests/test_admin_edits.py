@@ -12,7 +12,7 @@ from markupsafe import escape
 from planetgen.util import draw
 from planetgen.web.app import create_app
 from planetgen.api.config import Config
-from planetgen.db import edits as editStore, store
+from planetgen.db import edits as editStore, object_rows, store
 from planetgen.admin import auth as adminAuth, edits as adminEdits
 from planetgen.generation import validation
 from planetgen import tuning
@@ -173,6 +173,112 @@ def test_regenerate_and_delete_a_belt(admin, mysql_config):
     assert row["lower_limit_km"] == pytest.approx(belt.lower_limit * 1.495978707e8, rel=1e-6)
     assert admin.delete(f"/api/belts/{pid('belt', belt.db_id)}").status_code == 200
     assert _rows(mysql_config, "SELECT id FROM asteroid_belts WHERE id = ?", (belt.db_id,)) == []
+
+
+# -- ADM.158: an edit stores the whole belt and its members -------------------------------------------------------
+
+def _with_belt(system):
+    return any(p.body_type == 'a' and p.members for p in system.primary.orbiters)
+
+
+def _belt_of(system):
+    return next(p for p in system.primary.orbiters if p.body_type == 'a')
+
+
+def _stored_belt(mysql_config, belt_id):
+    """The belt's row and its `belt_members` rows (by rank) as stored."""
+    conn = store.get_connection(mysql_config)
+    try:
+        row = conn.execute("SELECT * FROM asteroid_belts WHERE id = ?", (belt_id,)).fetchone()
+        members = conn.execute("SELECT * FROM belt_members WHERE belt_id = ? ORDER BY member_rank", (belt_id,)).fetchall()
+        return row, members
+    finally:
+        conn.close()
+
+
+def _save_edits(mysql_config, system_id, system, stars=()):
+    conn = store.get_connection(mysql_config)
+    try:
+        with conn:
+            editStore.save_system_edits(conn, system_id, system, stars)
+    finally:
+        conn.close()
+
+
+def _same_value(stored, expected):
+    if isinstance(expected, float) or isinstance(stored, float):
+        return stored == pytest.approx(expected, rel=1e-9, abs=1e-12)
+    return stored == expected
+
+
+def test_regenerating_a_belt_stores_every_column_of_the_new_belt_and_its_members(mysql_config):
+    _sector_id, system_id = _saved_system(mysql_config, _with_belt)
+    system = _load(mysql_config, system_id)
+    old = _belt_of(system)
+    old_row, _old_members = _stored_belt(mysql_config, old.db_id)
+    with draw.bound("adm158-second-roll"):
+        adminEdits.regenerate_belt(system, old, system.primary.orbiters)
+    fresh = _belt_of(system)
+    assert fresh is not old and fresh.db_id == old.db_id
+    _save_edits(mysql_config, system_id, system)
+    row, members = _stored_belt(mysql_config, fresh.db_id)
+    kept = editStore._BELT_ROW_KEPT
+    fields = [field for field in store.BELT_FIELDS if not kept.intersection(field.columns)]
+    context = {"star_system_id": system_id, "star_id": old_row["star_id"], "orbital_index": old_row["orbital_index"], "host_node_id": old_row["host_node_id"]}
+    columns = object_rows.columns_of(fields)
+    wanted = dict(zip(columns, object_rows.values_of(fields, fresh, context)))
+    assert len(columns) > 30
+    assert [column for column in columns if not _same_value(row[column], wanted[column])] == []      # not eight of them: every one the new belt fills
+    assert any(not _same_value(old_row[column], wanted[column]) for column in ("makeup", "density", "mass_kg", "largest_body_km")), "the second roll must differ from the first"
+    assert (row["star_system_id"], row["parent_type"], row["parent_id"]) == (old_row["star_system_id"], old_row["parent_type"], old_row["parent_id"])
+    assert [(m["member_rank"], m["taxon"]) for m in members] == [(m["rank"], m["taxon"]) for m in fresh.members]
+    assert [m["mass_kg"] for m in members] == pytest.approx([m["mass_kg"] for m in fresh.members])
+    assert [m["distance_km"] for m in members] == pytest.approx([m["distance_au"] * 1.495978707e8 for m in fresh.members])
+
+
+def test_saving_a_belt_nobody_changed_leaves_its_row_and_members_as_they_were(mysql_config):
+    _sector_id, system_id = _saved_system(mysql_config, _with_belt)
+    belt = _belt_of(_load(mysql_config, system_id))
+    row_before, members_before = _stored_belt(mysql_config, belt.db_id)
+    system = _load(mysql_config, system_id)
+    _save_edits(mysql_config, system_id, system)
+    row_after, members_after = _stored_belt(mysql_config, belt.db_id)
+    assert [column for column in row_before if not _same_value(row_after[column], row_before[column])] == []
+    assert len(members_after) == len(members_before) > 0
+    for before, after in zip(members_before, members_after):
+        assert [column for column in before if column != "id" and not _same_value(after[column], before[column])] == []
+
+
+def test_a_belt_moved_with_its_members_keeps_them_between_its_limits(mysql_config):
+    """`AsteroidBelt.shift_by` and `scale_by` on a belt read back (no star to draw for) move its stored members too."""
+    _sector_id, system_id = _saved_system(mysql_config, _with_belt)
+    belt = _belt_of(_load(mysql_config, system_id))
+    first = [m["distance_au"] for m in belt.members]
+    assert first and all(belt.lower_limit <= d <= belt.upper_limit for d in first)
+    belt.shift_by(0.25)
+    assert [m["distance_au"] for m in belt.members] == pytest.approx([d + 0.25 for d in first])
+    assert all(belt.lower_limit <= m["distance_au"] <= belt.upper_limit for m in belt.members)
+    belt.scale_by(0.6)
+    assert [m["distance_au"] for m in belt.members] == pytest.approx([(d + 0.25) * 0.6 for d in first])
+    assert all(belt.lower_limit <= m["distance_au"] <= belt.upper_limit for m in belt.members)
+
+
+def test_changing_the_star_moves_the_members_of_a_belt_with_it(mysql_config):
+    _sector_id, system_id = _saved_system(mysql_config, _with_belt)
+    system = _load(mysql_config, system_id)
+    belt = _belt_of(system)
+    _row, members_before = _stored_belt(mysql_config, belt.db_id)
+    assert len(members_before) > 0
+    for new_type in ("K2V", "M2V"):
+        system = _load(mysql_config, system_id)
+        with draw.bound(f"adm158-star-{new_type}"):
+            _result, new_star = adminEdits.change_star(system, new_type)
+        _save_edits(mysql_config, system_id, system, stars=[new_star])
+        row, members = _stored_belt(mysql_config, belt.db_id)
+        assert row["lower_limit_km"] != pytest.approx(_stored_belt(mysql_config, belt.db_id)[0]["upper_limit_km"])
+        assert len(members) == len(members_before)
+        assert all(row["lower_limit_km"] * (1 - 1e-9) <= m["distance_km"] <= row["upper_limit_km"] * (1 + 1e-9) for m in members), \
+            f"members of the belt outside its limits after the star became {new_type}"
 
 
 def test_delete_refuses_to_drop_facilities_unless_told(admin, mysql_config):

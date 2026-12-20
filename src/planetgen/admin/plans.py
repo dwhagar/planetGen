@@ -455,8 +455,8 @@ def _move_orbit(sim, op):
     star = _host(system, owner)
     ceiling = validation.orbit_ceiling_au(star)
     if op.target.kind == BELT:
-        shift = distance - body.distance
-        body.distance, body.lower_limit, body.upper_limit = distance, body.lower_limit + shift, body.upper_limit + shift
+        body.shift_by(distance - body.distance)      # ADM.158: the belt's stored members move with it
+        body.distance = distance
     else:
         body.distance = distance
     if validation.reach_au(body) > ceiling * (1 + validation.RELATIVE_TOLERANCE):
