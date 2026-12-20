@@ -318,6 +318,106 @@ class IdleWatch:
             return
 
 
+TEST_LINE = re.compile(r"::\S.*\b(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\b|\b(PASSED|FAILED|SKIPPED|ERROR|XFAIL|XPASS)\b \S+::")
+"""re.Pattern: A `pytest -v` line that reports one finished test (`[gw3] [ 50%] PASSED path::test`, or `path::test PASSED [ 50%]` without xdist)."""
+ITEMS_LINE = re.compile(r"(?:\d+ workers? \[(\d+) items?\]|collected (\d+) items?)")
+"""re.Pattern: The line where pytest says how many tests the phase holds (xdist's `2 workers [120 items]`, or `collected 120 items`)."""
+CONSOLE_LINE_SECONDS = 30
+"""int: `--console` without a terminal leaves a progress line at most this often (the log cadence, OPS.99) and only after ten more percentage points."""
+
+
+class ConsoleProgress:
+    """
+    The `--console` progress, by the system's progress rules (docs/design/operations/work-queue-audit.md; `cli/warm_progress.py` states them, OPS.88/OPS.99): real counts
+    (tests done of tests in the phase, and phases done of phases), the time elapsed and the time left in the standard HMS form, never a bare decimal.
+    With a terminal attached `rich` draws two live bars (the phases, and the tests of the phase in progress) and the test lines scroll above them. Without one (a pipe,
+    a log file, `tee`) a line is written when 30 seconds and ten percentage points have both passed since the last, and one closing line for the phase.
+    """
+
+    def __init__(self, phases):
+        self.phases = phases          # how many phases this run has
+        self.phase_index = 0
+        self.label = ""
+        self.total = 0
+        self.done = 0
+        self.failed = 0
+        self.started = time.time()
+        self.phase_started = self.started
+        self.last_line = (0.0, 0)     # (time, percent) of the last progress line
+        self.bars = None
+        self.phase_task = self.all_task = None
+        try:
+            if sys.stdout.isatty():
+                from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
+                self.bars = Progress(TextColumn("{task.description}"), BarColumn(), MofNCompleteColumn(), TimeElapsedColumn(), TextColumn("left"),
+                                     TimeRemainingColumn())
+                self.bars.start()
+                self.all_task = self.bars.add_task("phases", total=max(1, phases))
+        except Exception:             # no rich on this machine: the lines still say everything
+            self.bars = None
+
+    def begin(self, label, index):
+        """A phase starts: its position among the phases."""
+        self.finish_phase()
+        self.label, self.phase_index = label, index
+        self.total = self.done = self.failed = 0
+        self.phase_started = time.time()
+        self.last_line = (self.phase_started, 0)
+        if self.bars:
+            if self.phase_task is not None:
+                self.bars.remove_task(self.phase_task)
+            self.phase_task = self.bars.add_task(f"{label} tests", total=None)
+
+    def feed(self, line):
+        """One output line of pytest: the phase's size, or a finished test."""
+        found = ITEMS_LINE.search(line)
+        if found and not self.total:
+            self.total = int(found.group(1) or found.group(2))
+            if self.bars:
+                self.bars.update(self.phase_task, total=self.total)
+            return
+        if not TEST_LINE.search(line):
+            return
+        self.done += 1
+        if " FAILED" in line or " ERROR" in line:
+            self.failed += 1
+        if self.bars:
+            self.bars.update(self.phase_task, completed=self.done)
+            return
+        percent = int(100 * self.done / self.total) if self.total else 0
+        now = time.time()
+        if now - self.last_line[0] >= CONSOLE_LINE_SECONDS and percent - self.last_line[1] >= 10:
+            self.last_line = (now, percent)
+            print(self.line(), flush=True)
+
+    def line(self):
+        """`non-browser 16% (2,310 of 14,400 tests, 3 failed), 1m 56s elapsed, about 10m 12s left (phase 1 of 3)`."""
+        elapsed = time.time() - self.phase_started
+        share = min(1.0, self.done / self.total) if self.total else 0
+        left = f", about {minutes(elapsed * (1 - share) / share)} left" if share >= 0.02 else ""
+        failed = f", {self.failed} failed" if self.failed else ""
+        return (f"--- progress: {self.label} {int(100 * share)}% ({self.done:,} of {self.total:,} tests{failed}), {minutes(elapsed)} elapsed{left} "
+                f"(phase {self.phase_index} of {self.phases}, run so far {minutes(time.time() - self.started)})")
+
+    def finish_phase(self):
+        """The closing line of a phase without a terminal, and the phases bar one step on."""
+        if self.label and self.done:
+            if self.bars:
+                self.bars.update(self.all_task, completed=self.phase_index)
+            else:
+                print(self.line().replace("--- progress:", "--- phase done:"), flush=True)
+
+    def stop(self):
+        self.finish_phase()
+        self.label = ""
+        if self.bars:
+            self.bars.stop()
+
+
+CONSOLE = None
+"""ConsoleProgress: the `--console` progress of this run, or None."""
+
+
 def run_phase(command, environment, on_child=None):
     """Runs one pytest command, passing its output through line by line. Returns (exit code, counts from its
     summary line). If this process is interrupted the child is stopped first and the interrupt goes on. A phase that
@@ -334,6 +434,8 @@ def run_phase(command, environment, on_child=None):
             watch.touch()
             sys.stdout.write(line)
             sys.stdout.flush()
+            if CONSOLE:
+                CONSOLE.feed(line)
             counts = summary_counts(line.strip()) or counts
         code = child.wait()
         return (HUNG_EXIT_CODE if watch.hung else code), counts
@@ -786,6 +888,8 @@ def main(argv=None):
     if args.console:    # one line per test (-v) ahead of whatever came after `--`, which can still say -q; failures are echoed by tests/failure_capture.py
         extra = ["-v"] + extra
         os.environ["PLANETGEN_CONSOLE_ECHO"] = "1"
+        global CONSOLE
+        CONSOLE = ConsoleProgress(len(build_phases(args.command, args.areas, args.workers, args.browser_workers)))
     extra = depmap_options(args.command, args.base, args.check, round(args.limit * 60 * max(1, args.workers))) + extra
 
     key = args.command + (" " + " ".join(args.areas) if args.areas else "")  # the name of the command in the duration file and the log
@@ -842,8 +946,10 @@ def main(argv=None):
         stale = reap_strays(*([stray_databases] if stray_databases else []))   # TEST.398: a worker an earlier run left (even one running old code) would take this run's units
         if stale:
             print(f"scripts/test.py {key}: before the run, ended {stale}", flush=True)
-        for label, marker, workers in build_phases(args.command, args.areas, args.workers, args.browser_workers):
+        for number, (label, marker, workers) in enumerate(build_phases(args.command, args.areas, args.workers, args.browser_workers), 1):
             phase = label
+            if CONSOLE:
+                CONSOLE.begin(label, number)
             capped = ""
             if workers > 1 and not args.no_worker_cap:
                 # the load at the start is other people's work; later it is this run's own previous phase still fading
@@ -893,6 +999,8 @@ def main(argv=None):
               "with --resume continues it)", flush=True)
         return 130
     finally:
+        if CONSOLE:
+            CONSOLE.stop()
         signal.signal(signal.SIGTERM, previous_handler)
         left = reap_strays(*([stray_databases] if stray_databases else []))
         if left:
