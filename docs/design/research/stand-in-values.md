@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2133 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2139 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2106 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2112 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -57,8 +57,8 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
 | T7 | 78 | 49 | 12 | 36 | 0 | 175 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
-| T9 | 57 | 22 | 8 | 118 | 45 | 250 |
-| All | 1203 | 455 | 116 | 288 | 71 | 2133 |
+| T9 | 57 | 22 | 8 | 124 | 45 | 256 |
+| All | 1203 | 455 | 116 | 294 | 71 | 2139 |
 
 ## How the labels were given
 
@@ -465,7 +465,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | LF71 | P | T9 | L3 | adaptation traits not built: habitability.CO_TOX_KPA and habitability.SO2_TOX_KPA, the carbon monoxide and sulfur dioxide toxins | none | only animals are scored against these two (habitability.CO_TOX_KPA, habitability.SO2_TOX_KPA) and the design makes the trait microbe-only, so no limit exists to move | a microbe limit on either gas | a microbe toxin term in the class scoring | physics: no microbe limit on either gas exists in the life scores | predicted only | - | no data |
 | LF72 | P | T7 | L3 | life_classes.RETINAL_SHARE 0.05, life_classes.RETINAL_BAND_NM (480, 580) | share 0.02 to 0.2, band edges 20 nm | the light a retinal-pigment supplement turns to energy for a chemical class that fixes carbon in sunlit water: the share of the usable light in the blue-green band | a measured share of the sunlit ocean's energy budget that proteorhodopsin phototrophy supplies | the retinal share of Earth's surface ocean energy budget, read from a survey | planetGen's choice of the order of a few percent (recalled from the proteorhodopsin literature, not opened); the band is the blue-green absorption of the proteorhodopsins, peaks recalled at 490 to 530 nm | predicted only | - | no data |
 | LF57 | P | T9 | L3 | tuning.LIFE_NPP (chemosynthesis_share 1e-3, light_ratio_max 3, tie_factor 2): the net primary production that picks the class that lives on a world | chemosynthesis share 1e-4 to 1e-2; ratio cap 2 to 5; tie factor 1.5 to 4 | every body with a supported class | the first census (TEST.430) puts the classes at shares the prevalence targets disagree with | the census-fitted values | design (GEN.889, life-classes.md 8.2); the chemosynthesis share is the order of vent and seep estimates against Earth's ocean production (recalled) | predicted only | - | no data |
-| LF58 | P | T9 | L3 | tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3) | each threshold a factor of 10 either way; floors a factor of 3 | every class that reaches the rung | the first census (TEST.430) shows a rung reached far more or less often than the prevalence targets | the census-fitted values | design (life-classes.md 7.3, GEN.890, GEN.877, GEN.882 to GEN.884); the floors follow [R3084] and [R0689, R0691] (recalled), the anoxic route [R0992, R4803]; set from the first census | predicted only | - | no data |
+| LF58 | P | T9 | L3 | tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3; anoxic route to complex cells share 0.25 and slowdown 3, GEN.2090; other body plan route to sentience share 0.2 and index 1e-2, GEN.2091) | each threshold a factor of 10 either way; floors a factor of 3 | every class that reaches the rung | the first census (TEST.430) shows a rung reached far more or less often than the prevalence targets | the census-fitted values | design (life-classes.md 7.3, GEN.890, GEN.877, GEN.882 to GEN.884); the floors follow [R3084] and [R0689, R0691] (recalled), the anoxic route [R0992, R4803]; set from the first census | predicted only | - | no data |
 | LF54 | P | T9 | L0 | tuning.LIFE_START_AGE_GYR 0.1, the pace words (tuning.LIFE_PACE_FAST_ABOVE 1.5, tuning.LIFE_PACE_SLOW_BELOW 0.67) | none (labels) | all worlds | test_life_timeline.test_the_pace_is_a_word_for_the_factor | none | needed output | predicted only | - | - |
 
 ## 6.19 Stand-ins of the life class rules
@@ -3783,3 +3783,19 @@ The tier says how good the source of a number is; the **evidence status** says w
 | IM1 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE` 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform | 1e-7 to 1e-1 | inner and belt small bodies of 13 km across and over | a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside) | the debiased ratio distribution from a survey of the large asteroids | [R2874] Sec 2.5 and 5 ("mass ratios between 1e-6 and 1e-2" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess | predicted only | - | - |
 | IM2 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE` 3 to 14 primary radii: the satellite's orbit, drawn log-uniform | 2 to 20 | the same bodies | a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii | the debiased distribution of the satellites' orbits | observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414] | predicted only | - | - |
 | IM3 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite | 3 to 10 hours | the same bodies | a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones | the spin the impact leaves, from its angular momentum | [R2874] Sec 5 ("the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3 | predicted only | - | - |
+
+## 6.349 Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AH1 | P | T9 | L3 | `tuning.AERIAL_HABITAT` (window 273.15 to 346 K, least pressure 10 kPa) and `life_classes.AERIAL_LIT_HOURS` 8760 | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground above the water life window under an air that saturates with water on its adiabat | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | Earth's cloud microbes ([R0992], recalled); design (Boss, 12-19) | predicted only | - | no data |
+| PL1 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (reference 20 MPa, 30 K a decade, at most 40 K) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | Methanopyrus kandleri 122 C at 20 MPa (recalled); design (Boss, 12-19) | predicted only | - | no data |
+
+## 6.350 Fiction-based values (F designations, Boss 12-19)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `anoxic_route_share` 0.25 and `anoxic_route_slowdown` 3 (GEN.2090; row LF58) | share 0 to 0.5; slowdown 1 to 10 | oxygen-breathing worlds that never have free oxygen | a measured rate of complex cells on oxygen-free worlds | the measured rate | fiction: Watts, Starfish (S05) and the Odyssey Two novel by Clarke (S10); absurdity index 15 | predicted only | - | no data |
+| F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 | predicted only | - | no data |
+| F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 | predicted only | - | no data |
+| F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 | predicted only | - | no data |

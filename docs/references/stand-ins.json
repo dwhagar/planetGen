@@ -11383,7 +11383,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3)"
+              "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3; anoxic route to complex cells share 0.25 and slowdown 3, GEN.2090; other body plan route to sentience share 0.2 and index 1e-2, GEN.2091)"
             ],
             [
               "The range it moves in",
@@ -11414,7 +11414,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3)"
+          "what": "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3; anoxic route to complex cells share 0.25 and slowdown 3, GEN.2090; other body plan route to sentience share 0.2 and index 1e-2, GEN.2091)"
         },
         {
           "burn_down": null,
@@ -83475,6 +83475,274 @@
       ],
       "slug": "6-347-stand-ins-of-the-satellite-of-a-large-small-body-gen-2002",
       "title": "Stand-ins of the satellite of a large small body (GEN.2002)"
+    },
+    {
+      "key": "6.349",
+      "number": "6.349",
+      "rows": [
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2092: no source says a temperate liquid water cloud holds a stable aerial biosphere (Earth's cloud microbes are alive but not a community), so the window and the least pressure are reasoned and nothing measured can replace them until an aerial biosphere is found or ruled out"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.AERIAL_HABITAT (window 273.15 to 346 K, least pressure 10 kPa) and life_classes.AERIAL_LIT_HOURS 8760"
+            ],
+            [
+              "The range it moves in",
+              "window upper edge 330 to 360 K; pressure 1 to 100 kPa"
+            ],
+            [
+              "Where it holds",
+              "a ground above the water life window under an air that saturates with water on its adiabat"
+            ],
+            [
+              "What would show it wrong",
+              "a measured aerial biosphere in a temperate cloud, or its absence on Venus"
+            ],
+            [
+              "What replaces it",
+              "a source on cloud-borne life"
+            ],
+            [
+              "Evidence",
+              "Earth's cloud microbes ([R0992], recalled); design (Boss, 12-19)"
+            ]
+          ],
+          "id": "AH1",
+          "key": "6.349:AH1",
+          "kind": "P",
+          "slug": "6-349-ah1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.AERIAL_HABITAT (window 273.15 to 346 K, least pressure 10 kPa) and life_classes.AERIAL_LIT_HOURS 8760"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2093: growth limits of piezophiles are measured at a few pressures only, so the 30 K a decade over 20 MPa and the 40 K cap are a reasoned line through the record at one vent"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.PRESSURE_LIMITS (reference 20 MPa, 30 K a decade, at most 40 K)"
+            ],
+            [
+              "The range it moves in",
+              "10 to 60 K a decade"
+            ],
+            [
+              "Where it holds",
+              "every water class window on temperature"
+            ],
+            [
+              "What would show it wrong",
+              "a piezophile that grows at a record temperature under 100 MPa; one that does not"
+            ],
+            [
+              "What replaces it",
+              "measured growth limits of piezophiles"
+            ],
+            [
+              "Evidence",
+              "Methanopyrus kandleri 122 C at 20 MPa (recalled); design (Boss, 12-19)"
+            ]
+          ],
+          "id": "PL1",
+          "key": "6.349:PL1",
+          "kind": "P",
+          "slug": "6-349-pl1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.PRESSURE_LIMITS (reference 20 MPa, 30 K a decade, at most 40 K)"
+        }
+      ],
+      "slug": "6-349-stand-ins-of-the-aerial-habitat-and-the-pressure-aware-heat-limit-gen-2092-gen-2093",
+      "title": "Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)"
+    },
+    {
+      "key": "6.350",
+      "number": "6.350",
+      "rows": [
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2090: complex cells on a world that never has free oxygen cannot be observed on any second world, so the route share and its slowdown stay a fiction-inspired stand-in"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.LIFE_COMPLEXITY anoxic_route_share 0.25 and anoxic_route_slowdown 3 (GEN.2090; row LF58)"
+            ],
+            [
+              "The range it moves in",
+              "share 0 to 0.5; slowdown 1 to 10"
+            ],
+            [
+              "Where it holds",
+              "oxygen-breathing worlds that never have free oxygen"
+            ],
+            [
+              "What would show it wrong",
+              "a measured rate of complex cells on oxygen-free worlds"
+            ],
+            [
+              "What replaces it",
+              "the measured rate"
+            ],
+            [
+              "Evidence",
+              "fiction: Watts, Starfish (S05) and the Odyssey Two novel by Clarke (S10); absurdity index 15"
+            ]
+          ],
+          "id": "F1",
+          "key": "6.350:F1",
+          "kind": "P",
+          "slug": "6-350-f1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.LIFE_COMPLEXITY anoxic_route_share 0.25 and anoxic_route_slowdown 3 (GEN.2090; row LF58)"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2091: whether intelligence arises outside a large land animal on another world cannot be observed, so the share and the index line stay a fiction-inspired stand-in"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.LIFE_COMPLEXITY other_plan_share 0.2 and other_plan_index 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type"
+            ],
+            [
+              "The range it moves in",
+              "share 0 to 0.5; index 3e-3 to 1e-1"
+            ],
+            [
+              "Where it holds",
+              "every world that reaches small mobile animals"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of intelligence outside the large land animal"
+            ],
+            [
+              "What replaces it",
+              "the measured share"
+            ],
+            [
+              "Evidence",
+              "fiction: Tchaikovsky, Children of Time (S06); absurdity index 25"
+            ]
+          ],
+          "id": "F2",
+          "key": "6.350:F2",
+          "kind": "P",
+          "slug": "6-350-f2",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.LIFE_COMPLEXITY other_plan_share 0.2 and other_plan_index 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2092: the same fiction-inspired aerial habitat as AH1, which holds the reasoning"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.AERIAL_HABITAT window and least pressure, life_classes.AERIAL_LIT_HOURS (GEN.2092; row AH1)"
+            ],
+            [
+              "The range it moves in",
+              "window upper edge 330 to 360 K; pressure 1 to 100 kPa"
+            ],
+            [
+              "Where it holds",
+              "a ground hotter than the water life window under a wet air"
+            ],
+            [
+              "What would show it wrong",
+              "a measured aerial biosphere in a temperate cloud, or its absence on Venus"
+            ],
+            [
+              "What replaces it",
+              "a source on cloud-borne life"
+            ],
+            [
+              "Evidence",
+              "fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42"
+            ]
+          ],
+          "id": "F3",
+          "key": "6.350:F3",
+          "kind": "P",
+          "slug": "6-350-f3",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.AERIAL_HABITAT window and least pressure, life_classes.AERIAL_LIT_HOURS (GEN.2092; row AH1)"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2093: the same fiction-inspired pressure line as PL1, which holds the reasoning"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.PRESSURE_LIMITS (GEN.2093; row PL1)"
+            ],
+            [
+              "The range it moves in",
+              "10 to 60 K a decade"
+            ],
+            [
+              "Where it holds",
+              "every water class window on temperature"
+            ],
+            [
+              "What would show it wrong",
+              "a piezophile that grows at a record temperature under 100 MPa; one that does not"
+            ],
+            [
+              "What replaces it",
+              "measured growth limits of piezophiles"
+            ],
+            [
+              "Evidence",
+              "fiction: Weir, Project Hail Mary (S07); absurdity index 45"
+            ]
+          ],
+          "id": "F4",
+          "key": "6.350:F4",
+          "kind": "P",
+          "slug": "6-350-f4",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.PRESSURE_LIMITS (GEN.2093; row PL1)"
+        }
+      ],
+      "slug": "6-350-fiction-based-values-f-designations-boss-12-19",
+      "title": "Fiction-based values (F designations, Boss 12-19)"
     }
   ]
 }
