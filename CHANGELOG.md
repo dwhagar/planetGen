@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5239+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Water life can live in a temperate cloud over a hot ground, and its heat limit rises with pressure.
+
+### Changed
+- GEN.2092: a thick, wet air over a ground hotter than water life tolerates has a temperate liquid water cloud, and the water classes read it as their habitat (its temperature and pressure, lit all year) instead of dying on the hot ground. Registered stand-in AH1; stability is unshown.
+- GEN.2093: the upper temperature limit of water life rises with the pressure of its habitat (30 K a decade over 20 MPa, at most 40 K) instead of one fixed 395 K. Registered stand-in PL1.
+
 ## [8.0.5238+db291.gen150.api15] - 2026-12-20
 
 **Headline:** Life can reach complex cells without oxygen and sentience in other body plans, and no life class is barred by type.
