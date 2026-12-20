@@ -332,6 +332,10 @@ jobs:
           # The hosted image can ship a /var/log/planetgen of its own that is not the web server's, which install.sh will not take over (log_dir warning, TEST.966); this
           # machine is thrown away, so the folder and its log are made fresh the way a new server has them.
           sudo rm -rf /var/log/planetgen /var/log/planetgen.log
+          # A server has Apache (and so its user) before install.sh runs; the hosted image does not, and stages 2 and 3 run as root before stage 5 installs it, so
+          # they made /var/log/planetgen as root:root, which stage 8 then refused to take over (TEST.966). Install it first, as a server has it.
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq apache2
           cd "$CHECKOUT"
           sudo bash ./install.sh < /dev/null 2>&1 | tee "$LOG"
           grep -q "Database is at schema v" "$LOG"
