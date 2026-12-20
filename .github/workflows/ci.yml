@@ -343,6 +343,14 @@ jobs:
           [ "$(sudo stat -c '%U:%G %a' /var/log/planetgen.log)" = "www-data:www-data 660" ]
           [ "$(sudo stat -c '%U:%G %a' /var/log/planetgen)" = "root:www-data 2770" ]
 
+      - name: What is in the log folder when the install did not take it over
+        # TEST.966: stage 8 of install.sh found a non-empty /var/log/planetgen that is not the web server's; this shows who made it and what is in it.
+        if: failure()
+        run: |
+          sudo ls -la /var/log/planetgen /var/log/planetgen.log || true
+          sudo grep -n "Stage\|log_dir\|planetgen.log" "$LOG" | head -40 || true
+          getent group www-data || true
+
       - name: update.sh with nothing new
         run: |
           cd "$CHECKOUT"
