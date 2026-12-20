@@ -1381,7 +1381,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.568 | One registry of every unit the project uses | none | done, PR #2476 |
 | GEN.569 | The Quantity value class: the number as given, every other unit answered on first read and kept, declared relations, checks | none | done, PR #2490 |
 | GEN.570 | Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer | none | open |
-| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group, bit-identical on the golden set | none | open |
+| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1 | none | open |
 | GEN.572 | The two rounded unit factors become exact: 63241.077 AU per light-year and 3.26156 light-years per parsec, as one epoch-changing change | none | done, PR #2243 |
 | GEN.573 | The position class reads its units from the registry: length unit by key, no bare 1000 or copy of c, mass and mu a declared relation | none | done, PR #2490 |
 | GEN.574 | Describe and API: qty() builds a Quantity and the {kind, si} shape becomes {kind, value, unit} | none | done, PR #2806 |
@@ -1397,7 +1397,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.584 | The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped | none | open |
 | GEN.585 | Dimensions and unit systems in the registry: every unit carries its exponent vector, the derived kinds are listed, and a constant's number in any coherent system follows from its dimension | none | done, PR #2542 |
 | GEN.586 | physics/relations.py: the named laws declared once as data, with a fast float kernel in SI and a Quantity wrapper generated from the same declaration, and a dimension test in the mathcheck gate | none | done, PR #2542 |
-| GEN.587 | Replace the hand-written relation sites with the relations module, by file group, bit-identical on the golden set | none | open |
+| GEN.587 | Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1 | none | open |
 | GEN.588 | Optional: operator arithmetic on Quantity for the edges (mass divided by volume gives a density), unscheduled | none | open |
 | GEN.589 | Research: the central molecular zone's upper cluster mass and its cloud-shock disruption, so the young clusters of the core match the few that are observed | none | done, research report (gen589-cmz-clusters-2026-10-31.md) |
 | GEN.590 | Wire the downloaded isochrones, white-dwarf sequences and neutron-star tables into star composition (after Boss answers the Require / Stand-in card) | none | done, PR #2282 |
@@ -4622,7 +4622,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2098 | Weatherability is a per-planet draw (fringe F2) | none | open (unassigned) |
 | GEN.2099 | The weathering law follows land by a sourced exponent, not linearly | none | open (unassigned) |
 | GEN.2100 | Water made in place and the Al-26 water budget (fringe F11, F12) | none | open (unassigned) |
-| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | none | open (unassigned) |
+| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | none | dropped (covered by GEN.1574, Boss 12-20) |
 | GEN.2102 | Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25) | none | open (unassigned) |
 | GEN.2103 | Day length gates the oxygen a mat exports (fringe F30) | none | open (unassigned) |
 | GEN.2104 | Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index | none | open (unassigned) |

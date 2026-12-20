@@ -4720,8 +4720,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   and GEN.569, and this item follows GEN.569.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
 
-- [ ] **GEN.571 Replace the ad-hoc unit conversions with the registry, by file group, bit-identical on the golden set**
+- [ ] **GEN.571 Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550; design note
   docs/design/architecture/unified-unit-quantity.md, decided: Boss's six cards on the
   unit design, taps 11:56 to 11:57 PM EDT, 2026-10-17, as the
@@ -4797,6 +4798,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: none. Related: GEN.550, GEN.565, DB.74.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
 
 - [ ] **GEN.575 Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4824,6 +4826,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: GEN.565, GEN.570. Related: GEN.550, GEN.565, DB.74.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
 
 - [ ] **GEN.576 system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5266,7 +5269,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
 
-- [ ] **GEN.587 Replace the hand-written relation sites with the relations module, by file group, bit-identical on the golden set**
+- [ ] **GEN.587 Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550;
   docs/design/architecture/unified-unit-quantity.md section 11, UN15). Decided:
   Boss's cards R1 to R4 on the unit relations
@@ -5317,6 +5320,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Physics review, 2026-12-01: the orbital period is in Gaussian years against Julian constants, so a locked spin sits 1.889e-5 off the mean motion (a tiny spurious spin tide). Fix: the kepler constant AU3_PER_YR2_PER_SOLAR_MASS in Julian years (39.4769).
+  Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
 
 - [ ] **GEN.588 Optional: operator arithmetic on Quantity for the edges (mass divided by volume gives a density), unscheduled**
   Part of the unified orbited-body plan (GEN.550;
@@ -6035,6 +6039,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Lane 05, 11-24: free brown dwarfs are stored as rogue_planets rows; give them their own star-like table (DB.73/DB.74 shape, migration).
   Version 8.2. Owner (TODO, 2026-11-24): unassigned (was Lane 05, closed). Related: UX.138, GEN.559.
   Filed by the TODO thread.
+  Boss, 12-20 (sweep card): stays in 8.2 (sweep card 9).
 
 - [ ] **GEN.1850 Bound bodies get peculiar velocities and non-circular galactic orbits**
   Lane 05 (GEN.554): galactic_orbit.py is circular only. Draw peculiar velocities and non-circular orbits for bound bodies from the disk's velocity dispersion.
@@ -6148,6 +6153,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Boss, 3:16 PM EST 12-09 (card): yes, belt members too. Storage (Boss, 4:46 PM EST 12-04): two equal peers on a shared centre, a free pair node. Slice a rides Train 74 (PR 7722); slice b follows.
   TODO, 2026-12-15: slice a merged in Train 74 (PR 7722); slice b (PR 7754) and slice c (PR 7818, migration 0290) rode Train 75.
   Sweep, 2026-12-20: slices a, b and c are merged (release 8.0.5194). Open: slice d, the pairs of free planets that `small_body_pairs.draw_pair` waits for (wiring register); GEN.2002's fission pairs are out of range (rescoped to impact satellites, shipped), so this slice is the free-planet pairs only.
+  Boss, 12-20 (sweep card): slice d stays in 8.1 (sweep card 12).
 
 - [ ] **GEN.2008 (bug) The air is made on the lid the body ends with**
   The air and its history are made on a stagnant lid (planets.py:782), then the body draws a mobile one; one consistent order, no remake pass. Census and the Earth analog paired against main.
@@ -6230,6 +6236,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Boss card, 10:40 PM EST 2026-12-09: sweep the factor land life adds to weathering at 1, 3 and 10 and report its effect on Class M. Report `reports/fringe-earthlike-formation-2026-12-10.md`. The sweep result sets the size of the biotic weathering term that GEN.2094 builds (sweep, 2026-12-20).
   Version 8.1. Owner (TODO, 2026-12-10): unassigned (was Lane 05, closed), sweep after the physics trains. Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges;
   Filed by the TODO thread.
+  Boss, 12-20 (sweep card): stays a separate sweep from GEN.2098 (sweep card 8).
 
 - [ ] **GEN.2040 Early photosystem II shortens the steps from first life to oxygen (fringe F29)**
   Boss card, 10:40 PM EST 2026-12-09: sweep an earlier photosystem II (T3 L1). Report `reports/fringe-earthlike-formation-2026-12-10.md`.
@@ -6245,6 +6252,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   TEST.879's census (`reports/class-m-census-test879-2026-12-02/REPORT.md`): Sun-like Abundant 30 per 1,000 (21.1 to 42.5). Water is lost along the way: water cover 538 to 267, surface ocean 267 to 122. Measured after each physics train; closes through the physics fixes and then GEN.1706 last.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 05).
   Filed by the TODO thread.
+  Boss, 12-20 (sweep card): the Abundant target stays 1 in 10 for Class M alone after the H, O, P, R merger (sweep card 6).
 
 - [ ] **GEN.2044 (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column**
   The column uses a Manabe-Wetherald humidity profile, while the runaway limits it is held to are worked for a saturated column; a Venus twin keeps a 407 K ocean where a saturated column gives 517 K. Ruled under physics wins: effective relative humidity 0.45 [R2605]. `test_surface_air_runaway_start` is red on Train 74 until this lands (Boss card, 7:21 AM EST 2026-12-10). Scope `reports/train76/lane02-gen2044-scope.md`.
@@ -6285,6 +6293,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Boss, 6:17 PM EST 12-16: too many planets come out tidally locked (see the closed thread Check too many tidally locked planets and GEN.2042). A setting in the generation settings section, default ON, with text that says plainly what it does: it artificially reduces how many worlds are tidally locked. Registered in GEN.725 as a stand-in with its tier and tweak level, since it is a tuning knob and not physics. Comes right after Train 75.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
+  Boss, 12-20 (sweep card): builds after GEN.2102 (card 2). Card 1 says GEN.2102 does not touch the locking law, so the order and the scope of GEN.2102 need a one-line Boss check.
 
 - [ ] **GEN.2072 (bug) The class digit is not in the help**
   Boss, 6:23 PM EST 12-16: add a Class codes: the digit table to `classes.html`, pointers from `class.html` and `class_type.html`, an optional ? link beside the code in `planet_summary.py` (about lines 21 to 26), and name the limiting domain for the digit 9.
@@ -6340,21 +6349,25 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Plan row H1. An oxygen-breathing life class on a world that never gets free oxygen reaches complex cells in 1 world in 4, starting at once and three times slower; the route draw reads the finer digits of the world's own producer wait, so no random stream moves. The complexity index (anaerobic yield 0.11) still limits how far it goes. Merged as PR 7866. Not measured: run TEST.971 before merging. GEN.2107 replaces the share with power per genome.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): stays on by default although TEST.971 has not been run (sweep card 3).
 
 - [ ] **GEN.2091 No class is barred from animals or sentience by type (fiction F2, index 25)**
   Plan row H14. Class 5a loses its animal cap (the only class that had one); 1 world in 5 reaches a civilization at grade A2 with an index a tenth of the A3 line. Draws from the world's first age digits; the stored schedule is unchanged. The A3 floor of 6 kPa oxygen is untouched for the ordinary route. Merged as PR 7866; unmeasured. GEN.2109 replaces the draw with a per-class rate from energy and pace.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): stays on by default although TEST.971 has not been run (sweep card 3).
 
 - [ ] **GEN.2092 Aerial habitat for hot wet worlds (fiction F3, index 42)**
   Plan row H10. A ground above 346 K under a wet thick air has a temperate liquid water cloud layer (adiabat level 273 to 346 K, at least 10 kPa, water saturated); the water classes read that layer's temperature and pressure and 8,760 lit hours instead of the hot ground (new module `aerial_habitat.py`). Merged as PR 7866. The least safe of the four: stability of aerial life is unshown and pinned tables of hot wet worlds may shift. GEN.2114 derives the layer rows from droplet residence time.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): stays on by default (sweep card 4).
 
 - [ ] **GEN.2093 Pressure-aware upper temperature limit for water classes (fiction F4, index 45)**
   Plan row H11. The upper limit of the water classes rises 30 K per decade of habitat pressure over 20 MPa, at most 40 K (was a fixed 395 K). The cold edge (ice melting under pressure) is not done. Merged as PR 7866; unmeasured. GEN.2108 replaces it with the stability window.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): stays on by default (sweep card 4).
 
 - [ ] **GEN.2094 A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30)**
   Boss, 8:52 AM EST 12-19: strong regulation is a feature, built as emergent couplings and never as forced optimisation. Add a biotic enhancement term to the weathering law (the existing `continental_weathering` has none) and couple burial, albedo and greenhouse gases to the biosphere, so stability or failure is an output. A sign check on the burial feedback comes first, since fringe F1 already flipped a Class M world to V when CO2 fell under 0.5 Pa. Registers as stand-in F5. Acts on the 102 frozen seas through weathering and burial. Waits for the air stack, GEN.2098 and GEN.2099.
@@ -6380,6 +6393,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Plan from the fringe report: tropical ophiolite and arc collisions make weatherability vary by planet. A spread in the weathering constant could knock worlds off the 255 to 262 K parking that traps the 102 frozen seas. Source: the F2 entries of reports/fringe-earthlike-formation-2026-12-10.md (read the full text before registering). A stand-in with its tier and tweak level.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): stays a separate sweep from GEN.2039 (sweep card 8).
 
 - [ ] **GEN.2099 The weathering law follows land by a sourced exponent, not linearly**
   Abbot 2012 says weathering is not linear in land area; the law today is linear (Lane 02, 12-10). Replace it with the sourced exponent and check the frozen-sea count. Same family as fringe F16, which is merged into this item (sweep, 2026-12-20: the weathering law's missing land fraction is the same change); do this one first. Related: GEN.2098 (a per-planet spread), GEN.2039 (the land-life factor) and GEN.2094 (the biotic term), which all act on the same weathering constant: measure and build them in this order with one before-and-after meter each.
@@ -6391,15 +6405,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md).
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
-- [ ] **GEN.2101 Mantle water cycling and the land fraction (fringe F15, F16)**
-  Ocean to mantle water exchange (F15). The weathering law's missing land fraction (F16) is merged into GEN.2099 (sweep, 2026-12-20). GEN.1574 (shipped in release 8.0.5211) already makes the mantle's water uptake a feedback on the sea floor pressure, so read it first: F15 may be done in part, and this item is only what it left. Acts on water cover (B) and frozen seas (A). Low to medium gain (INFERRED). Share the weathering file with GEN.2099, so build after it.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2099.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-
 - [ ] **GEN.2102 Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25)**
-  The zone-edge moves of GEN.1807 gave +3 to +5 Class M per 400, the only lever that beat noise in the Class M lever run; F24 is the same family. F25 stops assuming the rotation of a close-in world is locked. Needs a Boss card for the locked-world law (it nearly closes Class M to locked worlds). Conflict (sweep, 2026-12-20): Boss kept the tidal locking law (GEN.2038 card, 12-09) and then asked for a setting that reduces how many worlds are locked (GEN.2071, 12-16); F25 would change the same rotation rule, so build it only with the same card, and read the setting first.
+  The zone-edge moves of GEN.1807 gave +3 to +5 Class M per 400, the only lever that beat noise in the Class M lever run; F24 is the same family. F25 stops assuming the rotation of a close-in world is locked. Needs a Boss card for the locked-world law (it nearly closes Class M to locked worlds). Boss, 10:40 PM EST 12-19 (sweep card 1): the setting only, the locking law is kept, so F25 is not built. Conflict (sweep, 2026-12-20): Boss kept the tidal locking law (GEN.2038 card, 12-09) and then asked for a setting that reduces how many worlds are locked (GEN.2071, 12-16); F25 would change the same rotation rule, so build it only with the same card, and read the setting first.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2038.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Boss, 12-20 (sweep card): GEN.2071 builds after this item (card 2). Cards 1 and 2 pull against each other (if F25 is not built, this item has little to change for GEN.2071 to follow): recorded as given, a one-line Boss check is needed on what this item still builds (F24 zone edges only?).
 
 - [ ] **GEN.2103 Day length gates the oxygen a mat exports (fringe F30)**
   One mat study (hours of light per day set how much oxygen the mat sends out); matters mostly for slow rotators. Low gain (INFERRED). Last of the frozen-sea and water-cover group.
@@ -9141,6 +9151,7 @@ clears each one.
   Boss, 4:09 PM EST on 2026-11-12: "Some of these fixes are getting really close to our unified mass object to-do items ... have the Fable thread check out the design notes for the unified mass item train and tree ... Start reshaping the code into that even if it doesn't finish it". Hold lifted: the reshaped list is filed (below).
   Reshaped toward the unified mass object design (/mnt/project-files/reports/layered-fixes-reshape-to-mass-object-2026-11-12.md, scan thread as it reported 4:14 PM EST on 2026-11-12): an AirSetting on PlanetaryBuildState, and a frozen AirRecord written to the profile's air fields by one function. Same output as filed.
   Filed by the TODO thread.
+  Boss, 12-20 (sweep card): re-check after PR 7868 (the air stack) merges, then keep, shrink or retire (sweep card 10).
 
 - [ ] **GEN.1655 rebalance_co2 folded into surface_air's fixed-point loop instead of storing an unfinished iteration**
   Boss, 3:37 PM EST on 2026-11-12: "start a bug fix scan. I want to avoid having fixes on top of fixes ... reducing it down to streamlined efficient code that does the same thing". Scan: /mnt/project-files/reports/layered-fixes-simplification-scan-2026-11-12.md (section C, with file:line, shape, risk and output impact). Fixes bug-sweep H2.2. Same PR and epoch as GEN.1654.
@@ -9149,6 +9160,7 @@ clears each one.
   Boss, 4:09 PM EST on 2026-11-12: "Some of these fixes are getting really close to our unified mass object to-do items ... have the Fable thread check out the design notes for the unified mass item train and tree ... Start reshaping the code into that even if it doesn't finish it". Hold lifted: the reshaped list is filed (below).
   Reshaped toward the unified mass object design (/mnt/project-files/reports/layered-fixes-reshape-to-mass-object-2026-11-12.md, scan thread as it reported 4:14 PM EST on 2026-11-12): an AirSetting on PlanetaryBuildState, and a frozen AirRecord written to the profile's air fields by one function. Same output as filed.
   Filed by the TODO thread.
+  Boss, 12-20 (sweep card): re-check after PR 7868 (the air stack) merges, then keep, shrink or retire (sweep card 10).
 
 - [ ] **GEN.1664 StarSystem.hosts (host, orbiters) becomes the one list, replacing planets, secondary_planets and member_planets (135 sites) and the 52 binary_type tests; store and load loop once**
   Boss, 4:08 PM EST on 2026-11-12: "fix all of the stacked bug fix recommendations ... Have the thread scan the rest of the codebase". Second-pass scan: /mnt/project-files/reports/layered-fixes-second-pass-2026-11-12.md (section N5). Output unchanged, no epoch; lock-free. Slice two of GEN.1656, a prerequisite of GEN.556; check order on the golden.
@@ -9227,6 +9239,7 @@ clears each one.
   TODO, 2026-11-22: slice 3 (life ages table, migration 0273) merged in Train 53, PR 7383. Slice 4 remains (Lane 02).
   TODO, 2026-11-22: slice 4 (extinction effects, section 6.326) merged in Train 57, PR 7404; Boss 3:25 PM EST 2026-11-22: keep as built.
   Sweep (2026-12-20): GEN.2097 (newer) gives every planetary body an air history, replacing the 11-16 rule of GEN.1745 slice 2 that skipped bodies under 500 Pa. The events and life ages here apply to every body that has an air history, so a thin-air body takes them too.
+  Boss, 12-20 (sweep card): the air events and life ages run for every body with an air history, thin and near-airless ones included (GEN.2097, sweep card 5).
 
 - [ ] **GEN.1373 Ice giant materials: rock-heavy mixed interiors, diamond precipitation, MgO and SiO2 and water miscibility, ammonia in the superionic phase**
   Real-material gaps (research, 2026-11-07; Boss, 5:24 PM EST on
