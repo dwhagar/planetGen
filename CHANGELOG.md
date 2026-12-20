@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5255+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A thick air or a steam world is no longer stripped by the rule for thin air freezing onto a locked world's night side, and an abiotic-oxygen world keeps the oxygen its water's photolysis leaves instead of losing it to a carbon ratio that went to 2e13.
+
+### Fixed
+- **A rule for thin air froze up to 1,000 bar (GEN.2015).** Oddity W19 (`air_branches.collapse_air`) asked `nightside_collapse.collapse` at any pressure and then dropped the whole air; in 300 systems it took 25 airs, 14 of them over 1 bar. The collapse is asked only inside the pressure range of the runs it comes from (0.01 to 10 bar, [R4767: Table 1]; `FIT_PRESSURE_RANGE_PA`, stand-in NEB9, tier T7, tweak L0): over 10 bar the air holds. A world past its runaway limit with water (`context.steam`) is not asked either: the night side of a steam world is a hot rock the steam keeps warm. Not done here: the rule still drops the whole air and not only the frozen gas (the module knows the residual pressure; a later item).
+- **Abiotic-oxygen worlds held no oxygen (GEN.2016).** `mixture_evolved.evolved_oxidized` row j5 multiplied the oxygen the volcanic gas holds beyond its water, carbon dioxide and sulfur dioxide (negative for a reduced gas) whole by new carbon over old carbon; with the carbon sink the old gas holds almost no carbon and the ratio reached 2e13, the oxygen went negative and was dropped in silence (8 of 9 such worlds in 300 systems held ethylene, methane or hydrogen instead). The oxygen is split by the element that lacks it (`_redox_oxygen_by_element`: carbon first, then sulfur, then hydrogen); the hydrogen's part stays with the old hydrogen, the carbon's follows the new carbon, the sulfur's the new sulfur. In the 300 draws of the test the top oxygen share is 0.19, not 0.31, and `test_no_abiotic_oxygen_world_is_drawn_above_95_percent_oxygen`'s lower guard is 0.15 (the physics put the top there).
+
+**Generation affects:**
+- the air of locked worlds over 1 bar and of steam worlds past their runaway limit, and the oxygen of the abiotic-oxygen family; the census comes with the Train 76 table refit.
+
 ## [8.0.5254+db291.gen150.api15] - 2026-12-20
 
 **Headline:** One rotation-aware verdict says when a planet is past its runaway limit (the loss law, the steam start, the steam fall and the air history all ask it), the water that volcanism returns is stripped while a body is still past it, and the history's water at an age starts from what the mantle first left.
