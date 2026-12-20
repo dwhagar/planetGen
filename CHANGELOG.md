@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5266+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The full-suite job tells the program's own commands where its database and Redis are, as the PR check does.
+
+### Fixed
+- **Tests that run the program's own commands could not log in in the full-suite job.** `ci.yml`'s `full-suite` set only the test variables; the commands read the server from their default settings (`PLANETGEN_MYSQL_*`, the stock ports), so `test_web_generate_recipes`, `test_web_browser_map_card` and others got "Access denied for user 'planetgen'". The job sets them and `PLANETGEN_TEST_REDIS_URL` now, as `pr-tests.yml` does.
+
+**Generation affects:**
+- nothing (workflow only).
+
 ## [8.0.5265+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The hosted test runs keep the star sampling tables between runs, and the install job starts with a clean log folder.
