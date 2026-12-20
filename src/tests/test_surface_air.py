@@ -398,6 +398,11 @@ def test_every_generated_body_stores_the_density_scale_height_and_greenhouse_its
             # GEN.1717: and the starlight the air's own gases take aloft goes where they take it, with the haze's
             taken = starlight_aloft.combine(haze.absorbed_share, haze.pressure_pa, starlight_aloft.of_air(air, gravity, body.star.temperature, body.surface_temperature))
             warming = atmosphere_state.greenhouse_warming(air, gravity, radiated, taken.share * absorbed / radiated, taken.pressure_pa or haze.pressure_pa)
+            limit = sa.star_limit_k(body.star.temperature, absorbed, giant_draw.own_flux_w_m2(body), warming.surface_temperature_k)
+            if warming.surface_temperature_k > body.surface_temperature * (1.0 + 1e-6) and body.surface_temperature == pytest.approx(limit, rel=1e-6):
+                # GEN.1957: the air asks for more than the star that lights it can give, and the surface is held at the star's limit; the stored G is the one at the held temperature, `T_e (1 + G)^(1/4)`
+                assert body.greenhouse_factor == pytest.approx((body.surface_temperature / warming.effective_temperature_k) ** 4 - 1.0, rel=1.5e-2)
+                continue
             assert body.surface_temperature == pytest.approx(warming.surface_temperature_k, rel=5e-3)
             continue
         # GEN.1932: what a body with a surface radiates is the light it absorbs and its own heat (`sigma T^4 / (1 + G)`, the two together), and the haze takes its share of the light alone
