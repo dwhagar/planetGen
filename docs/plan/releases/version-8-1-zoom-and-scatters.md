@@ -626,7 +626,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | TODO, 2026-12-15 |
 | GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | TODO, 2026-12-15 |
 | GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | TODO, 2026-12-15 |
-| GEN.2068 | (bug) A gas giant's day is drawn with no breakup check | none | TODO, 2026-12-15 |
+| GEN.2068 | (bug) A body's spin passes what it can hold: a gas giant's day has no breakup check and the rocky cap is past a balanced body's limit | none | TODO, 2026-12-15 |
 | GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | TODO, 2026-12-15 |
 | TEST.959 | (bug) The site galaxy fixture of test_web_a11y takes 4,797 s alone | none | TODO, 2026-12-15 |
 | TEST.960 | (bug) test_work_queue's parallel galaxy run goes past its hang guard | none | TODO, 2026-12-15 |
@@ -890,7 +890,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1948 | (bug) The iron core adiabat is a straight line | none | TODO, 2026-12-02 |
 | GEN.1949 | (bug) A rogue planet draws a star's cosmic-ray modulation | none | TODO, 2026-12-02 |
 | GEN.1950 | (bug) The 20 K night floor becomes the body's own heat, then 2.725 K | none | TODO, 2026-12-02 |
-| GEN.1951 | (bug) Sea relief is bounded by the body's size | none | TODO, 2026-12-02 |
+| GEN.1951 | (bug) Sea relief and a water table are bounded by the body's size | none | TODO, 2026-12-02 |
 | GEN.1952 | (bug) A water table is bounded by the radius | none | TODO, 2026-12-02 |
 | GEN.1953 | (bug) Ground heat uses the half-space form | none | TODO, 2026-12-02 |
 | GEN.1954 | (bug) The stored bands read the map | none | TODO, 2026-12-02 |
