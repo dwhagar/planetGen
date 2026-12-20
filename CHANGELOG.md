@@ -2,6 +2,18 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5268+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The suite script can stay on your terminal with `--console`, and `"test_install": true` marks a test machine.
+
+### Added
+
+- `bash scripts/run-full-suite.sh --console [COMMAND ...]` runs any `scripts/test.py` command (full by default) in the terminal with live progress instead of detaching.
+- `test_install` setting (`config.json` or `PLANETGEN_TEST_INSTALL`): on a test install the suite script uses the site's servers like `--production-db` and no longer refuses the machine.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5267+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The install job puts Apache on the machine first, as a server has it, so the install's log folder is taken over.
