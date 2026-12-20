@@ -32,6 +32,7 @@ Output, in `docs/references/`:
   is built from each row.
 * `fitted.json` (DOC.90): the tuning targets (`src/planetgen/physics/data/tuning_targets.json`) that the rows tuned to a published
   statistic point at, for `/references/fitted`.
+* `inspirations.json`: the science fiction the generator draws ideas from, each with its copyright notice, for `/references/inspirations`.
 * `speculative.json` (DOC.92): for each life class, how sure its air chemistry is and whether that is speculative, and
   how sure it is that the class can exist at all, for `/references/speculative`.
 
@@ -51,6 +52,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+import references_curated as curated  # noqa: E402
 import build_references as refs  # noqa: E402
 import build_stand_in_values as stand_ins  # noqa: E402
 
@@ -471,8 +473,13 @@ def build_speculative():
 SPECULATIVE_TWEAKS = ("L3", "L4")
 """tuple: The tweak levels at which a class's air chemistry counts as speculative: hand-tuned against many worlds, or fitted with no source."""
 
+def build_inspirations():
+    """The data of `/references/inspirations`: the notice line and the science fiction the generator draws ideas from (`references_curated.INSPIRATIONS`), each marked unverified until its copyright page is checked."""
+    return {"notice": curated.INSPIRATIONS_NOTICE, "works": [{"values": "", **work, "verified": False} for work in curated.INSPIRATIONS]}
+
+
 BUILDERS = {"overview.json": build_overview, "citations.json": build_citations, "papers.json": build_papers, "data.json": build_data,
-            "stand-ins.json": build_stand_ins, "fitted.json": build_fitted, "speculative.json": build_speculative}
+            "stand-ins.json": build_stand_ins, "fitted.json": build_fitted, "speculative.json": build_speculative, "inspirations.json": build_inspirations}
 """dict: `{file under docs/references/: function that returns its data}`."""
 
 

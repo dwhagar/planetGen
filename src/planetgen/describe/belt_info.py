@@ -6,7 +6,8 @@ The information page of an asteroid belt (UX.241): the bodies it keeps one by on
 
 `belt_info(conn, belt_id)` reads a stored belt and its star, rebuilds the ledger the belt's mass and its stored members make (the members are the ledger's stored bodies, the rest is the belt's
 mass less theirs, under the size law of a belt of that place), and answers the structure `physics/belt_page.build` makes: the members by designation (as they were saved, not drawn again), the
-size table of everything not stored, the density factor and the totals. `GET /api/objects/<ref>/belt-page` serves it and the belt's information page shows it. Nothing here is stored.
+size table of everything not stored, the density factor and the totals, with the name of the star the belt goes round and the planets the belt made (`promoted_planets`, GEN.1510).
+`GET /api/objects/<ref>/belt-page` serves it and the belt's information page shows it. Nothing here is stored.
 """
 
 from planetgen.db import store
@@ -31,6 +32,7 @@ def host_star(system, star_id):
 
 
 def belt_of(system, belt_id):
+    """The belt (a body of type `a`) of the loaded `system` whose stored id is `belt_id`. Raises `BeltPageNotFound` when none of the system's bodies is that belt."""
     for body in system.all_planets:
         if getattr(body, "body_type", None) == "a" and getattr(body, "db_id", None) == belt_id:
             return body
@@ -50,6 +52,8 @@ def promoted_planets(conn, system, belt, belt_row, belt_id):
     """
     The planets the belt made (GEN.1510), heaviest member first: for each, its `rank` in the belt, its `designation` (`<belt ID>.<rank>`, as a member's), its `name`, `ref` (the planet's public
     reference), `planet_class`, `mass`, `diameter` and `distance` (`{value, unit, text}`). Empty for a belt that promoted none, and for one stored before schema v244.
+    `belt_id` is the belt's object ID (what `belt_info` passes), which the designations start with; `belt_row` is its row of `asteroid_belts` (its system and star). A planet row with no `uid`
+    is left out.
     """
     order = belt_order_of(system, belt)
     if order is None:
@@ -75,7 +79,7 @@ def promoted_planets(conn, system, belt, belt_row, belt_id):
 
 
 def _al26_ratio(system_config, star):
-    """The aluminium-26 the star was born with; a star with no [Fe/H] or age takes its galaxy's mean (as the generator does for the same star)."""
+    """The aluminum-26 the star was born with; a star with no [Fe/H] or age takes its galaxy's mean (as the generator does for the same star)."""
     shape = getattr(system_config, "GALAXY_SHAPE", None)
     ratio = radiogenic.star_al26_ratio(star, shape)
     return radiogenic.al26_mean(shape, getattr(star, "metallicity_fe_h", None)) if ratio is None else ratio
@@ -96,6 +100,7 @@ def belt_page_record(belt, star, object_id):
 def belt_info(conn, belt_id):
     """
     The page data of the stored belt `belt_id` (`physics/belt_page.build`) with the name of the star it goes round under `belt.star`.
+    The planets the belt made are under `planets` (`promoted_planets`).
 
     Raises:
         BeltPageNotFound: No belt has that id.

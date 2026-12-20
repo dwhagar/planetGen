@@ -40,7 +40,8 @@ from planetgen.queue import api_jobs
 from planetgen import describe
 from planetgen.describe import DOCUMENT_FORMAT, html as describe_html
 from planetgen.generation.limits import MAX_NUM_ORBITS
-from planetgen.generation.run_system import ODDS_OPTIONS, class_request_problem, forced_oddity_ids, max_stars_problem, stars_problem
+from planetgen.generation.run_system import (ODDS_OPTIONS, class_request_problem, forced_oddity_ids, max_stars_problem, stars_problem,
+                                             system_file_problem)
 from planetgen.physics import oddities
 from planetgen.generation.star import STAR_TYPE_PATTERN
 from planetgen.db.store import SYSTEM_NAME_MAX_LENGTH
@@ -65,7 +66,7 @@ TRISTATE_FIELDS = (
 ODDITY_IDS = tuple(oddities.BY_ID)
 """tuple: The oddity ids the Force oddities box accepts (UX.299)."""
 
-STARLESS_RESULTS = (("", "A star system"), ("rogue-planet", "A rogue planet (no star)"), ("comet", "An interstellar comet (no star)"))
+STARLESS_RESULTS = (("", "A star system"), ("rogue-planet", "A free-floating brown dwarf (no star)"), ("comet", "An interstellar comet (no star)"))
 """tuple: (UX.298) What the page can generate: a star system, or one of the starless results `planetgen phenomenon --type` makes,
 described but not saved (`--output`). Only the name and the debug log apply to a starless result."""
 
@@ -133,7 +134,7 @@ def _starless_request(form, result_kind):
     if form.get("max_planet_flavor"):
         others.append("max_planet_flavor")
     if others:
-        raise FormError("A rogue planet or comet has no star, so only its name applies; clear: " + ", ".join(others).replace("_", " ") + ".")
+        raise FormError("A free-floating brown dwarf or comet has no star, so only its name applies; clear: " + ", ".join(others).replace("_", " ") + ".")
     name = _name(form)
     argv = ["--type", result_kind, f"--format={DOCUMENT_FORMAT}"]
     if name:
@@ -169,7 +170,7 @@ def system_request(form):
     """
     result_kind = _text(form, "result_kind")
     if result_kind not in {value for value, _label in STARLESS_RESULTS}:
-        raise FormError("The result must be a star system, a rogue planet or an interstellar comet.")
+        raise FormError("The result must be a star system, a free-floating brown dwarf or an interstellar comet.")
     if result_kind:
         return _starless_request(form, result_kind)
     states = {name: _tristate(form, name) for name, _label in TRISTATE_FIELDS}
@@ -225,6 +226,9 @@ def system_request(form):
             raise FormError(f"The system file isn't valid JSON: {exc}.") from None
         if not isinstance(system_file, dict):
             raise FormError("The system file must be a JSON object ({ ... }).")
+        problem = system_file_problem(system_file)      # GEN.2055: each value by the rules of its option, as the command line checks it
+        if problem:
+            raise FormError(f"The system file's {problem}")
 
     # A form value wins over the system file's, as on the command line.
     resolved = lambda key, value: (system_file or {}).get(key) if value is None else value  # noqa: E731

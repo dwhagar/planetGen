@@ -74,6 +74,7 @@ tests/test_number_guard.py
 tests/test_object_uids.py
 tests/test_oddities_wiring.py
 tests/test_oddity_plausibility.py
+tests/test_old_schema_fixtures_kept.py
 tests/test_one_wrapper_run.py
 tests/test_page_shell.py
 tests/test_phenomena_registry.py
@@ -101,6 +102,7 @@ tests/test_small_body_wiring.py
 tests/test_sql_portability.py
 tests/test_stand_in_tags.py
 tests/test_stand_in_values.py
+tests/test_star_age_refused.py
 tests/test_static_css_wellformed.py
 tests/test_step_registry.py
 tests/test_storage_checksum.py

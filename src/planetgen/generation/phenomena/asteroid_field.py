@@ -38,6 +38,7 @@ from planetgen.physics import constants, field_dispersal, small_body_composition
 from planetgen.util import draw
 from planetgen.util import log
 from planetgen.generation.mass_object import GALACTIC_MOTION_UNITS
+from planetgen.generation.phenomena import small_body_age
 from planetgen.generation.small_body import SmallBody
 from planetgen.physics import unit_registry as units
 
@@ -146,7 +147,8 @@ class AsteroidField(SmallBody):
         makeup (SmallBodyMakeup or None): The drawn composition (GEN.477); None for a field read from a store without it.
         radius_ly (float): The field's rms radius, in light-years: a result of `birth_age_yr` and `rms_speed_kms` (`radius_ly_at`).
         rms_speed_kms (float): The rms speed of its pieces, km/s (how fast it spreads).
-        birth_age_yr (float): Its age at the sector's epoch, years.
+        birth_age_yr (float): Its age at the sector's epoch, years (the time its pieces have spread, not the age of the material).
+        age_gy (float): The age of the material it is made of, Gy (GEN.2046, `small_body_age`); `None` for a field read back from a row made before v291.
         shape (str): `ball` (or `annulus`), what the cloud was made as.
         origin (str or None): How it came to be: `rogue collision` (`collision_field`), `unbound belt` (`field_host.ORIGIN`) or `unbound remnant` for a top-up field (`topup_field.ORIGIN`); None for one that claims none (a hand-made field).
         history (str or None): The sentence of where it came from, None for a field with no history.
@@ -177,10 +179,13 @@ class AsteroidField(SmallBody):
             self._members = field_members.member_rows(self)
         return self._members
 
+    age_gy = None
+    """float or None: Set by `__init__`; `None` on a field read back from a row that has none."""
+
     FIELD_UNITS = {
         "name": "text", "flavor_key": "text", "field_class": "text", "composition_family": "text", "density": "text", "radius_ly": "ly",
         "chondrite_group": "text", "rms_speed_kms": "km_s", "birth_age_yr": "yr", "shape": "text", "origin": "text", "history": "text", "largest_body_kg": "kg",
-        **GALACTIC_MOTION_UNITS,
+        "age_gy": "Gyr", **GALACTIC_MOTION_UNITS,
     }
     SERIALIZABLE_FIELDS = list(FIELD_UNITS)
     """Every attribute set by `__init__`, with its native unit (GEN.570), excluding `system_config` (a
@@ -220,6 +225,7 @@ class AsteroidField(SmallBody):
         self.radius_ly = radius_ly_at(self.birth_age_yr, self.rms_speed_kms)
         log.choice("Asteroid field age", self.birth_age_yr, f"uniform between the age that gives the smallest field and the age at which it is retired, at {self.rms_speed_kms:.3g} km/s")
         self.shape, self.origin, self.history, self.largest_body_kg = "ball", None, None, None
+        self.age_gy = small_body_age.draw_age_gy(system_config, f"field:{self.composition_family}:{float(self.rms_speed_kms)!r}:{float(self.birth_age_yr)!r}")    # GEN.2046: the age of its material (its `birth_age_yr` is its dispersal age), on a stream of its own
         self.field_class = asteroid_field_class(self.composition_family, self.density, self.radius_ly)
 
         self.set_galactic_motion()

@@ -36,3 +36,30 @@ def test_a_new_generation_is_warmed_again(api, monkeypatch):  # noqa: F811
     api.changed = None  # a release or a re-plan: everything changes
     monkeypatch.setattr(tilecache, "STAMP_TTL_SECONDS", 0)
     assert warmup.warm_opening_view("mydb")["cached"] == 0
+
+
+def test_a_page_that_answers_503_during_generation_waits_for_the_run_and_asks_again(monkeypatch):
+    """The Galaxy Map's 503 while a run charts the galaxy is not a failed page: the visitor waits for the run to end and asks again."""
+    from planetgen.queue import runrecord
+    from planetgen.web import warmup
+
+    class _Answer:
+        def __init__(self, status):
+            self.status_code = status
+
+        def get_data(self, as_text=False):
+            return ""
+
+    answers = [_Answer(503), _Answer(200)]
+    visitor = warmup._Visitor.__new__(warmup._Visitor)
+    visitor.client = type("C", (), {"get": lambda self, path: answers.pop(0)})()
+    visitor.pages, visitor.failed = 0, []
+    holders = ["run-1", "run-1", None]
+    monkeypatch.setattr(warmup.redisqueue, "connect", lambda: object())
+    monkeypatch.setattr(runrecord, "active_run", lambda conn, kind=None: holders.pop(0))
+    monkeypatch.setattr(runrecord, "holder_is_dead", lambda conn, holder: False)
+    monkeypatch.setattr(runrecord, "busy_message", lambda conn, holder: "A generation run is live")
+    monkeypatch.setattr(warmup.time, "sleep", lambda seconds: None)
+    response = visitor.visit("/galaxy")
+    assert response.status_code == 200
+    assert visitor.failed == []

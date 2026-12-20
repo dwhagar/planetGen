@@ -118,6 +118,15 @@ def test_clearing_the_finished_runs_keeps_the_live_one(conn, jobs_dir):
     assert runrecord.read_run(conn, live)["state"] == "running" and runrecord.read_run(conn, first) is None
 
 
+def test_clearing_all_runs_takes_the_live_one_too(conn, jobs_dir):
+    done = _queued_run(conn, count=1)
+    runcontrol.cancel_run(conn, done)
+    live = _queued_run(conn, count=1)
+    assert runcontrol.clear_all(conn, who="boss") == (1, 2)
+    assert runrecord.read_run(conn, live) is None and runrecord.read_run(conn, done) is None
+    assert runcontrol.clear_all(conn) == (0, 0)
+
+
 def test_the_log_is_written_where_the_download_link_finds_it_and_the_newest_twenty_are_kept(conn, jobs_dir):
     run_ids = []
     for number in range(22):

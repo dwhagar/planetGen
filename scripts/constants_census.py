@@ -6,6 +6,7 @@ derived or read), physical (a constants or units module) or unregistered (none o
 that rule: it fails on an unregistered name the committed list does not hold and warns about a listed name that has since been covered, while `--write`
 writes whatever the census finds, so it is run to drop names, never to add one.
 """
+import argparse
 import ast
 import os
 import pathlib
@@ -122,10 +123,18 @@ HEADER = ("# TEST.715: constants of the generator's own areas (physics, galaxy, 
           "# This list may only shrink: register a name (docs/design/research/stand-in-values.md), tag it in its docstring, or move it to the constants module, and delete its line.\n")
 """str: The comment lines `--write` puts above the names."""
 
+def options(argv):
+    """The parsed command line: `--write` alone (a flag the script does not know is an error and `--help` prints the usage)."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--write", action="store_true", help="rewrite the baseline of unregistered names")
+    return parser.parse_args(argv)
+
+
 # Prints how many unregistered names there are; with `--write` also rewrites the baseline with them.
 if __name__ == "__main__":
+    arguments = options(sys.argv[1:])
     names = unregistered()
-    if "--write" in sys.argv:
+    if arguments.write:
         BASELINE.parent.mkdir(parents=True, exist_ok=True)
         BASELINE.write_text(HEADER + "\n".join(names) + "\n", encoding="utf-8")
     print(len(names), "unregistered")

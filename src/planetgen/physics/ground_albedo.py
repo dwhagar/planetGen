@@ -52,9 +52,9 @@ def dry_ground_type(body):
 
 
 def surface_age_gy(body):
-    """The age of the body's surface, Gyr: the body's age (the star's; a rogue body takes the reference age)."""
-    from planetgen import tuning
-    return getattr(getattr(body, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    """The age of the body's surface, Gyr: the body's age (its star's, or its own host's when it has no star); a body with no age is refused (GEN.1956)."""
+    from planetgen.physics import star_age
+    return star_age.of_body(body, "the age of a body's surface")
 
 
 def fresh_bond_albedo(body):

@@ -6,6 +6,8 @@ GEN.1753: a restored planet or moon starts from the numbers it was born with, so
 moons the planet's history took away (`physics/body_history.py`, `physics/moon_history.py`, migration 0266).
 """
 
+import copy
+
 import pytest
 
 from planetgen.generation.build_record import HasBuildRecord
@@ -156,8 +158,8 @@ def test_a_moved_restored_system_comes_out_as_the_generated_one_when_nothing_but
         for name in [name for name in vars(x) if name not in vars(y)]:
             delattr(x, name)
     for x, y in zip(_rocks_and_giants(twin), _rocks_and_giants(loaded)):
-        if y.build.born_moons is not None:
-            x.build.born_moons = list(y.build.born_moons)
+        if y.build.born_moons is not None:      # the twin's own list: its kept moons are its own objects and a lost one a copy, so the history run on the twin never moves a moon of the loaded system (it shares none)
+            x.build.born_moons = [x.moons[next(i for i, kept in enumerate(y.moons) if kept is born)] if any(kept is born for kept in y.moons) else copy.copy(born) for born in y.build.born_moons]
     for system in (twin, loaded):
         for planet in _rocks_and_giants(system):
             planet.distance *= 1.15

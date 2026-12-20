@@ -154,7 +154,7 @@ def _poisson(mean, source):
     return k
 
 
-def inner_chain(star_mass_kg, scatter, fe_h, stream=None, force=False, extra_sigmas=0.0, floor_au=0.0, limit_au=None):
+def inner_chain(star_mass_kg, scatter, fe_h, stream=None, force=False, extra_sigmas=0.0, floor_au=0.0, limit_au=None, material=1.0):
     """
     The oligarchs of a Kepler-like inner system as `[distance_au, mass_kg]` lists, or `[]` for a star without one (module docstring).
     Draws, in this order: whether the star has one (`inner_system_fraction`), the number of planets before the thinning
@@ -163,7 +163,8 @@ def inner_chain(star_mass_kg, scatter, fe_h, stream=None, force=False, extra_sig
     uniform for it), and `extra_sigmas` raises the mean of the starting count by that many widths of its spread (the most a star can
     hold, `build`'s `maximum`). The chain ends at `limit_au` (`build` gives the snow line or the 400 days of an inner system, whichever is nearer: past either, the planets are the outer chain's, and a core past
     the snow line may take gas). Neighbours are alike in mass (`INNER_NEIGHBOUR_SIGMA_DEX`, peas in a pod,
-    [R4660]) and the outer one is on average a little heavier (`INNER_OUTWARD_MASS_DEX_PER_PLANET`).
+    [R4660]) and the outer one is on average a little heavier (`INNER_OUTWARD_MASS_DEX_PER_PLANET`). `material` is the factor of the Planet Material setting (`planet_mass.material_scale`, GEN.2076): the mass scale
+    goes with it to the power `INNER_PLANET_MASS_MATERIAL_EXPONENT`, the isolation mass law the outer chain follows; 1, the default, leaves the scale as it was.
     """
     source = stream or draw
     if not force and source.random() >= inner_system_fraction(star_mass_kg):
@@ -174,6 +175,7 @@ def inner_chain(star_mass_kg, scatter, fe_h, stream=None, force=False, extra_sig
     scale_kg = (tuning.INNER_PLANET_MASS_EARTH * solar_masses ** tuning.INNER_PLANET_MASS_STELLAR_EXPONENT
                 * scatter ** tuning.INNER_PLANET_MASS_DISK_EXPONENT * 10.0 ** (tuning.INNER_PLANET_MASS_METALLICITY_EXPONENT * fe_h)) * _EARTH_KG
     scale_kg *= 10.0 ** (tuning.INNER_SYSTEM_SCALE_SIGMA_DEX * source.gauss(0.0, 1.0))      # GEN.1335: the system's own scale about the median
+    scale_kg *= material ** tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT                      # GEN.2076: the Planet Material setting
     separation = planet_mass.draw_separation(tuning.INNER_SEPARATION_MEDIAN, source)
     distance = first_distance_au(star_mass_kg, source, floor_au, tuning.INNER_FIRST_PERIOD_MEDIAN_DAYS, tuning.INNER_FIRST_PERIOD_SIGMA_DEX)
     chain = []
@@ -440,7 +442,7 @@ class Plan:
         return self.seeds[i]
 
 
-def build(star_mass_kg, snow_line_au, metal_ratio, fe_h, outer_au, stream=None, inner=None, maximum=False, floor_au=0.0, gas_factor=1.0, disk_time_yr=scatter_rule.DISK_LIFETIME_YR):
+def build(star_mass_kg, snow_line_au, metal_ratio, fe_h, outer_au, stream=None, inner=None, maximum=False, floor_au=0.0, gas_factor=1.0, disk_time_yr=scatter_rule.DISK_LIFETIME_YR, material=1.0):
     """
     The planets of a star (module docstring). Draws, in this order: the disk scatter, the inner system, the outer spacing, the thinning,
     then, for each core past the critical mass beyond the snow line, the gas and migration draws.
@@ -457,17 +459,18 @@ def build(star_mass_kg, snow_line_au, metal_ratio, fe_h, outer_au, stream=None, 
         floor_au (float): The closest a body forms or migrates to, in AU (`sublimation_au`).
         gas_factor (float): The factor on the chance a core finds gas (`disk_truncation.gas_survival_factor`, GEN.1475); 1 for a star with no companion inside 47 AU.
         disk_time_yr (float): The age at which the star's disk is gone, years (`disk_truncation.disk_time_yr`, GEN.1551): the time every loss of the build is recorded at.
+        material (float): The factor on the disk's solids from the Planet Material setting (`planet_mass.material_scale`, GEN.2076), 1 for the disk as it was; it multiplies the drawn scatter, so the draws are the same at every setting.
 
     Returns:
         Architecture: The planets by distance, and what built them.
     """
     source = stream or draw
-    scatter = planet_mass.draw_disk_scatter(source)
+    scatter = planet_mass.draw_disk_scatter(source) * material
     if inner is False:
         chain_inner = []
     else:
         chain_inner = inner_chain(star_mass_kg, scatter, fe_h, source, force=bool(inner) or maximum, extra_sigmas=2.0 if maximum else 0.0,
-                                  floor_au=floor_au, limit_au=min(snow_line_au, period_to_au(tuning.INNER_SYSTEM_PERIOD_LIMIT_DAYS, star_mass_kg)))
+                                  floor_au=floor_au, limit_au=min(snow_line_au, period_to_au(tuning.INNER_SYSTEM_PERIOD_LIMIT_DAYS, star_mass_kg)), material=material)
     separation = planet_mass.draw_separation(tuning.OLIGARCH_SEPARATION_MEDIAN, source)
     start_au = max(period_to_au(tuning.INNER_SYSTEM_PERIOD_LIMIT_DAYS * tuning.OUTER_CHAIN_START_RATIO, star_mass_kg), floor_au)
     if chain_inner:

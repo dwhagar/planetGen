@@ -40,7 +40,7 @@ from planetgen.generation import star_population
 from planetgen.generation import bright_stars
 from planetgen.physics import constants, photometry
 from planetgen.physics import sky_photometry as photo
-from planetgen.util import draw
+from planetgen.util import draw, log
 
 BLOCK_VISIT_BUDGET = 1.5e8
 """float: The visits the luminosity bands may take for one sky (stand-in 6.176 SKT1): a visit is a block or a row of the sphere draw (`block_visits`), about
@@ -205,6 +205,9 @@ def ring_luminosities(low, high, count):
     for which the ring holds no star under the cap (the rings of 8 solar masses and up) is an empty array.
     """
     out = {}
+    edges = ring_edges()
+    place = f"ring {edges.index(low) + 1} of {len(edges) - 1}, " if low in edges else ""
+    log.normal(f"Sky tiers: drawing {count:,} stars for each of {len(bright_stars.SCATTERED_POPULATIONS)} populations to find how far the stars born from {low:g} to {high:g} solar masses show ({place}the sample is kept for the other rings).")
     for population in bright_stars.SCATTERED_POPULATIONS:
         rng = draw.Stream(f"sky-tiers:ring:{low:g}:{high:g}:{population}")
         try:

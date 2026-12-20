@@ -7,6 +7,7 @@ servers are fakes here: no test stops or starts the MySQL or Redis the other tes
 
 import json
 import pathlib
+import socket
 import threading
 import types
 
@@ -204,6 +205,151 @@ def test_the_loop_trips_once_and_tells_the_runner():
     assert dog.tripped.wait(5)
     dog.stop()
     assert restarted == ["mysql"] and len(tripped) == 1 and "MySQL" in dog.what
+
+
+# --- what the watchdog reads from MySQL's answer (TEST.946) -----------------------------
+
+class _Server:
+    """
+    A stand-in for MySQL on a free local port that takes every connection and then does `how`: `"silent"` says nothing
+    (a server stalled before its greeting), `"close"` hangs up at once. It never speaks MySQL's protocol.
+    """
+
+    def __init__(self, how):
+        self.listener = socket.create_server(("127.0.0.1", 0))
+        self.port = self.listener.getsockname()[1]
+        self.how = how
+        self.held = []
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def _serve(self):
+        while True:
+            try:
+                conn, _ = self.listener.accept()
+            except OSError:         # the listener is closed
+                return
+            if self.how == "close":
+                conn.close()
+            else:
+                self.held.append(conn)
+
+    def environ(self):
+        return {**ENVIRON, "PLANETGEN_TEST_MYSQL_HOST": "127.0.0.1", "PLANETGEN_TEST_MYSQL_PORT": str(self.port)}
+
+    def close(self):
+        self.listener.close()
+        for conn in self.held:
+            conn.close()
+
+
+@pytest.fixture
+def quick_timeouts(monkeypatch):
+    """`mysql_state`'s own `pymysql.connect`, with its ten-second limits cut to half a second."""
+    import pymysql
+    connect = pymysql.connect
+    monkeypatch.setattr(pymysql, "connect", lambda **options: connect(**{**options, "connect_timeout": 0.5, "read_timeout": 0.5}))
+
+
+@pytest.mark.parametrize("how, state", [
+    pytest.param("silent", "hung", id="it takes the connection and is late with its greeting: hung"),
+    pytest.param("close", "down", id="it takes the connection and hangs up: down"),
+])
+def test_a_server_that_takes_the_connection_is_read_by_what_it_does_next(quick_timeouts, how, state):
+    """The first case is the bug: a greeting that came late was read as a server that is gone, and the watchdog stopped
+    the phase at once."""
+    server = _Server(how)
+    try:
+        assert services.mysql_state(server.environ()) == state
+    finally:
+        server.close()
+
+
+def test_a_port_nothing_listens_on_is_down(quick_timeouts):
+    server = _Server("close")
+    environ = server.environ()
+    server.close()                  # nothing listens there now: the connection is refused
+    assert services.mysql_state(environ) == "down"
+
+
+@pytest.mark.parametrize("error, state", [
+    pytest.param((1045, "Access denied for user 'pgtest'"), "denied", id="1045 the account is refused"),
+    pytest.param((1040, "Too many connections"), "up", id="1040 the server answered"),
+    pytest.param((2003, "Can't connect to MySQL server on '127.0.0.1' (timed out)"), "hung", id="2003 the connection timed out"),
+    pytest.param((2013, "Lost connection to MySQL server during query (timed out)"), "hung", id="2013 the greeting timed out"),
+    pytest.param((2003, "Can't connect to MySQL server on '127.0.0.1' ([Errno 111] Connection refused)"), "down",
+                 id="2003 the connection was refused"),
+    pytest.param((2013, "Lost connection to MySQL server during query"), "down", id="2013 the server hung up"),
+    pytest.param((2006, "MySQL server has gone away (timed out)"), "down", id="2006 any other lost server"),
+    pytest.param((), "down", id="an error with no code"),
+])
+def test_each_failure_to_connect_reads_as_the_state_it_shows(monkeypatch, error, state):
+    import pymysql
+
+    def refuse(**options):
+        raise pymysql.err.OperationalError(*error)
+
+    monkeypatch.setattr(pymysql, "connect", refuse)
+    assert services.mysql_state(ENVIRON) == state
+
+
+@pytest.mark.parametrize("error", [ConnectionResetError(104, "Connection reset by peer"), OSError("no route")])
+def test_a_connection_that_fails_below_mysql_is_down(monkeypatch, error):
+    import pymysql
+
+    def fail(**options):
+        raise error
+
+    monkeypatch.setattr(pymysql, "connect", fail)
+    assert services.mysql_state(ENVIRON) == "down"
+
+
+@pytest.mark.parametrize("answer, state", [
+    pytest.param(None, "up", id="SELECT 1 answered"),
+    pytest.param("timed out", "hung", id="SELECT 1 timed out"),
+    pytest.param("gone", "hung", id="SELECT 1 lost the server"),
+])
+def test_a_connected_server_is_up_only_when_it_answers_select_1(monkeypatch, answer, state):
+    import pymysql
+    closed = []
+
+    class Cursor:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def execute(self, sql):
+            assert sql == "SELECT 1"
+            if answer == "timed out":
+                raise pymysql.err.OperationalError(2013, "Lost connection to MySQL server during query (timed out)")
+            if answer == "gone":
+                raise ConnectionResetError(104, "Connection reset by peer")
+
+    class Conn:
+        def cursor(self):
+            return Cursor()
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(pymysql, "connect", lambda **options: Conn())
+    assert services.mysql_state(ENVIRON) == state and closed == [True]
+
+
+def test_a_server_late_with_its_greeting_must_miss_several_answers_before_it_is_restarted(quick_timeouts):
+    """The watchdog itself on the stand-in server: before the fix the first late greeting restarted MySQL and stopped the phase."""
+    server = _Server("silent")
+    restarted = []
+    try:
+        dog = services.Watchdog(server.environ(), lambda found: None, interval=0.01, mysql=services.mysql_state,
+                                redis=lambda environ: "up", restart_mysql=lambda environ: restarted.append("mysql") or True,
+                                restart_redis=lambda environ: True, say=lambda text: None)
+        assert [dog.check() for _ in range(services.HUNG_AFTER - 1)] == [""] * (services.HUNG_AFTER - 1)
+        assert restarted == []
+        assert "MySQL stopped answering and was restarted" in dog.check() and restarted == ["mysql"]
+    finally:
+        server.close()
 
 
 # --- a phase under the watchdog ---------------------------------------------------------

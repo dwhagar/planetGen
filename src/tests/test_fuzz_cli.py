@@ -398,7 +398,8 @@ def test_malformed_star_type_is_a_usage_error(star_type, command):
 
 
 @pytest.mark.parametrize("content", [None, "{not json", "42", "null", "[]", '"G2V"', '{"star_type": "G2Vjunk"}',
-                                     '{"star_type": 7}', b"\xff\xfe{"])
+                                     '{"star_type": 7}', b"\xff\xfe{",
+                                     '{"planets": "no"}', '{"age": "ancient"}'])  # GEN.2055: both ran as if the value were good
 def test_bad_system_file_is_a_clean_error(tmp_path, content):
     path = tmp_path / "spec.json"
     if isinstance(content, bytes):
@@ -532,6 +533,7 @@ def test_huge_num_systems_does_not_build_every_config_up_front(mysql_config, mon
     name=st.one_of(st.none(), hostile_text.filter(lambda s: not s.startswith(("-", "+")))),
     seed=st.integers(0, 2**32),
 )
+@example(ptype="neutron-star", anchor=True, orbits=None, name="\r\n", seed=982)  # GEN.2054: IndexError naming the anchored system
 def test_phenomenon_runs_clean(mysql_config, ptype, anchor, orbits, name, seed):
     argv = ["phenomenon", "--quiet"]
     if ptype:

@@ -246,3 +246,14 @@ def test_the_floor_through_the_least_dusty_direction_is_the_one_listed(clear, du
     j = int(np.searchsorted(dusty.grid_pc, 1000.0))
     assert row["floor_sol"] == pytest.approx(float(floor_luminosity_sol(1000.0, 7.5, float(dusty.a_v[:, j].min()))))
     assert row["floor_sol"] > floor_luminosity_sol(1000.0, 7.5)                    # more than the clear sky's floor
+
+
+def test_drawing_a_rings_sample_says_which_ring_it_is_and_the_sample_kept_says_nothing_again(monkeypatch):
+    """The cut of a backfill stage that draws a sky stood silent for minutes (a bar only comes once the stage is cut): each ring's sample says how many stars it draws, and which ring of how many."""
+    said = []
+    monkeypatch.setattr(tiers_module.log, "normal", said.append)
+    tiers_module.ring_luminosities.cache_clear()
+    edges = tiers_module.ring_edges()
+    tiers_module.ring_luminosities(edges[1], edges[2], 7)
+    tiers_module.ring_luminosities(edges[1], edges[2], 7)
+    assert len(said) == 1 and "drawing 7 stars" in said[0] and "ring 2 of" in said[0] and f"of {len(edges) - 1}" in said[0]

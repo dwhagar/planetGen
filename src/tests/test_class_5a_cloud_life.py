@@ -21,20 +21,19 @@ def hot_acid_world(surface_k=1500.0, pressure_pa=2.0e8):
     return values
 
 
-def test_the_rule_file_gives_class_5a_a_cloud_habitat_and_no_animals_and_no_other_class_a_cap():
+def test_the_rule_file_gives_class_5a_a_cloud_habitat_and_no_class_a_cap_by_type():
+    """GEN.2091 (Boss, 12-19): no class is barred from animals or a civilization by what it is; energy, oxygen and time decide."""
     row = life_classes.BY_ID["5a"]
-    assert row.habitat == "acid_cloud" and row.animal_cap["grade"] == 0 and row.max_animal_grade == 0
-    assert row.animal_cap["tier"] in life_classes.TIERS and row.animal_cap["tweak"] in life_classes.TWEAKS and row.animal_cap["basis"]
+    assert row.habitat == "acid_cloud" and row.animal_cap is None and row.max_animal_grade == life_classes.ANIMAL_GRADES
     assert [c.id for c in life_classes.CLASSES if c.animal_cap or c.habitat] == ["5a"]
-    assert all(c.max_animal_grade == life_classes.ANIMAL_GRADES for c in life_classes.CLASSES if c.id != "5a")
+    assert all(c.max_animal_grade == life_classes.ANIMAL_GRADES for c in life_classes.CLASSES)
 
 
-def test_a_cap_stops_the_grade_whatever_the_index_and_leaves_the_stage():
-    plankton, plain = life_classes.BY_ID["5a"], life_classes.BY_ID["1a"]
-    big = life_complexity.assess(plankton, 1.0, 21.0, 300.0)         # an index far over every threshold
-    assert big.index > tuning.LIFE_COMPLEXITY["thresholds"]["A3"] and big.grade == 0 and big.top_stage == "multicellularity"
-    assert life_complexity.assess(plankton, 1.0, 21.0, 300.0, anoxic_animals=True).grade == 0       # not even the anoxic route
-    assert life_complexity.assess(plain, 1.0, 21.0, 300.0).grade == 3                              # the same inputs give an uncapped class its animals
+def test_the_cloud_class_gets_animals_from_its_index_like_any_other_class():
+    cloud, plain = life_classes.BY_ID["5a"], life_classes.BY_ID["1a"]
+    big = life_complexity.assess(cloud, 1.0, 21.0, 300.0)
+    assert big.index > tuning.LIFE_COMPLEXITY["thresholds"]["A3"] and big.grade == 3
+    assert life_complexity.assess(plain, 1.0, 21.0, 300.0).grade == 3
 
 
 def test_the_cloud_class_runs_its_clock_at_the_layer_and_the_other_classes_at_the_surface():

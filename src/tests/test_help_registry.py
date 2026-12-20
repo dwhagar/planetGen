@@ -125,8 +125,11 @@ def test_the_equipment_limits_on_the_page_are_the_limits_the_score_uses():
     assert f"heat past {limit('vehicle_heat_c'):g} C" in vehicle and f"{limit('vehicle_gravity_g'):g} g" in vehicle
     assert f"{limit('vehicle_pressure_kpa') / 1000:g} MPa" in vehicle
     assert f"heat past {limit('armoured_heat_c'):g} C" in _equipment("Armored suit")
-    frame = _equipment("Powered frame")
-    assert f"{limit('frame_gravity_g'):g} g" in frame and f"{limit('frame_gravity_rec_g'):g} g" in frame
+    frame, rig, low = _equipment("Powered frame"), _equipment("Antigravity rig"), _equipment("Gravity rig and magnetic boots")
+    assert f"{limit('frame_gravity_g'):g} g" in frame
+    assert f"{limit('antigravity_g'):g} g" in rig and f"{limit('antigravity_rec_g'):g} g" in rig
+    assert f"{limit('gravity_green_low_g'):g} g" in low and f"{limit('gravity_boots_g'):g} g" in low
+    assert "light" in rig and "light" in low and "put on" in rig and "put on" in low      # Boss, 12-18: the rigs are light and easy to put on and keep on
     dust = _equipment("Dust filter or seals")
     assert f"{limit('dust_recommended_mg_m3'):g} mg/m3" in dust and f"{limit('dust_required_mg_m3'):g} mg/m3" in dust
 

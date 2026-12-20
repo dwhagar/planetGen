@@ -177,7 +177,7 @@ def test_every_generated_system_body_spins(seed):
             _assert_spin(body, normal)
             orbit_hours = body.period * constants.SECONDS_PER_YEAR / 3600
             if body.rotation_period_hours == pytest.approx(orbit_hours):
-                assert body.axial_tilt_deg <= min(body.orbital_inclination_deg, 180.0 - body.orbital_inclination_deg) + 1e-9  # locked: Cassini state 1 (GEN.1165)
+                assert body.axial_tilt_deg <= 90.0 + 1e-9  # locked: Cassini state 1 (GEN.1165); GEN.1981 lifted the cap at the inclination (the axis lies beyond the orbit's normal), the modes sum to at most a right angle
     for comet in system.comets:
         _assert_spin(comet, spin.orbit_normal(comet.inclination_deg, comet.ascending_node_deg))
         assert comet.rotation_period_hours >= spin.SPIN_BARRIER_HOURS

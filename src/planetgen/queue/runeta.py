@@ -27,7 +27,7 @@ The run's time left is the sum; `partial` says a stage added nothing for want of
 
 from dataclasses import dataclass
 
-from planetgen.queue import progress_rate, roughtime
+from planetgen.queue import progress_rate, roughtime, runrecord
 
 OVERRUN_FRACTION = 0.1
 """float: A stage that outlasts what earlier runs took keeps this share of that time as its estimate."""
@@ -186,7 +186,8 @@ def public_view(run, now):
     current = min(max(run["current"], 0), len(stages) - 1)
     return {
         "active": True, "state": run["state"], "title": run["title"],
-        "stage": {"index": current, "count": len(stages), "label": stages[current]["label"],
+        "stage": {"index": current, "count": len(stages), "number": runrecord.stage_place(stages, current)[0], "of": runrecord.stage_place(stages, current)[1],
+                  "label": stages[current]["label"],
                   "done": stages[current]["done"], "units": stages[current]["units"]},
         "percent": cost_percent(stages),
         "eta_seconds": eta.seconds, "eta_low": eta.low, "eta_high": eta.high, "eta_source": eta.source,

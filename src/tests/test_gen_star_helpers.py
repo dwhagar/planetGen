@@ -15,7 +15,7 @@ import random
 import pytest
 
 from planetgen.generation import forced_star, star_population
-from planetgen.physics import alpha_tracks, constants, imf, main_sequence, stellar_evolution
+from planetgen.physics import alpha_tracks, constants, imf, main_sequence, stellar_abundances, stellar_evolution
 from planetgen import tuning
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.star import Star
@@ -334,7 +334,20 @@ def test_white_dwarf_radius_shrinks_with_mass():
     radii = [stellar_evolution.white_dwarf_radius_km(m) for m in masses]
     assert all(r > 0 for r in radii)
     assert radii == sorted(radii, reverse=True)
-    assert stellar_evolution.white_dwarf_radius_km(1.0) == constants.WHITE_DWARF_BASE_RADIUS_KM
+    assert stellar_evolution.white_dwarf_radius_km(1.0) == pytest.approx(5716.0, rel=0.001)
+
+
+def test_white_dwarf_radius_is_the_one_integrated_table_and_not_a_power_law():
+    """GEN.1987: 0.0127 solar radii at 0.6 and Sirius B's 0.0080 at 1.018 (the old 5,800 km times M^-1/3 gave 0.0099 at 0.6), one
+    relation for the star, and the donor fit agrees with it to 7 percent where the two overlap below 1.1 solar masses."""
+    from planetgen.physics import degenerate_radius
+    solar_km = constants.SOLAR_RADIUS_M / 1000.0
+    assert stellar_evolution.white_dwarf_radius_km(0.6) / solar_km == pytest.approx(0.0127, abs=0.0002)
+    assert stellar_evolution.white_dwarf_radius_km(1.018) / solar_km == pytest.approx(0.00803, rel=0.01)
+    for mass in (0.15, 0.3, 0.6, 0.9, 1.1):
+        table = stellar_abundances.white_dwarf_radius_solar(mass)
+        assert stellar_evolution.white_dwarf_radius_km(mass) == pytest.approx(table * solar_km)
+        assert degenerate_radius.zero_temperature_radius_sol(mass) == pytest.approx(table, rel=0.07)
 
 
 def test_white_dwarf_radius_is_earth_sized_across_the_mass_range():
@@ -342,8 +355,8 @@ def test_white_dwarf_radius_is_earth_sized_across_the_mass_range():
         assert 1000 < stellar_evolution.white_dwarf_radius_km(mass) < 20000
 
 
-def test_white_dwarf_radius_rejects_zero_mass():
-    with pytest.raises(ZeroDivisionError):
+def test_white_dwarf_radius_rejects_a_mass_outside_the_table():
+    with pytest.raises(stellar_abundances.StellarAbundanceError):
         stellar_evolution.white_dwarf_radius_km(0.0)
 
 

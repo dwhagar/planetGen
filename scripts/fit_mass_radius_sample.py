@@ -26,6 +26,7 @@ file records the retrieval date of the environment variable `MASS_RADIUS_RETRIEV
 in parts per million.
 """
 
+import argparse
 import csv
 import io
 import json
@@ -146,12 +147,19 @@ def build(text, retrieved):
     }
 
 
+def options(argv):
+    """The parsed command line. A flag the script does not know is an error and `--help` prints the usage, so neither fetches or writes."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n\n")[0])
+    parser.add_argument("--csv", metavar="PATH", help="the table, a file in place of the archive")
+    parser.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Reads the CSV (from `--csv`, else from the archive), then writes the file and prints its path, or with `--check`
     compares it with the file and prints `ok` or exits with a message."""
-    csv_path = None
-    if "--csv" in argv:
-        csv_path = argv[argv.index("--csv") + 1]
+    arguments = options(argv)
+    csv_path = arguments.csv
     retrieved = os.environ.get("MASS_RADIUS_RETRIEVED", "2026-10-23")
     if csv_path:
         with open(csv_path, encoding="utf-8") as handle:
@@ -161,7 +169,7 @@ def main(argv):
             text = response.read().decode("utf-8")
     document = build(text, retrieved)
     rendered = json.dumps(document, indent=1) + "\n"
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if handle.read() != rendered:
                 raise SystemExit(f"{OUT} is not what this writes; run the script")

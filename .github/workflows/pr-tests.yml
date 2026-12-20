@@ -1,0 +1,198 @@
+name: PR tests
+
+# Every pull request into main gets a green or red check from the tests its changes reach (Boss, 2026-12-15: build first, let
+# GitHub run the tests, run the whole suite once before a version bump). It runs on the merge of the pull request with main, the
+# way the merge button would leave it.
+#
+#   pregate        the static checks and the pre-gate test set of scripts/pregate.py (minutes, no database)
+#   select          the test files the changes reach, scripts/train_gate.py's list: the files the PR edits, the files that name a
+#                   changed module, the guard list (scripts/data/guard_tests.txt), the pre-gate set and the train fast set; and how
+#                   many machines they need (one per 45 minutes of their last durations, at most 12)
+#   changed-tests   those files split over that many machines, each file in a pytest of its own against MySQL 8.0 and Redis. A red
+#                   that scripts/data/known_reds.json lists (red on a clean main) does not fail the check; any other does.
+#                   The guard list alone is about 4 hours of test time (never cut, TEST.895), so even a documentation-only pull
+#                   request takes about 5 machines.
+#
+# What a pull request does not run is left to the full suite, ci.yml > Run workflow (full suite), before a version bump: the
+# census and fuzz files the gate leaves out (SLOW_CENSUS in scripts/train_gate.py) and every test no changed file reaches by name.
+# docs/reference/testing.md, "When CI runs".
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# A new push supersedes the pull request's earlier run.
+concurrency:
+  group: pr-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# SEC.42: the least a job needs. Actions are pinned by commit, the tag it was on in the comment.
+permissions:
+  contents: read
+
+jobs:
+  pregate:
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          # pregate.py compares with origin/main (git merge-tree, git diff main...HEAD): the whole history.
+          fetch-depth: 0
+
+      - uses: ./.github/actions/test-env
+        # The pre-gate's tests start with the math check, which reads the stellar data.
+
+      - name: Pre-gate (static checks and the pre-gate test set)
+        run: python scripts/pregate.py --base origin/main
+
+  select:
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: The test files these changes reach, and how many machines they need
+        id: plan
+        # The checkout is the merge of the pull request with main (a merge commit): its first parent is the main this merge was made
+        # on, so the diff against it is exactly the pull request's changes, even when main has moved on since.
+        run: |
+          base=$(git rev-parse HEAD^1)
+          python3 scripts/train_gate.py files --base "$base" --out all-picked.txt
+          # The files too slow for a hosted machine (scripts/data/hosted_skip.txt) are left out, and listed in the summary.
+          awk '!/^#/ && NF {print $1}' scripts/data/hosted_skip.txt > hosted-skip.txt
+          grep -vxFf hosted-skip.txt all-picked.txt > gate-files.txt || true
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, math
+          durations = json.load(open("scripts/data/gate_durations.json"))
+          files = open("gate-files.txt").read().split()
+          known = sorted(v for v in durations.values() if v > 0)
+          typical = known[len(known) // 2]
+          minutes = sum(durations.get(f, typical) for f in files) / 60
+          count = min(12, max(1, math.ceil(minutes / 45)))
+          print("shards=" + json.dumps(list(range(1, count + 1))))
+          print("count=" + str(count))
+          PY
+          {
+            echo "$(wc -l < gate-files.txt) test files picked to run here."
+            echo
+            echo "**Not run here (too slow for a hosted machine, scripts/data/hosted_skip.txt; the lane machines gate them, and the full suite of ci.yml runs them):**"
+            echo '```'
+            grep -xFf hosted-skip.txt all-picked.txt || echo "(none of them was picked)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  changed-tests:
+    needs: select
+    name: changed tests, shard ${{ matrix.shard }} of ${{ needs.select.outputs.count }}
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    # GitHub stops any job at 6 hours; a pull request whose files take longer is a change that reaches too much for a pull request
+    # check (the file that was running is in the log).
+    timeout-minutes: 345
+    strategy:
+      # One shard's red never cancels the others: the point is the whole list of reds.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.select.outputs.shards) }}
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: planetgen
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_TEST_MYSQL_PORT: 3306
+      PLANETGEN_TEST_MYSQL_USER: root
+      PLANETGEN_TEST_MYSQL_PASSWORD: ""
+      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      # The tests that run the program's own commands read the server from its default settings, not from the test variables: the
+      # stock ports (3306 and 6379), as on a lane machine.
+      PLANETGEN_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_MYSQL_PORT: 3306
+      PLANETGEN_MYSQL_USER: root
+      PLANETGEN_MYSQL_PASSWORD: ""
+      # A database test whose server cannot be reached fails instead of skipping (TEST.723).
+      PLANETGEN_REQUIRE_MYSQL: "1"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: This shard's share of the test files these changes reach
+        run: |
+          base=$(git rev-parse HEAD^1)
+          python3 scripts/train_gate.py files --base "$base" --out all-picked.txt
+          awk '!/^#/ && NF {print $1}' scripts/data/hosted_skip.txt > hosted-skip.txt
+          grep -vxFf hosted-skip.txt all-picked.txt > all-files.txt || true
+          python3 scripts/train_gate.py shard --files all-files.txt --of ${{ needs.select.outputs.count }} | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
+          echo "$(wc -l < all-files.txt) files in all, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
+          if grep -q 'test_web_' gate-files.txt; then echo "BROWSER=true" >> "$GITHUB_ENV"; else echo "BROWSER=false" >> "$GITHUB_ENV"; fi
+
+      - uses: ./.github/actions/test-env
+        with:
+          extras: test,api,browser
+          browser: ${{ env.BROWSER }}
+
+      - name: Math check
+        # The same gate the full CI runs first (TEST.67): with the math broken, every other failure is noise.
+        run: python -m planetgen.physics.mathcheck --verbose
+        working-directory: src
+
+      - name: Run the files, one pytest each
+        run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3 --limit 5400
+
+      - name: What failed, and the log of each failing file
+        if: always()
+        run: |
+          {
+            echo "### Test files, shard ${{ matrix.shard }} of ${{ needs.select.outputs.count }}"
+            echo "$(wc -l < gate-files.txt) files in the shard, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
+            echo '```'
+            grep '^FAIL' gate-results.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for log in $(grep '^FAIL' gate-results.txt | awk '{print $2}' | sed 's#/#_#g'); do
+            echo "::group::log of $log"
+            tail -n 200 "gate-logs/$log.log" || true
+            echo "::endgroup::"
+          done
+
+      - name: Reds the known-red list does not explain
+        run: python scripts/train_gate.py reds --results gate-results.txt
+
+      - name: Upload the results and the logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pr-test-results-${{ matrix.shard }}
+          path: |
+            gate-files.txt
+            gate-results.txt
+            gate-logs/
+          if-no-files-found: ignore

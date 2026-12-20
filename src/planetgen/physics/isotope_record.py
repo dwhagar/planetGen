@@ -49,6 +49,7 @@ import math
 from types import SimpleNamespace
 
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.galaxy import shape_draw
 from planetgen.physics import birth_radioisotopes, bulk_draw, condensate_shares, constants, disk_condensation, elements, hydrosphere, interior_heat, nebula_composition, radiogenic, stellar_abundances, surface_pressure
 from planetgen.util import draw
@@ -265,8 +266,7 @@ def _metallicity(star):
 
 
 def _age_gy(star):
-    value = getattr(star, "age", None)
-    return tuning.ROGUE_EARTH_REFERENCE_AGE_GY if value is None else float(value)
+    return star_age.of_star(star, "the star's isotope record", zero_is_age=True)
 
 
 def gas_d_h(star):

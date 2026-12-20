@@ -667,7 +667,8 @@ def _sky_units(params, centers):
         cell, center = sky_charting.observer_cell(center)
         cells[cell] = center
     observers, spheres, seconds, floors = [], [], 0.0, []
-    for cell in sorted(cells):
+    for number, cell in enumerate(sorted(cells), 1):
+        log.normal(f"Planning the sky draw: observer cell {number:,} of {len(cells):,}.")
         center, tiers = sky_charting.plan(cells[cell], limit, skeleton.edge_pc, limits=limits, skeleton=skeleton)
         owed = sky_charting.owed_tiers(tiers, ledger, center)
         if not owed:
@@ -2339,7 +2340,7 @@ def _neighborhood_candidates(center, radius_pc, edge_pc, config, bounds, args=No
 
 
 def _report_fill_order(candidates, edge_pc):
-    """One line on how well the fill order walks (GEN.101): the sectors, the steps between neighbours and the jumps
+    """One line on how well the fill order walks (GEN.101): the sectors, the steps between neighbors and the jumps
     where the ball cuts the curve, with their mean and longest length in sector edges; nothing for a run of one."""
     steps, jumps, mean, longest = fill_order.step_statistics(candidates, edge_pc)
     if not steps:

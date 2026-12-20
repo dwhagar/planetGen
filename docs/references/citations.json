@@ -2773,7 +2773,7 @@
     },
     "R0555": {
       "kind": "paper",
-      "label": "Brown et al. 2006",
+      "label": "Brown et al. 2006a",
       "title": "Direct Measurement of the Size of 2003 UB313 from theHubble Space Telescope"
     },
     "R0556": {
@@ -26905,6 +26905,86 @@
       "kind": "paper",
       "label": "Noll et al. 2020",
       "title": "Trans-Neptunian binaries (2018)"
+    },
+    "R5401": {
+      "kind": "paper",
+      "label": "Stähler et al. 2021",
+      "title": "Seismic detection of the martian core"
+    },
+    "R5402": {
+      "kind": "paper",
+      "label": "Alfè et al. 2002",
+      "title": "Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations"
+    },
+    "R5403": {
+      "kind": "paper",
+      "label": "Eugster 1966",
+      "title": "Sodium carbonate-bicarbonate minerals as indicators ofPco2"
+    },
+    "R5404": {
+      "kind": "paper",
+      "label": "Monnin and Schott 1984",
+      "title": "Determination of the solubility products of sodium carbonate minerals and an application to trona deposition in Lake Magadi (Kenya)"
+    },
+    "R5405": {
+      "kind": "paper",
+      "label": "LIU and Fleet 2009",
+      "title": "Phase relations of nahcolite and trona at high P-T conditions"
+    },
+    "R5406": {
+      "kind": "paper",
+      "label": "Hu and Yang 2013",
+      "title": "Role of ocean heat transport in climates of tidally locked exoplanets around M dwarf stars"
+    },
+    "R5411": {
+      "kind": "paper",
+      "label": "Parker 2021",
+      "title": "Trans-Neptunian Space and the Post-Pluto Paradigm"
+    },
+    "R5412": {
+      "kind": "paper",
+      "label": "Sheppard et al. 2018",
+      "title": "The Albedos, Sizes, Colors, and Satellites of Dwarf Planets Compared with Newly Measured Dwarf Planet 2013 FY27"
+    },
+    "R5413": {
+      "kind": "paper",
+      "label": "Brown et al. 2006b",
+      "title": "Satellites of the Largest Kuiper Belt Objects"
+    },
+    "R5414": {
+      "kind": "paper",
+      "label": "Durda et al. 2004",
+      "title": "The formation of asteroid satellites in large impacts: results from numerical simulations"
+    },
+    "R5415": {
+      "kind": "paper",
+      "label": "Walsh et al. 2025",
+      "title": "Satellite formation around the largest asteroids"
+    },
+    "R5416": {
+      "kind": "paper",
+      "label": "Arakawa et al. 2019",
+      "title": "Early formation of moons around large trans-Neptunian objects via giant impacts"
+    },
+    "R5417": {
+      "kind": "paper",
+      "label": "Brown and Butler 2023",
+      "title": "Masses and densities of dwarf planet satellites measured with ALMA"
+    },
+    "R5418": {
+      "kind": "paper",
+      "label": "Porter and Canup 2023",
+      "title": "Orbits and Masses of the Small Satellites of Pluto"
+    },
+    "R5419": {
+      "kind": "paper",
+      "label": "Ragozzine and Brown 2009",
+      "title": "ORBITS AND MASSES OF THE SATELLITES OF THE DWARF PLANET HAUMEA (2003 EL61)"
+    },
+    "R5420": {
+      "kind": "paper",
+      "label": "Kiehl and Trenberth 1997",
+      "title": "Earth's Annual Global Mean Energy Budget"
     }
   }
 }

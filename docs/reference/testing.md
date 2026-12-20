@@ -566,6 +566,37 @@ planet the life model supports must be given life and one it does not support mu
 conditions put under every other class letter must give the same class, stage and schedule on the same stream. A failure names the letter and the
 class. The report `class-blind-life-draws-latest.md` lists, for each derived letter, the planets, the supported ones and the ones given life.
 
+## The full suite on any Ubuntu machine (one script, one result file)
+
+`scripts/run-full-suite.sh` sets an Ubuntu (24.04 or newer, Python 3.12+) or Debian machine up for the tests, runs `scripts/test.py full` in the background and, when the run ends, writes one result file to send back. From a git checkout of planetGen, as a normal user with sudo:
+
+```sh
+bash scripts/run-full-suite.sh            # installs MySQL, Redis, the Python packages and the datasets, then starts the run and returns
+bash scripts/run-full-suite.sh status     # what it is doing now
+bash scripts/run-full-suite.sh resume     # after a stop or a reboot: the tests that passed are not run again
+bash scripts/run-full-suite.sh stop
+bash scripts/run-full-suite.sh report     # writes the result file from what the run has so far
+```
+
+Everything lives in `~/planetgen-suite` (`PGSUITE_HOME` changes it): its own Python environment, a Redis of its own on port 6390 and the datasets, so a running site's files and Redis are never touched. The tests need a MySQL user that may create and drop databases, so the script makes `pgsuite` with a random password and a refusal on any machine whose MySQL already holds a planetGen database (`PGSUITE_ALLOW_SHARED=1` overrides it). The result file, `~/planetgen-suite/results/planetgen-suite-<host>-<date>.txt`, holds the machine, the commit and version, the end line (PASS or FAIL, how long, how many tests), every failing test with its verdict (passes alone or FAILS ALONE) and the head of its report, and the end of the log. The full suite is long (GitHub's 4-core runners needed well over a hundred machine-hours for it, see "CI runners"); more cores shorten it about in proportion.
+
+### On a test machine that already runs a site: `--production-db`
+
+On a machine whose MySQL holds a live planetGen database the script refuses to start. For a TEST machine (a VM or a test server where emptying or changing the site is acceptable) `--production-db` (or `PGSUITE_PRODUCTION_DB=1`) runs the suite on the site's own servers instead:
+
+```sh
+bash scripts/run-full-suite.sh --production-db            # same as start, on the site's servers
+bash scripts/run-full-suite.sh --production-db resume     # after a stop or a reboot
+```
+
+It prints one warning line and then what it will use (the password is never printed):
+
+- **MySQL**: the site's server and login, read from the install's `config.json` (`mysql` section; `PLANETGEN_CONFIG_FILE` names another file, and `PLANETGEN_MYSQL_HOST`, `_PORT`, `_USER` and `_PASSWORD` in the shell win over it, which is where a site that keeps them in its web server's environment gives them). No `pgsuite` user is made. The tests need a user that may create and drop databases and grant (one test makes a restricted user): when the site's user lacks `ALL ON *.* WITH GRANT OPTION` the script grants it through `sudo mysql` (this machine's MySQL only) and says so. The MySQL server has to be on this machine.
+- **Redis**: the site's server (`redis.url` of `config.json`, or `PLANETGEN_REDIS_URL`), not the script's own on port 6390. Database 0 is left alone; every test worker takes one of databases 1 to 15 and empties it at the start and the end, so anything the site keeps there is lost (the script says so when the site's URL names a database other than 0). A site that is serving or running jobs on database 0 is not touched by the stray-worker sweep, which ends only workers whose `--url` names databases 1 to 15.
+- **Datasets**: `PLANETGEN_DATA_DIR`, else the site's `/var/cache/planetgen/datasets`, when your user may write to it (only datasets missing there are downloaded); otherwise the suite keeps its own copy under `~/planetgen-suite/datasets` and says so.
+
+What it cannot do: the tests do not run on the site's real galaxy. Every database test builds its own schema from the migrations in a throwaway database on that server (`pgtest_*`, `planetgen_test_*`, `planetgen_a11y_*`, `planetgen_twice_*`) and asserts exact counts and exact generator output, so a real, differently filled galaxy would fail them, and the shared test galaxy is built under `/tmp` each run. The site's `planetgen` and `planetgen_control` tables are never read, changed or dropped by a test. The flag only moves the servers, the login and the dataset folder. The preflight may also run `PURGE BINARY LOGS BEFORE NOW()` on that MySQL when the disk is nearly full.
+
 ## Setting up a cloud session
 
 A fresh container needs `pip install -e ".[test,api,browser]"`, the NLTK
@@ -764,20 +795,37 @@ prints it, together with a `@reproduce_failure(...)` line. To fix it:
 
 ## When CI runs
 
-`.github/workflows/ci.yml` (the math check, the four test legs described under "Database engines", browser and
-accessibility, the JS tests, the installer checks, the dependency audit) never runs on a push or a pull request. It runs:
+Three workflows run the tests on GitHub (Boss, 2026-12-15: build first, let GitHub run the tests, run the whole suite once before a
+version bump):
 
-- **On a schedule**, on main (every day at 07:00 UTC; the `cron` line in
-  the file). The same scheduled run starts CI on every remote branch named
-  `dev-*` (the `trigger-dev-branches` job).
-- **By hand**: **Actions > CI > Run workflow**, on any branch except
-  `claude/*` and `claude-*`. Those branches never run the test jobs: the
-  run is created and every job is skipped.
+- **On every pull request into main**, `.github/workflows/pr-tests.yml` runs on the merge of the pull request with main, in three
+  jobs. `pregate` runs `scripts/pregate.py` (the static checks and the pre-gate set, no database). `select` lists the test files the
+  changes reach, the list `scripts/train_gate.py files` prints (the files the PR edits, the files that name a changed module, the
+  guard list, the pre-gate set and the train fast set), and counts the machines they need, one per 45 minutes of their last
+  durations, at most 12. The guard list alone is about 4 hours of test time (it is never cut), so even a pull request that changes
+  only documents uses about 5 machines. `changed-tests` runs those files split over that many machines, each file in a pytest of its
+  own against MySQL 8.0 and Redis, after the math check. A file that `scripts/data/known_reds.json` lists (red on a clean main)
+  does not fail the check; any other red does. The log of every failing file is in the job's log, and the results and logs are the
+  job's artifact `pr-test-results-N`. Twelve files that ran past their own time limit on a hosted machine (they build a rich galaxy
+  cold; the lane machines keep the tables) are left out of the check and listed in the `select` job's summary: the list is
+  `scripts/data/hosted_skip.txt`, the lane machines still gate them, and the full suite runs them. What a pull request does not run is
+  left to the full suite: the census and fuzz files the gate leaves out and every test no changed file reaches by name. A change to a very central module (`store.py` and the like) is picked
+  by name only, never by import.
+- **The full suite**, by hand: **Actions > CI > Run workflow** (leave "full-suite" ticked), on any branch, before a version bump.
+  The `full-suite` job of `.github/workflows/ci.yml` splits every test file over 32 machines by its last duration
+  (`scripts/train_gate.py shard`), runs each file in a pytest of its own and fails a shard on any red the known-red list does not
+  explain. A hosted machine runs about three times slower than a lane machine, and the files in `scripts/data/hosted_skip.txt` can still reach their time limit there. To run one shard again, give `shards` as a list, for example `[7]`; `db-image`, `python-version`
+  and `workers` pick the MySQL image (8.0 or 8.4), the Python (3.12 or 3.13) and the generation workers (1, 2 or 4, the legs of TEST.74).
+- **The rest of CI**, `.github/workflows/ci.yml` (the math check, browser and accessibility, the installer checks, the dependency
+  audit), also runs on a schedule on main (every day at 07:00 UTC; the `cron` line in the file), where the same run starts CI on every
+  remote branch named `dev-*` (the `trigger-dev-branches` job), and by hand like the full suite. The scheduled run does not run the
+  full suite.
 
-A newer run on the same branch cancels the older one that is still going;
-canceled runs stay in the Actions history. The post-merge
-`stamp-version.yml` and the PR check `release-note.yml` still run on their
-own. Run the suite locally before merging (see above).
+The jobs that need the stellar data (the math check and every test job) first download the datasets the tests read (`TEST_DATASETS` in
+`src/tests/lane_services.py`) into the runner's temporary folder, trying a slow host again up to six times and keeping what it got for the next run. GitHub stops a job at 6
+hours, so no job here runs longer than 5 hours 45 minutes. A newer run on the same branch or pull request cancels the older one that is
+still going; canceled runs stay in the Actions history. The post-merge `stamp-version.yml` and the PR check `release-note.yml` still
+run on their own.
 
 ## The Deep fuzz workflow
 

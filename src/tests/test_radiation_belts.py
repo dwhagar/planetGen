@@ -112,7 +112,24 @@ def test_a_stronger_wind_shrinks_the_belts_and_a_stronger_field_raises_them():
     strong = _belt(rb.belts_for(10.0 * magnetism.EARTH_MOMENT_A_M2, EARTH_RADIUS_M, constants.EARTH_MASS_TO_KG, EARTH_SIDEREAL_S,
                                 magnetism.EARTH_WIND_PA, 8500.0), "outer")
     assert gale.outer_l < calm.outer_l
-    assert strong.peak_gy_yr == pytest.approx(calm.peak_gy_yr * 10.0 ** rb.INTENSITY_EXPONENT)
+    assert strong.peak_l > calm.peak_l and strong.outer_l > calm.outer_l, "a stronger field holds its belts further out"
+    assert strong.peak_gy_yr == pytest.approx(calm.peak_gy_yr, rel=1e-9), "the wind-limited belt sits where the field is the wind's to set, so a stronger moment does not raise its dose (GEN.1975)"
+    assert gale.peak_gy_yr > calm.peak_gy_yr, "a stronger wind squeezes the belts to a stronger field and raises their dose"
+
+
+def _peak_field_t(moment, radius_m, belt):
+    return rb.peak_field_t(moment, radius_m, belt.peak_l)
+
+
+def test_the_dose_follows_the_field_at_the_belts_peak_not_the_moment():
+    """GEN.1975: Earth's belts keep Earth's dose; Jupiter's are some thousands of times it; a giant whose belts the wind limits has belts of Earth's order."""
+    earth, jupiter = _belt(_earth(), "outer"), _belt(_jupiter(), "outer")
+    assert earth.peak_gy_yr == pytest.approx(rb.EARTH_OUTER_PEAK_GY_YR) and _belt(_earth(), "inner").peak_gy_yr == pytest.approx(rb.EARTH_INNER_PEAK_GY_YR)
+    ratio = (_peak_field_t(JUPITER_MOMENT, JUPITER_RADIUS_M, jupiter) / _peak_field_t(magnetism.EARTH_MOMENT_A_M2, EARTH_RADIUS_M, earth)) ** rb.INTENSITY_EXPONENT
+    assert jupiter.peak_gy_yr == pytest.approx(rb.EARTH_OUTER_PEAK_GY_YR * ratio, rel=1e-6)
+    assert 1.0e3 < jupiter.peak_gy_yr / earth.peak_gy_yr < 1.0e4, "inside the 1e2 to 1e5 the Galileo and Juno dose records span"
+    slow_giant = _belt(rb.belts_for(5.74 * JUPITER_MOMENT, JUPITER_RADIUS_M, 5.74 * constants.JUPITER_MASS_TO_KG, 30.0 * 86400.0, magnetism.EARTH_WIND_PA / 0.75 ** 2, None), "outer")
+    assert slow_giant.peak_gy_yr / earth.peak_gy_yr < 10.0, "its moment is 5.74 times Jupiter's but the wind sets the field at its peak; the moment alone gave 7,560 times Earth's"
 
 
 def test_a_slow_rotator_is_bounded_by_the_wind_not_the_spin():

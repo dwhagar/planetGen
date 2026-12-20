@@ -33,6 +33,7 @@ The one-bar temperature that decides helium rain is the effective temperature (s
 import math
 
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.physics import (bulk_composition, bulk_draw, climate_draws, composition_text, constants, eclipses, giant_interior,
                                giant_radius, orbit_elements, radiation_field, rogue_surface, unit_registry as units)
 from planetgen.util import draw
@@ -113,7 +114,7 @@ def own_flux_w_m2(planet, heavy_fraction=None):
     share of its mass in heavy elements: given by the draw while the interior is being made, else read from the stored composition
     (`heavy_fraction_of`), else the heavy-element law's median. It has no helium-rain share yet (GEN.810), which is why a Saturn-like
     giant comes out cooler than Saturn."""
-    age_gy = getattr(getattr(planet, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_body(planet, "a giant's own heat flux")      # GEN.1956: a body with no age is refused, not given a reference one
     if heavy_fraction is None:
         heavy_fraction = heavy_fraction_of(planet)
     return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy, heavy_fraction)
