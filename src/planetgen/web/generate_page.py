@@ -452,6 +452,14 @@ def random_start_argv(form):
     return argv
 
 
+def _systems_per_pc3_at_density_1():
+    """float: Star systems per cubic parsec at density 1.0, the Sun's neighborhood (`skeleton.expected_system_count_at_density_1`, the number the
+    generator's own qualification checks use, over the volume of a sector): the rate behind the Add sectors form's live count (generatesystems.js)."""
+    from planetgen.galaxy import skeleton
+    edge_pc = ly_to_pc(tuning.DEFAULT_SECTOR_EDGE_LY)
+    return skeleton.expected_system_count_at_density_1(tuning.DEFAULT_SECTOR_EDGE_LY) / edge_pc ** 3
+
+
 MIN_NEIGHBORHOOD_RADIUS_LY = 13
 """int: The smallest neighborhood radius offered, in light-years (about
 one sector edge)."""
@@ -1474,6 +1482,8 @@ def page_context(admin, form=None, error=None, status=200):
         place_tabs=PLACE_TABS,
         grid_choices=GRID_CHOICES,
         max_radius_pc=MAX_GENERATE_RADIUS_PC,
+        default_radius_pc=tuning.DEFAULT_GENERATE_RADIUS_PC,
+        systems_per_pc3_at_density_1=_systems_per_pc3_at_density_1(),
         min_radius_ly=MIN_NEIGHBORHOOD_RADIUS_LY,
         max_radius_ly=MAX_GENERATE_RADIUS_LY,
         max_shell=MAX_GENERATE_SHELL,

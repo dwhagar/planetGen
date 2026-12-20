@@ -13,6 +13,7 @@
 <script type="module" src="{{ static_url('generatefinder.js') }}"></script>
 <script type="module" src="{{ static_url('generateplace.js') }}"></script>
 <script type="module" src="{{ static_url('generatesize.js') }}"></script>
+<script type="module" src="{{ static_url('generatesystems.js') }}"></script>
 {% endblock %}
 {% block generate_body %}
 <p class="generate-crumb"><a href="{{ url_for('web.generate') }}">&larr; All tasks</a></p>
@@ -46,14 +47,16 @@
         <p class="hint">{{ hint }}{% if value == "random" %} Generates the sectors within a radius of it (12 pc, about 39 ly, when the radius is left blank); the four steps of sectors out from every generated one get their heavier stars either way, {{ backfill_text }}.{% endif %}</p>
         {%- if value == "random" %}
         <div class="search-fields">
-          {{ field("radius_pc", "Radius (pc)", placeholder="12 (about 39 ly)", min=0.1, max=max_radius_pc) }}
+          {{ field("radius_pc", "Radius (pc)", placeholder="12 (about 39 ly)", min=0.1, max=max_radius_pc,
+                   hint="How far around the start the sectors are filled.") }}
           {{ field("max_shell", "Highest shell", placeholder="Milky Way size", step="1", min=0, max=max_shell) }}
           {{ field("min_start_density", "Minimum start density", placeholder="any", min=0,
-                   hint="1.0 is as dense as the Sun's neighborhood.") }}
+                   hint="A floor on the start: a random spot whose local star density is below this is thrown away and another is drawn. 1.0 is as dense as the Sun's neighborhood; blank takes any spot. It does not change how many stars a sector gets.") }}
           {{ field("neighborhoods", "Neighborhoods", placeholder="1", step="1", min=1, max=max_neighborhoods,
                    hint="More than one makes that many, each whole inside the galaxy and at least twice the radius from the others.") }}
           {{ field("neighborhood_gamma", "Density bias", placeholder="0", min=0, max=10,
-                   hint="0 picks starts evenly by volume; higher favors denser space.") }}
+                   hint="Only with more than one neighborhood. 0 picks starts evenly by volume (mostly sparse space); higher keeps a candidate start with a chance of its density (capped at 1.0) raised to this power, so denser space is favored without ruling sparse space out. The Minimum start density above is a hard cut; this is only a weighting.") }}
+          <p class="hint" data-system-estimate data-rate="{{ '%.6g'|format(systems_per_pc3_at_density_1) }}" data-default-radius="{{ default_radius_pc }}" role="status" aria-live="polite" hidden></p>
           {{ ui_checkbox("avoid_filled_space", "Keep away from filled space: drop any start whose neighborhood touches sectors already generated", checked=(form and form.get("avoid_filled_space"))) }}
         </div>
         {%- elif value == "sector" %}
