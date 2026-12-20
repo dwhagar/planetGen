@@ -961,7 +961,9 @@ def main(argv=None):
         os.remove(FAILURES_FILE)
     except OSError:
         pass
-    environment = dict(os.environ, PLANETGEN_FAILURE_LOG=FAILURES_FILE, PLANETGEN_PROGRESS_LOG=progress_path)
+    environment = dict(os.environ, PLANETGEN_FAILURE_LOG=FAILURES_FILE, PLANETGEN_PROGRESS_LOG=progress_path,
+                       PLANETGEN_FILE_RESULTS="1")    # tests/file_results.py: one line per test file the moment its last test is done
+    environment.setdefault("PLANETGEN_FILE_RESULTS_LOG", os.path.join(os.path.dirname(progress_path), f"{identifier}.files.txt"))   # and the same line, kept, in a file
     # TEST.694: the census and sweep tests write their `*-latest.md` reports where they are told, not into the tracked `.test-reports/` (a run left the
     # tree dirty); a report to keep is copied from here
     environment.setdefault("PLANETGEN_REPORT_DIR", os.path.join(ROOT, ".test-progress", "reports"))

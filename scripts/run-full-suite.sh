@@ -195,7 +195,7 @@ write_report() {
   local stamp out
   stamp="$(date -u +%Y%m%d-%H%M%S)"
   out="$RESULT_DIR/planetgen-suite-$(hostname)-$stamp.txt"
-  PGSUITE_ROOT="$ROOT" PGSUITE_LOG_DIR="$LOG_DIR" PGSUITE_OUT="$out" python3 - <<'PY'
+  PGSUITE_ROOT="$ROOT" PGSUITE_LOG_DIR="$LOG_DIR" PGSUITE_RESULT_DIR="$RESULT_DIR" PGSUITE_OUT="$out" python3 - <<'PY'
 import glob, json, os, platform, subprocess, time
 
 root, log_dir, out = os.environ["PGSUITE_ROOT"], os.environ["PGSUITE_LOG_DIR"], os.environ["PGSUITE_OUT"]
@@ -263,6 +263,16 @@ for nodeid, record in failed.items():
     for line in text[:25] + (["    ..."] + text[-15:] if len(text) > 40 else text[25:]):
         add("    " + line[:200])
 add("")
+live = os.path.join(os.environ["PGSUITE_RESULT_DIR"], f"planetgen-suite-{platform.node()}-files-so-far.txt")
+try:
+    finished = [line.rstrip("\n") for line in open(live, encoding="utf-8", errors="replace") if line.startswith("FILE ")]
+except OSError:
+    finished = []
+add(f"== Test files finished so far: {len(finished)} (the live list is {live}; each line was written when its file finished)")
+for line in finished:
+    if "failed" in line or " error" in line:
+        add("  " + line[:260])
+add("")
 add("== End of the log (last 150 lines)")
 lines.extend("  " + line[:220] for line in log_lines[-150:])
 text = "\n".join(lines) + "\n"
@@ -311,6 +321,8 @@ if [ "$command_word" = _run ]; then
   resume_flag=""
   [ "${PGSUITE_RESUME:-0}" = 1 ] && resume_flag="--resume"
   # shellcheck disable=SC2086   # the words of PGSUITE_TEST_ARGS are scripts/test.py's arguments
+  # each finished test file's line (and its failures' reports) is appended here at once, so a stopped or crashed run keeps what finished
+  export PLANETGEN_FILE_RESULTS_LOG="$RESULT_DIR/planetgen-suite-$(hostname)-files-so-far.txt"
   console_flag=""
   [ "${PGSUITE_CONSOLE:-0}" = 1 ] && console_flag="--console"
   [ -n "${PGSUITE_CONSOLE_LOG:-}" ] && console_flag="--console --log $PGSUITE_CONSOLE_LOG"
