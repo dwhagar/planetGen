@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5271+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The install job starts with the log folder as an earlier setup leaves it.
+
+### Fixed
+- **`linux-update` still failed on the log folder (TEST.966).** Installing Apache first was not enough: stages 2 and 3 run planetGen as root and make `/var/log/planetgen` as `root:root` with an empty `error.log` in it, which stage 8 will not take over. The job makes the folder first as the setup leaves it (root, the web group, 2770).
+
+**Generation affects:**
+- nothing (workflow only).
+
 ## [8.0.5270+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The install guides now say plainly to disable Apache's default site and let the planetGen site claim `localhost`.
