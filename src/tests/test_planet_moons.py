@@ -125,3 +125,25 @@ def test_bad_inputs_are_refused():
         pm.disk_moon_ceiling_kg(0.0)
     with pytest.raises(ValueError):
         pm.exchange_chance(0.0, CASE_HILL_M, CASE_SPEED_M_S)
+
+
+def test_a_giants_moon_is_never_heavier_than_the_largest_rocky_body_the_model_builds():
+    """GEN.2063: a moon is built as a terrestrial and `bulk_structure.solve` takes at most `SOLVER_MASS_EARTH[1]` Earth masses; a parent of 10 Jupiter masses (3,178 Earth masses; a tenth of it
+    would be 318) can draw a captured moon of 56.7 Earth masses (a seeded system did) and the build raised `OutsideRange`. The limit is the parent's tenth for a parent under 500
+    Earth masses and the solver's top above it."""
+    from types import SimpleNamespace
+
+    from planetgen.physics import bulk_structure, planets
+
+    top_kg = bulk_structure.SOLVER_MASS_EARTH[1] * EARTH_MASS_TO_KG
+    heavy = SimpleNamespace(radius=7.0e4, mass=CASE_PARENT)
+    light = SimpleNamespace(radius=7.0e4, mass=100.0 * EARTH_MASS_TO_KG)
+    assert planets.moon_size_limits(heavy)[1] == pytest.approx(top_kg, rel=1e-4)
+    assert planets.moon_size_limits(light)[1] == pytest.approx(10.0 * EARTH_MASS_TO_KG, rel=1e-4)
+    seen = 0
+    for seed in range(3000):
+        moon = pm.draw_exchange_moon(heavy.mass, CASE_HILL_M, CASE_SPEED_M_S, planets.moon_size_limits(heavy)[1], draw.Stream(f"cap:{seed}"))
+        if moon is not None:
+            seen += 1
+            assert moon.mass_kg <= top_kg * (1 + 1e-9)
+    assert seen > 0

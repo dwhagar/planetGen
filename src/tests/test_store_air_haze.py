@@ -85,7 +85,7 @@ def test_the_co2_settles_where_the_sink_holds_it_even_when_the_greenhouse_is_str
         body = SimpleNamespace(air={"N2": 80000.0, "O2": 20000.0, "CO2": 100000.0}, surface_temperature=300.0, build=BuildRecord(co2_sink=_sink()))
         _fake_air(monkeypatch, body, slope)
         bo.rebalance_co2(body)
-        held = max(100000.0 + (_sink().kept_at(body.surface_temperature) - 0.001) * 1.0e5, 0.0)
+        held = max(100000.0 + (_sink().kept_at(body.surface_temperature) - 0.001) * 1.0e5 * bo._column_to_partial(body.air), 0.0)      # GEN.2031: a weight of column is M / 44 of a partial pressure
         assert body.air.get("CO2", 0.0) == pytest.approx(held, rel=0.02, abs=2.0), slope
 
 

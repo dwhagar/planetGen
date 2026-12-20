@@ -324,8 +324,17 @@ def test_the_co2_follows_the_sink_to_the_temperature_the_oxygen_rise_left(monkey
     body = SimpleNamespace(air={"N2": 80000.0, "O2": 20000.0, "CO2": 100.0}, surface_temperature=280.0, build=BuildRecord(co2_sink=_Sink()))
     _fake_air(monkeypatch, body, body.air)
     assert bo.rebalance_co2(body) is True
-    assert body.air["CO2"] == pytest.approx(400.0, rel=0.03)
+    expected = 100.0 + 300.0 * bo._column_to_partial({"N2": 80000.0, "O2": 20000.0, "CO2": 400.0})      # GEN.2031: the sink's change is a weight of column; the CO2's partial pressure is M / 44 of it
+    assert 0.6 < bo._column_to_partial({"N2": 80000.0, "O2": 20000.0, "CO2": 400.0}) < 0.7
+    assert body.air["CO2"] == pytest.approx(expected, rel=0.03)
     assert body.air["N2"] == 80000.0 and body.air["O2"] == 20000.0
+
+
+def test_the_sinks_change_reaches_a_carbon_dioxide_air_whole_and_a_nitrogen_air_by_the_ratio_of_molar_masses():
+    """GEN.2031: a column's weight is `n g M`, its CO2's partial pressure `n g M_mean`: 1 in an air of CO2 alone, M / 44 (0.65) in nitrogen air."""
+    assert bo._column_to_partial({"CO2": 1000.0}) == pytest.approx(1.0)
+    assert bo._column_to_partial({"N2": 100000.0, "CO2": 1.0}) == pytest.approx(28.0134 / 44.0095, rel=1e-3)
+    assert bo._column_to_partial({}) == 1.0
 
 
 def test_the_co2_and_the_temperature_settle_against_each_other(monkeypatch):
@@ -333,7 +342,7 @@ def test_the_co2_and_the_temperature_settle_against_each_other(monkeypatch):
     body = SimpleNamespace(air={"N2": 80000.0, "O2": 20000.0, "CO2": 100.0}, surface_temperature=280.0, build=BuildRecord(co2_sink=_Sink()))
     _fake_air(monkeypatch, body, body.air, greenhouse_k_per_kpa=20.0)
     bo.rebalance_co2(body)
-    held = _Sink.kept_at(body.surface_temperature) * 1.0e5 - _Sink.solved_bar * 1.0e5 + 100.0
+    held = (_Sink.kept_at(body.surface_temperature) * 1.0e5 - _Sink.solved_bar * 1.0e5) * bo._column_to_partial(body.air) + 100.0
     assert body.air["CO2"] == pytest.approx(held, rel=0.1)
     assert body.air["CO2"] > 100.0
 

@@ -92,6 +92,36 @@ def runaway_greenhouse_flux(temperature, planet_mass_earth=1.0):
     return kopparapu_flux(sets[-1][1], teff)
 
 
+RUNAWAY_3D_FACTOR_FAST = 1.33
+"""float: How many times the one-dimensional runaway limit a fast-rotating planet's flux must reach before it runs away in three dimensions (GEN.2013): the subtropics stay unsaturated, so the 3D threshold of an Earth-like
+planet is near 375 W/m2 absorbed against the saturated column's 282 (Leconte and others 2013, [R2605]; 1.33; Yang and others 2014, [R5399], put it at 1.21 of the Sun's flux against 1.1 for the 1D limit, 1.1 times). The range of the
+sources is 1.1 to 1.33; the upper end is where the column of `radiative_convective` runs away since GEN.2044 (its humidity is Leconte's). [Stand-in 6.204 SV2, tier T1, tweak L1.]"""
+
+RUNAWAY_3D_FACTOR_LOCKED = 2.0
+"""float: The same for a slowly rotating or tidally locked planet of a star over `RUNAWAY_3D_COOL_TEFF_K`: its substellar cloud deck raises the albedo, so it keeps an Earth-like climate at nearly twice the flux of a fast rotator
+(Yang and others 2014, [R5399]: 2.23 against 1.21 of the Sun's flux, 2.0 times the 1D limit). [Stand-in 6.204 SV2, tier T1, tweak L1.]"""
+
+RUNAWAY_3D_FACTOR_LOCKED_COOL = 1.5
+"""float: The same for a tidally locked planet of a star under `RUNAWAY_3D_COOL_TEFF_K`: with the rotation periods the stars' own metallicity and temperature give, the inner edge lies at up to 25 percent lower fluxes than the 60-day
+runs of Yang and others (Kopparapu and others 2016, [R2448]), 2.0 times 0.75. [Stand-in 6.204 SV2, tier T1, tweak L1.]"""
+
+RUNAWAY_3D_COOL_TEFF_K = 3700.0
+"""float: The temperature under which a locked planet's star takes `RUNAWAY_3D_FACTOR_LOCKED_COOL` (the mid to late M dwarfs of [R2448]; its hotter stars agree with the earlier runs)."""
+
+
+def runaway_limit_flux(temperature, planet_mass_earth=1.0, locked=False):
+    """
+    The effective flux (the Sun's at the Earth = 1) at which a planet of `planet_mass_earth` Earth masses around a star of effective temperature `temperature` (K) runs away to steam and loses its oceans, rotation-aware (GEN.2013):
+    the one-dimensional limit (`runaway_greenhouse_flux`) times the factor of the planet's rotation, `RUNAWAY_3D_FACTOR_FAST` for a fast rotator, `RUNAWAY_3D_FACTOR_LOCKED` for a locked or slowly rotating one,
+    `RUNAWAY_3D_FACTOR_LOCKED_COOL` for a locked one of a cool star. The one verdict of the water-loss history, the steam start and the steam fall. The habitable zone's own edge stays the 1D `runaway_greenhouse_flux`.
+    """
+    if not locked:
+        factor = RUNAWAY_3D_FACTOR_FAST
+    else:
+        factor = RUNAWAY_3D_FACTOR_LOCKED_COOL if temperature < RUNAWAY_3D_COOL_TEFF_K else RUNAWAY_3D_FACTOR_LOCKED
+    return factor * runaway_greenhouse_flux(temperature, planet_mass_earth)
+
+
 def hz_limits(luminosity, temperature, planet_mass_earth=1.0):
     """
     The habitable zone for a planet of `planet_mass_earth` Earth masses, `(inner, outer)` in AU: the inner edge is

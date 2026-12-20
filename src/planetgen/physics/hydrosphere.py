@@ -19,8 +19,8 @@ planets (`physics.rogue_surface`) use the functions here.
    lowest ground to a level `z`; the share of the surface under `z` is `ocean_fraction`, the liquid sea (under its ice lid if it has one; none for a body that is ice
    through), and `land_fraction` the rest of the surface (ice that lies on land counts as land). The ice a frozen body wears is `ice_cover_fraction`, kept apart (GEN.1567: the
    classes, the weathering land and the sea of the deposits read the liquid sea, not "anything wet or frozen"). Earth's 2.7 km layer covers 0.71.
-3. **State.** Under water's triple-point pressure and warmer than
-   `VACUUM_ICE_MAX_K` the water has sublimated away (`dry`); above the
+3. **State.** Under water's triple-point pressure the water at the surface has sublimated away (`dry`) when its loss at the Hertz-Knudsen rate over the star's age is more
+   than the layer the body holds (`ice_retention.exposed_ice_stands`, GEN.2029: ice stands in a vacuum under about 140 K for a small body); above the
    boiling curve it is in the air (`vapor`). Below freezing, an ice lid grows to
    `ice_shell_thickness_km` from the body's internal heat; it seals the
    whole column (`ice`) or floats on an ocean (`ice-covered ocean`). The
@@ -65,7 +65,7 @@ from planetgen.generation.build_record import record_of
 import math
 
 from planetgen import tuning
-from planetgen.physics import aquifers, atmosphere, clathrate_brine, climate_branches, constants, gases, mantle_reservoirs, planet_type, runaway_history, saturation, unit_registry, water_layer
+from planetgen.physics import aquifers, atmosphere, clathrate_brine, climate_branches, constants, gases, ice_retention, mantle_reservoirs, planet_type, runaway_history, saturation, unit_registry, water_layer
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -86,17 +86,22 @@ HYDROSPHERE_STATES = ("dry", "vapor", "ice", "ice-covered ocean", "surface ocean
 OCEAN_CLASSES = ("ice-sealed", "chloride brine", "acid sulfate", "soda", "neutral")
 
 WATER_MELTING_K = aquifers.WATER_MELTING_K
+FROZEN_OVER_ICE_SHARE = 0.9
+"""float: GEN.2028 (a sea with open water is a sea): the share of the world the albedo law's ice must cover (`climate_branches.IceAlbedoLaw.ice_fraction`) before the sea counts as frozen over. Under it the sea has
+open water (the glacial Earth was open at the equator with 30 to 45 percent ice; the waterbelt states of the 3D studies are open-sea worlds). One meaning of frozen for the sea, the ice, the rain and the oxygen. TODO's
+ruling 12-10, option 1 of three (90 percent; the others were half and the mean at 273.15 K); tier educated guess from physics (the closing of the ice is not a sharp law), tweak L1."""
+
+
+def frozen_over_below_k():
+    """The mean temperature under which the albedo law's ice covers `FROZEN_OVER_ICE_SHARE` of the world (about 242 K for the law of the day): the sea is frozen over under it."""
+    law = climate_branches.IceAlbedoLaw()
+    return law.free_above_k - (law.free_above_k - law.covered_below_k) * FROZEN_OVER_ICE_SHARE ** (1.0 / law.exponent)
 FROZEN_COVER_STATES = ("ice", "ice-covered ocean")
 """tuple: The hydrosphere states whose surface is ice (GEN.833: their cover is the water layer the body holds, `frozen_cover`)."""
 LIQUID_WATER_DENSITY_KG_M3 = constants.LIQUID_WATER_DENSITY_KG_M3
 ICE_DENSITY_KG_M3 = water_layer.ICE_LID_DENSITY_KG_M3
 ICE_CONDUCTIVITY_A_W_M = 567.0
 """float: Water ice conducts heat as k = A / T (Turcotte and Schubert)."""
-VACUUM_ICE_MAX_K = 220.0
-"""float: Under water's triple-point pressure, exposed ice warmer than this
-sublimates away over billions of years (the Moon keeps ice only in cold
-traps; Mars's caps survive at 150 to 210 K): such a body is `dry`. A
-planetGen default."""
 REFERENCE_PRESSURE_MPA = 0.1
 """float: The pressure (1 bar) at which `WATER_MELTING_K` is the melting point of ice Ih, MPa: the lid's weight lowers the melting point from here along the
 ice Ih melting curve (`water_layer.ice_ih_melting_k`, [R4585]). GEN.1190 replaced the straight 0.0074 K per bar, which falls short of the curve past a few hundred bar."""
@@ -392,7 +397,7 @@ def _clear(body):
 
 def water_loss_kg(body):
     """The water escape has stripped from a body, kg (GEN.639; `runaway_history.loss_kg`; no draws)."""
-    return runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius)
+    return runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius, locked=runaway_history.body_locked(body))
 
 
 def draw_surface_water(body):
@@ -408,11 +413,18 @@ def draw_surface_water(body):
     if w is None:
         raise ValueError("the body has no water mass fraction: its bulk composition is drawn first")
     surface_w = surface_water_fraction(w, body.mass, body.radius * 1000.0, body.rock_mass_fraction or 0.0)
-    lost_kg = water_loss_kg(body)
+    if getattr(body, "build", None) is not None:
+        body.build.first_surface_w = surface_w      # GEN.2014: the air's history starts from the water the mantle first left
+    trace = []
+    lost_kg = runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius, trace=trace, locked=runaway_history.body_locked(body))
     if lost_kg:  # GEN.639: escape strips the air and the oceans, and volcanism later returns part of the mantle's water
-        lost = min(surface_w, lost_kg / body.mass)
+        potential = lost_kg / body.mass
+        lost = min(surface_w, potential)
         mantle = w - surface_w  # volcanism returns part of the mantle's water, never more than was lost
-        surface_w = surface_w - lost + min(lost, tuning.MANTLE_OUTGAS_SHARE * mantle)
+        returned = min(lost, tuning.MANTLE_OUTGAS_SHARE * mantle)
+        if runaway_history.still_running(trace):      # GEN.2013: a body still past its limit at its age goes on losing what comes up: the escape left after the first water is gone strips the return too
+            returned -= min(returned, potential - lost)
+        surface_w = surface_w - lost + returned
     return surface_w
 
 
@@ -449,6 +461,16 @@ def _all_vapor(body, water_kg, temperature_k, gravity_m_s2):
     return water_kg * gravity_m_s2 / area_m2 < saturation.pressure_pa("H2O", temperature_k)
 
 
+def _surface_ice_stands(body, surface_w, temperature_k):
+    """
+    Whether the water that lies at the surface of a body with no air to hold its vapor (GEN.2029) is still there after the star's age: the Hertz-Knudsen loss of ice at `temperature_k` over the age against the
+    mass per area of the water layer (`surface_w` of the body's mass over its area, `ice_retention.exposed_ice_stands`). Ice the body holds under dry regolith is the other law (`ice_retention.retain`) and is not read here.
+    """
+    age_gy = getattr(getattr(body, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    column = surface_w * body.mass / (4.0 * math.pi * (body.radius * 1000.0) ** 2)
+    return ice_retention.exposed_ice_stands("H2O", temperature_k, column, age_gy * 1.0e9 * constants.SECONDS_PER_YEAR)
+
+
 def _generate_surface(body, internal_flux_w_m2, surface_w):
     """The surface part of `generate_hydrosphere`: the ocean, its ice and its chemistry; returns `surface_w`."""
     w = body.water_mass_fraction
@@ -464,18 +486,18 @@ def _generate_surface(body, internal_flux_w_m2, surface_w):
         body.hydrosphere = "dry"
         return surface_w
 
-    if pressure < saturation.WATER_TRIPLE_POINT_PA and temperature >= VACUUM_ICE_MAX_K:
+    if pressure < saturation.WATER_TRIPLE_POINT_PA and temperature > 0.0 and not _surface_ice_stands(body, surface_w, temperature):
         body.hydrosphere = "dry"
         body.ocean_fraction, body.land_fraction = 0.0, 1.0
         return surface_w
     water_kg = surface_w * body.mass
     salt = None
-    if temperature >= WATER_MELTING_K:
+    if temperature >= WATER_MELTING_K or (temperature >= frozen_over_below_k() and not (halite_sea(surface_w, temperature) or salts_concentrated(surface_w))):      # GEN.2028: the sea has open water until the albedo law's ice has closed over it (the open part is at the melting point at least)
         if temperature >= water_boiling_k(pressure) or _all_vapor(body, water_kg, temperature, gravity):
             body.hydrosphere = "vapor"
             body.ocean_fraction, body.land_fraction = 0.0, 1.0
             return surface_w
-        column = water_layer.column(body.mass, body.radius, water_kg, covered=covered, bottom_temperature_k=temperature,
+        column = water_layer.column(body.mass, body.radius, water_kg, covered=covered, bottom_temperature_k=max(temperature, WATER_MELTING_K),
                                     pressure_pa=pressure)
         h2 = atmosphere.partial_kpa(body, "h2")
         state = "hycean" if h2 > HYCEAN_MIN_H2_SHARE * pressure / 1000.0 else "surface ocean"

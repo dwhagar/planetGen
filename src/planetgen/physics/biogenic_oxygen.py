@@ -504,12 +504,25 @@ def _steaming(body):
     return temperature >= surface_pressure.LIQUID_WATER_K[1] or saturation.pressure_pa("H2O", temperature) > pressure
 
 
+def _column_to_partial(air):
+    """
+    The partial pressure of the carbon dioxide over the weight of its column in an air of the partial pressures `air` (GEN.2031): `M / 44`, with `M` the mean molar mass of the air. The sink (`surface_air.CarbonSink`)
+    holds the carbon as a column WEIGHT (the first solve compares `kept_bar` to `supply_bar`, the weight the volcanoes delivered), and a gas's partial pressure is `n g M / A` over its moles, not its mass: about 0.65 of
+    the weight in nitrogen air, 1 in carbon dioxide's own. A change of the sink's weight is a change of that fraction of a partial pressure.
+    """
+    total = sum(air.values())
+    if total <= 0.0:
+        return 1.0
+    mean_molar_mass = sum(pascal * gases.gas(formula).molar_mass for formula, pascal in air.items()) / total
+    return mean_molar_mass / gases.gas("CO2").molar_mass
+
+
 def rebalance_co2(body, burial=0.0):
     """
     Solves the carbon sink of the air again at the temperature the oxygen rise left (GEN.1309 A). The air was solved with the methane and hydrogen that warmed it; `apply` burned
     them (the methane's carbon is CO2 now, one for one) and the air found another surface temperature (7 to 67 K lower in the worlds this was measured on), but the sink that holds
     the CO2 of a world (continental weathering, seafloor weathering, or the sealed ocean's chemistry: `surface_air.CarbonSink`) was not asked again. It is asked at the new
-    temperature: the pressure it holds there against the one it held where the air was solved shifts the CO2 by the same amount, and the greenhouse of the new CO2 gives the temperature
+    temperature: the pressure it holds there against the one it held where the air was solved shifts the CO2 by the same weight of column (GEN.2031: as the partial pressure it makes, `_column_to_partial`), and the greenhouse of the new CO2 gives the temperature
     again. The CO2 the sink holds at the temperature a CO2 gives is lower the more CO2 there is (the greenhouse warms the air and the sink holds less), so the CO2 that equals it is the one
     root of a rising difference, found by bracketing and halving (GEN.1589; the damped passes it replaced stopped after 8 with the answer still falling, 562 K to 432 K in one air, and were
     left where they stood). The root is held to `REBALANCE_TOLERANCE`, and a run that does not settle in `REBALANCE_BISECTIONS` is logged. A body with no sink (no carbon to weather, or an air the oddity
@@ -545,7 +558,7 @@ def rebalance_co2(body, burial=0.0):
         store(carbon_dioxide)
         if body.surface_temperature >= surface_pressure.LIQUID_WATER_K[1]:
             return 1.0 if carbon_dioxide >= current else -1.0       # past the critical point of water there is no ocean for the sink to be asked about: more CO2 than the world began with is too much for its cycle (the root is below), less is a greenhouse that ran away (the root is above)
-        return carbon_dioxide - max(base + (sink.kept_at(body.surface_temperature, burial) - sink.solved_bar) * 1.0e5, 0.0)
+        return carbon_dioxide - max(base + (sink.kept_at(body.surface_temperature, burial) - sink.solved_bar) * 1.0e5 * _column_to_partial({**air, "CO2": carbon_dioxide}), 0.0)
 
     low, high = 0.0, min(max(current, MINIMUM_PA), room)
     for _ in range(REBALANCE_BRACKETS):

@@ -134,7 +134,9 @@ def test_no_abiotic_oxygen_world_is_drawn_above_95_percent_oxygen():
     # photolysis leaves: the hydrogen of up to 100 percent of the ocean is lost, but 90 to 99 percent of the oxygen goes with it ([R3946: Sec. 5.2], `OXYGEN_ESCAPE`), against
     # 0.01 to 0.2 carbon per water molecule, so oxygen reaches tens of percent only in the few draws with the most hydrogen lost, the least oxygen escaped and the least carbon
     # (seed 178: 0.98 of the water photolysed, 0.94 of the oxygen escaped, 0.02 carbon per water: 0.31; 6 of 300 draws are over 0.1).
-    assert 0.25 < top <= 0.95 + 1e-12
+    # GEN.2016: the reduced gas's own lack of oxygen (its hydrogen, carbon monoxide and hydrogen sulfide) is no longer scaled down with the carbon ratio but taken whole or by its own element, so the
+    # reduced gases consume more of the oxygen and the top of the 300 draws is 0.19 (seed 179), not 0.31; 5 of 300 are over 0.1.
+    assert 0.15 < top <= 0.95 + 1e-12
 
 
 STEAM_OCEAN_BODY = dict(age_gy=8.8, host_type="K", insolation=1.37, is_moon=False, long_lived_geology=False, luminosity_solar=0.396, mass_earth=0.4446, pressure_bar=4.68,
@@ -153,3 +155,15 @@ def test_the_vapor_over_a_standing_ocean_is_not_stripped_with_the_gases_that_not
     assert wet.family == "rocky" and wet.mole_fractions == {"H2O": pytest.approx(1.0)}
     assert wet.constants["escape_kept"].get("H2", 1.0) < 1e-3 and wet.constants["escape_kept"].get("N2", 1.0) < 1e-3
     assert "H2O" not in wet.constants["escape_kept"]                               # a species that stays whole is not listed
+
+
+def test_the_carbon_of_methane_and_the_nitrogen_of_ammonia_leave_as_the_carbon_dioxide_and_nitrogen_the_light_makes_of_them():
+    """GEN.2034: the star's far ultraviolet breaks methane and ammonia far below the exobase (`surface_air._photolysed`: "what is lost leaves nitrogen and carbon dioxide"), so the filter
+    must not let methane (16) leave whole and take the carbon of a methane air with it (seed 30004's Oalnairos I: kept 0.000003 of its methane where carbon dioxide keeps 0.987)."""
+    subject = Subject("terrestrial", dict(SMALL_WARM, xuv_flux_earth=3.0))
+    methane, _ = escape.kept_in_column(subject, {"N2": 0.5, "CH4": 0.5})
+    dioxide, _ = escape.kept_in_column(subject, {"N2": 0.5, "CO2": 0.5})
+    assert methane["CH4"] == pytest.approx(dioxide["CO2"]) and methane["CH4"] > 0.5
+    ammonia, _ = escape.kept_in_column(subject, {"CO2": 0.5, "NH3": 0.5})
+    assert ammonia["NH3"] == pytest.approx(escape.kept_in_column(subject, {"CO2": 0.5, "N2": 0.25})[0]["N2"])
+    assert escape.PHOTOLYSIS_PRODUCT.keys() == {"CH4", "NH3"}

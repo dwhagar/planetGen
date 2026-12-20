@@ -51,6 +51,10 @@ FIT_FLUX_RANGE_W_M2 = (0.2 * SOLAR_CONSTANT_W_M2, 3.0 * SOLAR_CONSTANT_W_M2)
 """tuple: The stellar flux range of the paper's runs, 273.2 to 4098 W/m2 (Table 1: 0.2 to 3.0 times 1366). The fit is held at either
 end outside it and the result is marked extrapolated. [Stand-in 6.75 NEB1, tier T1, tweak L0.]"""
 
+FIT_PRESSURE_RANGE_PA = (1.0e3, 1.0e6)
+"""tuple: The pressure range of the paper's runs, 0.01 to 10 bar (Table 1). Over its top the air is taken to hold at the night side: no run reaches a collapse there (the fit's critical pressure is 0.03 to 0.14 bar), a thick air
+carries the heat round, and the grey balance of the other gases is asked outside what it was made to answer (GEN.2015: a rule for thin air froze 1,000 bar of steam and carbon dioxide). [Stand-in 6.75 NEB9, tier T7, tweak L0.]"""
+
 FIT_ALBEDO = 0.2
 """float: The surface albedo of every run behind the fit (Table 1). [Stand-in 6.75 NEB1, tier T1, tweak L0.]"""
 
@@ -89,7 +93,7 @@ class Collapse:
     collapsed: bool
     """bool: Whether `retained_fraction` is under `COLLAPSED_BELOW_RETAINED`."""
     source: str
-    """str: `wordsworth-2015-fit` (CO2) or `radiative-balance` (any other gas)."""
+    """str: `wordsworth-2015-fit` (CO2), `radiative-balance` (any other gas) or `above-the-runs` (the air is over the highest pressure of the paper's runs and holds, GEN.2015)."""
     extrapolated: bool
     """bool: Whether the flux or the mass is outside what the fit was made over."""
 
@@ -218,6 +222,8 @@ def collapse(formula, pressure_pa, gravity_ms2, flux_w_m2, mass_earth=1.0, albed
         raise ValueError("a pressure cannot be negative")
     if pressure_pa == 0.0:
         return Collapse(1.0, 0.0, 0.0, False, "radiative-balance", False)
+    if pressure_pa > FIT_PRESSURE_RANGE_PA[1]:
+        return Collapse(1.0, pressure_pa, FIT_PRESSURE_RANGE_PA[1], False, "above-the-runs", True)     # GEN.2015: a thick air holds
     if formula == "CO2":
         critical, extrapolated = fit_critical_pressure_pa(flux_w_m2, mass_earth, albedo)
         scale, source = _calibration(gravity_ms2, flux_w_m2, albedo, critical), "wordsworth-2015-fit"

@@ -2,6 +2,289 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5252+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Life energy default is now +0.7, and the report shows why neither more energy nor a smaller oxygen sink adds Class M worlds.
+
+### Changed
+- GEN.2085: the Life energy default and the oxygen sink were measured on 157 Sun-like Abundant systems; the report (`docs/design/research/oxygen-energy-sinks-2026-12-19.md`) says why neither a higher default, an oxygen source that follows energy, nor a smaller sink adds Class M worlds. No generator code changes. Registry rows BO2 and BO8 carry the new sources and the measured counts; four new sources are in the references list.
+- GEN.2085: the Life energy default a galaxy takes on Auto is +0.7 (was +0.4), Boss's choice from the measured runs; flora, fauna and civilizations rise a little, Class M does not move.
+
+## [8.0.5251+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A body that is not tidally locked is in the lava family only when its mean surface is molten, while a locked body keeps it from its dayside.
+
+### Fixed
+- GEN.1958 (bug): `mixture_draw.family_of` put a hot-zone body in the lava family when its dayside temperature `tp_k` (the equilibrium temperature times a dayside factor, fixed before the solve) was at or above 1,400 K, though the stored surface temperature is the mean the solve ends at, which came out at 1,117 K for one Earth mass at 0.05 AU of a Sun-like star and 1,401 K at 0.06 AU of an F5 star: a "lava world" under its melting point, with the vapor of a melt. A planet the star's tide has stopped keeps one side under the star, so its dayside is molten and the lava family reads `tp_k` as before. A planet that is not locked (and a moon, which turns its sides to the star by its planet's day) has no lasting day side, so the lava family now reads its mean surface temperature `ts_k`. The subject of a body carries `tidally_locked` (1 for a planet whose despin time, `cloud_albedo.tidally_locked`, is under its star's age) beside its other optional quantities. No generated body of the census base takes the lava family (0 of 1,893) either way.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5250+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A giant's own heat comes from published evolution models of its mass, heavy-element share and age, not from a power law through Jupiter and Neptune.
+
+### Fixed
+- GEN.1982 (bug): `rogue_surface._giant_luminosity_w` made a giant's internal luminosity from a power law in mass through Jupiter's measured flux (5.4 W/m2) and Neptune's measured temperature (53 K), falling as `t^-1.3` from 4.5 Gyr: the Solar System's planets used as a law, with three constants (`ROGUE_JUPITER_INTERNAL_FLUX_W_M2`, `ROGUE_NEPTUNE_INTERNAL_TEMPERATURE_K`, `ROGUE_GIANT_COOLING_TIME_EXPONENT`) that no registry row held. They are gone, and none is registered. The heat is now read from the non-irradiated evolution grid of [R0252] (`giant_cooling`, `giant_cooling_tables`, [R0252]): 10 Earth masses to 10 Jupiter masses, four heavy-element shares (0.02, 0.10, 0.50, 0.90), ages 0.01 to 7 Gyr, interpolated in the logarithms of the luminosity, mass and age and linearly in the heavy-element share (edges held or continued by the last segment). The giant's heavy-element share comes from its draw (`giant_draw.own_flux_w_m2`), its interior (`giant_heat.heat`) or, where none is given, the heavy-element law's median. From the deuterium limit the brown dwarf track is unchanged; between 10 Jupiter masses and the limit the logarithm of the luminosity runs straight in the logarithm of the mass. Jupiter, Saturn and Neptune are checks only: Neptune's mass and Z 0.9 give log L -11.13 (measured -11.07), Jupiter's -9.22 (-9.07) and Saturn's -10.11 (-9.65, the helium's rain in `giant_heat` adds the rest). A Jupiter-mass giant now radiates 3.8 W/m2 where 5.4 was typed in, so its one-bar temperature is 154 K (166 measured). Left as found: the brown dwarf track at 13 Jupiter masses lies 0.2 dex under the models' last mass (the track continues past its 1,500 K edge by a power law), so the heat falls a little between 10 and 13 Jupiter masses.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5249+db291.gen150.api15] - 2026-12-20
+
+**Headline:** An ice giant's radius is the radius of its structure at its one-bar temperature, not a line through Neptune and Saturn.
+
+### Fixed
+- GEN.1974 (bug): an ice giant that the radius tables do not hold took its radius from `constants.GIANT_NEPTUNIAN_MASS_RADIUS`, a power law anchored on Saturn and bent through Neptune: Solar System content used as a law, with a flat 10 percent scatter. `giant_draw.draw_giant` now takes the radius of a body of that mass, heavy-element share, envelope metallicity, helium share and ices (the draws it already makes) from `giant_structure.radius_at_temperature_m`, the radius at which the hydrostatic model closes on the adiabat that is at the body's one-bar temperature (`giant_draw.ice_giant_radius_km`; the temperature is the effective temperature, starlight and own heat, times 1.33, and the own heat reads the radius, so the two are taken in turn four times). The spread of radii at one mass is the compositions', not a coded scatter. Neptune and Uranus are checks only: a 17.1 Earth mass ice giant at 30 AU of a Sun-like star has a median radius of 3.70 Earth radii (Neptune 3.88) over 40 seeds. The relation still sizes a giant moon, a rogue gas giant, a collision remnant and a run without the hydrogen-helium tables. The ice shares are drawn before the radius for an ice giant (the draw order of an ice giant moves).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5248+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A giant of over 500 Earth masses no longer draws a captured moon heavier than the largest rocky body the model builds, which crashed the build.
+
+### Fixed
+- GEN.2063 (bug): `planets.moon_size_limits` allowed a moon of a tenth of its parent's mass, and a giant's captured moon of planet size (`planet_moons.draw_exchange_moon`, held to that limit) is built as a terrestrial, whose structure solver takes at most `bulk_structure.SOLVER_MASS_EARTH` (50 Earth masses): a seeded system gave a moon of 56.7 Earth masses and the build raised `OutsideRange`. The mass limit is now the smaller of the tenth and that solver limit (a body over it would have held gas, so it is the model's largest rocky body, not a tuning). It moves the captured-moon draw only for a parent over about 500 Earth masses (1.6 Jupiter masses); every other body is as before.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5247+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Ice at the surface of an airless body now stands or goes by how fast it sublimates over the body's age, not by a fixed 220 K limit, so the ice and ice-covered oceans of warm airless bodies near a star are dry.
+
+### Fixed
+- **A fixed 220 K limit kept ice at the surface of bodies that lose it in a few million years** (GEN.2029, bug). `hydrosphere.VACUUM_ICE_MAX_K` (220 K) and `surface_composition.VACUUM_ICE_PA` (water's vapor pressure at 220 K) let water ice stand on an airless body at up to 220 K. At 220 K the Hertz-Knudsen loss of water ice is some 115 m a year, so a body of 4.5 Gyr cannot hold it; at 160 K it is 4 mm a year, which a body that is a tenth water holds for the age of the Solar System. In the paired census of the seven seeds of the Class M meter's first 40 systems that hold such bodies, 14 airless bodies change from ice or ice-covered ocean to dry (seeds 30006, 30013, 30026, 30030, 30032, 30033 and 30042; the coldest is Opekkoa IV at 143 K, 0.46 of its mass water, radius 284 km, and the warmest 205 K); every body under 143 K keeps its ice, and the warmest ice left is at 150 K.
+- The loss is the Hertz-Knudsen flux `(p_s - p) sqrt(m / (2 pi k T))` with the evaporation coefficient at its limit of 1 (`ice_retention.exposed_loss_rate_kg_m2_s`, registry row DO15), `p_s` water's saturation pressure from `ice_retention.saturation_pressure_pa`, and `p` the vapor's partial pressure in any air. The ice stands while the loss over the body's age is under its mass per area, `mass fraction x g / (4 pi G)` (`ice_retention.exposed_ice_stands`, `surface_column_kg_m2`). The temperature it stands up to over 4.5 Gyr is 138 K for a body of 0.3 m/s^2 with a tenth of its mass as water, 150 K at Earth's gravity and 160 K at 25 m/s^2 with half its mass as water. Other ices follow the same law at their own saturation curve (`saturation`); an ice with no curve there, or above its critical temperature, does not stand. No temperature constant, floor or cap is left (`VACUUM_ICE_MAX_K` and `VACUUM_ICE_PA` are gone, and so is the `unregistered_constants` line).
+- Which law each stored field reads: the `hydrosphere` of a body (ice, ice-covered ocean) and the ices of the surface composition (`surface_composition.ice_stable`) read the exposed law above. The regolith law of GEN.1991 (`ice_retention.retain`, the desiccation time) stays for ice under dry regolith, which the grains of the belt members read; no field stores buried ice.
+- The same holds for a thin ocean of brine under air below water's triple-point pressure (a body of 1e-5 water at 210 K and 600 Pa): the brine's low freezing point kept it liquid below 220 K before, and it is now dry by the loss; the same body under 700 Pa keeps its brine ocean (`test_clathrate_wiring`).
+
+Reuse: `ice_retention.saturation_pressure_pa` (the water law of the retention, [R5394]), `saturation.pressure_pa` and `saturation.has` for the other ices, `elements.molar_mass`, `constants.G`, `BOLTZMANN`, `AVOGADRO` and the `finite_domain` check; `hydrosphere._generate_surface` and `surface_composition._frozen_components` call the one new law in place of two constants.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5246+db291.gen150.api15] - 2026-12-20
+
+**Headline:** An admin's Regenerate, change of star or move of an asteroid belt now stores the whole belt and its members, so the stored belt is one belt and its page lists members inside it.
+
+### Fixed
+- ADM.158: `db/edits.py _save_belt` updated only eight columns of a belt's row and its composition, so Regenerate on a belt (`admin/edits.py regenerate_belt`) left a row that mixed two belts (the bug hunt's probe: albedo 0.1667 stored against the new belt's 0.1602, density 2199.6 against 2276.6) and the old belt's 300 members. It now writes every column `store.BELT_FIELDS` fills except the owner system and the parent (a trojan region's parent is its giant, which an edit does not know), the same `Field`s the insert reads, as `_update_body` does for a planet, and writes the members again with `store.insert_belt_members`, the loop of `insert_asteroid_belt` made one function both call.
+- A belt moved by an edit left its stored members where they were: `change_star` (ADM.7) scaled the belt in `_scale_belt` and the engulfment shift moved it, so the belt page listed members outside the belt. `AsteroidBelt.shift_by` (the spacing push, and now the engulfment shift and an admin plan's Move of a belt) and the new `AsteroidBelt.scale_by` (replacing `_scale_belt`) move the stored members of a belt read back from a store with it.
+- Tests in `src/tests/test_admin_edits.py` through a stored star with one belt: Regenerate stores every column of the new belt and its members, an unchanged save leaves the row and members as they were, a moved belt keeps its members between its limits, and a change of star (K2V, M2V) keeps the stored members inside the stored limits.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5245+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The forced eccentricity of the outer planet or moon of a pair near the 2:1 resonance now uses the indirect term of its own disturbing function, so it is right off resonance as well as at it.
+
+### Fixed
+- GEN.1984: `resonant_chains.outer_coefficient(2, alpha)` subtracted `2 alpha`, which is the indirect part of the INNER body's term; the outer body's own is `1 / (2 alpha^2)`. The two are equal only at exact resonance (`alpha^3 = 1/4`), so the table value 0.4284 stays, and off resonance the old coefficient was 20 percent low at 5 percent inside and 50 percent high at 5 percent wide (the outer member's forced eccentricity, and the tide's heat that follows from it, was 0.63 to 2.25 times too small or too large at those offsets; 1.2 percent at the captured offset of 0.002). The new values equal the Fourier projection of the exact disturbing function at 5 offsets from -0.05 to +0.05. Test: `tests/test_resonant_chains.py`.
+
+generation-affects: fill
+
+## [8.0.5244+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Eggleton and Kiseleva stability test for a triple, used for an outer body far heavier or far lighter than its inner pair (a moon of a planet about a star, a brown dwarf pair about a massive star), now takes the mass ratios its source gives; before, it asked for an orbit 2.5 to 8.5 times too narrow.
+
+### Fixed
+- GEN.1979: `stability.eggleton_kiseleva_ycrit` was fed `q_out = m3 / (m1 + m2)` and `q_in = m2 / m1` in a form whose ratios are the inverses (the source writes `Q = (m1 + m2) / m3` and `m1 / m2`, [R4574] equation 1 with exponents of -1/3; the design text 5.1 had quoted it with `q_out` as the source's `Q` and the code followed it). In the module's ratios the form is `Y = 1 + 3.7 q^(1/3) - 2.2 q^(1/3) / (1 + q^(1/3)) + 1.4 q_in^(1/3) (1 - q^(1/3)) / (1 + q^(1/3))`: an outer test particle about an equal pair now gives 2.4 (Holman and Wiegert 2.39), a heavy outer body the Hill scaling `3.7 q^(1/3)`, and the Earth, the Moon and the Sun need an axis ratio of 272 where the old form gave 7 (the Moon at 390 still passes). The verifier's own copy, `clearance.eggleton_kiseleva_axis_ratio`, is rewritten from the source's ratios so that it cannot share the generator's reading, and the design text is corrected. The test is reached only when `q_out` is over 5 and the inner pair is light or the outer body is over 100 times it (0.11 percent of the criterion calls on the review's probe), where the old form passed pairs 2.5 to 8.5 times too wide. Tests: `tests/test_stability.py`, `tests/test_clearance.py`.
+
+generation-affects: fill
+
+## [8.0.5243+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A moon the settle pass has dropped for leaving its planet's stable range, or for being too big for its planet, no longer comes back when the history of its moons ends in the fallback.
+
+### Fixed
+- GEN.2035: `moon_history.apply` has two ends. The integrator's end runs `_settle`, which holds each moon to the rules a generated lunar system keeps (innermost orbit, clearance, the Domingos stable range for the moon's own eccentricity, the size its planet can hold). The fallback, taken when no integrator finishes, put every born moon back at its birth orbit with none of them: a moon `planets.drop_unstable_moons` had taken out (an eccentricity of 0.9 from a pump on a planet of 0.8, where the stable range is 0 km; or a moon too large for a planet made smaller) was back at the next `refinish_rocky`, and `validation.check_lunar_system` refused it ("outside Eximaprous III's stable range for moons (5378-0 km)"). The fallback now runs the same `_settle` over the moons it keeps. Red on main since release 8.0.5060: `tests/test_moon_stable_range_after_pumps.py` and `tests/test_dropped_moon_stays_dropped.py` (two tests), all three pass.
+
+generation-affects: fill
+
+## [8.0.5242+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The collisional cascade of a debris belt now follows the ratio of its largest body's strength to the star's pull and the belt's stirring, so a heavier star has a belt that grinds down faster and holds less dust-making mass at a given age, as the source has it.
+
+### Fixed
+- GEN.1985: `belt_mass.collisional_constant` and `debris_dust.fractional_luminosity` took the cascade's size ratio `Xc` from a form that did not scale with the star's mass or the belt's eccentricity as the source does ([R4785], Eqs. 10 and 11). `belt_mass.cascade_ratio(r_au, strength_j_per_kg, eccentricity, star_mass_solar)` is now the one function: `Xc = 1e-3 (r Q / (M* e^2))^(1/3)`, so the most massive belt a star can hold goes as `M*^(-4/3)`. Both callers use it. The heavier-star test now expects the scaling of the source, and two new tests hold the ratio and the `M*^(-4/3)` law. The detectable-dust dial (DU1) is to be re-tuned in a later change against 100 stars each of types A1V, F5V, G2V and K3V; this one moves it by the cascade only.
+
+generation-affects: fill
+
+## [8.0.5241+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Four small faults from the bug hunt are fixed: a shared capital system goes to the lowest polity id, a plan cannot add a planet inside its star, a companion star's belt member page uses its own belt order, and one stand-in row names a test that exists.
+
+### Fixed
+- When two polities have their capital in one system, the system goes to the lowest polity id, as the claim pass already does; the pass read the polities highest id first and the comment said the opposite.
+- A plan that adds a planet is refused when the planet's inner edge lies inside the radius its star's history has emptied of planets, the same floor a move keeps.
+- The member page of a belt that orbits a companion star asks for the planet at the belt's own place among that star's belts, not at 1.
+- Stand-in row TQ6 names `test_one_star_with_constant_q_is_the_closed_form_despinning`, which exists.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5240+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The References section lists the science fiction the generator draws ideas from, with each copyright notice.
+
+### Changed
+- The References section has an Inspirations page: the science fiction the generator draws ideas from (16 works or series, ids S01 to S16), each with its copyright notice and an Unverified mark until its title, year and publisher are checked against the copyright page.
+
+## [8.0.5239+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Water life can live in a temperate cloud over a hot ground, and its heat limit rises with pressure.
+
+### Changed
+- GEN.2092: a thick, wet air over a ground hotter than water life tolerates has a temperate liquid water cloud, and the water classes read it as their habitat (its temperature and pressure, lit all year) instead of dying on the hot ground. Registered stand-in AH1; stability is unshown.
+- GEN.2093: the upper temperature limit of water life rises with the pressure of its habitat (30 K a decade over 20 MPa, at most 40 K) instead of one fixed 395 K. Registered stand-in PL1.
+
+## [8.0.5238+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Life can reach complex cells without oxygen and sentience in other body plans, and no life class is barred by type.
+
+### Changed
+- GEN.2090: a world that never has free oxygen no longer stops at microbes by rule. A quarter of them (`anoxic_route_share`, registered stand-in LF58) reach complex cells by an anoxic route that starts at once and runs three times slower; the complexity index still limits how far it goes.
+- GEN.2091: no life class is barred from animals or a civilization by what it is (Boss, 12-19). The cloud-deck class 5a loses its animal cap. A fifth of worlds (`other_plan_share`, LF58) reach sentience in another body plan (octopus, colony, flock): a small mobile animal (A2) with an index a tenth of the large-animal line.
+
+## [8.0.5237+db291.gen150.api15] - 2026-12-20
+
+**Headline:** Classes H, O, P and R are retired into Class M, so every world with an Earth-like air (oxygen, nitrogen, little carbon dioxide) is one class, and habitability scoring says which of them people can live on.
+
+### Changed
+generation-affects: derived
+
+- **Class M holds the cold, dry, wet and hot ends of the oxygen-water family (GEN.2084).** The glaciated world (P), the desert world (H), the ocean world (O) and the hothouse world (R) shared M's air and gravity limits and differed only in temperature and water cover, so they are now alternatives inside M's own conditions (`or` lists of `planet_class_fit.json`, with their edges unchanged) and no longer classes. A body that fits none of them fully takes the way that fits in the smallest cap tier, then needs the fewest values moved. The letters H, O, P and R are free again (`RESERVE`), leave the core list, the class colors, the nearest and limited families, the class search facets and the map reasons; the class-M meter and the census count M alone. Stored classes of H, O, P and R bodies are refilled as M by the derived-values job (no regeneration).
+
+## [8.0.5236+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A moon the size rule dropped no longer comes back, bare, when the integration of its planet's moon history fails
+
+### Fixed
+- GEN.2065 (bug): when no integrator finished the history of a planet's moons (`moon_orbits.IntegrationFailed`, TM8 of GEN.1816: the moons are read at birth and the inspiral times decide), `moon_history.apply` put every born moon back, without the size rule `_settle` holds the moons that stay to (`planets.moon_size_limits`). A moon `planets.drop_unstable_moons` had taken out for being too big for its planet returned with no air, class or spin (seed 3 of `test_dropped_moon_stays_dropped`, the impact moon of a 0.15 Earth-mass planet: 6.2e22 kg against a limit of a tenth of the planet's mass after the planet was made smaller). The born moons that no longer fit the planet are now left out on that path as they are on the other (GEN.1856 guarded only the integrated path).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5235+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The argon a rock has made is the potassium-40 of the formation mix that has decayed, not today's potassium-40 grown by the age.
+
+### Fixed
+- GEN.2027 (bug): `mixture_rocky.rocky_inventory` took the argon as the 40K abundance of today (1.17e-4 of the potassium) times `e^(lambda age) - 1`. That form counts today's 40K as if it were the 40K at formation and grows it: it is right only at the age of the Solar System (4.568 Gyr) and off by `e^(lambda (age - 4.568 Gyr))` elsewhere, 20 times too much at 10 Gyr (seed 30015 stored 99.9 kPa of argon for 8.7 kPa). The inventory now takes the 40K of the formation mix (`radiogenic.formation_mix`, as `isotope_record` does, 1.48e-3 of the potassium) times `1 - e^(-lambda age)`, the share that has decayed, so a rock's argon saturates once its potassium is spent (92 percent of it by 4.568 Gyr). The two constants `K40_ABUNDANCE` and `K40_DECAY_PER_GY` come from `elements` and `radiogenic`, not typed in. At 4.568 Gyr the argon is unchanged to 0.13 percent.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5234+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A body with a molten surface gives its sulfur to the melt first, and its crust holds no sulfate or sulfide.
+
+### Fixed
+- GEN.1959 (bug): `sulfur_balance.balance` filled the crust's sulfate and sulfide sinks (one calcium or iron per sulfur) first and let the melt (`melt_sulfur`) take only the rest, at a surface of 1,862 K. A molten surface has no solid crust to hold either salt. A body with a melt now has crust sinks of 0, the melt dissolves the sulfur up to its capacity and the rest stays in the air; a body with no melt is as before. The balance still conserves sulfur and no longer leaves a tiny negative melt from rounding. The registry row MS4 and the module texts say so.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5233+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The density of a small body of a given radius is now exactly the one its mass and radius imply, so a moon built from the one and checked against the other agrees
+
+### Fixed
+- GEN.2066 (bug): `compaction.compacted_density_kg_m3` is now the exact inverse of `compacted_radius_km`: the mass the table's radius-by-mass line gives for a radius, over its volume. The table's own density column, interpolated separately, was up to 0.6 percent off the radius line just under 1e20 kg (where the porosity taper starts), so a moon of 8.7e19 kg built from the one and checked against the other came out 0.55 percent light; the large trans-Neptunian moons that GEN.2049 places at the floor mass of 8.7e19 kg made such moons common enough for the 0.5 percent test of `test_moon_composition` to fail on the Train 75 head. A body drawn by radius (a moon of `bulk_draw`, a belt member's density) now has a mass that differs from before by under 1e-5 over almost all of the table and by up to 0.9 percent for a body of about 300 km at the icier rock fractions; a body drawn by mass keeps its radius. The round-trip test is tightened from 1 percent to 1e-9.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5232+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A world with Earth's air but a hot region is no longer named a "Carbon dioxide world" at a 0 percent match.
+
+### Fixed
+- **GEN.2024: the nearest class of a hole world could be named for an air it lacks.** When no class fits a world, the nearest one is the fewest-moves option; Earth's air with one hot region could come out as the carbon-dioxide class G (a move of 0.18 in its CO2 share). A nearest class that asks the world to gain more than a full share of carbon dioxide is now passed over for a truthful one (`class_fit._names_an_air_it_lacks`); a world that really holds CO2 keeps G. Registry row HC2 updated.
+
+generation-affects: fill
+
+## [8.0.5231+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Trojan zone, the mass-radius selection and the late accretion read the one Earth mass of the constants module, not their own rounded copies.
+
+### Fixed
+- GEN.2021 (bug): `physics/trojan_bodies.py` (`EARTH_MASS_G = 5.972e27`), `physics/mass_radius_sample.py` (`M_EARTH_G = 5.972e27`) and `generation/late_accretion.py` (`EARTH_KG = 5.9722e24`) each held an Earth mass rounded to four or five digits, 28 and 5 parts in a million off `constants.EARTH_MASS_TO_KG`. All three now take `constants.EARTH_MASS_TO_KG` through the unit registry (Earth masses to grams), so the generator has one Earth mass (`late_accretion` takes the registry's Earth-mass-to-kilogram converters, a belt's primordial mass and a planet's mass moving by 5 parts in a million). A trojan zone's solids (`zone_solids_earth`) come out 28 parts in a million smaller and the density of a mass-radius draw 28 parts in a million larger.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5230+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A planet or moon of silicon carbide and graphite no longer holds FeO, so its core is carbide-regime metal and not that of an oxidized body.
+
+### Fixed
+- GEN.2011 (bug): `bulk_draw.draw_terrestrial` drew `rock_feo` (0.02 to 0.18) for every body and `dry_partition` applied it when `carbon_rock` was true, though silicon carbide and graphite hold no FeO (`dry_oxidation.oxidation` already returns fayalite 0 and `reduced` for a carbon-rich star's belt). The drawn FeO took up to a third of the core's iron, `_store_core` read it as a silicate's FeO (redox IW-3.55 to IW-1.60, where silicon carbide needs about IW-6 or lower), the core's light elements split as an oxidized body's (oxygen and sulfur led), and `sedimentary_deposits._bif` could give such a planet a banded iron formation. `dry_partition` now takes FeO 0 for a carbon rock, one law for the bodies of a carbon star and for its belts: the stored `rock_feo_fraction` is 0, the core split reads `core_composition.delta_iw`'s no-FeO floor, and `_bif` gives a rock with no FeO nothing. The FeO is still drawn, so no other draw of the run moves (300 carbon bodies of seeds 1000 to 1299: the next draw after each body is the same before and after). On those bodies the median core mass fraction goes from 0.27 to 0.34, the core's oxygen from 2.2 to 0 percent of the metal and its silicon from 2.1 to 6.1 percent. About 3.6 percent of stars make carbon rock.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5229+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A star whose aluminium-26 melts the ice of its bodies but cannot bring the rock to its solidus now alters its hydrated belt bodies a little, where they were altered almost fully.
+
+### Fixed
+- **The degree of alteration started at 1 for every star that melts ice** (GEN.2009, bug). `aqueous_alteration.degrees` held the start of the falling line at `max(ln(R0 / R_ice) - ln(R_melt / R_ice), 0)`. For a star whose 26Al/27Al lies between the ice-melting ratio (4.55e-6) and the rock-melting ratio (1.075e-5) the unclamped value is below 0: no body reaches degree 1, and the body accreted first is altered `ln(R0 / R_ice) / ln(R_melt / R_ice)`, which is under 1. The clamp put the line's start at 1 anyway. At a ratio of 5e-6 the code gave a C degree of 0.937 and a B degree of 0.992 against the law's 0.046 and 0.101. About 9.2 percent of stars lie in that band. Their hydrated belt grains (taxa C and B, `dry_oxidation.belt_dry`) carried far too much serpentine and magnetite and too little olivine, pyroxene and metal.
+- The clamp is gone. `_mean_degree` already takes a start below 0 (the line then starts below 1 and no part of the span is at degree 1). The degrees are continuous where the ratio reaches the rock-melting ratio, where the clamp did not matter, and they do not change for a star above it, so the 5.2e-5 solar value and every ratio above 1.075e-5 give what they gave. The registered law (stand-in DO7, `ln(R / R_ice) / ln(R_melt / R_ice)`) is unchanged.
+- New tests compare the degrees with a count over bodies accreted at even times for seven ratios, four of them in the band, pin the 5e-6 values, and check that the degrees are continuous and never fall as the aluminium-26 rises.
+
+Reuse: `_mean_degree` and `taxon_kernel.melting_ratio` / `ACCRETION_SPREAD_MYR` / `ALUMINIUM_26_MEAN_LIFE_MYR` are used as they were; no new constant or stand-in.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5228+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The cold part of every belt now starts with 0.22 of the disk's solids where it started with 0.48, because the two rates that set the share are compared in the same unit of time and the drift speed no longer counts a 2 twice.
+
+### Fixed
+- **The planetesimal share compared a rate per orbit with a rate per radian** (GEN.1983, bug). `belt_origin.planetesimal_share` is the share of the solids past the snow line that grew into planetesimals before the pebbles drifted in: `zeta / (zeta + f Z)` with `zeta` 0.01 of the pebble mass an orbit and the drift time `1 / (f Z Omega)`. The conversion per unit of time is `zeta Omega / (2 pi)` (an orbit is `2 pi / Omega`), the drift is `f Z Omega`, so the share is `zeta / (zeta + 2 pi f Z)`. For a solar disk the code gave 0.476, the law gives 0.126 with the old `f` of 1.1.
+- **The drift factor counted a 2 twice** (row BG19). The drift-limited Stokes number is `0.55 Z (v_K / c_s)^2 / slope = 0.55 Z / (2 eta)` with `eta = (c_s / v_K)^2 slope / 2`; the drift speed `2 St eta v_K` is then `0.55 Z v_K` and the time `1 / (0.55 Z Omega)`. The registry row read the Stokes number as `0.55 Z / eta` and so gave `f = 1.1`. `PEBBLE_DRIFT_FACTOR` is 0.55 (range 0.3 to 1.1) and the share of a solar disk is 0.224.
+- The solids past the snow line of every belt (`belt_origin._trace` through `planetesimal_share`) are 2.1 times fewer than before (0.224 against 0.476). The census of the review read 184 belts, 122 wholly past the snow line and 62 across it, none wholly inside; belts wholly inside keep all their solids.
+- **The debris-disk cut was retuned with it** (row DU1). Every belt is 2.1 times lighter, so the one flux cut of 1.9e-7 held 0, 1, 1 and 0 of 100 A1V, F5V, G2V and K3V stars (seeds 1000 to 1099) where it held 13, 28, 17 and 7. `debris_dust.DETECTABLE_DUST_FLUX` is 9.2e-8; the same 400 stars give A 12, F 24, G 18 and K 9 percent, F, G and K inside the surveys' bands (19 to 29, 10 to 19, 9 to 17) and A under its 20 to 33 as before (GEN.1895). The cut is a dial on the mass of the generator's outer disks, so it moves with them; GEN.1985 plans to retune it again when the cascade ratio gets the star's mass.
+- The pin of `test_topup_budget` on the mass a stored system gives back (a giant that ejected 3.5 Earth masses of disk) is 3.1: the colder solids are fewer.
+- Rows BG17 and BG19 of `docs/design/research/stand-in-values.md` and `gap-filling-plan.md`, and section 3.2 of `docs/design/systems/belt-origins.md`, say the same.
+
+Reuse: `planetesimal_share` and its callers (`_trace`, `planetesimals_earth`) are unchanged; the 2 pi is `math.tau`; no new constant or stand-in, rows BG17 and BG19 are changed in place.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5227+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The dose a moon takes in the radiation belts of its planet now follows the planet's field where the belts peak, so a giant whose belts the wind limits no longer has belts thousands of times Earth's.
+
+### Fixed
+- **The peak dose of a belt scaled with the dipole moment wherever the belt sat** (GEN.1975, bug). `radiation_belts.belts_for` took Earth's peak dose times `(moment / Earth's)^0.8`. A belt the wind limits sits at a distance that grows as the cube root of the moment, so the field at its peak, `mu0 M / (4 pi R^3 L^3)`, does not grow with the moment: it is set by the wind's pressure. A giant of 5.74 Jupiter masses at 0.75 AU (a census body, 7090 planet 1) has its belts' peak at L 17 in a field of 380 nT, like Earth's outer belt (340 nT at L 4.5), and the moment gave it 7,560 times Earth's dose: its moon at 15.6 radii stored 8.0e9 mSv/yr.
+- The peak dose is Earth's times `(B_pk / B_pk_earth)^3.4`, the field at the belt's own peak against Earth's at the peak of the same belt (`peak_field_t`, `EARTH_OUTER_PEAK_FIELD_T`, `EARTH_INNER_PEAK_FIELD_T`). The exponent keeps Earth at 3,000 Gy per year and Jupiter at some 2,450 times that (it was 2,700), inside the 1e2 to 1e5 of the Galileo and Juno records; that fit to Earth and Jupiter is the whole of the calibration (row RB6, tier T6, tweak L3, changed in place). The census giant has about 2.7 times Earth's peak dose. The categories of lethal doses do not change for the bodies the belts reach strongly; the number shown for a wind-limited giant's moons falls by 3 to 4 orders of magnitude.
+- A stronger field no longer raises a wind-limited belt's dose (it holds it further out); a stronger wind does.
+
+Reuse: `magnetism.VACUUM_PERMEABILITY`, `EARTH_MOMENT_A_M2`, `EARTH_STANDOFF_RP`, and `radiation_belts.WIND_PEAK_FRACTION`, `WIND_EDGE_FRACTION`, `INNER_PEAK_FRACTION` give Earth's peak distances; `belts_for`, `profile` and the moon exposure are unchanged. No new stand-in: RB6 is changed in place.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5226+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A star heavier than the heaviest resolved node of the isochrone tracks now has a finite timeline, holding that node's shares of its lifetime, where its post-main-sequence times were NaN.
+
+### Fixed
+- **A star above the track grid's last node with samples had a NaN timeline** (GEN.1942, bug, latent). `evolved_tracks.Grid.landmark_fracs` blends the shares of the main-sequence lifetime at the landmarks of the two nodes round a mass; above the heaviest node of a track that has samples (238 solar masses at [Fe/H] -4.0 to -1.5, 249.6 at -1.25 to -0.75, 261.4 at -0.5, 286.5 at -0.25, only node 300 at 0.0, 172.9 at +0.25, 181 at +0.5) both nodes hold NaN, and a blend with the upper [Fe/H] corner spreads it, so any star above about 165 solar masses with [Fe/H] above 0 was hit. `post_main_sequence.timeline` guarded only `None`, so `remnant_formation_time_gy(300.0, 0.0)` was NaN and `evolve_star(200, ..., fe_h=0.1)` gave a NaN `lifespan_gy`: the star collapsed at the end of its main sequence with no later phase, `star_population._living_measure` counted it as never dying, and the store passed the NaN on.
+- **Such a star holds the shares of the heaviest node with samples** (GEN.1971, a registered stand-in, row PS7 changed in place; no extrapolation). `Grid._resolved_nodes` moves each corner's two nodes down to the heaviest node with samples when they have none, with the weight on that node alone. Stars up to the last resolved node of each [Fe/H] have the shares they had; above it the star has the held node's shares of the main-sequence lifetime (checked on the real grid: 300 solar masses at [Fe/H] 0.0 has a remnant time of 0.00301 Gy, 200 at +0.1 0.00318 Gy, 250 at +0.4 0.00326 Gy, all NaN before).
+- Reached by no drawn star today (`imf.highest_mass_sol()` is 150, and the grid's last resolved node is 165 solar masses or more at every [Fe/H] of the real grid, 238 to 287 below +0.25); the output changes only for a star above about 165 solar masses with [Fe/H] above 0, which the draw does not make, so the generated worlds do not move.
+
+Reuse: `landmark_fracs`, `_blend` and `_corners` are used as they were; `Grid._counts` says which nodes have samples. No new constant.
+
+generation-affects: none
+
 ## [8.0.5225+db291.gen150.api15] - 2026-12-19
 
 **Headline:** The plan for Class M, the air and the life rules is one ordered list, with every fiction and fringe tweak filed as an item and written into the design notes, and the closed lanes' board is archived.

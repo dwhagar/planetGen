@@ -69,7 +69,7 @@ def test_a_giant_whose_helium_did_not_rain_adds_nothing_and_its_heat_is_the_base
                                                                            if k not in ("helium_depletion", "has_helium_shell")})
         heat = gh.of(body)
         assert heat.rain_w_m2 == 0.0 and heat.rain_power_w == 0.0
-        assert heat.flux_w_m2 == pytest.approx(gh.base_flux_w_m2(found.total_mass_earth, spec["radius_km"] * 1e3, 4.6))
+        assert heat.flux_w_m2 == pytest.approx(gh.base_flux_w_m2(found.total_mass_earth, spec["radius_km"] * 1e3, 4.6, found.heavy_mass_earth() / found.total_mass_earth))
 
 
 def test_a_saturn_like_giant_with_a_helium_shell_radiates_more_than_one_without():

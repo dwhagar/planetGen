@@ -26906,6 +26906,11 @@
       "label": "Noll et al. 2020",
       "title": "Trans-Neptunian binaries (2018)"
     },
+    "R5399": {
+      "kind": "paper",
+      "label": "Yang et al. 2014",
+      "title": "STRONG DEPENDENCE OF THE INNER EDGE OF THE HABITABLE ZONE ON PLANETARY ROTATION RATE"
+    },
     "R5401": {
       "kind": "paper",
       "label": "Stähler et al. 2021",
@@ -26985,6 +26990,31 @@
       "kind": "paper",
       "label": "Kiehl and Trenberth 1997",
       "title": "Earth's Annual Global Mean Energy Budget"
+    },
+    "R5421": {
+      "kind": "paper",
+      "label": "Kadoya et al. 2020",
+      "title": "Mantle data imply a decline of oxidizable volcanic gases could have triggered the Great Oxidation"
+    },
+    "R5422": {
+      "kind": "paper",
+      "label": "Gaillard et al. 2011",
+      "title": "Atmospheric oxygenation caused by a change in volcanic degassing pressure"
+    },
+    "R5423": {
+      "kind": "paper",
+      "label": "Smit and Mezger 2017",
+      "title": "Earth’s early O2 cycle suppressed by primitive continents"
+    },
+    "R5424": {
+      "kind": "paper",
+      "label": "Hirschmann 2023",
+      "title": "The deep Earth oxygen cycle: Mass balance considerations on the origin and evolution of mantle and surface oxidative reservoirs"
+    },
+    "R5425": {
+      "kind": "paper",
+      "label": "Catling 2014",
+      "title": "The Great Oxidation Event Transition"
     }
   }
 }

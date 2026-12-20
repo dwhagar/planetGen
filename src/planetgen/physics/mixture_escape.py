@@ -76,10 +76,29 @@ def kept_in_column(subject, fractions, pressure_pa=None):
         raise MixtureError("the escape filter needs the equilibrium temperature (teq_k) or the surface temperature")
     flux = thermosphere.xuv_flux_earth(subject)
     mass_sol, luminosity = subject.get("host_mass_solar"), subject.get("luminosity_solar")
-    return thermosphere.kept_shares(fractions, mass, radius, teq, pressure, age, flux, mass_sol,
-                                    luminosity * constants.SOLAR_LUMINOSITY if luminosity else None,
-                                    magnetopause_rp=subject.get("magnetopause_rp"), log_lx_lbol=subject.get("log_lx_lbol"),
-                                    companions=subject.get("xuv_companions") or ())
+    seen, was = _as_photolysed(fractions)       # GEN.2034: the carbon of methane and the nitrogen of ammonia leave as the carbon dioxide and nitrogen the light makes of them, not as the light molecules
+    kept, exobase = thermosphere.kept_shares(seen, mass, radius, teq, pressure, age, flux, mass_sol,
+                                             luminosity * constants.SOLAR_LUMINOSITY if luminosity else None,
+                                             magnetopause_rp=subject.get("magnetopause_rp"), log_lx_lbol=subject.get("log_lx_lbol"),
+                                             companions=subject.get("xuv_companions") or ())
+    return {formula: kept[was.get(formula, formula)] for formula in fractions if was.get(formula, formula) in kept}, exobase
+
+
+PHOTOLYSIS_PRODUCT = {"CH4": ("CO2", 1.0), "NH3": ("N2", 0.5)}
+"""dict: The gas whose escape a photolysed gas follows (GEN.2034, `photochemical_loss.PHOTOLYSED`) and the moles of it one mole makes: the star's far ultraviolet breaks methane and ammonia far below the exobase (`surface_air._photolysed`, GEN.1732: \"what is lost leaves nitrogen and carbon dioxide\"), the hydrogen leaves and the carbon and nitrogen stay, so the carbon of a methane air escapes (or not) as carbon dioxide would, and ammonia's nitrogen as nitrogen would. Before this the filter let methane (16) and ammonia (17) leave whole and a methane air of a cold quench lost every carbon it had (Oalnairos I). A derivation from GEN.1732's own rule, no new number."""
+
+
+def _as_photolysed(fractions):
+    """`(seen, was)`: the mole `fractions` with each photolysed gas counted as its product (`PHOTOLYSIS_PRODUCT`), and `{formula: product}` for those that were."""
+    seen, was = {}, {}
+    for formula, fraction in fractions.items():
+        if formula in PHOTOLYSIS_PRODUCT:
+            product, moles = PHOTOLYSIS_PRODUCT[formula]
+            was[formula] = product
+            seen[product] = seen.get(product, 0.0) + fraction * moles
+        else:
+            seen[formula] = seen.get(formula, 0.0) + fraction
+    return seen, was
 
 
 def standing_kept(subject, moles, column_pa, fed=()):

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Class M abundance tiers - planetGen docs</title>
-<meta name="description" content="Status: being built (GEN.1704 the setting, GEN.1705 the meter, GEN.1706 the calibration, GEN.1721 the habitable family: the dry part, the desert seas and the quiet interiors are built, section 8; Boss approved the design by question card...">
+<meta name="description" content="GEN.2084 (Boss, 12-19): the classes H, O, P and R are retired into Class M, so the habitable family is the one class M and the meter counts every world of it; text below that says Class H, O, P or R names the old class, now an end of M.">
 <style>
 :root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
 @media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
@@ -44,6 +44,7 @@ main{padding:16px 16px 60px}}
 <nav id="nav" data-root="../../" data-here="design/habitability/class-m-abundance-tiers.html"><a href="../../index.html">Site index</a></nav>
 <main>
 <h1 id="class-m-abundance-tiers">Class M abundance tiers</h1><p class="meta">docs/design/habitability/class-m-abundance-tiers.md</p><details class="toc"><summary>On this page (8 headings)</summary><ul><li style="margin-left:0px"><a href="#1-why-a-tier-exists">1. Why a tier exists</a></li><li style="margin-left:0px"><a href="#2-the-tiers">2. The tiers</a></li><li style="margin-left:0px"><a href="#3-the-six-dials">3. The six dials</a></li><li style="margin-left:0px"><a href="#4-science-changes-nothing">4. Science changes nothing</a></li><li style="margin-left:0px"><a href="#5-where-the-tier-is-kept">5. Where the tier is kept</a></li><li style="margin-left:0px"><a href="#6-dial-values-and-calibration">6. Dial values and calibration</a></li><li style="margin-left:0px"><a href="#7-what-is-not-part-of-the-tier">7. What is not part of the tier</a></li><li style="margin-left:0px"><a href="#8-the-habitable-family-gen1721">8. The habitable family (GEN.1721)</a></li></ul></details>
+<p><strong>GEN.2084 (Boss, 12-19):</strong> the classes H, O, P and R are retired into Class M, so the habitable family is the one class M and the meter counts every world of it; text below that says Class H, O, P or R names the old class, now an end of M.</p>
 <p><strong>Status:</strong> being built (GEN.1704 the setting, GEN.1705 the meter, GEN.1706 the calibration, GEN.1721 the habitable family: the dry part, the desert seas and the quiet interiors are built, section 8; Boss approved the design by question cards, 11:17 to 11:19 PM EST 2026-11-13). Dial values are first-pass stand-ins until the census calibration that follows GEN.1694 to GEN.1698.</p>
 <p><strong>Code:</strong> <code>planetgen/generation/abundance_tier.py</code> (the tier and its dials), <code>tuning.ABUNDANCE_TIER_DIALS</code> (the values), the <code>class_m</code> row of <code>planetgen/galaxy/dials.py</code> (the control and its storage), <code>scripts/class_m_meter.py</code> (the meter, on the draw of <code>scripts/class_census.py</code>).</p>
 <h2 id="1-why-a-tier-exists">1. Why a tier exists</h2>

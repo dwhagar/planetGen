@@ -40,7 +40,7 @@ from dataclasses import dataclass
 
 from planetgen import tuning
 from planetgen.generation.build_record import record_of
-from planetgen.physics import biogenic_oxygen, constants, gas_equilibrium, interior_heat, life_air, runaway_history, surface_air
+from planetgen.physics import biogenic_oxygen, constants, gas_equilibrium, interior_heat, life_air, runaway_history, surface_air, waterworld_carbon
 from planetgen.util import draw
 
 FIRST_STEP_GYR = 1.0e-5
@@ -156,28 +156,32 @@ def aged_setting(setting, body, age_gyr):
     flux = light[0] / (4.0 * math.pi * (distance_au * constants.AU_M) ** 2)
     scale = flux / setting.starlight_w_m2
     aged = dataclasses.replace(setting, age_gy=age_gyr, released_j=heat.released_j, heat_flux_w_m2=heat.flux_w_m2,
-                               released_at_seal_j=interior_heat.released_by(body, min(age_gyr, 0.5)),
+                               released_at_seal_j=interior_heat.released_by(body, min(age_gyr, waterworld_carbon.SEAL_TIME_GY)),
                                starlight_w_m2=setting.starlight_w_m2 * scale, absorbed_flux_w_m2=setting.absorbed_flux_w_m2 * scale)
     return _with_water_of_age(aged, body, age_gyr)
 
 
 def _with_water_of_age(aged, body, age_gyr):
     """
-    `aged` holding the surface water the body had at `age_gyr` (GEN.1921): the final surface water and the water escape had not yet stripped by then (`runaway_history.loss_kg`'s trace, the same loss the final water is
-    drawn less), at most the bulk water; the flag of the mixture's subject (water lost) is whether any was lost by then. The final age and a body that lost nothing are returned as they are.
+    `aged` holding the surface water the body had at `age_gyr` (GEN.1921, GEN.2014): the water the mantle first left (`BuildRecord.first_surface_w`, drawn by `hydrosphere.draw_surface_water`) less what escape had stripped
+    by then (`runaway_history.loss_kg`'s trace, the same loss the final water is drawn less), never under the final surface water and at most the bulk water; the flag of the mixture's subject (water lost) is whether any
+    was lost by then. The final age, a body that lost nothing and a body with no recorded first water are returned as they are.
     """
     if aged.giant or not getattr(body, "mass", None):
         return aged
     trace = []
     star = getattr(body, "star", None)
-    runaway_history.loss_kg(star, record_of(body).star_distance_au, body.mass, body.radius, trace=trace)
+    runaway_history.loss_kg(star, record_of(body).star_distance_au, body.mass, body.radius, trace=trace, locked=runaway_history.body_locked(body))
     total = trace[-1][1] if trace else 0.0
     lost = _water_lost_at(trace, age_gyr)
     if total <= lost:
         return aged
-    bulk = body.water_mass_fraction or 0.0
-    surface_w = min(max(bulk, aged.water_kg / body.mass), aged.water_kg / body.mass + (total - lost) / body.mass)
-    return surface_air.setting_with_water(aged, body, surface_w, lost > 0.0)
+    first = record_of(body).first_surface_w
+    if first is None:
+        return aged
+    final = aged.water_kg / body.mass
+    surface_w = min(max(first - lost / body.mass, final), body.water_mass_fraction or 0.0)      # GEN.2014: the water the escape had not yet stripped, never under what the body holds now (`draw_surface_water`'s own account)
+    return surface_air.setting_with_water(aged, body, max(surface_w, final), lost > 0.0)
 
 
 def _anchor_indices(steps, scale_of, heat_of):

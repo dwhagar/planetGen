@@ -3302,7 +3302,7 @@ stars (and so ejected planets) at a roughly steady rate for ~10 Gyr (a
 default)."""
 
 ROGUE_EARTH_REFERENCE_AGE_GY = 4.5
-"""float: The Earth's age, the reference a giant's cooling law is scaled from (`ROGUE_GIANT_COOLING_TIME_EXPONENT`)."""
+"""float: The Earth's age, Gy, the age a body is given where its star has none."""
 
 RADIOGENIC_SILICATE_MASS_FRACTION = 0.675
 """float: The heat-producing (bulk silicate) share of a rocky body's mass: the Earth's 1 minus its core mass fraction 0.325 (part E
@@ -3344,18 +3344,6 @@ INTERIOR_LIQUIDUS_OFFSET_GPA = 29.102
 
 INTERIOR_LIQUIDUS_EXPONENT = 0.5337
 """float: `c_l` of the liquidus (the same table)."""
-
-ROGUE_GIANT_COOLING_TIME_EXPONENT = -1.3
-"""float: Giant planets and brown dwarfs fade as L ~ t^-1.3 ([R0606]:719)."""
-
-ROGUE_JUPITER_INTERNAL_FLUX_W_M2 = 5.4
-"""float: Jupiter's internal heat flux at 4.5 Gyr (T_int ~ 99 K), the
-anchor for a rogue giant's own heat."""
-
-ROGUE_NEPTUNE_INTERNAL_TEMPERATURE_K = 53.0
-"""float: Neptune's internal temperature [R3466]. With
-Jupiter it fixes how a sub-Jupiter giant's heat scales with mass
-(L ~ M^1.65)."""
 
 # Brown dwarfs as stars (GEN.252, GEN.549, GEN.948, docs/design/systems/brown-dwarf-state.md): the cooling track (the Baraffe table,
 # `datasets/baraffe_isochrones.py`), the mass function and the map from temperature to spectral type.
@@ -3538,8 +3526,8 @@ LIFE_ENERGY_FACTOR_BASE = 2.0
 """float: The base of the Life energy setting's factor (GEN.2074, Boss, 5:24 PM EST 2026-12-17): the energy a world's life has is multiplied by this to the power of the setting, so -1 halves it, 0 leaves it and +1
 doubles it (`life_classes.energy_scale`). A complete stand-in past known science (tier T9 "from needed output", tweak L4; registry row 6.303:LE1); the default setting a galaxy takes is calibrated by census."""
 
-LIFE_ENERGY_DEFAULT = 0.4
-"""float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074): +0.4, an energy factor of 1.32. First-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
+LIFE_ENERGY_DEFAULT = 0.7
+"""float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074, raised from +0.4 by Boss, 3:47 PM EST 2026-12-19, GEN.2085): +0.7, an energy factor of 1.62. Measured on 157 Sun-like Abundant systems (reports/oxygen-energy-sinks-2026-12-19/): 0, +0.4 and +1.0 give Class M 15, 18, 18 and fauna 71, 74, 87, so +0.7 sits between; first-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
 second sweep): flora and fauna on every star type, a civilization on the red dwarf. NOT calibrated by census (registry row 6.303:LE2, tier T9, tweak L4)."""
 
 PLANET_MATERIAL_FACTOR_BASE = 1.5

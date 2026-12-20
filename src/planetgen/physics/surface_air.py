@@ -44,7 +44,7 @@ from dataclasses import dataclass, field, replace
 from scipy.optimize import brentq
 
 from planetgen.physics import (
-    ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits,
+    ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits, runaway_history,
     mixture_escape, mixture_giant, mixture_rocky, moist_limit, photochemical_loss,
     melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiation_field, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
@@ -261,7 +261,7 @@ class Setting:
             a body with none, a giant and a setting built by hand.
         cycle_share (float): The share of bodies of its kind whose carbon-cycle constants a Class M abundance tier draws from the part of their ranges nearest the Earth's balance (`abundance_tier.cycle_share`, GEN.1720); 0 outside a tier.
         steam_possible (bool): Whether the body can hold its water as steam: its effective flux (the starlight and its own heat) is past the runaway
-            greenhouse limit (`orbits.runaway_greenhouse_flux`, GEN.1329). Under the limit a hot steam air radiates the steam limit of about 280 W/m2, more
+            greenhouse limit (`orbits.runaway_limit_flux`, GEN.2013, GEN.1329). Under the limit a hot steam air radiates the steam limit of about 280 W/m2, more
             than the body absorbs, and cools, so a body with water is held under the moist limit of its air (`moist_limit.limit_k`, GEN.1579). True for a setting built by hand, as it was before GEN.1329.
     """
 
@@ -563,7 +563,8 @@ def _dissolve(moles, temperature_k, setting):
     for formula in mixture_sinks.DISSOLVED_GASES:
         if left.get(formula, 0.0) > 0.0:
             column = column_kg_m2 * open_share if formula in ICE_CUT_GASES else column_kg_m2
-            kept = mixture_sinks.remaining_fraction(formula, temperature_k, setting.gravity_m_s2, column)
+            air_molar_mass = math.fsum(n * gases.gas(f).molar_mass for f, n in left.items()) / math.fsum(left.values())     # GEN.2012: the air's mean, not the gas's own
+            kept = mixture_sinks.remaining_fraction(formula, temperature_k, setting.gravity_m_s2, column, air_molar_mass)
             dissolved[formula] = left[formula] * (1.0 - kept)
             left[formula] *= kept
     return left, dissolved
@@ -751,7 +752,7 @@ def _shares(setting, efficiencies, cycle, sulfur, ocean, weathers, temperature_k
         shares_ = {element: base * efficiency for element, efficiency in efficiencies.items()}
         chloride_mol_m2 = inventory.get("Cl", 0.0) * shares_.get("Cl", 0.0) * moles_per_100_g / setting.area_m2       # GEN.1319: the chloride the volcanoes gave the ocean
         sulfate_mol_m2 = 0.0
-        if ocean:   # GEN.524 part 2: hydrogen chloride and fluoride are so soluble that an ocean takes all the volcanoes give (the air keeps none)
+        if ocean or (weathers and temperature_k < surface_pressure.LIQUID_WATER_K[0]):   # GEN.524 part 2: hydrogen chloride and fluoride are so soluble that an ocean takes all the volcanoes give (the air keeps none); GEN.2026: so does a frozen sea, ice or a brine under 273.15 K (water that is not all vapor, `weathers`), at which the old rule left them in the air as a main gas (53 of 671 solved airs of the default sample held 1 percent or more, up to 71 percent)
             shares_["Cl"] = shares_["F"] = 0.0
         degassed_sulfur = inventory.get("S", 0.0) * shares_.get("S", 0.0) * moles_per_100_g
         if degassed_sulfur > 0.0:
@@ -1344,7 +1345,7 @@ SUN_TEMPERATURE_K = 5772.0
 def _steam_possible(body, albedo, starlight_w_m2):
     """
     Whether the body can hold its water as steam (GEN.1329): its effective flux, the starlight in the Sun's at the Earth plus its own heat flow (the
-    interior's and the tide's) as the starlight that would absorb the same, is past `orbits.runaway_greenhouse_flux` of its star and mass (the limit the
+    interior's and the tide's) as the starlight that would absorb the same, is past `orbits.runaway_limit_flux` of its star, mass and rotation (`runaway_history.limit_flux_of`, GEN.2013; the limit the
     water-loss history and the steam-branch start already use). A hot steam air radiates about 280 W/m2 [R3236] whatever it
     absorbs, so under the limit it cools and the water returns to the surface; a body with no star (an ejected one) is held to the Sun's limit. No draw.
     """
@@ -1355,7 +1356,7 @@ def _steam_possible(body, albedo, starlight_w_m2):
         return True
     reference = tuning.RUNAWAY_FLUX_REFERENCE_W_M2
     effective = starlight_w_m2 / reference + 4.0 * own_w_m2 / (reference * max(1.0 - albedo, 0.05))
-    return effective > orbits.runaway_greenhouse_flux(temperature, _kg_to_mearth(body.mass))
+    return effective > runaway_history.limit_flux_of(body, temperature, _kg_to_mearth(body.mass))
 
 
 def surface_ice_kg(body):
