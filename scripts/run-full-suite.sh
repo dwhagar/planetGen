@@ -7,6 +7,7 @@
 #     bash scripts/run-full-suite.sh stop         stop the run (it can be resumed)
 #     bash scripts/run-full-suite.sh report       write the result file from what the run has so far (also done when it ends)
 #     bash scripts/run-full-suite.sh --production-db [start|resume]   the same, on this machine's own site database server (below)
+#     bash scripts/run-full-suite.sh --console [COMMAND ...]   the run stays on this terminal and shows its progress live (below)
 #     bash scripts/run-full-suite.sh --help       this text
 #
 # Run it from a git checkout of planetGen, as a normal user with sudo. The full suite takes hours: the script detaches itself, so a
@@ -25,6 +26,14 @@
 # will use. The tests STILL build their own throwaway databases (pgtest_, planetgen_test_, planetgen_a11y_, planetgen_twice_) on that server and
 # never read or write the site's `planetgen` or `planetgen_control` tables: a test builds its own schema and checks exact counts, which the
 # real galaxy would fail. If the site's MySQL user cannot create databases and grant, the script gives it ALL ON *.* WITH GRANT OPTION.
+#
+# "test_install": true in config.json (or PLANETGEN_TEST_INSTALL=1) marks the install as a TEST install and does the same as --production-db
+# every time, so the script no longer refuses the machine or warns about its database.
+#
+# --console [COMMAND ...] does not detach: the setup runs and then scripts/test.py runs in THIS terminal, its progress lines live, until it ends
+# (Ctrl-C stops it, and `--console resume` or the same command with --resume continues it). COMMAND ... is whatever scripts/test.py takes
+# (full, changed, quick, area web db, browser, failed, and its options such as -n 4); none means full. The log and the result file are written
+# as for a detached run.
 #
 # The result file is ~/planetgen-suite/results/planetgen-suite-<host>-<date>.txt: the machine, the checkout, the end line (PASS or
 # FAIL, how long, how many tests), every failing test with its verdict (passes alone, or FAILS ALONE) and the start of its report,
@@ -46,15 +55,36 @@ die() { printf 'run-full-suite: STOPPED: %s\n' "$*" >&2; exit 1; }
 usage() { sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 PRODUCTION_DB="${PGSUITE_PRODUCTION_DB:-0}"
+CONSOLE=0
+TEST_ARGS=()
 rest=()
-for word in "$@"; do
-  case "$word" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --production-db) PRODUCTION_DB=1 ;;
-    *) rest+=("$word") ;;
+    --console) CONSOLE=1; shift; TEST_ARGS=("$@"); break ;;   # everything after --console is scripts/test.py's
+    *) rest+=("$1") ;;
   esac
+  shift
 done
-set -- ${rest[@]+"${rest[@]}"}
+# "test_install" in config.json (PLANETGEN_TEST_INSTALL over it) marks a test install: the same as --production-db
+if [ "$PRODUCTION_DB" != 1 ] && PGSUITE_CONFIG="${PLANETGEN_CONFIG_FILE:-$ROOT/config.json}" python3 - <<'PY'
+import json, os, sys
+
+value = os.environ.get("PLANETGEN_TEST_INSTALL")
+if value is None:
+    try:
+        value = json.load(open(os.environ["PGSUITE_CONFIG"], encoding="utf-8")).get("test_install", False)
+    except (OSError, ValueError, AttributeError):
+        value = False
+sys.exit(0 if str(value).strip().lower() in ("1", "true", "yes", "on") else 1)
+PY
+then PRODUCTION_DB=1; fi
 export PGSUITE_PRODUCTION_DB="$PRODUCTION_DB"
+# `--console resume [COMMAND ...]`: resume (or start) is the script's word, not scripts/test.py's
+if [ "${TEST_ARGS[0]:-}" = resume ] || [ "${TEST_ARGS[0]:-}" = start ]; then rest+=("${TEST_ARGS[0]}"); TEST_ARGS=("${TEST_ARGS[@]:1}"); fi
+if [ ${#TEST_ARGS[@]} -gt 0 ]; then PGSUITE_TEST_ARGS="${TEST_ARGS[*]}"; fi   # (the detached child inherits it)
+export PGSUITE_TEST_ARGS="${PGSUITE_TEST_ARGS:-full}"
+set -- ${rest[@]+"${rest[@]}"}
 
 command_word="${1:-start}"
 case "$command_word" in
@@ -275,7 +305,8 @@ if [ "$command_word" = _run ]; then
   . "$VENV/bin/activate"
   resume_flag=""
   [ "${PGSUITE_RESUME:-0}" = 1 ] && resume_flag="--resume"
-  python scripts/test.py full $resume_flag
+  # shellcheck disable=SC2086   # the words of PGSUITE_TEST_ARGS are scripts/test.py's arguments
+  python scripts/test.py $PGSUITE_TEST_ARGS $resume_flag
   code=$?
   echo "run-full-suite: test.py exited with $code"
   rm -f "$PIDFILE"
@@ -355,9 +386,18 @@ for attempt in 1 2 3 4 5 6; do
   say "a dataset download failed (try $attempt of 6); waiting"; sleep $((attempt * 45))
 done
 
-# Start the run, detached, with its own log.
+# Start the run, detached (or with --console on this terminal), with its own log.
 log="$LOG_DIR/run-$(date -u +%Y%m%d-%H%M%S).log"
 if [ "$command_word" = resume ]; then export PGSUITE_RESUME=1; else export PGSUITE_RESUME=0; fi
+if [ "$CONSOLE" = 1 ]; then
+  say "console run: scripts/test.py $PGSUITE_TEST_ARGS here, live; the log is $log (Ctrl-C stops it; 'bash scripts/run-full-suite.sh --console resume' continues it)"
+  echo $$ >"$PIDFILE"
+  trap 'rm -f "$PIDFILE"' EXIT
+  (cd "$ROOT" && bash "${BASH_SOURCE[0]}" _run) 2>&1 | tee "$log"
+  code="${PIPESTATUS[0]}"
+  say "finished with exit status $code; the result file is in $RESULT_DIR/"
+  exit "$code"
+fi
 (cd "$ROOT" && setsid nohup bash "${BASH_SOURCE[0]}" _run >"$log" 2>&1 </dev/null & echo $! >"$PIDFILE")
 sleep 3
 say "started; it takes hours and keeps going when you close this window"

@@ -867,6 +867,12 @@ class Settings(_Section):
                       label="Debug log",
                       summary="Write a very detailed log of everything the generator does; it grows "
                               "fast.")
+    test_install: bool = opt(False, "Marks this install as a TEST install: a machine where emptying or changing the site's own MySQL, Redis and "
+                             "dataset folder is acceptable. scripts/run-full-suite.sh then runs the tests on the site's servers (what --production-db "
+                             "does) and no longer refuses a machine whose MySQL holds a planetGen database. Nothing else in the site changes.",
+                             env="PLANETGEN_TEST_INSTALL", restart=True, editable=False, group="logging",
+                             label="Test install",
+                             summary="This install is a test machine: the test script may use its database servers.")
     debug_areas: str = opt("", "Limit debug mode to some areas of output: decision, draw, sql, queue, cache, web, lib "
                            "(comma separated; a leading - leaves one out). Empty writes everything but branch, "
                            "which logs every conditional jump of the program's own code and is written only "
@@ -947,7 +953,7 @@ class Settings(_Section):
     generation: Generation = Generation()
     parity: Parity = Parity()
 
-    _loose = field_validator("debug", "admin_cookie_insecure", mode="before")(_loose_bool)
+    _loose = field_validator("debug", "test_install", "admin_cookie_insecure", mode="before")(_loose_bool)
 
     @field_validator("login_allowlist", mode="before")
     @classmethod

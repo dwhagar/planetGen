@@ -2451,6 +2451,25 @@
       "x-slider": null,
       "x-summary": "The name shown in the header, the home page, page titles, and the footer."
     },
+    "test_install": {
+      "default": false,
+      "description": "Marks this install as a TEST install: a machine where emptying or changing the site's own MySQL, Redis and dataset folder is acceptable. scripts/run-full-suite.sh then runs the tests on the site's servers (what --production-db does) and no longer refuses a machine whose MySQL holds a planetGen database. Nothing else in the site changes.",
+      "title": "Test Install",
+      "type": "boolean",
+      "x-advanced": false,
+      "x-choice-labels": null,
+      "x-control": null,
+      "x-editable": false,
+      "x-env": "PLANETGEN_TEST_INSTALL",
+      "x-group": "logging",
+      "x-label": "Test install",
+      "x-min_role": "admin",
+      "x-multiline": false,
+      "x-restart": true,
+      "x-secret": false,
+      "x-slider": null,
+      "x-summary": "This install is a test machine: the test script may use its database servers."
+    },
     "tile_cache": {
       "$ref": "#/$defs/TileCache",
       "default": {
