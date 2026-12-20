@@ -97,7 +97,7 @@ def fractional_luminosity(lower_au, upper_au, luminosity_sol, age_myr, largest_k
         return 0.0
     r = 0.5 * (lower_au + upper_au)
     e = eccentricity if eccentricity is not None else (upper_au - lower_au) / (upper_au + lower_au)
-    xc = 1.0e-3 * (r * belt_mass.disruption_threshold_j_per_kg(largest_km) / e ** 2) ** (1.0 / 3.0)
+    xc = belt_mass.cascade_ratio(r, belt_mass.disruption_threshold_j_per_kg(largest_km), e, star_mass_solar)
     steady = F_MAX_COEFFICIENT * r ** 1.5 * ((upper_au - lower_au) / r) * math.sqrt(largest_km) / math.sqrt(luminosity_sol) / (age_myr * belt_mass._g(xc))
     return steady * min(1.0, mass_earth * age_myr / constant)
 
