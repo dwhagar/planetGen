@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5270+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The install guides now say plainly to disable Apache's default site and let the planetGen site claim `localhost`.
+
+### Changed
+
+- `INSTALL.md`, `docs/deployment/apache.md`, the `install.sh` closing steps and the example Apache site explain that `000-default` answers every unclaimed name with a 404 and must be disabled (or the planetGen site must claim every name used, `ServerAlias localhost` for `api_base_url` at `http://localhost/api`).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5269+db291.gen150.api15] - 2026-12-20
 
 **Headline:** When the update's health check gets a 404 from Apache, it now says which site answers and the one step that fixes it.
