@@ -597,6 +597,20 @@ It prints one warning line and then what it will use (the password is never prin
 
 What it cannot do: the tests do not run on the site's real galaxy. Every database test builds its own schema from the migrations in a throwaway database on that server (`pgtest_*`, `planetgen_test_*`, `planetgen_a11y_*`, `planetgen_twice_*`) and asserts exact counts and exact generator output, so a real, differently filled galaxy would fail them, and the shared test galaxy is built under `/tmp` each run. The site's `planetgen` and `planetgen_control` tables are never read, changed or dropped by a test. The flag only moves the servers, the login and the dataset folder. The preflight may also run `PURGE BINARY LOGS BEFORE NOW()` on that MySQL when the disk is nearly full.
 
+### Marking the install as a test install: `"test_install": true`
+
+Set `"test_install": true` in `config.json` (or `PLANETGEN_TEST_INSTALL=1`; `python3 -m planetgen.cli.config set test_install=true`) on a machine where emptying the site's databases is acceptable. `scripts/run-full-suite.sh` then does what `--production-db` does on every run, with its one warning line, and never refuses the machine for holding a planetGen database. Nothing else in the site changes.
+
+### Staying on the terminal: `--console`
+
+```sh
+bash scripts/run-full-suite.sh --console                     # the full suite, live in this terminal
+bash scripts/run-full-suite.sh --console changed             # any scripts/test.py command: changed, quick, area web db, browser, failed ...
+bash scripts/run-full-suite.sh --console resume full         # continue an earlier run
+```
+
+The setup runs as usual, then `scripts/test.py` runs in this terminal and its progress lines (phase, tests, workers, durations as `1h 23m 45s`) scroll live; nothing is detached. Ctrl-C stops it (the `resume` word continues it). The log and the result file are written as for a detached run, and the exit status is `scripts/test.py`'s.
+
 ## Setting up a cloud session
 
 A fresh container needs `pip install -e ".[test,api,browser]"`, the NLTK
