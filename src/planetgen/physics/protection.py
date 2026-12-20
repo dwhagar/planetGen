@@ -42,6 +42,10 @@ def _kpa(value):
     return f"{three_figures_or_tiny(value)} kPa"
 
 
+def _gravity(value):
+    return f"{three_figures_or_tiny(value)} g"
+
+
 def _celsius(value):
     return f"{three_figures_or_tiny(value)} C"
 
@@ -54,6 +58,9 @@ def pressure_need(world):
     """`(rank, gear, why)` for the pressure: the gear class the ambient pressure needs, or `None` gear."""
     p = world.pressure_kpa
     why = f"the air pressure is {_kpa(p)}"
+    pull = habitability.gravity_g(world)
+    if pull >= limit("antigravity_rec_g") or pull < limit("gravity_blue_low_g"):
+        why += f" and the gravity is {_gravity(pull)}"
     if p < ARMSTRONG_KPA:
         return "suit", "a full gas-pressurised suit", why
     if p < MASK_MIN_KPA:
@@ -150,9 +157,10 @@ def radiation_need(world):
             "past the Yellow band")
         if colour in ("Blue", "Green"):
             return "none", None, f"{why}, {band}"
+        gear = "a full-cover suit" if world.uv_index > limit("uv_suit_index") else "sun-cover clothing"      # the gear `equipment._body` lists for ultraviolet: a suit stops it whole
         if colour == "Yellow":
-            return "garment", "a shielded shelter for long stays", f"{why}, {band}"
-        return "hardened", "a hardened, shielded habitat", f"{why}, past the Yellow band (up to {three_figures_or_tiny(limit('uv_lethal_index'))} times Earth's)"
+            return "garment", gear, f"{why}, {band}"
+        return "garment", gear, f"{why}, past the Yellow band (up to {three_figures_or_tiny(limit('uv_lethal_index'))} times Earth's)"
     colour = tier(habitability.radiation_score(world))
     if colour == "Blue":
         return "none", None, f"{why}, inside the Blue band (up to {_dose(limit('dose_blue_sv_yr'))})"

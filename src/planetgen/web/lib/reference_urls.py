@@ -135,6 +135,7 @@ KINDS = {
     "speculative": _speculative,
     "gaps": _page("gaps"),
     "scorecard": _page("scorecard"),
+    "inspirations": _whole("inspirations"),
     "about": _whole("about"),
 }
 """dict: Each kind of entry and the function that gives its `(path, "#anchor" or "")` from an id (or `None` for the whole page)."""

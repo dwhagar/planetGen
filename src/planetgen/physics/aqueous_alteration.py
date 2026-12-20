@@ -103,7 +103,7 @@ def ice_melting_ratio(water_to_rock):
 
 
 def _mean_degree(t0, t1, full_until, scale):
-    """The mean of the degree over accretion times `t0` to `t1` (in the isotope's mean lives): 1 up to `full_until`, then falling linearly in the time to 0 at `full_until + scale`."""
+    """The mean of the degree over accretion times `t0` to `t1` (in the isotope's mean lives): 1 up to `full_until` (which may be below 0: the line then starts below 1), then falling linearly in the time to 0 at `full_until + scale`."""
     if t1 <= t0:
         return 1.0
     part_full = max(min(t1, full_until) - t0, 0.0)
@@ -142,7 +142,7 @@ def degrees(aluminium_26_ratio, upper_share, water_to_rock):
     first = math.log(aluminium_26_ratio / threshold)                                  # ln(R0 / R_ice), in e-folds
     width = math.log(taxon_kernel.melting_ratio() / threshold)
     span = min(taxon_kernel.ACCRETION_SPREAD_MYR / mean_life, first)                  # the accretion times, in mean lives, of the bodies whose ice melted
-    full_until = max(first - width, 0.0)                                              # up to here the rock itself reached its solidus: degree 1
+    full_until = first - width                                                        # up to here the rock itself reached its solidus: degree 1; below 0 the star is between the ice and the rock melting ratios and no body reaches 1
     split = upper_share * span
     most = _mean_degree(0.0, split, full_until, width) if split > 0.0 else 1.0
     rest = _mean_degree(split, span, full_until, width) if span > split else most

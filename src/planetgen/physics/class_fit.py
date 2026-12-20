@@ -172,11 +172,15 @@ def _moves_of_list(conditions, found, relax):
 
 def moves_of(cls, found, relax=()):
     """`{value: widths}` the body would have to move to fit `cls`: the conditions in the domains `relax` are left out; the thermal quantities count as one value (the largest of their moves).
-    A class with alternatives (`FitClass.alternatives`, GEN.1910) takes the way that needs the fewest values moved, then the smallest total move."""
+    A class with alternatives (`FitClass.alternatives`, GEN.1910) takes the way that fits in the smallest cap tier, then needs the fewest values moved, then the smallest total move: the order
+    that ranks separate classes (`_order`), so that alternatives that were classes of their own (class M's cold, dry, wet and hot ends, GEN.2084) grade a body as those classes did."""
+    def rank(moves):
+        tier = tier_of(moves)
+        return (len(CAP_TIERS) if tier is None else tier, len(moves), sum(moves.values()))
     best = _moves_of_list(cls.when, found, relax)
     for conditions in cls.alternatives:
         moves = _moves_of_list(conditions, found, relax)
-        if (len(moves), sum(moves.values())) < (len(best), sum(best.values())):
+        if rank(moves) < rank(best):
             best = moves
     return best
 
@@ -290,11 +294,11 @@ LIMIT_DOMAINS = ("gravity", "air_amount")
 """tuple: The domains a hole body is judged without (GEN.1207, registry HC1): a body whose class is found only with its gravity and its air amount set aside is limited by
 another domain, digit 9 of the class code."""
 
-NEAREST_FAMILIES = ("M", "R", "P", "O", "H", "F", "G")
+NEAREST_FAMILIES = ("M", "F", "G")
 """tuple: The classes a body that fits none takes its nearest from (registry HC2): the ordinary worlds with air. A class with a narrow window (Y, Z, U, X) or one defined by an edge
 (B, V, K, N, L, E) is never the nearest of a body that missed all of them."""
 
-LIMITED_FAMILIES = ("M", "R", "P", "O", "H", "F", "G", "Y", "U", "X")
+LIMITED_FAMILIES = ("M", "F", "G", "Y", "U", "X")
 """tuple: The classes a body can be limited in (`class_code.LETTERS`, less Z): a class defined by its gravity or its air amount (B, V, K, N, Z, L, E) has those conditions as its
 own edges, so setting them aside would match it to everything."""
 
@@ -307,12 +311,27 @@ match, the digit of the class code (0, or 9 when the body is limited by another 
 `THERMAL_KEY`; empty for a full fit) and the total move in widths (0.0 for a full fit; `None` when a value the class reads is not stored)."""
 
 
+NAMED_AIR_QUANTITIES = ("share_co2",)
+"""tuple: The quantities a class is named for (class G, "a rocky world with a carbon dioxide air"): a body whose own value is more than `NAMED_AIR_MAX_MOVE` widths from the class's edge is never
+given that class as its nearest (GEN.2024), since the class text would then state an air the body does not have."""
+
+NAMED_AIR_MAX_MOVE = 1.0
+"""float: How far, in widths of the fudge table, a hole body may sit from the edge of the air a class is named for and still take it as its nearest (GEN.2024; registry row HC2)."""
+
+
+def _names_an_air_it_lacks(option):
+    """Whether the class of `option` is named for an air (`NAMED_AIR_QUANTITIES`) that the body is more than `NAMED_AIR_MAX_MOVE` widths short of."""
+    return any(option.moves.get(name, 0.0) > NAMED_AIR_MAX_MOVE for name in NAMED_AIR_QUANTITIES)
+
+
 def _nearest(found):
-    """The class a hole body is nearest to: the fewest values moved and then the smallest move with no cap, among the ordinary worlds (or any class that passes the gates), as an `Option`."""
+    """The class a hole body is nearest to: the fewest values moved and then the smallest move with no cap, among the ordinary worlds (or any class that passes the gates), as an `Option`.
+    A class named for an air the body lacks (`_names_an_air_it_lacks`) is passed over while another class is left (GEN.2024): a world with Earth's air is never "a carbon dioxide world"."""
     for only in (NEAREST_FAMILIES, None):
         options = _options(found, only=only)
-        if options:
-            return sorted(options, key=lambda o: (len(o.moves), round(sum(o.moves.values()), 9), -len(o.cls.when), o.cls.letter))
+        truthful = [option for option in options if not _names_an_air_it_lacks(option)]
+        if truthful or options:
+            return sorted(truthful or options, key=lambda o: (len(o.moves), round(sum(o.moves.values()), 9), -len(o.cls.when), o.cls.letter))
     return []
 
 

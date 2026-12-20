@@ -1599,6 +1599,12 @@ def admin_work_clear_finished(cookie_header):
     return body["cleared"]
 
 
+def admin_work_clear_all(cookie_header):
+    """`POST /api/admin/work/clear-all` -- cancels every run that is not over (held ones too) and deletes every run's record; returns `(canceled, cleared)`."""
+    body, _set_cookie_headers = _auth_request("POST", "/admin/work/clear-all", cookie_header=cookie_header)
+    return body["canceled"], body["cleared"]
+
+
 def admin_work_queue(cookie_header, action):
     """`POST /api/admin/work/queue` -- pauses or resumes the whole queue."""
     body, _set_cookie_headers = _auth_request("POST", "/admin/work/queue", cookie_header=cookie_header,

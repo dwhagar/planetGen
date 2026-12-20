@@ -25,6 +25,7 @@ The flags are read by hand: `--csv` and `--spectra` each take the next argument 
 The `retrieved` date written is `JWST_RETRIEVED` from the environment, or 2026-10-23 when that is not set.
 """
 
+import argparse
 import bisect
 import csv
 import io
@@ -217,18 +218,24 @@ def build(planets_text, spectra_text, retrieved):
     }
 
 
+def options(argv):
+    """The parsed command line. A flag the script does not know is an error and `--help` prints the usage, so neither fetches or writes."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n\n")[0])
+    parser.add_argument("--csv", metavar="PATH", help="the table of planets, a file in place of the archive")
+    parser.add_argument("--spectra", metavar="PATH", help="the table of spectra, a file in place of the archive")
+    parser.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Reads `--csv` and `--spectra` (each takes the next argument as a path) or queries the archive for the table not given,
-    then writes the file and prints its path, or with `--check` compares it and prints "ok". Other arguments are ignored."""
-    options = {}
-    for flag in ("--csv", "--spectra"):
-        if flag in argv:
-            options[flag] = argv[argv.index(flag) + 1]
+    then writes the file and prints its path, or with `--check` compares it and prints "ok". Any other argument is an error."""
+    arguments = options(argv)
     retrieved = os.environ.get("JWST_RETRIEVED", "2026-10-23")
-    planets = open(options["--csv"], encoding="utf-8").read() if "--csv" in options else fetch(PLANET_QUERY)
-    spectra = open(options["--spectra"], encoding="utf-8").read() if "--spectra" in options else fetch(SPECTRA_QUERY)
+    planets = open(arguments.csv, encoding="utf-8").read() if arguments.csv else fetch(PLANET_QUERY)
+    spectra = open(arguments.spectra, encoding="utf-8").read() if arguments.spectra else fetch(SPECTRA_QUERY)
     rendered = json.dumps(build(planets, spectra, retrieved), indent=1) + "\n"
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if handle.read() != rendered:
                 raise SystemExit(f"{OUT} is not what this writes; run the script")

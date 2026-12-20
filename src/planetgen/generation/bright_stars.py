@@ -1783,6 +1783,10 @@ class FillContext:
             system_config.ABUNDANCE_TIER = self.shape.abundance_tier
         if self.shape.comet_tier != comet_abundance.DEFAULT:        # GEN.1775: the same for the comet tier
             system_config.COMET_TIER = self.shape.comet_tier
+        if self.shape.life_energy:        # GEN.2074: 0 sets nothing, so a config made at 0 is what it always was
+            system_config.LIFE_ENERGY = self.shape.life_energy
+        if self.shape.disk_material:        # GEN.2076: the same for the Planet Material setting
+            system_config.DISK_MATERIAL = self.shape.disk_material
         return system_config
 
     def args_with_tiers(self, args):
@@ -1790,13 +1794,17 @@ class FillContext:
         A copy of the generation arguments (`args`) that carry the galaxy's tiers where it has any that are not science (GEN.1941): every `run_system.build_system_config(args)` of the sector's fill then
         gives its config the tiers, as `apply_tiers` does the configs a fill gives itself. Science sets nothing, so `args` itself comes back for a galaxy on science.
         """
-        if self.shape.abundance_tier == abundance_tier.DEFAULT and self.shape.comet_tier == comet_abundance.DEFAULT:
+        if self.shape.abundance_tier == abundance_tier.DEFAULT and self.shape.comet_tier == comet_abundance.DEFAULT and not self.shape.life_energy and not self.shape.disk_material:
             return args
         tiered = copy.copy(args)
         if self.shape.abundance_tier != abundance_tier.DEFAULT:
             tiered.class_m = self.shape.abundance_tier
         if self.shape.comet_tier != comet_abundance.DEFAULT:
             tiered.comet_abundance = self.shape.comet_tier
+        if self.shape.life_energy:
+            tiered.life_energy = self.shape.life_energy
+        if self.shape.disk_material:
+            tiered.disk_material = self.shape.disk_material
         return tiered
 
     def apply_population(self, system_config, rng=draw):

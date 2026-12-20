@@ -20,9 +20,9 @@ over the melt ([R2380]'s `p_eq_bar` of the recipe row `i6`, which this reproduce
 to use, not this module's). The oxides are all in the vapor's elements, aluminium included (GEN.818): its gases are Al, AlO, Al2O, AlO2 and Al2O2 of the
 species table, from an Al2O3 activity that is its mole fraction (`ALUMINA_ACTIVITY_COEFFICIENT`).
 
-The melt is the bulk silicate Earth's oxides (McDonough and Sun 1995, TEST composition, the only quantitative anchor of part 05
-section 4) with each oxide's mass share scattered by `COMPOSITION_SCATTER` dex (design: no body's mantle is the Earth's; the bulk
-composition of lane J replaces it when stored). A body whose recipe drew the volatile-bearing branch (`i6`) has a CO2 and CO gas of its
+The melt is the body's own stored rock (`oxides_wt_percent`: `mixture_subject` passes the oxides of its FeO, Al2O3, minor oxides and Mg/Si, GEN.1986) and no draw is made
+for it. Only a body that stores no rock (carbon rock, or a row from before GEN.1362) has the bulk silicate Earth's oxides (McDonough and Sun 1995, TEST composition, the
+only quantitative anchor of part 05 section 4) with each oxide's mass share scattered by `COMPOSITION_SCATTER` dex (design: no body's mantle is the Earth's). A body whose recipe drew the volatile-bearing branch (`i6`) has a CO2 and CO gas of its
 own over the vapor, at the surface pressure: carbon with the same held oxygen, by the equilibrium solver (the 55 Cnc e fit of Hu et al.
 2024, TEST).
 """
@@ -96,7 +96,8 @@ def melt_composition(constants, oxides_wt_percent=None):
     Args:
         constants (dict): Receives `melt_mole_fractions`.
         oxides_wt_percent (dict, optional): The stored surface composition, oxide -> weight percent (any of `OXIDES`, the rest are
-            zero); without it the bulk silicate Earth's weight shares scattered by `COMPOSITION_SCATTER` dex are drawn.
+            zero); every body that stores a rock has it (GEN.1986). Without it (carbon rock, or a row from before GEN.1362) the bulk silicate Earth's weight shares
+            scattered by `COMPOSITION_SCATTER` dex are drawn.
     """
     moles = {}
     for oxide, (weight_percent, metal, atoms, oxygen) in OXIDES.items():

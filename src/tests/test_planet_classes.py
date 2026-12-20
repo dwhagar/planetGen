@@ -83,16 +83,12 @@ CASES = {
     "L": body(p_co2_kpa=3.0, p_o2_kpa=10.0, gravity_g=0.9),
     "K": body(atmospheric_pressure_pa=500.0, surface_temperature_k=300.0, hydrosphere="dry", gravity_g=0.4,
               p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.5),
-    "P": body(surface_temperature_k=250.0, hydrosphere="ice", ocean_fraction=0.4, band1_mean_k=235.0, band4_mean_k=276.0),
     "B": body(gravity_g=0.3, mass_earth=0.04, surface_temperature_k=450.0, hydrosphere="dry", ocean_fraction=0.0),
     "E": body(surface_temperature_k=200.0, hydrosphere="ice", ocean_fraction=0.5, atmospheric_pressure_pa=6000.0),
     "F": no_oxygen(surface_temperature_k=300.0, share_ch4=0.2, share_co2=0.05, p_n2_kpa=10.0, p_ar_kpa=0.0),
     "G": body(share_co2=0.5, p_o2_kpa=0.0),
-    "O": body(ocean_fraction=0.97, surface_temperature_k=305.0, relative_humidity=0.55),
-    "H": body(ocean_fraction=0.02, hydrosphere="dry", surface_temperature_k=300.0, relative_humidity=0.2, groundwater="reachable"),
     "M": body(),
     # GEN.1221, GEN.1258: the matrix classes
-    "R": body(surface_temperature_k=330.0, relative_humidity=0.9, band1_mean_k=318.0, band7_mean_k=300.0, band4_mean_k=335.0),
     "Z": no_oxygen(gravity_g=1.6, mass_earth=3.0, surface_temperature_k=500.0, atmospheric_pressure_pa=5000.0, hydrosphere="vapor", ocean_fraction=0.0,
                    p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=5.0),
     "U": no_oxygen(surface_temperature_k=94.0, atmospheric_pressure_pa=150000.0, hydrosphere="dry", ocean_fraction=0.3, gravity_g=0.14, mass_earth=0.0225,
@@ -121,7 +117,7 @@ def test_the_rule_file_is_well_formed():
     assert {(c.letter, c.kind) for c in pc.CLASSES} == {(c.letter, c.kind) for c in cf.CLASSES}      # the name file and the conditions name the same classes
     assert not set(pc.RESERVE) & set(letters)
     assert set(pc.RESERVE) | set(letters) == set("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    assert set(pc.CORE_LETTERS) == set("HPOJMICDN") and set(pc.CORE_LETTERS) <= set(letters)
+    assert set(pc.CORE_LETTERS) == set("JMICDN") and set(pc.CORE_LETTERS) <= set(letters)
     for cls in pc.CLASSES:
         assert cls.name and cls.sentence and cls.basis.startswith("design")
 
@@ -155,19 +151,19 @@ def test_the_air_gate_is_an_edge_and_every_other_edge_is_a_shoulder_that_lowers_
     assert pc.classify(body(ocean_fraction=0.85)) == "M"                      # GEN.1570: M runs up to 95 percent liquid cover
     soft = pc.classify_detail(body(surface_temperature_k=306.0, ocean_fraction=0.5))
     assert soft.letter == "M" and 0.0 < soft.match < 1.0                      # past the temperature edge the match falls, it does not drop to another class
-    assert pc.classify(body(ocean_fraction=0.97)) == "O"                      # GEN.1342, GEN.1570: past the water edge (95 percent) the world is O, at any temperature from M's floor
+    assert pc.classify(body(ocean_fraction=0.97)) == "M"                      # GEN.2084: a global ocean is M too (it was class O)
     assert pc.classify_detail(body(surface_temperature_k=274.0)).match > pc.classify_detail(body(surface_temperature_k=275.0)).match - 1e-9 or True
     assert 0.0 < pc.classify_detail(body(surface_temperature_k=274.0)).match < 1.0
 
 
 def test_a_best_class_always_exists_and_a_body_that_fits_none_gets_its_nearest_with_a_match_of_zero():
-    # GEN.1207: the last row no longer takes the rest. A half-ocean world of 310 K is past the M box (305 K and its shoulder) and below the R box's
+    # GEN.1207: the last row no longer takes the rest. A half-ocean world of 310 K is past the sweet-spot box of M (305 K and its shoulder) and below the hot end of M (the old class R)
     # wet bulb, and it has too little water for O: it fits none of them (GEN.1342 closed the wet, mild gap between M and O).
     hole = pc.classify_detail(body(surface_temperature_k=310.0, ocean_fraction=0.5))
-    assert hole.letter in "MROHPFG" and hole.match == 0.0 and hole.digit == 0
+    assert hole.letter in "MFG" and hole.match == 0.0 and hole.digit == 0
     assert pc.classify(body(surface_temperature_k=310.0, ocean_fraction=0.5)) == hole.letter
     # A body inside a core box keeps its old letter at 100 percent.
-    for letter in "HPOMICDN":
+    for letter in "MICDN":
         assert pc.classify_detail(CASES[letter]).match == pytest.approx(1.0)
 
 
@@ -224,7 +220,7 @@ def test_a_class_follows_its_conditions():
     values = body()
     assert pc.classify(values) == "M"
     values.update(surface_temperature_k=250.0, hydrosphere="ice", ocean_fraction=0.4, band1_mean_k=235.0, band4_mean_k=276.0)
-    assert pc.classify(values) == "P"      # a seasonal melt and oxygen: the glaciated world
+    assert pc.classify(values) == "M"      # GEN.2084: a seasonal melt and oxygen is M (it was the glaciated class P)
     assert pc.classify(body(surface_temperature_k=250.0)) == "W"        # GEN.1306: the same cold with no melting region is the frozen world
     assert pc.classify(body(surface_temperature_k=225.0)) == "E"
     values.update(atmospheric_pressure_pa=0.0, **{atmosphere.GAS_FIELD: {}})
@@ -278,11 +274,9 @@ def test_gen_1142_lines():
     (and another class takes the body when it fits better) instead of the class ending at once."""
     hydrogen = body(mass_earth=5.0, atmospheric_pressure_pa=1.0e6, surface_temperature_k=600.0)
     put_kpa(hydrogen, "h2", 900.0)
-    assert pc.classify(hydrogen) == "T"                                  # a hydrogen-rich terrestrial-kind body under 10 Earth masses
-    heavier = pc.classify_detail(dict(hydrogen, mass_kg=12.0 * constants.EARTH_MASS_TO_KG))
-    assert heavier.letter != "N" and heavier.match < 1.0                 # not under 10 Earth masses, and hydrogen-dominated, so not a Venus-like air
+    assert pc.classify(hydrogen) != "T"                                  # GEN.1939: a terrestrial-kind body with a hydrogen air is named by its ground, a gas dwarf is a body under an envelope
     assert pc.classify(CASES["N"]) == "N" and pc.classify(dict(CASES["N"], surface_temperature_k=399.0)) != "N"      # hot
-    assert pc.describe("T").kind == pc.GIANT and {c.kind for c in pc.CLASSES if c.letter == "T"} == {pc.GIANT, pc.TERRESTRIAL}
+    assert pc.describe("T").kind == pc.GIANT and {c.kind for c in pc.CLASSES if c.letter == "T"} == {pc.GIANT}
     assert "E" in {c.letter for c in pc.CLASSES} and "E" not in pc.RESERVE                    # E is the deep-frozen world now
     assert pc.classify(body(surface_temperature_k=233.14)) == "E" and pc.classify(body(surface_temperature_k=200.0)) == "E"
     thin = body(atmospheric_pressure_pa=2999.0, surface_temperature_k=300.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.2)
@@ -314,14 +308,14 @@ def test_a_terrestrial_body_under_a_roundness_ratio_of_one_is_an_asteroid_with_n
     assert pc.classify(airless(mass_earth=0.01)) == "D"                                              # a body that states no ratio is not one
 
 
-def test_a_world_with_a_small_sea_has_a_water_table_and_is_a_desert_world():
-    """GEN.1638: class H needs water under a dry surface; a world with liquid at its surface and under a fifth of it covered has a water table under its land (it was unreachable: only a dry world got an aquifer)."""
+def test_a_world_with_a_small_sea_has_a_water_table_and_is_class_m_as_a_desert_end():
+    """GEN.1638, GEN.2084: the desert end of class M (was class H) needs water under a dry surface; a world with liquid at its surface and under a fifth of it covered has a water table under its land (it was unreachable: only a dry world got an aquifer)."""
     desert = body(surface_temperature_k=290.0, ocean_fraction=0.1, hydrosphere="surface ocean")
-    assert pc.classify(desert) == "H"
-    assert pc.classify(body(surface_temperature_k=290.0, ocean_fraction=0.1, hydrosphere="brine seep")) == "H"
-    assert pc.classify(body(ocean_fraction=0.8)) == "M"                                            # an ocean world is still M
+    assert pc.classify(desert) == "M"
+    assert pc.classify(body(surface_temperature_k=290.0, ocean_fraction=0.1, hydrosphere="brine seep")) == "M"
+    assert pc.classify(body(ocean_fraction=0.8)) == "M"                                            # an ocean world is M too
     dry = body(surface_temperature_k=290.0, ocean_fraction=0.0, hydrosphere="dry", groundwater="none")
-    assert pc.classify(dry) != "H"                                                                 # no water at all is no desert world with some
+    assert pc.classify_detail(dry).match == 0.0                                                    # no water at all is no desert world with some: M only as a hole, at match 0
 
 
 def test_a_hot_world_under_a_moderate_air_is_class_q_between_z_and_n_and_v():

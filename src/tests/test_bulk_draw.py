@@ -64,6 +64,16 @@ def test_carbon_rock_takes_silicon_carbide_and_graphite():
     assert carbon.rock > silicate.rock - 0.2 and carbon.metal + carbon.rock == pytest.approx(1.0)
 
 
+def test_a_carbon_rock_holds_no_feo_whatever_feo_is_drawn():
+    """GEN.2011: silicon carbide and graphite hold no FeO (as `dry_oxidation.oxidation` says of a carbon star's belt), so the drawn FeO is not used and the iron is all metal; a silicate rock keeps what is drawn."""
+    for drawn in (0.02, 0.10, 0.18):
+        carbon = bulk_draw.dry_partition(EARTH_RATIOS, drawn, 0.07, True, graphite_over_rock=0.2)
+        assert carbon.rock_feo == 0.0
+        assert carbon == bulk_draw.dry_partition(EARTH_RATIOS, 0.0, 0.07, True, graphite_over_rock=0.2)
+    assert bulk_draw.dry_partition(EARTH_RATIOS, 0.10, 0.07, False).rock_feo == pytest.approx(0.10)
+    assert bulk_draw.dry_partition(EARTH_RATIOS, 0.10, 0.07, False).metal < bulk_draw.dry_partition(EARTH_RATIOS, 0.02, 0.07, False).metal
+
+
 @pytest.mark.parametrize("c_over_o, expected", [(0.5, "silicate"), (0.79, "silicate"), (0.8, "carbide-graphite"), (1.1, "carbide-graphite")])
 def test_the_rock_kind_follows_the_stars_c_over_o(c_over_o, expected):
     for origin in (bulk_draw.ROCKY, bulk_draw.ICY):
@@ -144,6 +154,19 @@ def test_a_compact_remnant_makes_carbon_rock():
     bulk_draw.draw_terrestrial(body, True, False)
     assert body.carbon_rock
     assert body.rock_p2o5_fraction is not None and body.rock_p2o5_fraction > 0.0 and body.rock_na2o_fraction is None     # GEN.1749: the carbon rock holds its phosphorus, none of the other six
+    assert body.rock_feo_fraction == 0.0      # GEN.2011: silicon carbide and graphite hold no FeO
+    assert body.core_o_fraction == pytest.approx(0.0, abs=1e-3) and body.core_si_fraction > body.core_s_fraction     # the core split at the no-FeO floor (a carbide regime), not at IW-3.5 to IW-1.6 where oxygen and sulfur lead
+
+
+def test_the_draw_of_the_rocks_feo_is_still_made_for_a_carbon_rock_so_the_stream_does_not_move(monkeypatch):
+    """GEN.2011: a carbon body draws its FeO and leaves it unused, so the draws after it are those of a silicate body of the same seed."""
+    seen = []
+    real = draw.uniform
+    monkeypatch.setattr(draw, "uniform", lambda low, high, *args, **kwargs: seen.append((low, high)) or real(low, high, *args, **kwargs))
+    draw.set_run_seed(6)
+    body = _body(6371.0, star=_star(metallicity_fe_h=None))
+    bulk_draw.draw_terrestrial(body, True, False)
+    assert body.carbon_rock and tuple(bulk_draw.RANGES["rock_feo"]) in seen
 
 
 def test_the_same_seed_makes_the_same_body():

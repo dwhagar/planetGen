@@ -35,6 +35,7 @@
   "/api/admin/work/<run_id>/jobs/<job_id> GET",
   "/api/admin/work/<run_id>/log GET",
   "/api/admin/work/<run_id>/units GET",
+  "/api/admin/work/clear-all POST",
   "/api/admin/work/clear-finished POST",
   "/api/admin/work/history GET",
   "/api/admin/work/jobs GET",

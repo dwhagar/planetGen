@@ -84,6 +84,19 @@ class SystemConfig:
     carries no field of it, and a seeded system and its golden digest are what they were before the tier existed. Not saved with the system.
     """
 
+    LIFE_ENERGY = None
+    """
+    float or None: The "Life energy" setting of this run (GEN.2074), -1 to +1 (0 is today's baseline, +1 doubles and -1 halves the energy a world's life has: the starlight its producers
+    use and the heat its chemical producers use, `life_classes.energy_scale`). None is 0. A class attribute like `ABUNDANCE_TIER`, so a config holds it only when set and a seeded
+    system at 0 is what it was before the setting existed. Not saved with the system.
+    """
+
+    DISK_MATERIAL = None
+    """
+    float or None: The "Planet Material" setting of this run (GEN.2076), -10 to +10 (0 is today's baseline; each step multiplies the solids of a star's disk by `tuning.PLANET_MATERIAL_FACTOR_BASE`, so +10 is about 58 times and -10 about 1/58, the solids of a star's disk that its planets are built from, `planet_mass.material_scale`).
+    None is 0. A class attribute like `LIFE_ENERGY`, so a config holds it only when set and a seeded system at 0 is what it was before the setting existed. Not saved with the system.
+    """
+
     COMET_TIER = None
     """
     str or None: The comet abundance tier the system is made under (GEN.1775, `generation.comet_abundance.TIERS`: "sparse", "scattered", "plentiful" or "abundant"), which gives a star with no scattered

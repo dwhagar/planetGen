@@ -106,19 +106,38 @@ def queued(steps):
     return [step for step in steps if not commands.spec(step.kind).inline]
 
 
-def _ensure_cluster_field(params):
+CLUSTER_FIELD_SAY_SECONDS = 15.0
+"""float: How often the making of the cluster field in an opening says how many of its parts are done (and always at its first and last part)."""
+
+
+def _ensure_cluster_field(params, say=None, clock=time.monotonic):
     """
     Before a stage whose workers read the galaxy's shape (`CommandSpec.needs_cluster_field`) is cut: makes the cluster field a file in the
     state folder (`galaxy.field_job.ensure_file`) so every worker reads it instead of building it again. Best effort: when
     it cannot be made here, the workers build it themselves, as before.
+
+    `say(text)`, when given, is told how far the making is (its parts done of all, and how many were made and how many were already kept), every `CLUSTER_FIELD_SAY_SECONDS`: the making was silent for as
+    long as it lasted, and a galaxy's field took hours with the log saying nothing.
     """
     named = params.get("database")
     if not isinstance(named, dict):
         return
+    last = [None]
+
+    def progress(done, total, built, cached):
+        """Says the parts done at the first, the last and every `CLUSTER_FIELD_SAY_SECONDS`."""
+        now = clock()
+        if say is None or (0 < done < total and last[0] is not None and now - last[0] < CLUSTER_FIELD_SAY_SECONDS):
+            return
+        last[0] = now
+        say(f"making the cluster field: {logrecord.counting_text('Part', f'{done:,}', f'{total:,}')} done ({built:,} worked out, {cached:,} kept from before)")
     try:
         from planetgen.db import store
         from planetgen.galaxy import field_job
-        field_job.ensure_file(store.MySQLConfig.from_args(named))
+        if say is None:
+            field_job.ensure_file(store.MySQLConfig.from_args(named))
+        else:
+            field_job.ensure_file(store.MySQLConfig.from_args(named), progress)
     except Exception as exc:  # noqa: BLE001 -- the workers meet the same problem themselves
         log.warning(f"The cluster field could not be made ahead of the stage: {exc}")
 
@@ -179,12 +198,19 @@ def _open(conn, run_id, index):
     params = resolve_params(conn, run_id, step.params)
     prior = params.pop(resumed.RESUMES_FROM, None)
     if commands.spec(step.kind).needs_cluster_field:       # its workers read the galaxy's shape first thing: make the field once
-        _ensure_cluster_field(params)
-        held = _say_opening(conn, run_id, index, "the cluster field is ready", held)
+        field_said = [held]
+
+        def say_field(text):
+            """One line of the opening about the cluster field, with the memory the process holds."""
+            field_said[0] = _say_opening(conn, run_id, index, text, field_said[0])
+        say_field("checking the cluster field")
+        _ensure_cluster_field(params, say_field)
+        held = _say_opening(conn, run_id, index, "the cluster field is ready", field_said[0])
     windowed = commands.spec(step.kind).window is not None        # OPS.240: a stage of a command that writes its units a window at a time is cut to its first window
     if windowed:
         params.update(window=planrows.stage_window(conn, run_id, index), run_id=run_id, stage=key)      # the window, and what names the stage's item file
         window = params["window"]
+    held = _say_opening(conn, run_id, index, "reading the stored galaxy and working out the units", held)
     expansion = commands.expand_function(step.kind)(params)
     total = len(expansion.units) if expansion.total is None else int(expansion.total)
     held = _say_opening(conn, run_id, index, f"cut into {total:,} unit(s) after {format_duration_seconds(time.time() - started)}", held)
@@ -651,7 +677,7 @@ def advance(conn, run_id, index):
 def _await_plan(conn, run_id, index, ensure, clock=time.monotonic, sleep=time.sleep, on_debug=None, touch=True):
     """Stage `index`'s plan once its stage has been expanded (by the job that opens it, `units.run_opening_on`; by the starter for the first stage)."""
     return _await(conn, run_id, index, planrows.read_plan, "queued", ensure, clock, sleep, on_debug, touch,
-                  unless_opening=True, what=f"the plan of stage {index + 1}")
+                  what=f"the plan of stage {index + 1}")
 
 
 def _await_conclusion(conn, run_id, index, ensure, clock=time.monotonic, sleep=time.sleep, on_debug=None, touch=True):
@@ -659,12 +685,13 @@ def _await_conclusion(conn, run_id, index, ensure, clock=time.monotonic, sleep=t
     return _await(conn, run_id, index, runrecord.conclusion, "concluded", ensure, clock, sleep, on_debug, touch, what=f"the conclusion of stage {index + 1}")
 
 
-def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touch, unless_opening=False, what=None):
+def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touch, what=None):
     """
     Polls `read(conn, run_id, index)` every `units.POLL_SECONDS` until it answers, touching the run's record (`touch`) and
     calling `on_debug` each time; `RunStopped` ("the run <state> before stage <index> was <verb>") once the run is no
-    longer live. Every `units.ENSURE_SECONDS` it calls `ensure` (the caller's pump: `supervisor_pump` makes sure a supervisor is alive), except,
-    with `unless_opening`, while a worker is opening a stage. Every `runstore.WAIT_LINE_SECONDS` it says what it waits on (`what`, and what the ledger's rows say of the wait, `runstore.wait_line`):
+    longer live. Every `units.ENSURE_SECONDS` it calls `ensure` (the caller's pump: `supervisor_pump` makes sure a supervisor is alive), also while a stage is being opened: the opening
+    is a process the supervisor forked, so a supervisor that is gone leaves it, and the mark it set, behind, and nothing else would ever ask for one (a run waited 6 hours for the plan of a stage
+    whose opening died with its supervisor). Every `runstore.WAIT_LINE_SECONDS` it says what it waits on (`what`, and what the ledger's rows say of the wait, `runstore.wait_line`):
     the wait used to be silent for as long as it lasted (OPS.324).
     """
     last_ensure = float("-inf")
@@ -681,8 +708,7 @@ def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touc
         if state not in runrecord.LIVE_STATES:
             error = runrecord._s(conn.hget(runrecord.run_key(run_id), "error"))
             raise units.RunStopped(error or f"the run {state} before stage {index} was {verb}")
-        if ensure is not None and clock() - last_ensure >= units.ENSURE_SECONDS and (
-                not unless_opening or runrecord.opening(conn, run_id) is None):
+        if ensure is not None and clock() - last_ensure >= units.ENSURE_SECONDS:
             last_ensure = clock()
             ensure()
         if what and clock() - last_said >= runstore.WAIT_LINE_SECONDS:
@@ -866,7 +892,8 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
     by_key = {step.key: step for step in steps}
     recorded = [by_key.get(step.key, step) for step in (listing or steps)]
     times = stagetimes.lookup(conn, [step.key for step in steps])
-    stages = [runrecord.Stage(step.key, step.label, workers=workers_count or 1, cap=workers_count,
+    place = {step.key: number for number, step in enumerate(recorded, 1)}      # the stage's place in the command's whole list, the inline stages too: every page and line numbers by it
+    stages = [runrecord.Stage(step.key, step.label, number=place.get(step.key, 0), of=len(recorded), workers=workers_count or 1, cap=workers_count,
                               expected_seconds=(expected_seconds(step, (rows or {}).get(step.key))
                                                 or times.get(step.key, {}).get("seconds")),
                               worker_rate=times.get(step.key, {}).get("worker_rate"),

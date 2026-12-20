@@ -39,7 +39,7 @@ TYPE_LABELS = {
     "neutron-star": "neutron star",
     "nebula": "nebula",
     "supernova-remnant": "supernova remnant",
-    "rogue-planet": "rogue planet",
+    "rogue-planet": "free-floating brown dwarf",   # GEN.2017: `RoguePlanet` makes only a brown dwarf; a planet with no star comes from a system's losses (`starless_host`)
     "comet": "interstellar comet",
     "asteroid-field": "asteroid field",
     "quasar": "quasar",

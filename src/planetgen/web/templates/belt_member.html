@@ -43,6 +43,13 @@
       <tr><th scope="row">Air pressure</th><td>{{ quantity(planet.surface_pressure) }}</td></tr>
       {%- endif %}
       {%- if member.population %}<tr><th scope="row">Orbit group</th><td>{{ member.population|replace("_", " ") }}</td></tr>{% endif %}
+      {%- if member.pair %}
+      <tr><th scope="row">Pair</th><td>One of two near-equal bodies that orbit each other, with {{ member.pair.partner_designation }}</td></tr>
+      <tr><th scope="row">Distance to its partner</th><td>{{ quantity(member.pair.separation) }}</td></tr>
+      <tr><th scope="row">Time to circle its partner</th><td>{{ quantity(member.pair.period) }}</td></tr>
+      <tr><th scope="row">Eccentricity of the pair</th><td>{{ "%.3g"|format(member.pair.eccentricity) }}</td></tr>
+      <tr><th scope="row">Distance from the pair's center of mass</th><td>{{ quantity(member.pair.offset) }}</td></tr>
+      {%- endif %}
     </tbody>
   </table></div>
 </section>

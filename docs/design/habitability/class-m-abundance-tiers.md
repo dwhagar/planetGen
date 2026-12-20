@@ -1,5 +1,7 @@
 # Class M abundance tiers
 
+**GEN.2084 (Boss, 12-19):** the classes H, O, P and R are retired into Class M, so the habitable family is the one class M and the meter counts every world of it; text below that says Class H, O, P or R names the old class, now an end of M.
+
 **Status:** being built (GEN.1704 the setting, GEN.1705 the meter, GEN.1706 the calibration, GEN.1721 the habitable family: the dry part, the desert seas and the quiet interiors are built, section 8; Boss approved the design by question cards, 11:17 to 11:19 PM EST 2026-11-13). Dial values are first-pass stand-ins until the census calibration that follows GEN.1694 to GEN.1698.
 
 **Code:** `planetgen/generation/abundance_tier.py` (the tier and its dials), `tuning.ABUNDANCE_TIER_DIALS` (the values), the `class_m` row of `planetgen/galaxy/dials.py` (the control and its storage), `scripts/class_m_meter.py` (the meter, on the draw of `scripts/class_census.py`).

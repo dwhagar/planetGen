@@ -305,6 +305,14 @@ class Launcher:
             return False
         return False
 
+    def _clear_opening_mark(self, row):
+        """Takes the mark "this stage is being opened" off the run record when the process that was opening it is gone (`recover`): a process killed with its supervisor never took it off, and it told every follower
+        that an opening was under way. The opening handed out again sets it again. Never raises: the row is settled whatever happens here."""
+        try:
+            runrecord.end_opening(self.spawner, _arguments(row)["run_id"])
+        except Exception as exc:  # noqa: BLE001 -- the mark is a note for the pages; the opening is settled without it
+            log.swallowed("queue/launcher", "_clear_opening_mark", exc)
+
     def recover(self):
         """The rows `running` that this launcher did not start (a supervisor that ended took its launcher's memory with it): one whose attempt's process is gone, or that has no attempt (the supervisor
         ended between marking it and forking it), is settled like a job that died (its attempt closed `lost`, the job handed out once more, else `failed` and held, `_hold`). A row whose process is alive is the unit's own to end.
@@ -329,6 +337,8 @@ class Launcher:
             elif not again:
                 failed.append((row, text))
             settled.append(row["id"])
+            if row["command"] == planrows.OPENING and self.spawner is not None:
+                self._clear_opening_mark(row)
         self.control.commit()
         for row, text in failed:
             self._hold(row, text)           # OPS.349: with no retry left it failed for good, and its run is told

@@ -6,7 +6,7 @@ The page of one body a belt keeps (GEN.1070): its designation, status, mass, siz
 
 `member_info(conn, belt_id, rank)` reads a stored belt and answers the structure of the member of that rank: the entry the belt's information page lists for it (`physics/belt_page.stored_bodies`,
 so the two pages never differ), its orbit (the elements as they were saved, with the closest and farthest distance and the period the star's mass gives), its share of the belt's mass, the
-belt it is a member of (its designation, the star it goes round, where it came from and what shaped it) and the designations of the heavier and the lighter neighbour. A rank above the number of
+belt it is a member of (its designation, the star it goes round, where it came from and what shaped it) and the designations of the heavier and the lighter neighbor. A rank above the number of
 bodies the belt keeps individually names a body that is drawn on demand and never stored: it has no page here yet. `GET /api/objects/<ref>/belt-members/<rank>` serves it and the member's page shows it.
 Nothing here is stored.
 """
@@ -61,8 +61,10 @@ def planet_block(system, star, belt, rank):
     The planet the body of `rank` is when asked for (GEN.1674): `belt_ondemand.planet_of_rank` makes it with the one planet generator, and this is its class and a few of what the pass gave it. A rank the
     belt holds no body of (a body under `FLOOR_KG` is not asked for) raises `belt_ondemand.OnDemandError`; `member_info` asks only for a body it has found.
     """
-    # The belt's place among the belts of the system's primary (`irregular_moons.belts_of` counts them from 0); 1 for a belt that is not one of them.
-    order = next((place for place, held in irregular_moons.belts_of(system.primary.orbiters).items() if held is belt), 1)
+    # The belt's place among the belts of its own star, as the belt page counts it (`belt_info.belt_order_of` looks in every host, a companion's belts too); 1 for a belt in no list.
+    order = belt_info.belt_order_of(system, belt)
+    if order is None:
+        order = 1
     planet = belt_ondemand.planet_of_rank(system, star, belt, order, rank)
     q = page_data._q
     return {
