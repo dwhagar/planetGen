@@ -255,7 +255,7 @@ KEYS = [{"id": i, "label": f"key {i:03d}", "created_at": f"2026-01-{1 + i % 28:0
 JOBS = [{"id": f"20260101-000000-{i:08x}", "title": f"Job {i:03d}", "kind": "generation", "who": "boss", "database": None,
          "job": None, "argv": [], "state": "done", "error": None, "live": False, "stale": False,
          "created": 1767225600.0, "started": 1767225600.0, "updated": 1767225605.0, "finished": 1767225605.0,
-         "seconds": 5.0, "stage": {"index": 0, "count": 1, "label": "Stage", "state": "done"}, "units": 4,
+         "seconds": 5.0, "stage": {"index": 0, "count": 1, "number": 1, "of": 1, "label": "Stage", "state": "done"}, "units": 4,
          "units_done": 4, "percent": 100.0, "eta": None} for i in range(120)]
 
 

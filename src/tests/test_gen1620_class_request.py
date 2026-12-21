@@ -39,10 +39,10 @@ def test_with_no_request_a_seeded_system_is_byte_identical():
 
 
 def test_the_options_set_the_config():
-    built = run_system.build_system_config(_args(class_letter="o", force_life_class="6"))
-    assert (built.CONDITIONS, built.FORCE_LIFE_CLASS) == (condition_request.conditions_of_class("O"), "6")
-    built = run_system.build_system_config(_args(class_letter="o", condition=["mass_earth>=1, mass_earth<10"]))
-    assert built.CONDITIONS == (*condition_request.conditions_of_class("O"), {"quantity": "mass_earth", "min": 1.0}, {"quantity": "mass_earth", "lt": 10.0})
+    built = run_system.build_system_config(_args(class_letter="m", force_life_class="6"))
+    assert (built.CONDITIONS, built.FORCE_LIFE_CLASS) == (condition_request.conditions_of_class("M"), "6")
+    built = run_system.build_system_config(_args(class_letter="m", condition=["mass_earth>=1, mass_earth<10"]))
+    assert built.CONDITIONS == (*condition_request.conditions_of_class("M"), {"quantity": "mass_earth", "min": 1.0}, {"quantity": "mass_earth", "lt": 10.0})
 
 
 def test_a_life_class_is_found_by_number_or_by_number_and_variant():
@@ -82,7 +82,7 @@ def test_a_life_class_that_does_not_come_out_is_an_unmet_requirement():
 
 
 def test_the_cli_refuses_a_class_that_does_not_exist():
-    assert run_system.class_request_problem("O", "4c") is None and run_system.class_request_problem(None, "6") is None
+    assert run_system.class_request_problem("M", "4c") is None and run_system.class_request_problem(None, "6") is None
     assert "not a planet class" in run_system.class_request_problem("?", None)
     assert "not a life class" in run_system.class_request_problem(None, "12")
     assert run_system.class_request_problem(None, None, ["mass_earth>=1, pressure_pa<100"]) is None

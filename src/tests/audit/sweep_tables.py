@@ -162,7 +162,13 @@ def _pool(table, quantity, registry):
     return sorted(pool, key=lambda item: (str(type(item)), item))
 
 
+CATEGORICAL = {"dry_taxon": ("S", "E", "K", "L")}
+"""dict: The quantities a table reads as a label, not a number (`taxon_kernel.DRY_TAXA`), and the labels a subject may hold."""
+
+
 def _pick(table, quantity, rng, registry, body_class=None):
+    if quantity in CATEGORICAL:
+        return rng.choice(CATEGORICAL[quantity])
     pool = _pool(table, quantity, registry)
     window = CLASS_RANGES.get((body_class, quantity)) or RANGES.get(quantity)
     if window and (not pool or rng.random() < 0.6):

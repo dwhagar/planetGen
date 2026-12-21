@@ -138,7 +138,7 @@ def test_the_pair_survives_a_round_trip_through_a_dict():
         system = _system(seed, BINARY_SYSTEM=True)
         if getattr(system, "binary_type", None) != "close":
             continue
-        again = type(system.star).from_dict(system.star.to_dict(), system.system_config)
+        again = type(system.star).from_dict(system.star.to_dict(), system.system_config, system.star.orbit_node)
         assert again.snow_line_au == pytest.approx(system.star.snow_line_au)
         return
     pytest.fail("no close pair in 60 seeds")
