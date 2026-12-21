@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5285+db291.gen150.api15] - 2026-12-21
+
+**Headline:** The full CI run builds the shared test galaxy in a step of its own and keeps it between runs.
+
+### Fixed
+- **Twenty or so test files, and the browser accessibility job, were red because the test galaxy takes longer to build than the 900 s a test is held to.** The build was killed with its dump unsaved, so each file after it waited an hour or built it again. The browser and full-suite jobs now build it once in a step with its own limit (the tests keep their 900 s), restore and save it with the cache, and the files load the dump.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5284+db291.gen150.api15] - 2026-12-21
 
 **Headline:** Five tests that still described an older shape of the code now describe the current one.
