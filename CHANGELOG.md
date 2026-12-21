@@ -2,6 +2,20 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5284+db291.gen150.api15] - 2026-12-21
+
+**Headline:** Five tests that still described an older shape of the code now describe the current one.
+
+### Fixed
+- **The design index lists the oxygen and energy sinks study** (`test_every_design_note_is_listed_in_the_design_index`).
+- **The class request test uses class M**, because class O was folded into M (GEN.2084).
+- **The queue page test's run fixture carries the stage's `number` and `of`**, which the run summary has always given the page.
+- **`test_alive` gives the final pass the object it now reads** (`_set_life_energy`), and the close pair round trip in `test_snow_line` passes the pair's orbit node.
+- **The possibility sweep draws the dry taxon from its four labels** (S, E, K, L) instead of a number, so the asteroid belt and field tables are reached again.
+
+**Generation affects:**
+- nothing (tests and one design index line).
+
 ## [8.0.5283+db291.gen150.api15] - 2026-12-21
 
 **Headline:** Five tests that still described an older shape of the code now describe the current one.
