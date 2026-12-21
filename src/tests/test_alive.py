@@ -49,5 +49,6 @@ def test_each_step_of_an_air_solve_is_a_beat_of_the_unit(monkeypatch):
     monkeypatch.setattr(system.magnetism, "generate_stellar_induction", lambda body: None)
     monkeypatch.setattr(system.planetLife, "apply_life_data", lambda body: None)
     monkeypatch.setattr(system.planetLife, "decide_flavor_text", lambda body: None)
-    system.StarSystem._finish_planet(object(), object())
+    from types import SimpleNamespace
+    system.StarSystem._finish_planet(SimpleNamespace(_set_life_energy=lambda body: None), object())
     assert len(steps_seen) == 3 and len(beats) == 3 + 1       # the three steps and the pass's own closing beat
