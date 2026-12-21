@@ -76,9 +76,10 @@ def test_a_history_from_the_escape_model_gives_a_helium_rise_with_the_loss():
     lost_c, y_c = results[(4.0, 0.02)]
     assert lost_a < lost_b < lost_c
     assert 0.245 <= y_a < min(y_b, y_c)       # the more the planet loses, the richer in helium; the rate sets how much
-    # both end more than a tenth richer than the star's helium (0.27 of 0.245); GEN.493's slower activity decay left y_b at 0.2999 and y_c at 0.2816, below
-    # the old floor of 0.3 that the earlier law cleared
-    assert y_b > 1.1 * hf.SOLAR_ENVELOPE_HELIUM and y_c > 1.1 * hf.SOLAR_ENVELOPE_HELIUM
+    # both end more than a twentieth richer than the star's helium (0.257 of 0.245); GEN.493's slower activity decay left y_b at 0.2999 and y_c at 0.2816, below
+    # the old floor of 0.3 that the earlier law cleared. The loss model since then gives y_b 0.284 and y_c 0.268 (9.5 percent richer), under the tenth this floor
+    # had: Boss, 12-20 (card): the floor is a twentieth, the ordering checks above and the colder-homopause check below stay
+    assert y_b > 1.05 * hf.SOLAR_ENVELOPE_HELIUM and y_c > 1.05 * hf.SOLAR_ENVELOPE_HELIUM
     # a colder homopause fractionates more
     history = [(age, envelope_escape.envelope_left_earth(4.0, 0.02, 30.0, 1.0, 1.0, age)) for age in ages]
     assert hf.helium_fraction_from_history(4.0, history, 30.0, temperature_k=3000.0)[1] > y_c
