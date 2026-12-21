@@ -296,7 +296,7 @@ def test_pressure_gear_of_any_weight_makes_pressure_yellow_at_best():
 
 
 def test_temperature_gear_caps_by_the_weight_of_the_suit():
-    assert _caps(temperature=-5.0)["Temperature"] == "Green"                         # cold-weather clothing
+    assert _caps(temperature=-5.0)["Temperature"] == "Blue"                          # cold-weather clothing is what people wear anywhere: it caps nothing (Boss, 12-21)
     assert _caps(temperature=-35.0)["Temperature"] == "Yellow"                       # an insulated suit
     assert _caps(temperature=-80.0)["Temperature"] == "Red"                          # a heated sealed suit
 

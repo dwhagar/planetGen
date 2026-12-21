@@ -513,7 +513,8 @@ def domain_caps(levels):
         if kind == "gravity" or (kind == "pressure" and body == 6):
             cap("Pressure", "Red")
         if kind in ("cold", "heat"):
-            cap("Temperature", "Green" if body == 1 else "Yellow" if body == 2 else "Red")
+            if body > 1:                                 # ordinary clothing (level 1) is what people wear anywhere: it caps nothing (Boss, 12-21)
+                cap("Temperature", "Yellow" if body == 2 else "Red")
         if kind == "chemical":
             cap("Air", "Yellow")
         if kind == "uv":
@@ -531,8 +532,8 @@ def domain_caps(levels):
         cap("Radiation", "Yellow")
     # Recommended gear: not Blue.
     body_rec, kind_rec = _get(levels, "eq_body_rec"), _kind(levels, "eq_body_rec_kind")
-    if body_rec:
-        cap({"cold": "Temperature", "heat": "Temperature", "uv": "Radiation", "chemical": "Air"}.get(kind_rec, "Pressure"), "Green")
+    if body_rec and kind_rec not in ("cold", "heat"):      # heavier cold or heat gear for the worst places and hours is already in the coverage the Temperature score reads (Boss, 12-21)
+        cap({"uv": "Radiation", "chemical": "Air"}.get(kind_rec, "Pressure"), "Green")
     if _get(levels, "eq_supply_rec"):
         cap("Pressure", "Green")
         cap("Air", "Green")

@@ -18,7 +18,7 @@ A category's color is the worse of its score's color (today's bands) and the **c
 | Pressure (air pressure) | any: gas-mix mask for dense air, pressure suit, diving suit, mixed-gas rig, armored suit | Yellow |
 | Gravity | powered frame, gravity rig, magnetic boots | Yellow |
 | Gravity | vehicle only, or no gear helps | Red |
-| Temperature | clothing only (body level 1) | Green |
+| Temperature | clothing only (body level 1) | Blue (caps nothing; Boss, 12-21) |
 | Temperature | any suit (body level 2 to 4) | Yellow |
 | Temperature | sealed, heat-shielded, armored suit or vehicle (level 5 and 6, and level 3) | Red |
 | Air supply | any required supply (gas-mix mask, own air, mixed gas, isolated air) | Green |
