@@ -143,6 +143,26 @@ jobs:
           # Sixteen shards asking the same data hosts at once: five seconds apart each.
           stagger: ${{ matrix.shard }}
 
+      - name: Restore the shared test galaxy kept by an earlier run
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
+
+      - name: Build the shared test galaxy once, before the tests
+        # About twenty test files read one galaxy that takes longer to build than the 900 s a test is held to, so the build was killed with its dump
+        # unsaved and every file after it waited or built again. Here it has the time it needs (the limit of the tests themselves stays 900 s); the
+        # files then load the dump (`tests/rich_galaxy_cache.py`).
+        continue-on-error: true
+        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=4500 -p no:cacheprovider
+
+      - name: Keep the shared test galaxy for the next run
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
+
       - name: Every test file, and this shard's share of them
         run: |
           (cd src && ls tests/test_*.py) > all-files.txt
@@ -238,6 +258,28 @@ jobs:
         with:
           extras: test,api,browser
           browser: "true"
+
+      - name: Restore the shared test galaxy kept by an earlier run
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
+
+      - name: Build the shared test galaxy once, before the tests
+        # About twenty test files read one galaxy that takes longer to build than the 900 s a test is held to, so the build was killed with its dump
+        # unsaved and every file after it waited or built again. Here it has the time it needs (the limit of the tests themselves stays 900 s); the
+        # files then load the dump (`tests/rich_galaxy_cache.py`).
+        continue-on-error: true
+        env:
+          PLANETGEN_TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
+        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=4500 -p no:cacheprovider
+
+      - name: Keep the shared test galaxy for the next run
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
 
       - name: Run the browser layout and accessibility tests
         # -rs lists skips, so a test that silently skipped (no browser, no
