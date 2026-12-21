@@ -378,7 +378,7 @@ export function createInfoPanel(panelEl) {
     panelEl.style.removeProperty("--info-pad-clear");
     // The map's column can hold more than the map's window (the mini map strip below a narrow map): the card keeps to the window.
     const column = panelEl.parentElement;
-    const window_ = column && column.querySelector(":scope > .starmap-viewport");
+    const window_ = column && Array.prototype.find.call(column.children, function (node) { return node.classList.contains("starmap-viewport"); });
     const below = window_ ? column.getBoundingClientRect().bottom - window_.getBoundingClientRect().bottom : 0;
     if (below > 0) panelEl.style.setProperty("--info-below", Math.ceil(below) + "px");
     else panelEl.style.removeProperty("--info-below");

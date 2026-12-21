@@ -1691,6 +1691,11 @@ def move_orbit(body, distance_au, primary_mass_kg):
     Sets the semi-major axis of a planet's or moon's orbit and what follows from it (period, Hill sphere, position and speed), keeping the
     plane, the shape and where the body is along the orbit (no draws): the move of a moon by the tide of its planet (`moon_history`, GEN.959).
     """
+    if body._state_au_per_year() is None:        # a body built with `defer_climate` has no position or velocity yet (`finish_motion` gives them from the orbit as it is then)
+        body.distance = distance_au
+        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg, body.mass)
+        update_hill_sphere(body)
+        return
     with _in_equator_frame(body):
         orbit = body.orbit_from_vector()
         arg_periapsis_deg = math.degrees(orbit["arg_periapsis"])

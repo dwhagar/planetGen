@@ -79,7 +79,7 @@ def test_a_typo_in_a_kind_or_an_id_is_an_error_not_a_dead_link(kind, entry):
 
 
 def test_every_kind_is_documented_and_every_area_has_a_method_address():
-    assert set(reference_urls.KINDS) == {"overview", "papers", "data", "method", "stand-in", "fitted", "speculative", "gaps", "scorecard", "about"}
+    assert set(reference_urls.KINDS) == {"overview", "papers", "data", "method", "stand-in", "fitted", "speculative", "gaps", "scorecard", "about", "inspirations"}
     for area in reference_urls.AREAS:
         assert reference_urls.reference_path("method", area) == f"/references/method/{area}"
     module = Path(reference_urls.__file__).read_text(encoding="utf-8")
