@@ -17,8 +17,11 @@ Standing order (Boss, 1:53 PM EST 2026-12-18): build everything left for 8.1 and
 | Step 7: Frozen seas and water cover | none started | TEST.972 (paired lever harness, 400 systems, after 7868) | GEN.2038, GEN.2098 to GEN.2103, then GEN.2037, 2039, 2040, 2041 |
 | Step 8: The life gate | PR 7866 (GEN.2090 to 2093), CI partly red, unmeasured | TEST.971 (census and complex-cell count) before merge | GEN.2091, 2093, 2092 as measured; DOC.130 |
 | Step 9: Gaia, then dormancy | none started; wait for the air stack, GEN.2098 and GEN.2099 | sign check on the burial feedback | GEN.2094, GEN.2095 |
+| Step 9b: Life cycles C0 to C3, C5 | none started; C0 and C1 can start beside any thread | C0 and C1 change no output; C2, C3 one paired meter each | GEN.2127, GEN.2128 now; GEN.2129, GEN.2130, GEN.2132 before GEN.2094 |
 | Step 10: Admin overhaul, queue and generator items | none started | changed-file tests | UX.359 to UX.362, ADM.163 to ADM.166; GEN.2075, GEN.2077, UX.356 to UX.358, UX.363; GEN.2072, GEN.2073, UX.353 to UX.355; TEST.965 to TEST.967, TEST.969, OPS.421, GEN.2070 |
 | Step 11: Removal plan, phases 0 to 3 | none started | TEST.973 baseline first | GEN.2104, GEN.2105, GEN.2106 |
 | Step 12: Removal plan, phases 4 to 8 | none started | a before and after Class M meter per merge | GEN.2107 to GEN.2123, GEN.2126, DOC.131, TEST.974, then GEN.2096 |
+| Step 13: Orbit, collision and body-clock libraries, then clock and events, then impacts, then wide-node history and delivery | none started; waits for thread 12 | step 1 no epoch; steps 2 to 4 one paired census and epoch each | GEN.2135 to GEN.2140, then GEN.2141 to GEN.2146, then GEN.2147 to GEN.2152 and GEN.2157, then GEN.2153, GEN.2158, then GEN.2154 to GEN.2156 |
+| Step 14: Life cycles C4, C6 to C8 | none started; C4 after GEN.2094, the rest last | one paired meter, then the final rebaseline | GEN.2131, GEN.2133, UX.364, TEST.975, GEN.2134, GEN.2168 |
 
 Merged: Docs pass e (PR 7854), TEST.935 (PR 7736), the GitHub test run for PRs (PR 7855), GEN.2074 Life Abundance slider (PR 7856), GEN.2082 and GEN.2083 (PR 7865), OPS.422 (PR 7864).

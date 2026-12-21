@@ -13,16 +13,16 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.364 |
+| UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2127 |
+| GEN | GEN.2172 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.975 |
+| TEST | TEST.976 |
 | USR | USR.33 |
 | OPS | OPS.423 |
 | DOC | DOC.132 |
@@ -4648,6 +4648,51 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2124 | (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed | none | open (unassigned) |
 | GEN.2125 | (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K | none | open (unassigned) |
 | GEN.2126 | A fiction setting: ideas with absurdity index 50 and over, off by default | none | open (unassigned) |
+| GEN.2127 | Life cycles C0: measure and audit who feeds whom, before anything changes | none | open (unassigned) |
+| GEN.2128 | Life cycles C1: close the ledger so every product has an eater and every input a maker | none | open (unassigned) |
+| GEN.2129 | Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant | none | open (unassigned) |
+| GEN.2130 | Life cycles C3: shared fuels, fermentation hydrogen and classes that start after their producer | none | open (unassigned) |
+| GEN.2131 | Life cycles C4: nutrients limit production and burial (phosphorus, nitrogen, iron) | none | open (unassigned) |
+| GEN.2132 | Life cycles C5: loop signs, gain and the connectivity of each world's species graph | none | open (unassigned) |
+| GEN.2133 | Life cycles C6: a trophic ladder from production and transfer efficiency | none | open (unassigned) |
+| GEN.2134 | Headline of the life cycles: who feeds whom is computed, not assumed | none | open (unassigned) |
+| GEN.2135 | Collision and crossing screen with rates: which bodies can reach which, how often and when | none | open (unassigned) |
+| GEN.2136 | Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches) | none | open (unassigned) |
+| GEN.2137 | A restricted three-body library: Jacobi constant, zero-velocity curve, L1 gate and rotating frame | none | open (unassigned) |
+| GEN.2138 | An orbit regime classifier for every planet and moon of a tree | none | open (unassigned) |
+| GEN.2139 | Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample | none | open (unassigned) |
+| GEN.2140 | A wide-node history law: a seeded pericentre random walk over an age | none | open (unassigned) |
+| GEN.2141 | One event record with a time: kinds, bodies, outcome numbers, one migration | none | open (unassigned) |
+| GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | none | open (unassigned) |
+| GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | none | open (unassigned) |
+| GEN.2144 | Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D) | none | open (unassigned) |
+| GEN.2145 | Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E) | none | open (unassigned) |
+| GEN.2146 | Impacts no longer take the credit for the whole extinction curve (fix H) | none | open (unassigned) |
+| GEN.2147 | Giant impact, piece 1: one stored giant impact per rocky planet (mass ratio 0.02 to 0.5) | none | open (unassigned) |
+| GEN.2148 | Giant impact, piece 2: the moon comes from the event | none | open (unassigned) |
+| GEN.2149 | Giant impact, piece 3: the impactor's composition is mixed into the target | none | open (unassigned) |
+| GEN.2150 | Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis) | none | open (unassigned) |
+| GEN.2151 | Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply | none | open (unassigned) |
+| GEN.2152 | Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in | none | open (unassigned) |
+| GEN.2153 | Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time | none | open (unassigned) |
+| GEN.2154 | Impact delivery: an impact adds elements and life chemicals the planet did not have (oxygen, carbon, nitrogen, sulfur, phosphorus, organics) | none | open (unassigned) |
+| GEN.2155 | Impact retention and loss: what survives the hit, including organics, and the oxidation shift | none | open (unassigned) |
+| GEN.2156 | Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis | none | open (unassigned) |
+| GEN.2157 | Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8) | none | open (unassigned) |
+| GEN.2158 | Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5) | none | open (unassigned) |
+| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | none | open (unassigned) |
+| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | none | open (unassigned) |
+| GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | none | open (unassigned) |
+| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | none | open (unassigned) |
+| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | none | open (unassigned) |
+| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | none | open (unassigned) |
+| GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | none | open (unassigned) |
+| GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | none | open (unassigned) |
+| GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | none | open (unassigned) |
+| GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | none | open (unassigned) |
+| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | none | open (unassigned) |
+| GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | none | open (unassigned) |
+| GEN.2171 | Cluster dynamics: design only, many stars bound together as an N-body system (engine item C7) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5756,6 +5801,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | none | open (unassigned, after PR 7868) |
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | none | open (unassigned) |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | none | open (unassigned) |
+| TEST.975 | Life cycles C8: close, census and rebaseline once at the end | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5998,6 +6044,7 @@ Each citation below resolves to one item by its date.
 | UX.361 | A DB data page: size, disk left small, space remaining large | none | open (unassigned) |
 | UX.362 | A Generated stats page: a big table of every type created | none | open (unassigned) |
 | UX.363 | The galaxy map zooms to the generated region at the closest zoom that shows it cleanly | none | open (unassigned) |
+| UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 

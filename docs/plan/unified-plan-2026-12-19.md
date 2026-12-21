@@ -28,6 +28,26 @@ Priority order (Boss, 12-19): PR 7867, PR 7868, the measured small fixes, the fr
 
 Order 4 to 9 are Class M and life work that Boss's priority list names; orders 10 to 15 are the removal plan. The admin, queue, generator and test items already filed on 12-18 keep the order of [lanes.md](lanes.md) (their threads run one at a time, Train 75 and 76 first); this page does not move them.
 
+## Life cycles, body clock, impacts and multi-star orbits (added 2026-12-21)
+
+Boss, 5:49 PM to 6:37 PM EST 12-21: all of this is 8.1 except the multi-star engine and its diagram, which stay 8.3. Plans: life cycles (`reports/life-cycles-plan-2026-12-21/life-cycles-plan-2026-12-21.md`), body ages (`reports/body-ages-2026-12-21/body-ages-report.md`), multi-star orbits (`reports/multistar-orbits-2026-12-21/plan.md`) and the merged list impact and orbit (`reports/impact-orbit-merge-2026-12-21/merged-items.md`), all in the project's shared folder and not in the repo. They are inserted into the order above, not appended to it, and none of them shares a thread with the Class M chain or the air history work.
+
+| Where | Work | Items | Meter |
+|---|---|---|---|
+| Now, beside whatever runs (no output change) | Life cycles C0 measure and C1 close the ledger | GEN.2127, GEN.2128 | reports and tests only |
+| Between orders 7 and 8: after TEST.971 and the frozen-sea items (order 6), before GEN.2094 | Life cycles C2 gross and net carbon, C3 shared fuels | GEN.2129, GEN.2130 | one paired meter each, apart from the weathering changes |
+| Order 8, with GEN.2094 | Life cycles C5 loop signs (GEN.2094 reads them) | GEN.2132 | reports |
+| After GEN.2094 | Life cycles C4 nutrients | GEN.2131 | paired meter |
+| After the physics leftovers (thread 12 of the 12-20 finish plan), step 1 | Pure libraries, one PR each, no epoch: collision and crossing screen, collision apply function, restricted three-body library, orbit regime classifier and its edge calibration, wide-node history law | GEN.2135, GEN.2136, GEN.2137, GEN.2138, GEN.2139, GEN.2140 | none |
+| Step 2 | Event record (schema first), then the body clock with the writers of late-event times; then age D and E and fix H | GEN.2141, GEN.2142, GEN.2143, then GEN.2144, GEN.2145, GEN.2146 | one paired census and epoch for the clock and events |
+| Step 3 | Giant impact (pieces 1 to 4 and the outcome on the target), impacts from generated objects and the planet-spacing fuses | GEN.2147 to GEN.2152, GEN.2157 | one paired census and epoch for the group |
+| Step 3b | Wide-node history wired in, orbit regime stored and shown | GEN.2153, GEN.2158 | its own paired census (wide-companion systems only), before the final census |
+| Step 4 | Delivery of elements and organics by impacts, retention and loss, feed to air, volatiles, life supply and abiogenesis | GEN.2154, GEN.2155, GEN.2156 | paired census |
+| Last, with the final rebaseline | Life cycles C6 trophic ladder, C7 page and API, C8 rebaseline | GEN.2133, UX.364, TEST.975, then GEN.2134 and GEN.2168 | rebaseline once |
+| 8.3 | Orbital update C1 to C6 (C3 split into C3a, C3b; C6: one forward run for the update and the system view's time control; C7 cluster dynamics is design only, later), diagram D1 to D3, co-orbital planets | GEN.2159 to GEN.2167, GEN.2169, GEN.2170, GEN.2171 | none in 8.1 |
+
+A stellar merger leaves a physics-led remnant (one rejuvenated star or a remnant by mass) and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed (Boss, card 6:37 PM EST 12-21); it is built into GEN.2136 and GEN.2162.
+
 ## What each tweak became
 
 Every fiction and fringe tweak discussed in the reports now sits in a filed item and a table of the design notes:

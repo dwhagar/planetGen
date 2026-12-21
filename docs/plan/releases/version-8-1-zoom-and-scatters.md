@@ -690,7 +690,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | TEST.971 | TODO, 2026-12-19 |
 | GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | TEST.971 | TODO, 2026-12-19 |
 | GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | TEST.971 | TODO, 2026-12-19 |
-| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | GEN.2028, GEN.2098, GEN.2099 | TODO, 2026-12-19 |
+| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | GEN.2028, GEN.2098, GEN.2099, GEN.2129, GEN.2130, GEN.2132 | TODO, 2026-12-19 |
 | GEN.2095 | Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30) | GEN.2094, GEN.2105 | TODO, 2026-12-19 |
 | GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974 | TODO, 2026-12-19 |
 | GEN.2097 | Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate | GEN.2028 | TODO, 2026-12-19 |
@@ -728,6 +728,41 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | GEN.2028 | TODO, 2026-12-19 |
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | GEN.2088 | TODO, 2026-12-19 |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | GEN.2117 | TODO, 2026-12-19 |
+| GEN.2127 | Life cycles C0: measure and audit who feeds whom, before anything changes | none | TODO, 2026-12-21 |
+| GEN.2128 | Life cycles C1: close the ledger so every product has an eater and every input a maker | GEN.2127 | TODO, 2026-12-21 |
+| GEN.2129 | Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant | GEN.2128, GEN.2098, GEN.2099, GEN.2039, TEST.971 | TODO, 2026-12-21 |
+| GEN.2130 | Life cycles C3: shared fuels, fermentation hydrogen and classes that start after their producer | GEN.2129 | TODO, 2026-12-21 |
+| GEN.2131 | Life cycles C4: nutrients limit production and burial (phosphorus, nitrogen, iron) | GEN.2129, GEN.2094 | TODO, 2026-12-21 |
+| GEN.2132 | Life cycles C5: loop signs, gain and the connectivity of each world's species graph | GEN.2129, GEN.2130 | TODO, 2026-12-21 |
+| GEN.2133 | Life cycles C6: a trophic ladder from production and transfer efficiency | GEN.2129 | TODO, 2026-12-21 |
+| GEN.2134 | Headline of the life cycles: who feeds whom is computed, not assumed | GEN.2127, GEN.2128, GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, UX.364, TEST.975 | TODO, 2026-12-21 |
+| UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | GEN.2130 | TODO, 2026-12-21 |
+| TEST.975 | Life cycles C8: close, census and rebaseline once at the end | GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, UX.364 | TODO, 2026-12-21 |
+| GEN.2135 | Collision and crossing screen with rates: which bodies can reach which, how often and when | none | TODO, 2026-12-21 |
+| GEN.2136 | Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches) | none | TODO, 2026-12-21 |
+| GEN.2137 | A restricted three-body library: Jacobi constant, zero-velocity curve, L1 gate and rotating frame | none | TODO, 2026-12-21 |
+| GEN.2138 | An orbit regime classifier for every planet and moon of a tree | GEN.2139 | TODO, 2026-12-21 |
+| GEN.2139 | Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample | none | TODO, 2026-12-21 |
+| GEN.2140 | A wide-node history law: a seeded pericentre random walk over an age | none | TODO, 2026-12-21 |
+| GEN.2141 | One event record with a time: kinds, bodies, outcome numbers, one migration | none | TODO, 2026-12-21 |
+| GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | GEN.2141 | TODO, 2026-12-21 |
+| GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | GEN.2141, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2144 | Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D) | GEN.2142 | TODO, 2026-12-21 |
+| GEN.2145 | Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E) | GEN.2142 | TODO, 2026-12-21 |
+| GEN.2146 | Impacts no longer take the credit for the whole extinction curve (fix H) | GEN.2142 | TODO, 2026-12-21 |
+| GEN.2147 | Giant impact, piece 1: one stored giant impact per rocky planet (mass ratio 0.02 to 0.5) | GEN.2136, GEN.2141, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2148 | Giant impact, piece 2: the moon comes from the event | GEN.2147, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2149 | Giant impact, piece 3: the impactor's composition is mixed into the target | GEN.2147 | TODO, 2026-12-21 |
+| GEN.2150 | Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis) | GEN.2147, GEN.2149 | TODO, 2026-12-21 |
+| GEN.2151 | Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply | GEN.2135, GEN.2136, GEN.2141, GEN.2147 | TODO, 2026-12-21 |
+| GEN.2152 | Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in | GEN.2135, GEN.2141, GEN.2142, GEN.2151 | TODO, 2026-12-21 |
+| GEN.2153 | Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time | GEN.2140, GEN.2141, GEN.2152, GEN.2138 | TODO, 2026-12-21 |
+| GEN.2154 | Impact delivery: an impact adds elements and life chemicals the planet did not have (oxygen, carbon, nitrogen, sulfur, phosphorus, organics) | GEN.2149, GEN.2151, GEN.2157 | TODO, 2026-12-21 |
+| GEN.2155 | Impact retention and loss: what survives the hit, including organics, and the oxidation shift | GEN.2154 | TODO, 2026-12-21 |
+| GEN.2156 | Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis | GEN.2155, GEN.2128 | TODO, 2026-12-21 |
+| GEN.2157 | Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8) | GEN.2136, GEN.2147, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2158 | Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5) | GEN.2138, GEN.2141, GEN.2152 | TODO, 2026-12-21 |
+| GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158 | TODO, 2026-12-21 |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |

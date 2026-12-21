@@ -74,3 +74,9 @@ Features that wait for 9.1 (the wiki link, held until spakr has its public API).
 | ID | Item | Needs | Note |
 |---|---|---|---|
 | USR.32 | Optional account sync between PlanetGen and the wiki site (spakr): one sign-in for both, as a later feature | SEC.47, USR.28 | Boss, 7:08 PM EST on 2026-11-08: separate accounts in 9.1, the sync later. Design note first. |
+
+### Cluster dynamics (added 2026-12-21)
+
+| ID | Item | Needs | Note |
+|---|---|---|---|
+| GEN.2171 | Cluster dynamics: design only, many stars bound together as an N-body system (engine item C7) | GEN.2159 | Multi-star orbit plan, section 11 (12-21). |
