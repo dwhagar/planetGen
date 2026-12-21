@@ -3688,7 +3688,9 @@ code {
   /* MAP.295: the popup follows the map's window: a share of its width (within limits), never taller than it. MAP.347: it shows a
      first view only (name, kind, three values, buttons); the rest is behind Expand, in a region that scrolls on its own. */
   width: min(calc(100% - 1rem), var(--info-share));
-  max-height: calc(100% - 1rem);
+  /* `--info-below`: what the map's column holds under the map's window (the mini map strip of a narrow map), which the card's percentages
+     would otherwise count as map; static/mappick.js sets it. */
+  max-height: calc(100% - 1rem - var(--info-below, 0px));
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -3834,25 +3836,25 @@ code {
 .starmap-info[data-corner="bottom-left"] {
   top: auto;
   right: auto;
-  bottom: 0.5rem;
+  bottom: calc(0.5rem + var(--info-below, 0px));
   left: 0.5rem;
 }
 
 .starmap-info[data-corner="bottom-right"] {
   top: auto;
-  bottom: 0.5rem;
+  bottom: calc(0.5rem + var(--info-below, 0px));
 }
 
 /* MAP.325: a card on the right keeps clear of the zoom slider and the direction star in the map's lower right corner, and
    one on the left of the legend and scale stack (MAP.323). */
 :is(.galaxy-map-main, .starmap-viewport):has(.starmap-navpad) > .starmap-info[data-overlay] {
-  max-height: calc(100% - 10.5rem);
+  max-height: calc(100% - 10.5rem - var(--info-below, 0px));
 }
 
 /* MAP.358: on the Galaxy Map the card is never shorter than 13 rem, enough for its first view (name, kind, three values and the
    View system / Expand buttons), however small the map. */
 :is(.galaxy-map-main, .starmap-viewport):has(#galaxymap3d-canvas):has(.starmap-navpad) > .starmap-info[data-overlay]:not([data-beside]) {
-  max-height: max(calc(100% - 10.5rem), 13rem);
+  max-height: max(calc(100% - 10.5rem - var(--info-below, 0px)), 13rem);
 }
 
 /* MAP.336: a card on the right stands to the left of the log ruler, which then keeps its ticks only (the names come back on hover or
@@ -3863,7 +3865,7 @@ code {
 }
 
 :is(.galaxy-map-main, .starmap-viewport):has(.starmap-navpad) > .starmap-info[data-corner="bottom-right"] {
-  bottom: 9.5rem;
+  bottom: calc(9.5rem + var(--info-below, 0px));
 }
 
 /* MAP.332, MAP.347: an expanded card takes the map's whole height (static/mappick.js sets `data-beside`), its region scrolling past
@@ -3873,7 +3875,7 @@ code {
 :is(.galaxy-map-main, .starmap-viewport):has(.starmap-navpad) > .starmap-info[data-overlay][data-beside] {
   top: 0.5rem;
   bottom: auto;
-  max-height: calc(100% - 1rem);
+  max-height: calc(100% - 1rem - var(--info-below, 0px));
 }
 
 .starmap-info[data-overlay][data-beside][data-corner$="right"] {
