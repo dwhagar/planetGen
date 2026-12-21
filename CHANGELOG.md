@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5287+db291.gen150.api15] - 2026-12-21
+
+**Headline:** Ordinary clothing no longer holds a world's Temperature score below Blue, so Earth reads Blue.
+
+### Changed
+- **Clothing alone, and recommended cold or heat gear for the worst places, do not cap Temperature** (Boss, 12-21, card). GEN.2082 held Temperature at Green for any clothing, so an Earth with winter read Green. A suit still caps it at Yellow and a sealed suit at Red; the kit weight that caps Suitability is unchanged.
+
+**Generation affects:**
+- derived: stored Temperature scores and tiers of bodies that ask only for clothing.
+
 ## [8.0.5286+db291.gen150.api15] - 2026-12-21
 
 **Headline:** A moon born in a body whose motion is not made yet no longer stops the system, and the map card's fit no longer needs a selector the unit tests cannot read.
