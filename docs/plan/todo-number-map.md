@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2172 |
+| GEN | GEN.2177 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -4693,6 +4693,11 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | none | open (unassigned) |
 | GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | none | open (unassigned) |
 | GEN.2171 | Cluster dynamics: design only, many stars bound together as an N-body system (engine item C7) | none | open (unassigned) |
+| GEN.2172 | Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1) | none | open (unassigned) |
+| GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | none | open (unassigned) |
+| GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | none | open (unassigned) |
+| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | none | open (unassigned) |
+| GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |

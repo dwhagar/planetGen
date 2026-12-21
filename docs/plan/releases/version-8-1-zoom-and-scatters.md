@@ -762,6 +762,10 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2156 | Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis | GEN.2155, GEN.2128 | TODO, 2026-12-21 |
 | GEN.2157 | Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8) | GEN.2136, GEN.2147, GEN.2142 | TODO, 2026-12-21 |
 | GEN.2158 | Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5) | GEN.2138, GEN.2141, GEN.2152 | TODO, 2026-12-21 |
+| GEN.2172 | Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1) | none | TODO, 2026-12-21 |
+| GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | GEN.2141, GEN.2142, GEN.2152, GEN.2172 | TODO, 2026-12-21 |
+| GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | GEN.2173, GEN.2097 | TODO, 2026-12-21 |
+| GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | GEN.2172, GEN.2173 | TODO, 2026-12-21 |
 | GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158 | TODO, 2026-12-21 |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |

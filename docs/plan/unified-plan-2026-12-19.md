@@ -44,6 +44,7 @@ Boss, 5:49 PM to 6:37 PM EST 12-21: all of this is 8.1 except the multi-star eng
 | Step 3b | Wide-node history wired in, orbit regime stored and shown | GEN.2153, GEN.2158 | its own paired census (wide-companion systems only), before the final census |
 | Step 4 | Delivery of elements and organics by impacts, retention and loss, feed to air, volatiles, life supply and abiogenesis | GEN.2154, GEN.2155, GEN.2156 | paired census |
 | Last, with the final rebaseline | Life cycles C6 trophic ladder, C7 page and API, C8 rebaseline | GEN.2133, UX.364, TEST.975, then GEN.2134 and GEN.2168 | rebaseline once |
+| Pure step 1, then with the generation steps | Light at each orbital stage: the light series library (pure, step 1), orbit stages stored (step 3), climate and life response by stage (step 3b, after the air history thread), a moon's annual shadow curve (with the stages); the live readout is 8.3 | GEN.2172, GEN.2173, GEN.2174, GEN.2176 (GEN.2175 in 8.3) | paired census, hot-ocean and frozen counts |
 | 8.3 | Orbital update C1 to C6 (C3 split into C3a, C3b; C6: one forward run for the update and the system view's time control; C7 cluster dynamics is design only, later), diagram D1 to D3, co-orbital planets | GEN.2159 to GEN.2167, GEN.2169, GEN.2170, GEN.2171 | none in 8.1 |
 
 A stellar merger leaves a physics-led remnant (one rejuvenated star or a remnant by mass) and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed (Boss, card 6:37 PM EST 12-21); it is built into GEN.2136 and GEN.2162.

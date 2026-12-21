@@ -6919,6 +6919,7 @@ Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every
 <li>
 <p>[ ] <strong>GEN.2097 Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate</strong>
 Boss, 9:16 AM EST 12-19: any planet can have an air, even a thin one, and once a body has lost its air it very likely stays airless. Replace the 11-16 rule that skipped the air history under 500 Pa (GEN.1745 slice 2) with one decision tree: a quick physical-possibility gate first (escape, size, heat; a body that cannot hold an air under any draw is airless at once and cheap), then the full history for every body above it; airless means 500 Pa or under. Touches the air_history files the air stack changes, so it starts after PR 7868 merges. Generation gets slower (Boss accepts more generation work): measure the stage time and report it in HMS.
+Starlight input (Boss, 6:48 PM EST 12-21, orbit-stage light, GEN.2172 to GEN.2176): take the starlight as <code>light_at(age)</code>, the star's luminosity ratio at that age times a stage factor that is 1 until orbit stages exist (GEN.2173), so GEN.2174 plugs in later without reworking this item.
 Version 8.1. Owner (TODO, 2026-12-19): unassigned, after PR 7868. Plan order 5 air history for every body (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
 Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).</p>
 </li>
@@ -7361,6 +7362,36 @@ Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1: the multi-star
 Orbit item C7 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 11, point 5). Not part of the orbital update plan: the galactic stage treats a cluster's stars as separate points in the smooth potential and <code>cluster_stripping</code> and <code>cluster_unbinding</code> handle the loss at generation. Solving a cluster as an N-body system (thousands of bodies, an open cluster's birth phase) is a different cost class: write the design note first, no code. Recommended separate item after 8.3.
 Version later. Owner (TODO, 2026-12-21): unassigned. Plan order: after 8.3. Prerequisites: GEN.2159.
 Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1: the multi-star engine and its diagram overlay are 8.3; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2172 Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1)</strong>
+Orbit item L1 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 12; Boss, 6:48 PM EST 12-21: a planet that comes too close to another star can lose its life, melt its oceans or change its climate, and a moon in its planet's shadow gets no light). Pure and lock-free: <code>physics/light_series.py</code>, for a stage's elements or a sampled path from the forward run it returns the minimum, mean and maximum total flux, each star's share, the time above and below named thresholds (the runaway-greenhouse flux of <code>orbits.KOPPARAPU_*</code>, the freezing and life limits the habitability code already has) and the eclipse and shadow record by geometry (a moon's shadow share through the year, eclipse seasons where its orbit plane crosses the sun line, the longest dark span; this is the pure part of GEN.2176). Reuse <code>radiation_field</code> (GEN.1441), <code>eclipses</code> (GEN.1462) and <code>daylight</code> (<code>parent_shadow_share</code>, <code>shadow_share_at</code>, <code>longest_eclipse_hours</code>); <code>insolation.flux_variation</code> (GEN.148) becomes derived from the series. Tests: a lone star gives today's value, a companion at 50 AU reproduces <code>insolation.companion_swing</code>, a pass at 0.5 AU gives the closed-form flux. Built ahead of its readers: wiring-register entry.
+Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 1 pure libraries, with GEN.2135 to GEN.2140. Prerequisites: none.
+Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2173 Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2)</strong>
+Orbit item L2 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 12). A body's history becomes a list of stages written by the events of GEN.2141 and the fuses of GEN.2152 (an instability, a flyby, a hop, a secular peak, an impact that moved the orbit), each with the regime of GEN.2138. A body that never changes has one stage, so lone stars do not move. Locks stored output: paired census and epoch.
+Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, after the event record and the fuses. Prerequisites: GEN.2141, GEN.2142, GEN.2152, GEN.2172.
+Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2174 Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3)</strong>
+Orbit item L3 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 12, point 3). The air history and the life clock read light by age as luminosity times the stage's flux factor: an excursion shorter than the response time of the body's oceans and ice moves temperature by its time-mean, a longer one by its full value (stand-in with L3: ocean and ice response times, mixed-layer ocean years, deep ocean about 1,000 years, ice sheets tens of thousands, T6, tweak L3). Flux over the runaway threshold for longer than the loss time takes the oceans through <code>runaway_history.loss_kg</code>; flux under the freezing limit for longer than the ice response time starts the snowball path the air history already has; flux beyond the life limits for longer than the organism tolerance ends the life age through the age-ending rule of GEN.1746 (30 percent of species). A moon with a long shadow span goes through <code>nightside_collapse</code> as its dark spell. Paired census (hot-ocean, frozen and life-age counts for multi-star systems); the Class M meter must not share a thread with it.
+Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3b generation, locked, after GEN.2173 and the air history thread. Prerequisites: GEN.2173, GEN.2097.
+Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2175 Live light readout and stage markers in the time-forward view (L4)</strong>
+Orbit item L4 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 12, point 4). When the forward run (GEN.2169) passes another star near a planet, the series uses the sampled positions, so the flux at the closest point (a G star at 5 AU gives about 4 percent of the Sun's flux at 1 AU, at 0.5 AU 400 percent) and its duration are real numbers. The view shows them as a live readout and stage markers beside the markers of GEN.2166, preview only (Boss, 6:45 PM EST 12-21: nothing changes in the stored world until the real clock passes the event). Durations in HMS.
+Version 8.3. Owner (TODO, 2026-12-21): unassigned. Plan order: 8.3 diagram. Prerequisites: GEN.2169, GEN.2166, GEN.2172.
+Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2176 A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5)</strong>
+Orbit item L5 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, section 12, point 5). The yearly shadow share (<code>daylight.parent_shadow_share</code>) becomes a stored annual curve, the shadow share by season and the longest dark span, generated from the moon's orbit and the planet's tilt; the climate reads the dark spell with thermal inertia (it matters for a moon with a thin air, which freezes out, not for one with a thick air). The pure part is in GEN.2172; this is the stored curve, which rides with GEN.2173. Paired census and epoch.
+Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, with GEN.2173. Prerequisites: GEN.2172, GEN.2173.
+Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).</p>
 </li>
 </ul>
 <h2 id="perf-speed-caching-bulk-generation-and-parallel-work">PERF: Speed, caching, bulk generation and parallel work</h2>

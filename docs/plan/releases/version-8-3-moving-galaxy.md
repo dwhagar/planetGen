@@ -90,6 +90,7 @@ Orbit plan of `reports/multistar-orbits-2026-12-21/plan.md`. The pure libraries 
 | GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138 | Multi-star orbits (12-21). |
 | GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136 | Multi-star orbits (12-21). |
 | GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | GEN.2159, GEN.2140, GEN.2141 | Multi-star orbits (12-21). |
+| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | GEN.2169, GEN.2166, GEN.2172 | Orbit-stage light (12-21). |
 
 ### The Quantity class
 
