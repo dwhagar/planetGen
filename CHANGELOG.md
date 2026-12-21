@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5288+db291.gen150.api15] - 2026-12-21
+
+**Headline:** The browser job's warm-up and the linux-update steps after the install now get the settings they were written to use.
+
+### Fixed
+- **The browser job builds its test galaxy against the right database.** Its MySQL service sits on a free port, and the program's own commands read the stock one (`PLANETGEN_MYSQL_*`), so the warm-up of PR 7909 found no control database and the build still ran inside the test's 900 s. The two steps now point `PLANETGEN_MYSQL_PORT` at the service.
+- **The linux-update steps run as root with the variables they read.** `sudo -E` is ignored on the hosted image ("preserving the entire environment is not supported"), so `CHECKOUT` was empty and the step stopped at `cd`. They now ask for `CHECKOUT`, `LOG`, `DB_PORT` and `HOME` by name.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5287+db291.gen150.api15] - 2026-12-21
 
 **Headline:** Ordinary clothing no longer holds a world's Temperature score below Blue, so Earth reads Blue.
