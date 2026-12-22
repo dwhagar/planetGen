@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5292+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update steps keep the API address they are given, and the browser job's database sits on the stock port.
+
+### Fixed
+- **The API address of PR 7921 never reached `update.sh`.** The steps already run as root, and the `sudo` inside them resets the environment, so the address was dropped before the script read it; the steps now run `bash ./update.sh` directly.
+- **The browser job's test galaxy hung where the full-suite shards built it.** The shards give their MySQL service the stock port, the browser job a random one, and the build's commands are the only difference left; the browser job now maps 3306 as well.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5291+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The linux-update job names the API address the update now asks for, and the browser job warms its galaxy the way it runs.
