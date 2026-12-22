@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5297+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The browser accessibility job gives the shared test galaxy three hours to build.
+
+### Fixed
+- **browser-a11y built its shared galaxy for 77 minutes, hit the 4,500 s limit and left no dump**, so every test after it waited on a dead lock or failed (5 failed, 644 errors). The build step now has 10,800 s and the job its 345-minute cap, so the dump is saved and the later steps load it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5296+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The dependency audit ignores the one pillow advisory that has no fixed version yet.
