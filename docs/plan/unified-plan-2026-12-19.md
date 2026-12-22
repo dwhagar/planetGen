@@ -52,6 +52,10 @@ Boss, 5:49 PM to 6:37 PM EST 12-21: all of this is 8.1, the multi-star engine an
 
 A stellar merger leaves a physics-led remnant (one rejuvenated star or a remnant by mass) and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed (Boss, card 6:37 PM EST 12-21); it is built into GEN.2136 and GEN.2162.
 
+## The 8.1 bundles and the merge rule (added 2026-12-22)
+
+Boss decided at 7:20 PM EST 12-21 that the 8.1 train merges by bundle and that the Orbit value type (GEN.2187) is a new 8.1 item, built in bundle B4 before GEN.2141. The plan thread's rewrite sorted the open 8.1 generation items into bundles B1 to B16 (about 211 live items), folded 11 duplicate items into their survivors (the full text of each is kept in [folded-items-2026-12-22.md](folded-items-2026-12-22.md)), split GEN.2185 into the pure J2 function and the generation read GEN.2188, moved GEN.198 and GEN.199 into 8.1 and expanded the items listed in the number map and in each item's notes. The bundle table, the order and the reasons are in [8-1-bundles-2026-12-22.md](8-1-bundles-2026-12-22.md); where it places the mass object chain (phase A after bundle B8) differs from step 0 above (the chain first, Boss 7:01 PM EST 12-21), and the coordinator confirms which governs.
+
 ## What each tweak became
 
 Every fiction and fringe tweak discussed in the reports now sits in a filed item and a table of the design notes:

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 8.1 bundles (2026-12-22) - planetGen docs</title>
+<meta name="description" content="Boss decided at 7:20 PM EST 12-21 that the 8.1 train merges by bundle: each bundle below merges alone, with one paired census and, where stored output changes, one epoch, so a red in a later bundle never holds an earlier one.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/plan/8-1-bundles-2026-12-22.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../" data-here="plan/8-1-bundles-2026-12-22.html"><a href="../index.html">Site index</a></nav>
+<main>
+<h1 id="the-81-bundles-2026-12-22">The 8.1 bundles (2026-12-22)</h1><p class="meta">docs/plan/8-1-bundles-2026-12-22.md</p><details class="toc"><summary>On this page (21 headings)</summary><ul><li style="margin-left:0px"><a href="#the-bundles">The bundles</a></li><li style="margin-left:0px"><a href="#items-by-bundle">Items by bundle</a></li><li style="margin-left:14px"><a href="#b0-retire-shipped-15">B0 retire (shipped) (15)</a></li><li style="margin-left:14px"><a href="#b1-measured-physics-and-the-air-history-21">B1 Measured physics and the air history (21)</a></li><li style="margin-left:14px"><a href="#b2-frozen-seas-and-water-cover-10">B2 Frozen seas and water cover (10)</a></li><li style="margin-left:14px"><a href="#b3-physics-leftovers-older-review-items-44">B3 Physics leftovers (older review items) (44)</a></li><li style="margin-left:14px"><a href="#b4-pure-libraries-and-schema-no-epoch-18">B4 Pure libraries and schema (no epoch) (18)</a></li><li style="margin-left:14px"><a href="#b5-body-clock-and-events-4">B5 Body clock and events (4)</a></li><li style="margin-left:14px"><a href="#b6-impacts-and-loss-with-a-time-12">B6 Impacts and loss with a time (12)</a></li><li style="margin-left:14px"><a href="#b6b-wide-node-history-and-orbit-regime-2">B6b Wide-node history and orbit regime (2)</a></li><li style="margin-left:14px"><a href="#b7-light-by-orbit-stage-3">B7 Light by orbit stage (3)</a></li><li style="margin-left:14px"><a href="#b8a-life-cycles-gaia-dormancy-8">B8a Life cycles, Gaia, dormancy (8)</a></li><li style="margin-left:14px"><a href="#b8b-earth-assumption-removal-and-class-display-19">B8b Earth-assumption removal and class display (19)</a></li><li style="margin-left:14px"><a href="#b9-mass-chain-phase-a-output-unchanged-13">B9 Mass chain, phase A (output unchanged) (13)</a></li><li style="margin-left:14px"><a href="#b10-mass-chain-phase-b-stored-states-8">B10 Mass chain, phase B (stored states) (8)</a></li><li style="margin-left:14px"><a href="#b11-engine-17">B11 Engine (17)</a></li><li style="margin-left:14px"><a href="#b12-galaxy-level-changes-14">B12 Galaxy-level changes (14)</a></li><li style="margin-left:14px"><a href="#b13-diagram-6">B13 Diagram (6)</a></li><li style="margin-left:14px"><a href="#b14-cluster-stack-7">B14 Cluster stack (7)</a></li><li style="margin-left:14px"><a href="#b15-gravity-robustness-2">B15 Gravity robustness (2)</a></li><li style="margin-left:14px"><a href="#b16-close-and-rebaseline-5">B16 Close and rebaseline (5)</a></li></ul></details>
+<p>Boss decided at 7:20 PM EST 12-21 that the 8.1 train <strong>merges by bundle</strong>: each bundle below merges alone, with one paired census and, where stored output changes, one epoch, so a red in a later bundle never holds an earlier one. The golden and Earth analog baseline is renewed once, in bundle B16. Bundles marked <strong>train</strong> are in the train thread's plan; the rest are new to it. The bundles come from the plan thread's rewrite (<code>reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md</code>); item ids are the ones in docs/TODO.md, folded ids are listed in <a href="folded-items-2026-12-22.html">folded-items-2026-12-22.md</a>.</p>
+<h2 id="the-bundles">The bundles</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Bundle</th>
+<th>Items</th>
+<th>Needs</th>
+<th>Output</th>
+<th>Census, epoch</th>
+<th>Train</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 Measured physics and air history (21)</td>
+<td>GEN.2070, 2124, 2125, 2088, 1654, 1655, 2008, 2078, 2079, 2033, 2087, 2047, 2068, 2057, 2063, 2097, 2102, 2071, 2077; 2085 and 2086 are measures, not builds</td>
+<td>none; GEN.2125 before or beside the air stack</td>
+<td>Yes</td>
+<td>Class M meter per commit, one census, epoch 1</td>
+<td>train, Stage 1</td>
+</tr>
+<tr>
+<td>B2 Frozen seas and water cover (10)</td>
+<td>GEN.2098, 2099, 2100, 2103, 2037, 2039, 2040, 2041, 2043, 2029</td>
+<td>B1</td>
+<td>Yes</td>
+<td>Paired lever harness TEST.972, epoch 2</td>
+<td>train, Stage 1</td>
+</tr>
+<tr>
+<td>B3 Physics leftovers (44)</td>
+<td>Tide and spin: GEN.1928, 2032, 1937, 1958; ground and relief: 1951, 1953, 1964, 1963, 1973 (needs a Boss card), 1962; giants and composition: 1974, 1982, 1373, 1395, 1391, 1392, 1384, 1382, 1383, 1993; air tail: 1622, 1642, 1639, 1781, 1803, 1871; small bodies and belts: 473, 475, 483, 519, 1086, 1105, 1175, 1179; rest: 446, 594, 669, 684, 688, 805, 1110, 1559, 1727, 2064</td>
+<td>B2</td>
+<td>Mostly yes</td>
+<td>One census per tide, ground, giant and small-body group, epoch 3</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B4 Pure libraries and schema (17)</td>
+<td>GEN.2187 Orbit type, GEN.343 with TEST.977, 198 (point masses), 2135, 2136, 2137, 2139, 2138, 2140, 2172, 2177, 2178, 2141 (schema, no writers), 2127, 2128, 2104, 2105, 2106, and the pure half of J2</td>
+<td>none</td>
+<td>No</td>
+<td>none, no epoch; one PR each</td>
+<td>train, Stage 2 (without N1, 343, 198, 2177, 2178, J2)</td>
+</tr>
+<tr>
+<td>B5 Body clock and events (4)</td>
+<td>GEN.2142, 2143, 2144, 2145</td>
+<td>B1, B2, B4</td>
+<td>Yes (every young system)</td>
+<td>Paired census, epoch 4</td>
+<td>train, Stage 3</td>
+</tr>
+<tr>
+<td>B6 Impacts and loss with a time (12)</td>
+<td>GEN.473 and 475 first (in B3), then 2147, 2157, 2148, 2149, 2150, 2151, 2152, 1746 with 2146, then 2154, 2155, 2156</td>
+<td>B5</td>
+<td>Yes</td>
+<td>One paired census, epoch 5</td>
+<td>train, Stage 4</td>
+</tr>
+<tr>
+<td>B6b Wide-node history (2)</td>
+<td>GEN.2153, 2158</td>
+<td>B6</td>
+<td>Yes (wide-companion systems only)</td>
+<td>Its own census, epoch 6</td>
+<td>train, Stage 4</td>
+</tr>
+<tr>
+<td>B7 Light by orbit stage (3)</td>
+<td>GEN.2173, 2174, 2176 (2172 is in B4)</td>
+<td>B6, GEN.2097</td>
+<td>Yes</td>
+<td>Hot-ocean and frozen counts, epoch 7</td>
+<td>train, Stage 5</td>
+</tr>
+<tr>
+<td>B8a Life cycles, Gaia, dormancy (8)</td>
+<td>GEN.2129, 2130, 2132, 2094, 2131 (with 2119), 2095, 2122, 2123</td>
+<td>B2, B7, TEST.971</td>
+<td>Yes</td>
+<td>One meter each, epoch 8</td>
+<td>train, Stage 6</td>
+</tr>
+<tr>
+<td>B8b Earth-assumption removal (19)</td>
+<td>GEN.2107 to 2118, 2120, 2121, 2126, 2072, 2073, 2075</td>
+<td>B8a, TEST.973</td>
+<td>Yes</td>
+<td>Meter per merge, epoch 9</td>
+<td>train, Stage 6</td>
+</tr>
+<tr>
+<td>B9 Mass chain, phase A (13)</td>
+<td>GEN.1664, 565 (a to e), 570, 575, 581, 582, 583, 555 (with 2004, 1006), 2186, then 571 and 587 by file group, TEST.240</td>
+<td>B5 to B8 merged</td>
+<td>No (output unchanged until phase B)</td>
+<td>Digest proof, no epoch</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B10 Mass chain, phase B (8)</td>
+<td>GEN.576, 577, 578, 584, DB.74, DB.78, MAP.253, then 556, 559, 550, TEST.239, DOC.71, GEN.2184</td>
+<td>B9</td>
+<td>Yes (stored states, populate order, unbound comets)</td>
+<td>One census, epoch 10, one migration</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B11 Engine (17)</td>
+<td>GEN.2159, 2160 (with 290, 291, 344, 346), 2161, 2162 (with 2182), 2163 (with 347), 2169, 111, 292, 293; GEN.105, 109, 110 close here or in B12</td>
+<td>B10, B4</td>
+<td>Writes events, no generation change</td>
+<td>Changed-file tests, no epoch</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B12 Galaxy-level changes (14)</td>
+<td>GEN.115, 199, 339 (reseeds stored velocities), then 2170, 212, 295; galaxy items 389, 391, 405, 1128, 1129, 157, 301, 42</td>
+<td>B11</td>
+<td>Yes (stored velocities and galaxy draws)</td>
+<td>Own galaxy census, epoch 11</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B13 Diagram (6)</td>
+<td>GEN.2164, 2165, 2166 (with 2175), 2167 (with 1151)</td>
+<td>B11, GEN.2137</td>
+<td>No</td>
+<td>Changed-file and twin tests</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B14 Cluster stack (7)</td>
+<td>GEN.2179, 2180, 2181, 2171, 209 (K1, K2 are in B4; K6 folds into 2162)</td>
+<td>B12, B11</td>
+<td>Yes (K3 and K4 write stored positions and events)</td>
+<td>Surviving multi-planet cluster systems, epoch 12</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B15 Gravity robustness (2)</td>
+<td>GEN.2188 (the J2 read; the pure J2 function GEN.2185 is in B4); TEST.976 runs in the cloud beside any bundle</td>
+<td>B11</td>
+<td>Yes (moons)</td>
+<td>Moon census, epoch 13</td>
+<td>not in plan</td>
+</tr>
+<tr>
+<td>B16 Close and rebaseline (5)</td>
+<td>GEN.2133, 2134, 2168, 2096, 1706, with UX.364, TEST.975, test health, the final run</td>
+<td>all</td>
+<td>Baseline</td>
+<td>One census, golden and Earth analog renewed once</td>
+<td>train, last</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why this order.</strong></p>
+<ol>
+<li>Class M and air first (Boss’s standing priority): B1, B2, B3 move the Class M meter, so nothing that shifts every body (the clock, the chain) may share their meters.</li>
+<li>Pure libraries (B4) change nothing and unblock everything else, so they run beside or right after B1.</li>
+<li>The clock (B5) changes every young system’s heat and air history, so it comes after the meters of B1 and B2, and before anything that starts life from the body.</li>
+<li>Impacts (B6) need the clock and the event record; the impactor object needs the small-body composition fixes of B3.</li>
+<li>The chain (B9, B10) is the largest code change and touches every file the earlier bundles touch. Phase A changes no output, so it can start once B8 is merged, by file group. Phase B changes stored states and runs once.</li>
+<li>The engine (B11) needs the chain’s core, system(host) and the event record. The galactic tide in B12 comes after it because GEN.2170 reads it; GEN.115 and GEN.339 change stored velocities and so get their own epoch, as Boss’s note says.</li>
+<li>The cluster stack (B14) is last because it needs the engine, the galactic potential and the stellar-collision path.</li>
+</ol>
+<h2 id="items-by-bundle">Items by bundle</h2>
+<p>Titles are as the plan thread read them; the item text in docs/TODO.md is the authority. An id marked (folded) is retired into the item named in the number map.</p>
+<h3 id="b0-retire-shipped-15">B0 retire (shipped) (15)</h3>
+<ul>
+<li>GEN.2012: (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean</li>
+<li>GEN.2013: (bug) Volcanic water return is not set against the remaining escape potential</li>
+<li>GEN.2014: (bug) The air history holds the whole bulk water at the surface</li>
+<li>GEN.2015: (bug) The W19 nightside collapse is asked at any pressure and drops the whole air</li>
+<li>GEN.2016: (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio</li>
+<li>GEN.2023: (bug) Carbon dioxide never condenses in the air column</li>
+<li>GEN.2026: (bug) HCl and HF stay in the air over frozen seas, ice and brines</li>
+<li>GEN.2028: (bug) Four rules freeze wet worlds at 255 to 262 K</li>
+<li>GEN.2031: (bug) Carbon burial compares the source after the rise with the sink at the old balance</li>
+<li>GEN.2034: (bug) A world can lose all its carbon as methane before photolysis keeps it</li>
+<li>GEN.2044: (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column</li>
+<li>GEN.2090: An oxygen-free route to complex cells (fiction F1, absurdity index 15)</li>
+<li>GEN.2091: No class is barred from animals or sentience by type (fiction F<sub>2</sub>, index 25)</li>
+<li>GEN.2092: Aerial habitat for hot wet worlds (fiction F3, index 42)</li>
+<li>GEN.2093: Pressure-aware upper temperature limit for water classes (fiction F4, index 45)</li>
+</ul>
+<h3 id="b1-measured-physics-and-the-air-history-21">B1 Measured physics and the air history (21)</h3>
+<ul>
+<li>GEN.1654: One air closure shared by surface_air.solve, biogenic_oxygen.store_air and the stored greenhouse factor</li>
+<li>GEN.1655: rebalance_co2 folded into surface_air's fixed-point loop instead of storing an unfinished iteration</li>
+<li>GEN.2008: (bug) The air is made on the lid the body ends with</li>
+<li>GEN.2033: (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more</li>
+<li>GEN.2047: The column's stratosphere absorbs no sunlight</li>
+<li>GEN.2057: (bug) A phase quantity of no family is accepted as a request and never met</li>
+<li>GEN.2063: (bug) A giant's planet-size captured moon crashes the build for parents over about 500 Earth masses</li>
+<li>GEN.2068: (bug) A body's spin passes what it can hold: a gas giant's day has no breakup check and the rocky cap is past a balanced body's limit</li>
+<li>GEN.2070: (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries</li>
+<li>GEN.2071: Reduce Tidally Locked Worlds: a generation setting, on by default</li>
+<li>GEN.2077: The first system of a run that makes more than one system is a large, bright star</li>
+<li>GEN.2078: (bug) Relative humidity clamps at 99 percent on a hot ocean world</li>
+<li>GEN.2079: (bug) Ocean pH and water activity ignore temperature and air</li>
+<li>GEN.2085: Measure the Life energy default and the oxygen sink</li>
+<li>GEN.2086: Oxygen sink research: an age and crust-maturity factor on the reductant flux R</li>
+<li>GEN.2087: (bug) Carbon dioxide on class 3 worlds ends near zero</li>
+<li>GEN.2088: The Class M meter reads the galaxy's Life energy default</li>
+<li>GEN.2097: Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate</li>
+<li>GEN.2102: Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25)</li>
+<li>GEN.2124: (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed</li>
+<li>GEN.2125: (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K</li>
+</ul>
+<h3 id="b2-frozen-seas-and-water-cover-10">B2 Frozen seas and water cover (10)</h3>
+<ul>
+<li>GEN.2029: (bug) Ice in a vacuum is kept up to an unregistered 220 K</li>
+<li>GEN.2037: Mantle carbon from the soot line scales the outgassing constant (fringe F8)</li>
+<li>GEN.2039: The land-life weathering factor (fringe F1)</li>
+<li>GEN.2040: Early photosystem II shortens the steps from first life to oxygen (fringe F29)</li>
+<li>GEN.2041: Pebble flux gives two modes of planet mass (fringe F14)</li>
+<li>GEN.2043: (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10</li>
+<li>GEN.2098: Weatherability is a per-planet draw (fringe F<sub>2</sub>)</li>
+<li>GEN.2099: The weathering law follows land by a sourced exponent, not linearly</li>
+<li>GEN.2100: Water made in place and the Al-26 water budget (fringe F11, F12)</li>
+<li>GEN.2103: Day length gates the oxygen a mat exports (fringe F30)</li>
+</ul>
+<h3 id="b3-physics-leftovers-older-review-items-44">B3 Physics leftovers (older review items) (44)</h3>
+<ul>
+<li>GEN.446: The descriptions state the composition of stars, surfaces and small bodies, and the radiation at the surface</li>
+<li>GEN.473: Replace the asteroid taxon shares and the zone kernel, measured in the Solar System belt, by a derived or general distribution</li>
+<li>GEN.475: Meteorite groups become outputs and not inputs: regions of composition space reachable from the drawn bulk, with the measured groups kept as calibration</li>
+<li>GEN.483: Source the cosmic-shoreline constants and the pressure caps by retention regime (AR4)</li>
+<li>GEN.519: Tuned draw builder B11: aerosol amplitude</li>
+<li>GEN.594: Each AD dataset (AD1 to AD8) ships its best possible fallback, used only when a run is told explicitly to disregard missing files</li>
+<li>GEN.669: Residuals of the generator laws after GEN.450 and GEN.270: the star-formation profile shares and the Algol rate against their observed windows</li>
+<li>GEN.684: Albedo and greenhouse come from the composition; delete the two class ranges</li>
+<li>GEN.688: Generation requests name conditions, not class letters: slots and the admin class change take conditions, +habitable_world steers on the PHI-6, the directive counts is_habitable</li>
+<li>GEN.805: The surface dose and the habitability radiation component read the stored flare irradiation index and magnetopause (G2, step 2)</li>
+<li>GEN.1086: System map and pages for irregular moons (eccentric, inclined, retrograde orbits on the moon-orbit view, a body page per irregular) and the clearance ledger taking the irregular zone as occupied space</li>
+<li>GEN.1105: Field members (individual bodies by the belt cut rule) with <code>&lt;field ID&gt;.&lt;rank hex&gt;</code> designations, status flags, and the sector and field pages</li>
+<li>GEN.1110: Average wind speeds by day and by night in each of the seven latitude bands: the day-to-night thermal wind from the pressure difference, zonal jets and trade winds from the equator-to-pole temperature difference and the Rossby number, faded out below about 1 kPa</li>
+<li>GEN.1175: Porosity weakening of body strength from a sourced law instead of the placeholder exponential</li>
+<li>GEN.1179: Optional: Hoek-Brown geological strength index as a body parameter for rock</li>
+<li>GEN.1373: Ice giant materials: rock-heavy mixed interiors, diamond precipitation, MgO and SiO<sub>2</sub> and water miscibility, ammonia in the superionic phase</li>
+<li>GEN.1382: Ore processes build, weathering and pegmatite deposits (bauxite and laterite, REE and Li pegmatites)</li>
+<li>GEN.1383: Ore processes build, carbonatite, kimberlite and unconformity uranium deposits</li>
+<li>GEN.1384: Reduced-body recipes read the sulfide, nitride and carbide rows: the metal ground and the reduced taxa name pyrite, pyrrhotite, pentlandite, chalcopyrite, oldhamite, niningerite, alabandite, daubreelite, osbornite and sinoite instead of troilite and kamacite stand-ins</li>
+<li>GEN.1391: Minor core elements: Cr, Mn, P and Cu partition between the core and the mantle, read from the star element set (GEN.1360) and the core split (GEN.1364)</li>
+<li>GEN.1392: Reduced cores and the dynamo energy scale: let rock FeO reach below IW-3.3 so Mercury-like Si-rich cores occur, and re-tune the compositional dynamo energy that stopped most small-body dynamos</li>
+<li>GEN.1395: Tune a gas giant's carbon-to-oxygen ratio to observed Sun-like giants and to what physics expects</li>
+<li>GEN.1559: Rewire burn-down: every physics module, function, registry row, data file, dataset and column that the wiring guard lists as unread and not by design gets wired, retired or marked by design, class-moving ones first</li>
+<li>GEN.1622: (bug) The climate model gives Venus 586 K (real 735 K) and Titan 114 K (real 94 K): no cloud greenhouse and no haze cooling in thick airs</li>
+<li>GEN.1639: (bug) The shape-setting temperature has no latent heat or convective loss, so with canonical 26Al every rocky body over about 100 km and every ice-rock body over 200 km comes out round (Proteus, Hyperion, Phoebe and Pallas analogues would be round)</li>
+<li>GEN.1642: Real-gas fugacity coefficients in gas_equilibrium.solve (Peng-Robinson for the species with critical constants, stand-ins for the rest), replacing the GEN.1613 fO2 clamp</li>
+<li>GEN.1727: Check the lichen 256 K photosynthesis floor in the GEN.1724 report against its source paper before it is used as a refuge limit</li>
+<li>GEN.1781: In hydrogen-rich airs (over 10 percent H<sub>2</sub>) doubling methane cools the ground (cold gas dwarfs 4 K, one 2,300 K class I body 42 K): is hydrogen pair absorption missing from the infrared-active gases, or is this a real anti-greenhouse? (measure first)</li>
+<li>GEN.1803: (bug) The model gives every untabled infrared gas a stand-in band whose opacity is per kilogram, so heavy molecules are absurd absorbers (S<sub>8</sub> 70 K, SF<sub>6</sub> 63 K, C<sub>6</sub>H<sub>6</sub> 55 K at a share of 1e-6 in Earth's air, against N<sub>2</sub>O 1.8 K)</li>
+<li>GEN.1871: Too few small planets at 256 to 500 days around FGK stars</li>
+<li>GEN.1928: (bug) The spin tide torque uses 3 where its source and the code's own Q give 3/2</li>
+<li>GEN.1937: One melting-curve set</li>
+<li>GEN.1951: (bug) Sea relief and a water table are bounded by the body's size</li>
+<li>GEN.1953: (bug) Ground heat uses the half-space form</li>
+<li>GEN.1958: (bug) A lava-family body ends under the melting point</li>
+<li>GEN.1962: A main light gas drags heavier gases with it</li>
+<li>GEN.1963: (bug) The temperature series aliases and rings the day</li>
+<li>GEN.1964: How deep starlight reaches in a thick air over ground</li>
+<li>GEN.1973: Seasons of an eccentric orbit</li>
+<li>GEN.1974: (bug) An ice giant's radius comes from giant_structure</li>
+<li>GEN.1982: (bug) A giant's own heat comes from a sourced cooling law</li>
+<li>GEN.1993: A carbon-grain retention law for the dry zone (S, E, K, L)</li>
+<li>GEN.2032: (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression</li>
+<li>GEN.2064: (bug) A huge sector run's estimate runs out of memory</li>
+</ul>
+<h3 id="b4-pure-libraries-and-schema-no-epoch-18">B4 Pure libraries and schema (no epoch) (18)</h3>
+<ul>
+<li>GEN.2187: The Orbit value type</li>
+<li>GEN.198: The gravity field evaluator: pull, potential and tidal gradient at any point from the point masses and the galaxy potential</li>
+<li>GEN.343: The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter</li>
+<li>GEN.2104: Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index</li>
+<li>GEN.2105: The stability library: molecules, activation energies, half-lives, solvent and pH behaviour</li>
+<li>GEN.2106: Shadow sweep: the chemistry solver's windows beside today's windows</li>
+<li>GEN.2127: Life cycles C0: measure and audit who feeds whom, before anything changes</li>
+<li>GEN.2128: Life cycles C1: close the ledger so every product has an eater and every input a maker</li>
+<li>GEN.2135: Collision and crossing screen with rates: which bodies can reach which, how often and when</li>
+<li>GEN.2136: Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches)</li>
+<li>GEN.2137: A restricted three-body library: Jacobi constant, zero-velocity curve, L1 gate and rotating frame</li>
+<li>GEN.2138: An orbit regime classifier for every planet and moon of a tree</li>
+<li>GEN.2139: Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample</li>
+<li>GEN.2140: A wide-node history law: a seeded pericentre random walk over an age</li>
+<li>GEN.2141: One event record with a time: kinds, bodies, outcome numbers, one migration</li>
+<li>GEN.2172: Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1)</li>
+<li>GEN.2177: Cluster state over time: mass, half-mass radius, density, dispersion, N and regime at any age (cluster item K1)</li>
+<li>GEN.2178: Deterministic encounter stream for a cluster star, with a survival fraction equal to cluster_unbinding's (cluster item K2)</li>
+</ul>
+<h3 id="b5-body-clock-and-events-4">B5 Body clock and events (4)</h3>
+<ul>
+<li>GEN.2142: Body clock: a formation-relative age for every planet and moon (age fixes A and B)</li>
+<li>GEN.2143: Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C)</li>
+<li>GEN.2144: Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D)</li>
+<li>GEN.2145: Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E)</li>
+</ul>
+<h3 id="b6-impacts-and-loss-with-a-time-12">B6 Impacts and loss with a time (12)</h3>
+<ul>
+<li>GEN.1746: Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page</li>
+<li>GEN.2146: Impacts no longer take the credit for the whole extinction curve (fix H) (folded into GEN.1746)</li>
+<li>GEN.2147: Giant impact, piece 1: one stored giant impact per rocky planet (mass ratio 0.02 to 0.5)</li>
+<li>GEN.2148: Giant impact, piece 2: the moon comes from the event</li>
+<li>GEN.2149: Giant impact, piece 3: the impactor's composition is mixed into the target</li>
+<li>GEN.2150: Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis)</li>
+<li>GEN.2151: Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply</li>
+<li>GEN.2152: Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in</li>
+<li>GEN.2154: Impact delivery: an impact adds elements and life chemicals the planet did not have (oxygen, carbon, nitrogen, sulfur, phosphorus, organics)</li>
+<li>GEN.2155: Impact retention and loss: what survives the hit, including organics, and the oxidation shift</li>
+<li>GEN.2156: Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis</li>
+<li>GEN.2157: Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8)</li>
+</ul>
+<h3 id="b6b-wide-node-history-and-orbit-regime-2">B6b Wide-node history and orbit regime (2)</h3>
+<ul>
+<li>GEN.2153: Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time</li>
+<li>GEN.2158: Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5)</li>
+</ul>
+<h3 id="b7-light-by-orbit-stage-3">B7 Light by orbit stage (3)</h3>
+<ul>
+<li>GEN.2173: Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2)</li>
+<li>GEN.2174: Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3)</li>
+<li>GEN.2176: A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5)</li>
+</ul>
+<h3 id="b8a-life-cycles-gaia-dormancy-8">B8a Life cycles, Gaia, dormancy (8)</h3>
+<ul>
+<li>GEN.2094: A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30)</li>
+<li>GEN.2095: Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30)</li>
+<li>GEN.2122: Periodic habitability around variable and dimming stars (plan N5)</li>
+<li>GEN.2123: Dependent and parasitic life, same-biosphere hosts only (plan N6)</li>
+<li>GEN.2129: Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant</li>
+<li>GEN.2130: Life cycles C3: shared fuels, fermentation hydrogen and classes that start after their producer</li>
+<li>GEN.2131: Life cycles C4: nutrients limit production and burial (phosphorus, nitrogen, iron)</li>
+<li>GEN.2132: Life cycles C5: loop signs, gain and the connectivity of each world's species graph</li>
+</ul>
+<h3 id="b8b-earth-assumption-removal-and-class-display-19">B8b Earth-assumption removal and class display (19)</h3>
+<ul>
+<li>GEN.2072: (bug) The class digit is not in the help</li>
+<li>GEN.2073: The life section says why a world has no animal, plant or sentient life</li>
+<li>GEN.2075: Rogue planets get a letter class like any other world</li>
+<li>GEN.2107: Power per genome replaces the oxygen gate on complex cells (plan H1)</li>
+<li>GEN.2108: Temperature windows from molecular stability (plan H11)</li>
+<li>GEN.2109: Sentience from energy and pace per class, with no cap (plan H14, N<sub>2</sub>)</li>
+<li>GEN.2110: Complexity thresholds derived from energy per genome and cell area (plan H7)</li>
+<li>GEN.2111: The oxygenic step from a photon budget, not the chlorophyll classes (plan H<sub>2</sub>)</li>
+<li>GEN.2112: The oxygen store from the planet's own reductants, not Earth's 0.714 Gyr (plan H3)</li>
+<li>GEN.2113: Gated steps instead of lucky steps (plan H5)</li>
+<li>GEN.2114: Layer habitats from droplet residence time (plan H10)</li>
+<li>GEN.2115: No Boltzmann clamp: each class's own activation energy sets its pace (plan M6)</li>
+<li>GEN.2116: An explicit chemosynthesis budget from Gibbs-energy flux (plan M8)</li>
+<li>GEN.2117: Life classes from chemistry triples: the class solver (plan M9)</li>
+<li>GEN.2118: Abiogenesis rate from precursor availability (plan M4)</li>
+<li>GEN.2119: Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) (folded into GEN.2131)</li>
+<li>GEN.2120: Unusual energy sources in the library: vent light, radiolysis (plan N3)</li>
+<li>GEN.2121: Gravity, spin and shape change what a habitat can be (plan N4)</li>
+<li>GEN.2126: A fiction setting: ideas with absurdity index 50 and over, off by default</li>
+</ul>
+<h3 id="b9-mass-chain-phase-a-output-unchanged-13">B9 Mass chain, phase A (output unchanged) (13)</h3>
+<ul>
+<li>GEN.555: The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test</li>
+<li>GEN.565: The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes</li>
+<li>GEN.570: Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer</li>
+<li>GEN.571: Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1</li>
+<li>GEN.575: Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit</li>
+<li>GEN.581: primary_first(members): before a system is validated the heaviest branch becomes the primary and the others are recalculated, one function for the tree, the fill, moons and free pairs</li>
+<li>GEN.582: Origin and present-state split: fields marked origin or state in the Field table, the draw record held until validation finishes, and the zone and class re-run from the seed</li>
+<li>GEN.583: reparent: the state-preserving change of a body's parent, shared by re-primary at an event, an ejection, a capture and a merger</li>
+<li>GEN.587: Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1</li>
+<li>GEN.1006: Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards</li>
+<li>GEN.1664: StarSystem.hosts (host, orbiters) becomes the one list, replacing planets, secondary_planets and member_planets (135 sites) and the 52 binary_type tests; store and load loop once</li>
+<li>GEN.2004: Near-equal cold classical pairs are built as a pair node (folded into GEN.555)</li>
+<li>GEN.2186: One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3)</li>
+</ul>
+<h3 id="b10-mass-chain-phase-b-stored-states-8">B10 Mass chain, phase B (stored states) (8)</h3>
+<ul>
+<li>GEN.550: Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system</li>
+<li>GEN.556: <code>populate(host)</code>: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed</li>
+<li>GEN.559: Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity</li>
+<li>GEN.576: system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check</li>
+<li>GEN.577: Stored planet and moon states become the state of the barycentre of the body and its own members</li>
+<li>GEN.578: The point class gets the local frame and the barycentre system frame, and the system anchor is no longer the nearest star</li>
+<li>GEN.584: The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped</li>
+<li>GEN.2184: Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole</li>
+</ul>
+<h3 id="b11-engine-17">B11 Engine (17)</h3>
+<ul>
+<li>GEN.105: Orbital updates</li>
+<li>GEN.109: N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning</li>
+<li>GEN.110: Rogue planet collisions: asteroid fields, merged giants and new stars</li>
+<li>GEN.111: Email the admin when two objects are inside each other's Hill radius</li>
+<li>GEN.290: An encounter search that cannot miss a pass at large steps (100 years per second) (folded into GEN.2160)</li>
+<li>GEN.291: A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log (folded into GEN.2160)</li>
+<li>GEN.292: Run the orbital update for a stated span in one go from the command line (elapsed years)</li>
+<li>GEN.293: Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets</li>
+<li>GEN.344: Hill-radius warnings by the gravitational criterion, to the debug and activity logs (folded into GEN.2160)</li>
+<li>GEN.346: Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events (folded into GEN.2160 and GEN.2136)</li>
+<li>GEN.347: The last-collisions admin view and the test that runs the whole collision path (folded into GEN.2163)</li>
+<li>GEN.2159: Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule</li>
+<li>GEN.2160: Orbital update C2: encounter finding and resolution stages in the orbit job</li>
+<li>GEN.2161: Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates)</li>
+<li>GEN.2162: Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets</li>
+<li>GEN.2163: Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view</li>
+<li>GEN.2169: One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6)</li>
+</ul>
+<h3 id="b12-galaxy-level-changes-14">B12 Galaxy-level changes (14)</h3>
+<ul>
+<li>GEN.42: A block-first draw for the backfill (umbrella)</li>
+<li>GEN.115: The galaxy's own gravity: a smooth disk, bulge and halo potential</li>
+<li>GEN.157: The <code>neighbor_galaxies</code> table drawn from the seed (the real Local Group list is a test reference only, no shipped content)</li>
+<li>GEN.199: Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update</li>
+<li>GEN.212: Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update)</li>
+<li>GEN.295: Nebulae as point groups whose shape follows the orbital update (design and research)</li>
+<li>GEN.301: Headline of 8.1: the new generate scatters, accurate galactic generation and scattering including the halo</li>
+<li>GEN.339: Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</li>
+<li>GEN.389: Galaxy creation draws the family from the seed and stores it, with the family in the log, the API and the version check</li>
+<li>GEN.391: Superbubbles shape the stars: the design of the bubble field as a density modulation, with its bounds and touch points checked</li>
+<li>GEN.405: Metallicity and rates by position from the galaxy's own model: the mass-metallicity relation and the local rates replace the fixed gradient and the quoted-at-the-Sun values</li>
+<li>GEN.1128: Region run command: a sphere of a given radius from a start point becomes whole sectors, cut into units of a block of sectors by the galaxy's own (shell, band) arcs, nearest bands first, with <code>--grow-shells K</code>, all writing the chart ledger</li>
+<li>GEN.1129: Fingerprint split: a sector's digest (GEN.58) becomes &quot;made here&quot; and &quot;arrived here&quot; so rogues landing from other sectors do not change the sector's own digest</li>
+<li>GEN.2170: Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars)</li>
+</ul>
+<h3 id="b13-diagram-6">B13 Diagram (6)</h3>
+<ul>
+<li>GEN.1151: Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row (folded into GEN.2167)</li>
+<li>GEN.2164: Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser</li>
+<li>GEN.2165: Diagram D2: a pair-frame scene and a forbidden-region layer</li>
+<li>GEN.2166: Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events</li>
+<li>GEN.2167: Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last)</li>
+<li>GEN.2175: Live light readout and stage markers in the time-forward view (L4) (folded into GEN.2166)</li>
+</ul>
+<h3 id="b14-cluster-stack-7">B14 Cluster stack (7)</h3>
+<ul>
+<li>GEN.209: Globular clusters are parent objects for their stars and are named when their sector is filled</li>
+<li>GEN.2171: Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183)</li>
+<li>GEN.2179: A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3)</li>
+<li>GEN.2180: Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4)</li>
+<li>GEN.2181: Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5)</li>
+<li>GEN.2182: Dense-core collisions and mergers in a cluster (cluster item K6) (folded into GEN.2162)</li>
+<li>GEN.2183: The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7)</li>
+</ul>
+<h3 id="b15-gravity-robustness-2">B15 Gravity robustness (2)</h3>
+<ul>
+<li>GEN.2185 (pure half moves to B4; the read is GEN.2188): Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2)</li>
+<li>GEN.2188: Oblateness (J2) read in generation</li>
+<li>GEN.2188: Oblateness (J2) read in generation</li>
+</ul>
+<h3 id="b16-close-and-rebaseline-5">B16 Close and rebaseline (5)</h3>
+<ul>
+<li>GEN.1706: Calibrate the Class M tier dial values by census once the phase 1 bugs are fixed</li>
+<li>GEN.2096: Headline of the Earth-assumption removal: no Earth-fitted life rule is left</li>
+<li>GEN.2133: Life cycles C6: a trophic ladder from production and transfer efficiency</li>
+<li>GEN.2134: Headline of the life cycles: who feeds whom is computed, not assumed</li>
+<li>GEN.2168: Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

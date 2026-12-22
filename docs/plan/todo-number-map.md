@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2187 |
+| GEN | GEN.2189 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -1100,8 +1100,8 @@ Parents marked "new parent" had no old number of their own.
 | GEN.287 | The stellar evolution model spreads giant-branch stars evenly in log luminosity, which probably overstates the bright giants by about a factor of two against real halo counts (bug) | none | done, PR #1932 |
 | GEN.288 | Rename the PHI-6 equipment tier "Sealed suit" to "Environment suit" everywhere | none | done, PR #1779 |
 | GEN.289 | Planets and moons kept as the universal point-in-space object, with point mass and movement vector stored, so perturbations have somewhere to land | none | done, PR #2108 |
-| GEN.290 | An encounter search that cannot miss a pass at large steps (100 years per second) | none | open |
-| GEN.291 | A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log | none | open |
+| GEN.290 | An encounter search that cannot miss a pass at large steps (100 years per second) | none | dropped, folded into GEN.2160 |
+| GEN.291 | A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log | none | dropped, folded into GEN.2160 |
 | GEN.292 | Run the orbital update for a stated span in one go from the command line (elapsed years) | none | open |
 | GEN.293 | Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets | none | open |
 | GEN.294 | Every object in the galaxy is held as one SpatialPosition3D with its position, point mass and movement vector stored as columns | none | done, PR #1952 |
@@ -1154,10 +1154,10 @@ Parents marked "new parent" had no old number of their own.
 | GEN.341 | Influence-set search: every object inside the largest nearby Hill sphere, found by sector bounds, with cover lists and a brute-force check | none | done, PR #2473 |
 | GEN.342 | The acceleration kernel: the pull of the influence set plus the galactic gradient, as one function, and the velocity update from it | none | done, PR #4530 |
 | GEN.343 | The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter | none | open |
-| GEN.344 | Hill-radius warnings by the gravitational criterion, to the debug and activity logs | none | open |
+| GEN.344 | Hill-radius warnings by the gravitational criterion, to the debug and activity logs | none | dropped, folded into GEN.2160 |
 | GEN.345 | Collision outcomes as a pure function: regime table, giant merger, fusion check, conservation | none | done, PR #2473 |
-| GEN.346 | Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events | none | open |
-| GEN.347 | The last-collisions admin view and the test that runs the whole collision path | none | open |
+| GEN.346 | Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events | none | dropped, folded into GEN.2160 and GEN.2136 |
+| GEN.347 | The last-collisions admin view and the test that runs the whole collision path | none | dropped, folded into GEN.2163 |
 | GEN.348 | Describer, CLI query lines and class page ranges take Quantity | none | done, PR #2539 |
 | GEN.349 | API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed | none | open |
 | GEN.350 | Class R, sub-Neptune, with the envelope-survival rule and the Hycean flag (class T stays: it is the sub-Neptune row of the classifier) | none | dropped (revoked by Boss's full-build sweep 8:16 PM EDT 10-29: new class letters R, U, W, X, Y and Z conflict with conditions-based classes (10-23) and 'all 20 letters stay' (10-28); the part that stands is GEN.963) |
@@ -1961,7 +1961,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1148 | Asteroid belt share fell from 55 percent of systems to 3 percent and binary share rose from 24 percent to 31.5 percent between the census before trains 3 and 4 and current main (Bug 2 census); find out whether each is the intended change or a bug (bug) | none | done, report gen1148-belt-binary-shift-2026-10-31.md |
 | GEN.1149 | Lagrange trojans T1: pure physics module physics/trojans.py: Gascheau-Routh stability test (host, secondary and trojan masses), libration period, tadpole and horseshoe limit, e and i screen, swarm mass from the scatter trojan share with leading and trailing split, plausibility harness against Jupiter, Neptune, Saturn moons and the exoplanet upper bound (WR10), GEN.725 registry rows, design note | none | done, PR #4273 |
 | GEN.1150 | Lagrange trojans T2: the generator draws a trojan swarm at the L4 and L5 of each giant planet or brown dwarf from the scatter trojan share; new columns co_orbital_host_id, lagrange_point, libration amplitude and phase (db/column_units.py); orbit updater libration overlay; the object and sector pages and the designation rule "<host> L4 trojan region" | none | done (PR 7303, Lane 06, Train 52, PR 7368, merged 11:05 AM EST 11-21; migration 0271) |
-| GEN.1151 | Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row | none | open (unassigned, was Lane 06; slice A PR 7307, Train 52) |
+| GEN.1151 | Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row | none | dropped, folded into GEN.2167 |
 | GEN.1152 | Mass literals that differ from constants.py (changing them changes output): moon_composition JUPITER_MASS_KG 1.89813e27, ring_origin star_mass_kg 1.989e30, giant_interior 317.8 and EARTH_MASS_JUPITER 317.83, stellar_abundances JUPITER_MASS_SOL, tuning 317.8; use the constants.py values with an epoch | none | done, PR #6662 in Train 32, PR #6714 (2:39 PM EST 11-15) |
 | GEN.1153 | Day and night state for stars and rogue planets (follow-up to GEN.1097, which covers planets and moons): a star stores the constant "no night"; a rogue planet gets the same state, night hours and solar days as an in-system planet from its own spin, with no star the answer is no solar day | none | done, PR #6160 |
 | GEN.1154 | Halo mass of galaxies above 3e10 solar masses of stars is drawn too heavy by GEN.368 (0.17 dex at 6e10, 0.27 at 1e11, 0.34 at 2e11 against a [R4367] halo function): replace median_halo_mass plus the Gaussian with a precomputed Tinker-based conditional drawn by inverse CDF | none | done, PR #4385 |
@@ -4525,7 +4525,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2001 | The tide on small-body moons | none | done (report, Lane 07, 2026-12-03) |
 | GEN.2002 | A small-body binary is built as one fission pair | none | done (release 8.0.5192, 2026-12-18) |
 | GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | done (Train 73, PR 7721, 2026-12-05) |
-| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (unassigned, slice d) |
+| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | dropped, folded into GEN.555 |
 | GEN.2005 | (bug) Trojan regions after Train 71 | none | closed (not a bug: chance, 2026-12-04) |
 | GEN.2006 | (bug) A close moon's tide heats the Earth analog 90 K | none | closed (not a tide fault, 2026-12-04) |
 | GEN.2007 | How steep the air history is in a planet's heat flow | none | done (report, Lane 02, 2026-12-04) |
@@ -4640,7 +4640,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2116 | An explicit chemosynthesis budget from Gibbs-energy flux (plan M8) | none | open (unassigned) |
 | GEN.2117 | Life classes from chemistry triples: the class solver (plan M9) | none | open (unassigned) |
 | GEN.2118 | Abiogenesis rate from precursor availability (plan M4) | none | open (unassigned) |
-| GEN.2119 | Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) | none | open (unassigned) |
+| GEN.2119 | Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) | none | dropped, folded into GEN.2131 |
 | GEN.2120 | Unusual energy sources in the library: vent light, radiolysis (plan N3) | none | open (unassigned) |
 | GEN.2121 | Gravity, spin and shape change what a habitat can be (plan N4) | none | open (unassigned) |
 | GEN.2122 | Periodic habitability around variable and dimming stars (plan N5) | none | open (unassigned) |
@@ -4667,7 +4667,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | none | open (unassigned) |
 | GEN.2144 | Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D) | none | open (unassigned) |
 | GEN.2145 | Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E) | none | open (unassigned) |
-| GEN.2146 | Impacts no longer take the credit for the whole extinction curve (fix H) | none | open (unassigned) |
+| GEN.2146 | Impacts no longer take the credit for the whole extinction curve (fix H) | none | dropped, folded into GEN.1746 |
 | GEN.2147 | Giant impact, piece 1: one stored giant impact per rocky planet (mass ratio 0.02 to 0.5) | none | open (unassigned) |
 | GEN.2148 | Giant impact, piece 2: the moon comes from the event | none | open (unassigned) |
 | GEN.2149 | Giant impact, piece 3: the impactor's composition is mixed into the target | none | open (unassigned) |
@@ -4696,18 +4696,20 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2172 | Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1) | none | open (unassigned) |
 | GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | none | open (unassigned) |
 | GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | none | open (unassigned) |
-| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | none | open (unassigned) |
+| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | none | dropped, folded into GEN.2166 |
 | GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | none | open (unassigned) |
 | GEN.2177 | Cluster state over time: mass, half-mass radius, density, dispersion, N and regime at any age (cluster item K1) | none | open (unassigned) |
 | GEN.2178 | Deterministic encounter stream for a cluster star, with a survival fraction equal to cluster_unbinding's (cluster item K2) | none | open (unassigned) |
 | GEN.2179 | A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3) | none | open (unassigned) |
 | GEN.2180 | Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4) | none | open (unassigned) |
 | GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | none | open (unassigned) |
-| GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | none | open (unassigned) |
+| GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | none | dropped, folded into GEN.2162 |
 | GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | none | open (unassigned) |
 | GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | none | open (unassigned) |
-| GEN.2185 | Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2) | none | open (unassigned) |
+| GEN.2185 | Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half) | none | open (unassigned) |
 | GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | none | open (unassigned) |
+| GEN.2187 | The Orbit value type: one frozen value for an orbit, with its closed-form state, periapsis, apoapsis, period, Hill extent, a crossing test and a valid-until time, derived on demand and never stored apart from the body | none | open (unassigned) |
+| GEN.2188 | Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
