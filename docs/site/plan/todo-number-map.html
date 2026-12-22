@@ -75,7 +75,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2189</td>
+<td>GEN.2193</td>
 </tr>
 <tr>
 <td>PERF</td>
@@ -6701,9 +6701,9 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 </tr>
 <tr>
 <td>GEN.343</td>
-<td>The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter</td>
+<td>The IAS15-class adaptive encounter step with the reversible Hill-radius switch (tier 3 of the propagators): host, siblings, moons and outside perturbers integrated through an encounter</td>
 <td>none</td>
-<td>open</td>
+<td>open (unassigned)</td>
 </tr>
 <tr>
 <td>GEN.344</td>
@@ -26525,11 +26525,27 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 </tr>
 <tr>
 <td>GEN.2187</td>
-<td>The Orbit value type: one frozen value for an orbit, with its closed-form state, periapsis, apoapsis, period, Hill extent, a crossing test and a valid-until time, derived on demand and never stored apart from the body</td>
+<td>The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit</td>
 </tr>
 <tr>
 <td>GEN.2188</td>
 <td>Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half)</td>
+</tr>
+<tr>
+<td>GEN.2189</td>
+<td>The propagator interface and the Wisdom-Holman step (tier 2): one <code>advance(snapshot, t0, t1)</code> returning states and dense output, as a compiled kernel with a fixed operation order</td>
+</tr>
+<tr>
+<td>GEN.2190</td>
+<td>The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted</td>
+</tr>
+<tr>
+<td>GEN.2191</td>
+<td>The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements</td>
+</tr>
+<tr>
+<td>GEN.2192</td>
+<td>A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines</td>
 </tr>
 <tr>
 <td>MAP.2.1</td>

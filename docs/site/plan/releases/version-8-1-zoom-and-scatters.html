@@ -2846,8 +2846,8 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </tr>
 <tr>
 <td>GEN.343</td>
-<td>The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter</td>
-<td>none</td>
+<td>The IAS15-class adaptive encounter step with the reversible Hill-radius switch (tier 3 of the propagators): host, siblings, moons and outside perturbers integrated through an encounter</td>
+<td>GEN.2189</td>
 <td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
 </tr>
 <tr>
@@ -3074,8 +3074,32 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </tr>
 <tr>
 <td>GEN.2187</td>
-<td>The Orbit value type: one frozen value for an orbit, with its closed-form state, periapsis, apoapsis, period, Hill extent, a crossing test and a valid-until time, derived on demand and never stored apart from the body</td>
+<td>The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit</td>
 <td>none</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2189</td>
+<td>The propagator interface and the Wisdom-Holman step (tier 2): one <code>advance(snapshot, t0, t1)</code> returning states and dense output, as a compiled kernel with a fixed operation order</td>
+<td>GEN.2187</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2190</td>
+<td>The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted</td>
+<td>GEN.2187, GEN.2135</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2191</td>
+<td>The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements</td>
+<td>GEN.2187</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2192</td>
+<td>A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines</td>
+<td>GEN.2187, GEN.2189</td>
 <td>TODO, 2026-12-22</td>
 </tr>
 <tr>
@@ -3207,19 +3231,19 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2159</td>
 <td>Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule</td>
-<td>GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977, GEN.198</td>
+<td>GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977, GEN.198, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2160</td>
 <td>Orbital update C2: encounter finding and resolution stages in the orbit job</td>
-<td>GEN.2159, GEN.2135, GEN.2136, GEN.2141, none, none, GEN.343</td>
+<td>GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.343, GEN.2190</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2161</td>
 <td>Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates)</td>
-<td>GEN.2159, GEN.2141, GEN.2158</td>
+<td>GEN.2159, GEN.2141, GEN.2158, GEN.2191</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3345,7 +3369,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>TEST.977</td>
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
-<td>GEN.343</td>
+<td>GEN.343, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>

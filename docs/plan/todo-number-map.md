@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2189 |
+| GEN | GEN.2193 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -1153,7 +1153,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.340 | One star stepper: kick-drift-kick in the potential, a step per object, on arrays | none | done, PR #5500 |
 | GEN.341 | Influence-set search: every object inside the largest nearby Hill sphere, found by sector bounds, with cover lists and a brute-force check | none | done, PR #2473 |
 | GEN.342 | The acceleration kernel: the pull of the influence set plus the galactic gradient, as one function, and the velocity update from it | none | done, PR #4530 |
-| GEN.343 | The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter | none | open |
+| GEN.343 | The IAS15-class adaptive encounter step with the reversible Hill-radius switch (tier 3 of the propagators): host, siblings, moons and outside perturbers integrated through an encounter | none | open (unassigned) |
 | GEN.344 | Hill-radius warnings by the gravitational criterion, to the debug and activity logs | none | dropped, folded into GEN.2160 |
 | GEN.345 | Collision outcomes as a pure function: regime table, giant merger, fusion check, conservation | none | done, PR #2473 |
 | GEN.346 | Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events | none | dropped, folded into GEN.2160 and GEN.2136 |
@@ -4708,8 +4708,12 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | none | open (unassigned) |
 | GEN.2185 | Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half) | none | open (unassigned) |
 | GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | none | open (unassigned) |
-| GEN.2187 | The Orbit value type: one frozen value for an orbit, with its closed-form state, periapsis, apoapsis, period, Hill extent, a crossing test and a valid-until time, derived on demand and never stored apart from the body | none | open (unassigned) |
+| GEN.2187 | The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit | none | open (unassigned) |
 | GEN.2188 | Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half) | none | open (unassigned) |
+| GEN.2189 | The propagator interface and the Wisdom-Holman step (tier 2): one `advance(snapshot, t0, t1)` returning states and dense output, as a compiled kernel with a fixed operation order | none | open (unassigned) |
+| GEN.2190 | The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted | none | open (unassigned) |
+| GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | none | open (unassigned) |
+| GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
