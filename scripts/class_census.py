@@ -276,7 +276,8 @@ def jobs_for(name, count=None):
         jobs += [("off-natural", 1000 + i, {}) for i in range(150)]
         jobs += [("off-hab-G2V", 4000 + i, {"STAR_TYPE": "G2V", "HABITABLE_WORLD": True}) for i in range(40)]
     elif name == "sunlike":
-        jobs += [("sunlike", SUNLIKE_SEED + i, {"STAR_TYPE": SUN_TYPES[i % len(SUN_TYPES)]}) for i in range(count or SUNLIKE_COUNT)]
+        from planetgen import tuning      # GEN.2088: the meter draws at the galaxy's Life energy default, as a generated sector does, so every later number is comparable
+        jobs += [("sunlike", SUNLIKE_SEED + i, {"STAR_TYPE": SUN_TYPES[i % len(SUN_TYPES)], "LIFE_ENERGY": tuning.LIFE_ENERGY_DEFAULT}) for i in range(count or SUNLIKE_COUNT)]
     elif name == "mdwarf":
         jobs += [("mdwarf", MDWARF_SEED + i, {"STAR_TYPE": M_TYPES[i % len(M_TYPES)]}) for i in range(count or MDWARF_COUNT)]
     elif name == "young":

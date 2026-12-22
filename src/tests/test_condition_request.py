@@ -94,3 +94,12 @@ def test_a_request_that_nothing_can_meet_is_reported_unmet_and_the_system_is_mad
         system = StarSystem(system_config=config)
     assert system.primary.orbiters and len(system.unmet_requirements) == 1
     assert system.unmet_requirements[0].startswith("a planet that meets ")
+
+
+def test_a_phase_quantity_of_no_family_is_refused_by_name_and_a_real_family_is_accepted():
+    """GEN.2057: `phase_<anything>` used to be accepted as a request and never met."""
+    from planetgen.physics import phase_gate
+    for family in phase_gate.FAMILIES:
+        assert cr.checked([{"quantity": f"phase_{family}", "equals": 1.0}])
+    with pytest.raises(cr.ConditionError, match="not a quantity a request can name"):
+        cr.checked([{"quantity": "phase_unobtainium", "equals": 1.0}])
