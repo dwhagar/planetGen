@@ -346,6 +346,7 @@ WRITERS = {
     ("db/store.py", "rename_star"): MARKS,
     ("db/store.py", "reserve_sector_name"): SET_NAME,
     ("db/store.py", "insert_asteroid_belt"): INSERT,
+    ("db/store.py", "insert_belt_members"): INSERT,
     ("db/store.py", "insert_comet"): INSERT,
     ("db/store.py", "insert_nebula"): INSERT,
     ("db/store.py", "insert_supernova_remnant"): INSERT,

@@ -5,6 +5,10 @@
 // systems per cubic parsec (the number the generator's own checks use, web/generate_page.py). A rough guide, not a count: the real run fills
 // the sectors whose centers are in the sphere, the density changes with the place, and a sphere past the galaxy's edge holds fewer.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
+const VERSION_QUERY = new URL(import.meta.url).search;
+const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
+
 // How many systems a sphere of `radiusPc` holds at `density` times the Sun's neighborhood's `rate` per cubic parsec.
 export function estimateSystems(radiusPc, density, rate) {
   return (4 / 3) * Math.PI * Math.pow(radiusPc, 3) * density * rate;
@@ -18,7 +22,7 @@ export function roundedCount(count) {
   } else {
     count = Math.round(count);
   }
-  return count.toLocaleString("en-US");
+  return formatNumber(count);
 }
 
 // The line for the boxes' values (blank text is a blank box).
