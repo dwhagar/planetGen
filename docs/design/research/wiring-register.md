@@ -192,6 +192,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.gravity_field | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
 | module | planetgen.physics.event_record | GEN.2143 | the event record is written by the late-event times, the impacts and the fuses (GEN.2143, GEN.2147, GEN.2151, GEN.2152) |
 | module | planetgen.physics.orbit_value | GEN.2141 | the Orbit value is the type of the event record's orbit before and after an event, and is adopted first by the new code of B4 and the engine (GEN.2141, GEN.2159) |
+| module | planetgen.physics.wisdom_holman | GEN.2159 | the engine's tier 2 propagator: System chooses the tier and calls the map for a flagged group (GEN.2159, GEN.2161) |
 | module | planetgen.physics.nbody_check | by design | the GEN.1468 N-body spot-check of the stability screens; scripts/nbody_spotcheck.py and its test read it, the generator never does (a check, not a law) |
 | row | 6.289:AT4 | by design | read only by `scripts/class_m_meter.py`, the Class M meter, which the guard does not count: the calibration target of the tier dials and not a generator input (GEN.1706, GEN.1559) |
 | function | planetgen.physics.ice_light.light_below | by design | the light under a lid for a given surface light, the caller's own star: the refuge term reads `transmission` and the light floor, so this is the form the tests and later climate lanes read (GEN.1726) |
