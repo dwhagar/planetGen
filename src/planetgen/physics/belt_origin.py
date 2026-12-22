@@ -21,6 +21,10 @@ in as `u` arguments) and moves nothing. GEN.1068 gives it the final chain in pla
 - `collisional-debris`: the rubble of a collision between large bodies, a rare event at `COLLISIONAL_DEBRIS_PER_GYR` of mass
   `COLLISIONAL_DEBRIS_MASS_EARTH`; `collisional_debris` turns the caller's draw into the event or none.
 
+**Joined stretches** (GEN.2196, Boss 12-22: belts that share a border, or that no planet's orbit separates, are one belt): the stretches above that no body of the chain stands between (the tail and the outer disk meet at the growth limit; a snow-line
+bump or a rubble belt beside or over another) are one belt before any is traced (`_joined`). Its mass is the sum of the parts' (a stretch two parts hold is counted once), its origin the outer disk if a part is that, else the heaviest part, the others are its `co_causes`
+and its sentence says what it took in (`join_text`).
+
 **Shaping causes** (what took mass afterwards; the stored `history`), applied in this order to each belt, solids weighted by the disk's own
 surface density (`belt_mass.primordial_mass_earth`):
 
@@ -140,10 +144,11 @@ Event = collections.namedtuple("Event", ("cause", "mass_earth", "giant_au", "tex
 
 BeltOrigin = collections.namedtuple("BeltOrigin", (
     "origin", "co_causes", "inner_au", "outer_au", "formation_snow_line_au", "primordial_mass_earth", "mass_earth", "cleared_earth",
-    "scattered_earth", "stirred", "history", "sentence", "cleared_spans"), defaults=((),))
+    "scattered_earth", "stirred", "history", "sentence", "cleared_spans", "stretches", "center_au"), defaults=((), 1, None))
 """A belt and where it came from: the formation cause, the others that coincide with it, the stretch, the snow line at formation, the mass it
 formed with, what is left, what the giants cleared, what an instability scattered, whether a giant stirs it, the shaping causes in order and
-the sentence for its page."""
+the sentence for its page. `stretches` is how many stretches of the disk it joined (GEN.2196: 1 for a belt that is one) and `center_au` the distance with half of its solids inside it, for a belt that joined
+several (None for one that is one stretch: it is drawn at its inner edge)."""
 
 
 class BeltOriginError(DataError):
@@ -161,6 +166,8 @@ def _load(path=DATA_FILE):
             raise BeltOriginError(f"cause {code!r}: needs a kind (formation or shaping), a label, its fields and a text")
         try:
             cause["text"].format(**{name: 1.0 for name in cause["fields"]})
+            if cause["kind"] == "formation":
+                cause["join_text"].format(**{name: 1.0 for name in cause["fields"]})
             for extra in ("co", "alt"):
                 if f"{extra}_text" in cause:
                     cause[f"{extra}_text"].format(**{name: 1.0 for name in cause[f"{extra}_fields"]})
@@ -413,6 +420,29 @@ def planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_li
     return warm + planetesimal_share(metal_ratio) * cold
 
 
+def _center_au(lower, upper, mass):
+    """The distance in `[lower, upper]` with half of the planetesimals of the stretch inside it (`mass(low, high)`: their Earth masses), by bisection: where a belt that joined several stretches is drawn, so its composition and size law are those of where its solids are
+    and not of its inner edge (a tail with a disk past it holds most of its mass cold)."""
+    half = 0.5 * mass(lower, upper)
+    if not half > 0.0:
+        return lower
+    low, high = lower, upper
+    for _ in range(60):
+        middle = math.sqrt(low * high)
+        low, high = (middle, high) if mass(lower, middle) < half else (low, middle)
+    return math.sqrt(low * high)
+
+
+def _formed_earth(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
+    """The mass a stretch starts with, Earth masses: the planetesimals of the disk in it (`planetesimals_earth`), no more than the isolation mass for a gap (GEN.1261), or the mass the candidate carries (`mass_earth`: a rubble belt, or stretches joined)."""
+    if candidate.get("mass_earth"):
+        return candidate["mass_earth"]
+    whole = planetesimals_earth(candidate["inner_au"], candidate["outer_au"], star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
+    if candidate["cause"] == "gap":
+        return min(whole, isolation_cap_earth(candidate["inner_au"], candidate["outer_au"], star_mass_kg, snow_line_au, metal_ratio, scatter))
+    return whole
+
+
 def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability=0.0, age_myr=None):
     lower, upper = candidate["inner_au"], candidate["outer_au"]
 
@@ -420,9 +450,7 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
         return planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
 
     whole = mass(lower, upper)
-    primordial = candidate.get("mass_earth") or whole
-    if candidate["cause"] == "gap" and not candidate.get("mass_earth"):
-        primordial = min(primordial, isolation_cap_earth(lower, upper, star_mass_kg, snow_line_au, metal_ratio, scatter))
+    primordial = _formed_earth(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
     scale = primordial / whole if whole > 0.0 else 1.0
     remaining = [(lower, upper)]
     history, cleared, stirred = [], 0.0, False
@@ -459,17 +487,24 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
         history.append(Event("planet-scattering", lost, giant.distance_au,
                              _text("planet-scattering", giant_au=giant.distance_au, reach_au=reach, removed_percent=100.0 * lost / primordial)))
     left = primordial - cleared - scattered
-    fields = {key: value for key, value in candidate.items() if key not in ("cause", "co", "mass_earth")}
+    fields = {key: value for key, value in candidate.items() if key not in ("cause", "co", "mass_earth", "joined")}
     fields.setdefault("snow_line_au", formation_snow_line_au)
     fields.setdefault("event_au", 0.5 * (lower + upper))
     fields.setdefault("inner_neighbour_au", lower)
     fields.setdefault("outer_neighbour_au", upper)
+    joined = candidate.get("joined", ())
     parts = [_text(candidate["cause"], **fields)]
-    parts += [CAUSES[co]["co_text"].format(**{name: fields[name] for name in CAUSES[co]["co_fields"]}) for co in candidate["co"]]
+    parts += [CAUSES[co]["co_text"].format(**{name: fields[name] for name in CAUSES[co]["co_fields"]}) for co in candidate["co"] if co not in {part["cause"] for part in joined}]
+    for part in joined:         # a stretch no planet's orbit separated from this one (`_joined`): its own words for what it was
+        part_fields = {**part, "snow_line_au": part.get("snow_line_au", formation_snow_line_au), "event_au": part.get("event_au", 0.5 * (part["inner_au"] + part["outer_au"]))}
+        part_fields.setdefault("inner_neighbour_au", part["inner_au"])
+        part_fields.setdefault("outer_neighbour_au", part["outer_au"])
+        parts.append(CAUSES[part["cause"]]["join_text"].format(**{name: part_fields[name] for name in CAUSES[part["cause"]]["fields"]}))
     sentence = " ".join(parts + [event.text for event in history])
     taken_spans = _gaps_between(lower, upper, remaining)
+    center = _center_au(lower, upper, mass) if joined else None
     return BeltOrigin(candidate["cause"], tuple(candidate["co"]), lower, upper, formation_snow_line_au, primordial, left, cleared, scattered,
-                      stirred, tuple(history), sentence, taken_spans)
+                      stirred, tuple(history), sentence, taken_spans, 1 + len(joined), center)
 
 
 def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limit_au, disk_edge_au, u=0.5, debris=(), metal_ratio=1.0,
@@ -504,7 +539,7 @@ def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limi
             candidate["outer_au"] = min(candidate["outer_au"], disk_limit_au)
         candidates = [candidate for candidate in candidates if _fits(candidate["inner_au"], candidate["outer_au"])]
     belts = []
-    candidates = _spaced(sorted(candidates, key=lambda c: c["inner_au"]))
+    candidates = _joined(sorted(candidates, key=lambda c: (c["inner_au"], c["outer_au"])), chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
     for candidate in candidates:
         belt = _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability, age_myr)
         if belt.primordial_mass_earth >= MIN_BELT_MASS_EARTH:
@@ -512,20 +547,51 @@ def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limi
     return belts
 
 
-def _spaced(candidates):
+def _separated(before, after, chain):
+    """Whether a planet's orbit lies between the stretch `before` and the stretch `after` (candidates, nearest the star first): a body of `chain` whose distance is past the inner edge of `before` and short of the outer edge of `after`."""
+    return any(before["inner_au"] < body.distance_au < after["outer_au"] for body in chain)
+
+
+def _join(parts, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter):
     """
-    `candidates` (nearest the star first) with each one's inner edge moved out to `tuning.MIN_ASTEROID_BELT_SEPARATION` past the outer edge of the one before it, (a candidate that begins at or just past it; one that overlaps is left to the spacing pass), and a candidate that no longer fits dropped
-    (GEN.1673): belts born from neighbouring stretches (the unfinished tail and the outer disk meet at the growth limit) start the distance apart the spacing pass keeps, so it has no belt left to push.
+    One candidate from `parts` (stretches no planet's orbit separates, nearest the star first), from the inner edge of the first to the outer edge of the last. Mass is conserved: it starts with the sum of what the parts started with
+    (`_formed_earth`), less the share of a part that another part's stretch already holds where they overlap. The cause is the outer disk if one part is that (the belt that reaches past the last giant is the disk the scatter step reads), else the part
+    that started with the most; the others are its other causes (`co`) and each says so in the sentence (`joined`).
     """
-    kept, edge = [], None
+    own = []
+    reached = parts[0]["inner_au"]
+    for part in parts:
+        formed = _formed_earth(part, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
+        whole = planetesimals_earth(part["inner_au"], part["outer_au"], star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
+        fresh = planetesimals_earth(max(part["inner_au"], reached), part["outer_au"], star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter) if part["outer_au"] > reached else 0.0
+        own.append(formed * fresh / whole if whole > 0.0 else formed)
+        reached = max(reached, part["outer_au"])
+    disks = [index for index, part in enumerate(parts) if part["cause"] == "outer-disk"]
+    lead = disks[0] if disks else max(range(len(parts)), key=lambda index: own[index])
+    others = [part for index, part in enumerate(parts) if index != lead]
+    co = list(parts[lead]["co"])
+    for part in others:
+        for cause in (part["cause"], *part["co"]):
+            if cause != parts[lead]["cause"] and cause not in co:
+                co.append(cause)
+    fields = {key: value for key, value in parts[lead].items() if key not in ("co", "joined")}
+    fields.update(inner_au=parts[0]["inner_au"], outer_au=reached, mass_earth=sum(own), co=co, joined=[{key: value for key, value in part.items() if key != "joined"} for part in others])
+    return fields
+
+
+def _joined(candidates, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter):
+    """
+    `candidates` (nearest the star first) with the stretches that touch joined into one (Boss, 12-22: two belts that share a border, or that no planet's orbit separates, are one belt): the unfinished tail and the outer disk meet at the growth limit, a
+    snow-line bump or a rubble belt can lie against a gap or overlap one. Each run of stretches with no planet's orbit between neighbours is one candidate (`_join`); a stretch alone is passed on as it is. Two stretches with a planet's orbit between them
+    stay two belts, and so does a rubble belt that holds an orbit of its own (it has a planet between its two sides).
+    """
+    runs = []
     for candidate in candidates:
-        if edge is not None and edge <= candidate["inner_au"] < edge + tuning.MIN_ASTEROID_BELT_SEPARATION:       # one that overlaps the belt before it is not a neighbour: the spacing pass still sees that
-            candidate = {**candidate, "inner_au": edge + tuning.MIN_ASTEROID_BELT_SEPARATION}
-        if not _fits(candidate["inner_au"], candidate["outer_au"]):
-            continue
-        kept.append(candidate)
-        edge = candidate["outer_au"] if edge is None else max(edge, candidate["outer_au"])
-    return kept
+        if runs and not _separated(runs[-1][-1], candidate, chain):
+            runs[-1].append(candidate)
+        else:
+            runs.append([candidate])
+    return [run[0] if len(run) == 1 else _join(run, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter) for run in runs]
 
 
 def conservation_error(belt):

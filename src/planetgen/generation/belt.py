@@ -180,6 +180,8 @@ class AsteroidBelt:
     """str or None: The id of the flavor line the belt shows (`life.decide_flavor_text_alone`, GEN.1433), a line of the `belt` scope of `physics/data/flavor_tree.json`."""
     origin = None
     co_causes = ()
+    stretches = 1
+    """int: How many stretches of the disk the belt joined (GEN.2196, `belt_origin.BeltOrigin.stretches`); the belt promotes `tuning.BELT_PLANETS_PER_BELT` of its members for each. Not stored: a belt read back is not promoted again."""
     formation_snow_line_au = None
     primordial_mass_earth = None
     cleared_mass_earth = None
@@ -244,6 +246,8 @@ class AsteroidBelt:
             self.scatter_fates = scatter_fates
             self.cleared_spans = tuple(origin.cleared_spans)
             self.scatter_giant_au = scatter_giant_au
+            if origin.stretches > 1:
+                self.stretches = origin.stretches
         log.choice("Asteroid belt density", self.density, f"{self.mass_kg:.4g} kg left of the disk's solids after {star.age:.4g} Gy, its largest body {self.largest_body_km:.4g} km (stand-in)")
         self.makeup = small_body_composition.draw_belt(lit_distance_au(star, distance, lower_limit, upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star), giants_au=giants_au)
         self.composition = small_body_composition.describe(self.makeup)
