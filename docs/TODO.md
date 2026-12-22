@@ -1497,6 +1497,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (maps).
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **MAP.280 Cloud layer, terminator and cover on solid worlds; cloud-deck worlds paint the deck as the surface**
    Design draft
@@ -2186,6 +2187,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   sector-relative values, say that R_eff with focusing is a capture
   cross-section, and that the 2.44 Roche factor applies to fluid bodies
   only (rocky 1.26). Cross-link collisions-and-mergers.md.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
   - [ ] **GEN.115 The galaxy's own gravity: a smooth disk, bulge and halo potential**
     Boss (2026-10-07 17:11Z) approved scaling the potential with the
@@ -2259,6 +2261,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   only, never defaults (GEN.338 carries the rewrite).
     Prerequisites: GEN.339.
     Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
+    Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
   - [ ] **GEN.109 N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning**
     Boss (2026-10-03 05:38Z): "Add robust vector geometry updates for
@@ -2615,6 +2618,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   EDT): code built for a pending feature stays.
   Prerequisites: GEN.340. Related: GEN.105, PERF.88.
   Design: [docs/design/architecture/math-and-library-efficiency.md](design/architecture/math-and-library-efficiency.md)
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.239 High-velocity clouds and the Magellanic Stream as placed gas clouds (later)**
   Step 10 of the whole-sphere train. High-velocity clouds are the one
@@ -2871,6 +2875,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   out right and agrees with the pass-through-the-sphere logic (the
   sector-crossing guard of GEN.223 and GEN.265).
   Prerequisite: GEN.291. Related: GEN.105, GEN.223, GEN.290.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.293 Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets**
   Finding (orbital-encounters research, 2026-10-15, kind: undefined
@@ -2905,6 +2910,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   and agrees with the pass-through-the-sphere logic (the sector-crossing
   guard of GEN.223 and GEN.265).
   Prerequisite: GEN.290. Related: GEN.105, GEN.223, GEN.232, GEN.238.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.295 Nebulae as point groups whose shape follows the orbital update (design and research)**
   Boss asked (2026-10-16, 1:01 AM EDT, project chat): "should nebulae be
@@ -2948,6 +2954,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   GEN.109 and GEN.292.
   Prerequisites: GEN.292. Related: GEN.75, GEN.115,
   GEN.241, GEN.289, GEN.293, MAP.176, MAP.178.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.296 The uncharted-star information panel shows the star's metallicity [Fe/H], which is already stored on bright_stars**
   Finding from Lane 12 (2026-10-16, 4:58 AM EDT, GEN.158 merged as
@@ -3079,6 +3086,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   EDT).
   Prerequisites: GEN.338. Related: GEN.115.
   Lane 13 (11:48 PM EST 2026-11-17): galaxy/sky.py seeds the stand-in velocity of an unbuilt scatter star from its uid (view only, nothing stored); key it on the scatter seed when this is built.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.343 The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter**
   Split from GEN.109 (2026-10-16, Boss 1:07 PM EDT: look at each item
@@ -4493,6 +4501,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   selection fits are in the harness JSONs. Catalog section 4.
   Prerequisites: GEN.557. Related: GEN.550, GEN.520.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in. GEN.559 (unbound comets) moved by the TODO thread's default under the same plan.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.565 The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes**
   Part of the unified orbited-body chain (GEN.550; design note
@@ -4740,6 +4749,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.571 Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4818,6 +4828,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.575 Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4846,6 +4857,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.576 system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5348,6 +5360,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Physics review, 2026-12-01: the orbital period is in Gaussian years against Julian constants, so a locked spin sits 1.889e-5 off the mean motion (a tiny spurious spin tide). Fix: the kepler constant AU3_PER_YR2_PER_SOLAR_MASS in Julian years (39.4769).
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.588 Optional: operator arithmetic on Quantity for the edges (mass divided by volume gives a density), unscheduled**
   Part of the unified orbited-body plan (GEN.550;
@@ -7217,6 +7230,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 15) (storage).
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **DB.103 Storage for nation-states and cities: tables, Object IDs, column units and the migration**
   Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): "I want to
@@ -9056,6 +9070,7 @@ clears each one.
   lane's clock, on GEN.553 and GEN.565) and GEN.565a merged as #2274
   (reported 4:33 PM EDT 2026-10-18).
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **TEST.240 Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own**
   Part of the unified orbited-body chain (GEN.550; design note
@@ -9078,6 +9093,7 @@ clears each one.
   held it before; this replaces any earlier owner line).
   Prerequisites: GEN.565, DB.74. Related: GEN.550, TEST.239.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **TEST.261 Release gate: a full bug hunt audit of the whole code base and its behaviour, done before every major or minor version change (8.1 first)**
   Boss, 2026-10-21, 5:10 PM EDT: before 8.1 is stamped finished there
@@ -11215,6 +11231,7 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   GEN.315, GEN.565.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **DOC.76 Docs for the condition-based classes: the rule table, the planet class pages and the help**
   Decided (Boss, 6:09 PM EDT 2026-10-23, card option 3 of GEN.644, 'A

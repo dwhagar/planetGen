@@ -177,34 +177,10 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </thead>
 <tbody>
 <tr>
-<td>GEN.339</td>
-<td>Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</td>
-<td></td>
-<td>Split from GEN.115.</td>
-</tr>
-<tr>
-<td>GEN.115</td>
-<td>The galaxy's own gravity: a smooth disk, bulge and halo potential</td>
-<td>GEN.339</td>
-<td>Model from Boss's &quot;Computational Astrodynamics.md&quot; (2026-10-07): bulge, disk and halo potential.</td>
-</tr>
-<tr>
 <td>VIEW.46</td>
 <td>The dust layer's thickness comes from the galaxy potential's vertical force (GEN.115) and the 40 pc floor goes</td>
 <td>GEN.115</td>
 <td></td>
-</tr>
-<tr>
-<td>GEN.212</td>
-<td>Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update)</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.105</td>
-<td>Orbital updates</td>
-<td>GEN.115, GEN.109, GEN.110, GEN.290, GEN.291</td>
-<td>Parent of the orbital update work.</td>
 </tr>
 </tbody>
 </table></div>
@@ -257,26 +233,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <th>Note</th>
 </tr>
 </thead>
-<tbody>
-<tr>
-<td>GEN.292</td>
-<td>Run the orbital update for a stated span in one go from the command line (elapsed years)</td>
-<td>GEN.291</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.293</td>
-<td>Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets</td>
-<td>GEN.290</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.295</td>
-<td>Nebulae as point groups whose shape follows the orbital update (design and research)</td>
-<td>GEN.109, GEN.292</td>
-<td>Boss 2026-10-16 1:01 AM EDT. Design only, no lane.</td>
-</tr>
-</tbody>
 </table></div>
 <h3 id="gravity-field-evaluator">Gravity field evaluator</h3>
 <div class="table"><table>
