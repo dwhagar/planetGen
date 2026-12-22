@@ -144,10 +144,10 @@ def _seas(body, temperature_k, pressure_pa):
     return out
 
 
-def _cover(liquid_id, mass_per_m2, temperature_k, gravity):
+def _cover(liquid_id, mass_per_m2, temperature_k, gravity, radius_km=None):
     """`(share of the surface, mean depth over that share in km)` of a sea of `mass_per_m2` kg per square metre, or `None` if it covers none."""
     layer_km = mass_per_m2 / surface_liquids.density_kg_m3(liquid_id, temperature_k) / 1000.0
-    covered = hydrosphere.ocean_fraction(layer_km, gravity)
+    covered = hydrosphere.ocean_fraction(layer_km, gravity, radius_km=radius_km)
     return (covered, layer_km / covered) if covered else None
 
 
@@ -243,7 +243,7 @@ def _main_liquid(body):
         return
     liquid_id, mass_per_m2 = seas[0]
     liquid_id = _named_by_its_bulk(body, liquid_id, temperature, pressure)
-    found = _cover(liquid_id, mass_per_m2, temperature, _gravity_m_s2(body))
+    found = _cover(liquid_id, mass_per_m2, temperature, _gravity_m_s2(body), body.radius)
     if found is not None:
         body.surface_liquid, body.surface_liquid_fraction = liquid_id, found[0]
         body.surface_liquid_depth_km = found[1]
@@ -288,7 +288,7 @@ def _second_liquid(body):
     for liquid_id, mass_per_m2 in _seas(body, temperature, pressure):
         if liquid_id == main:
             continue
-        found = _cover(liquid_id, mass_per_m2, temperature, gravity)
+        found = _cover(liquid_id, mass_per_m2, temperature, gravity, body.radius)
         if found is not None:
             body.surface_liquid_2, body.surface_liquid_2_fraction = liquid_id, min(found[0], room)
             return

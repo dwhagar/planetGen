@@ -386,3 +386,13 @@ def test_a_little_water_under_a_thick_hot_air_stands_as_vapor_and_a_deep_sea_doe
     assert hy._all_vapor(venus, 1.36e20, 586.0, gravity)
     assert not hy._all_vapor(venus, 270e5 * area / gravity, 586.0, gravity)
     assert not hy._all_vapor(venus, 1.36e20, 700.0, gravity)        # past the critical point there is no saturation curve to compare with
+
+
+def test_the_relief_of_a_small_water_rich_body_is_bounded_by_its_radius():
+    """GEN.1951: relief scaled as 1 / g, so a 60 km body at 0.005 g had basins hundreds of km deep."""
+    small_g = 0.005 * constants.EARTH_GRAVITY
+    free = hy.relief_scale(small_g)
+    held = hy.relief_scale(small_g, radius_km=60.0)
+    assert free > 100.0 and held < 60.0 / hy.ISOSTATIC_BASIN_KM + 1e-9
+    assert hy.relief_scale(constants.EARTH_GRAVITY, radius_km=6371.0) == pytest.approx(1.0)
+    assert 0.0 <= hy.ocean_fraction(1.0, small_g, radius_km=60.0) <= 1.0

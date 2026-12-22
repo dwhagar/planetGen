@@ -105,3 +105,11 @@ def test_a_deep_aquifer_shelters_microbes_but_the_water_is_out_of_reach():
     assert habitability_world.groundwater(values) == "deep"
     scores = habitability_world.compute(values)
     assert scores["l_solv"] == 1.0 and scores["tier_water"] == 3
+
+
+def test_the_water_layer_ends_at_the_body_s_radius():
+    """GEN.1951: nine class D bodies had a layer below their centre."""
+    free = aquifers.layer_km(210.0, 600.0, 0.05, 0.002, 50.0)
+    held = aquifers.layer_km(210.0, 600.0, 0.05, 0.002, 50.0, radius_km=60.0)
+    assert free[0] is not None and free[0] + free[1] > 60.0
+    assert held[0] is None or held[0] + held[1] <= 60.0
