@@ -39,7 +39,7 @@ MEAN_STAR_MASS_SOL = 0.4
 """float: The mean stellar mass of a cluster, the number density's divisor. (stand-in, tier T6, tweak L0: shared with `cluster_state.MEAN_STAR_MASS_SOL`.)"""
 
 _PC_PER_AU = constants.AU_M / constants.PARSEC_M
-_PC_PER_KMS_MYR = constants.PARSEC_M / 1.0e3 / constants.SECONDS_PER_MYR
+_PC_PER_KMS_MYR = 1.0e3 * constants.SECONDS_PER_MYR / constants.PARSEC_M      # parsecs a Myr in one km/s, 1.0227
 
 
 class ClusterEncounterError(ValueError):
