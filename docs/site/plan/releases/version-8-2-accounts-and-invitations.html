@@ -489,18 +489,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </thead>
 <tbody>
 <tr>
-<td>GEN.565</td>
-<td>The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>DB.74</td>
-<td>One generic insert and load driven by the column list, one registry of kind tables, and the shared core table with three profile tables</td>
-<td>GEN.565</td>
-<td></td>
-</tr>
-<tr>
 <td>GEN.570</td>
 <td>Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer</td>
 <td>GEN.565</td>
@@ -513,36 +501,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td></td>
 </tr>
 <tr>
-<td>GEN.584</td>
-<td>The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped</td>
-<td>GEN.578, GEN.565</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.581</td>
-<td>primary_first(members): before a system is validated the heaviest branch becomes the primary and the others are recalculated, one function for the tree, the fill, moons and free pairs</td>
-<td>GEN.315</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.578</td>
-<td>The point class gets the local frame and the barycentre system frame, and the system anchor is no longer the nearest star</td>
-<td>GEN.576</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.577</td>
-<td>Stored planet and moon states become the state of the barycentre of the body and its own members</td>
-<td>GEN.576</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.576</td>
-<td>system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check</td>
-<td>GEN.565, GEN.315</td>
-<td></td>
-</tr>
-<tr>
 <td>GEN.587</td>
 <td>Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1</td>
 <td></td>
@@ -551,18 +509,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.571</td>
 <td>Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1</td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.555</td>
-<td>The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test</td>
-<td>GEN.315, GEN.331, GEN.332, GEN.581</td>
-<td></td>
-</tr>
-<tr>
-<td>GEN.550</td>
-<td>Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system</td>
 <td></td>
 <td></td>
 </tr>
@@ -649,12 +595,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Ice cover limits the air-ocean CO<sub>2</sub> exchange of a sealed world</td>
 <td>none</td>
 <td>TODO, 2026-12-04</td>
-</tr>
-<tr>
-<td>GEN.556</td>
-<td><code>populate(host)</code>: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed</td>
-<td>GEN.315, GEN.555, GEN.565, GEN.581</td>
-<td></td>
 </tr>
 <tr>
 <td>GEN.349</td>

@@ -728,6 +728,24 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | GEN.2028 | TODO, 2026-12-19 |
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | GEN.2088 | TODO, 2026-12-19 |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | GEN.2117 | TODO, 2026-12-19 |
+| GEN.565 | The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes | none | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| DB.74 | One generic insert and load driven by the column list, one registry of kind tables, and the shared core table with three profile tables | GEN.565 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.584 | The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped | GEN.578, GEN.565 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.581 | primary_first(members): before a system is validated the heaviest branch becomes the primary and the others are recalculated, one function for the tree, the fill, moons and free pairs | GEN.315 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.578 | The point class gets the local frame and the barycentre system frame, and the system anchor is no longer the nearest star | GEN.576 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.577 | Stored planet and moon states become the state of the barycentre of the body and its own members | GEN.576 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.576 | system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check | GEN.565, GEN.315 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.555 | The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test | GEN.315, GEN.331, GEN.332, GEN.581 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.550 | Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system | none | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.556 | `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed | GEN.315, GEN.555, GEN.565, GEN.581 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.343 | The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter | none | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.344 | Hill-radius warnings by the gravitational criterion, to the debug and activity logs | none | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.109 | N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning | GEN.343, GEN.344 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.346 | Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events | none | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.110 | Rogue planet collisions: asteroid fields, merged giants and new stars | GEN.346 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.290 | An encounter search that cannot miss a pass at large steps (100 years per second) | GEN.343 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.291 | A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log | GEN.290, GEN.343, GEN.346 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.347 | The last-collisions admin view and the test that runs the whole collision path | GEN.346 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
 | GEN.2127 | Life cycles C0: measure and audit who feeds whom, before anything changes | none | TODO, 2026-12-21 |
 | GEN.2128 | Life cycles C1: close the ledger so every product has an eater and every input a maker | GEN.2127 | TODO, 2026-12-21 |
 | GEN.2129 | Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant | GEN.2128, GEN.2098, GEN.2099, GEN.2039, TEST.971 | TODO, 2026-12-21 |
@@ -739,13 +757,13 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | GEN.2130 | TODO, 2026-12-21 |
 | TEST.975 | Life cycles C8: close, census and rebaseline once at the end | GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, UX.364 | TODO, 2026-12-21 |
 | GEN.2135 | Collision and crossing screen with rates: which bodies can reach which, how often and when | none | TODO, 2026-12-21 |
-| GEN.2136 | Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches) | none | TODO, 2026-12-21 |
+| GEN.2136 | Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches) | GEN.565, GEN.583 | TODO, 2026-12-21 |
 | GEN.2137 | A restricted three-body library: Jacobi constant, zero-velocity curve, L1 gate and rotating frame | none | TODO, 2026-12-21 |
 | GEN.2138 | An orbit regime classifier for every planet and moon of a tree | GEN.2139 | TODO, 2026-12-21 |
 | GEN.2139 | Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample | none | TODO, 2026-12-21 |
 | GEN.2140 | A wide-node history law: a seeded pericentre random walk over an age | none | TODO, 2026-12-21 |
 | GEN.2141 | One event record with a time: kinds, bodies, outcome numbers, one migration | none | TODO, 2026-12-21 |
-| GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | GEN.2141 | TODO, 2026-12-21 |
+| GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | GEN.2141, GEN.565, GEN.584 | TODO, 2026-12-21 |
 | GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | GEN.2141, GEN.2142 | TODO, 2026-12-21 |
 | GEN.2144 | Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D) | GEN.2142 | TODO, 2026-12-21 |
 | GEN.2145 | Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E) | GEN.2142 | TODO, 2026-12-21 |
@@ -755,7 +773,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2149 | Giant impact, piece 3: the impactor's composition is mixed into the target | GEN.2147 | TODO, 2026-12-21 |
 | GEN.2150 | Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis) | GEN.2147, GEN.2149 | TODO, 2026-12-21 |
 | GEN.2151 | Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply | GEN.2135, GEN.2136, GEN.2141, GEN.2147 | TODO, 2026-12-21 |
-| GEN.2152 | Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in | GEN.2135, GEN.2141, GEN.2142, GEN.2151 | TODO, 2026-12-21 |
+| GEN.2152 | Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in | GEN.2135, GEN.2141, GEN.2142, GEN.2151, GEN.576, GEN.583 | TODO, 2026-12-21 |
 | GEN.2153 | Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time | GEN.2140, GEN.2141, GEN.2152, GEN.2138 | TODO, 2026-12-21 |
 | GEN.2154 | Impact delivery: an impact adds elements and life chemicals the planet did not have (oxygen, carbon, nitrogen, sulfur, phosphorus, organics) | GEN.2149, GEN.2151, GEN.2157 | TODO, 2026-12-21 |
 | GEN.2155 | Impact retention and loss: what survives the hit, including organics, and the oxidation shift | GEN.2154 | TODO, 2026-12-21 |
@@ -766,16 +784,16 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | GEN.2141, GEN.2142, GEN.2152, GEN.2172 | TODO, 2026-12-21 |
 | GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | GEN.2173, GEN.2097 | TODO, 2026-12-21 |
 | GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | GEN.2172, GEN.2173 | TODO, 2026-12-21 |
-| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | GEN.2135, GEN.2137 | TODO, 2026-12-21 |
-| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | GEN.2159, GEN.2135, GEN.2136, GEN.2141 | TODO, 2026-12-21 |
+| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977 | TODO, 2026-12-21 |
+| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.290, GEN.344, GEN.291, GEN.346 | TODO, 2026-12-21 |
 | GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158 | TODO, 2026-12-21 |
-| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152 | TODO, 2026-12-21 |
-| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160 | TODO, 2026-12-21 |
+| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152, GEN.346 | TODO, 2026-12-21 |
+| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160, GEN.347 | TODO, 2026-12-21 |
 | GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159 | TODO, 2026-12-21 |
 | GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | TODO, 2026-12-21 |
 | GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169 | TODO, 2026-12-21 |
 | GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138 | TODO, 2026-12-21 |
-| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136 | TODO, 2026-12-21 |
+| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136, GEN.343 | TODO, 2026-12-21 |
 | GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | GEN.2159, GEN.2140, GEN.2141 | TODO, 2026-12-21 |
 | GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | GEN.2169, GEN.2166, GEN.2172 | TODO, 2026-12-21 |
 | GEN.2171 | Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183) | GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2182, GEN.2183 | TODO, 2026-12-21 |
@@ -786,6 +804,11 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | GEN.2160, GEN.2169, GEN.2177 | TODO, 2026-12-21 |
 | GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | GEN.2135, GEN.2136, GEN.2162, GEN.2177 | TODO, 2026-12-21 |
 | GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | GEN.2181, GEN.2164 | TODO, 2026-12-21 |
+| GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | GEN.550, GEN.565, GEN.555, GEN.556, GEN.576, GEN.577, GEN.578, GEN.581, GEN.584, DB.74 | TODO, 2026-12-21 |
+| GEN.2185 | Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2) | GEN.2186, GEN.2159 | TODO, 2026-12-21 |
+| GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | GEN.565 | TODO, 2026-12-21 |
+| TEST.976 | Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1) | GEN.2159 | TODO, 2026-12-21 |
+| TEST.977 | Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4) | GEN.343 | TODO, 2026-12-21 |
 | GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158 | TODO, 2026-12-21 |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |

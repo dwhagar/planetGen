@@ -16,13 +16,13 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2184 |
+| GEN | GEN.2187 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.976 |
+| TEST | TEST.978 |
 | USR | USR.33 |
 | OPS | OPS.423 |
 | DOC | DOC.132 |
@@ -4705,6 +4705,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | none | open (unassigned) |
 | GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | none | open (unassigned) |
 | GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | none | open (unassigned) |
+| GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | none | open (unassigned) |
+| GEN.2185 | Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2) | none | open (unassigned) |
+| GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5814,6 +5817,8 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | none | open (unassigned) |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | none | open (unassigned) |
 | TEST.975 | Life cycles C8: close, census and rebaseline once at the end | none | open (unassigned) |
+| TEST.976 | Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1) | none | open (unassigned) |
+| TEST.977 | Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4) | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
