@@ -1296,12 +1296,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td></td>
 </tr>
 <tr>
-<td>GEN.1151</td>
-<td>Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row</td>
-<td>GEN.1150</td>
-<td>Trojans T3, epoch lock, train 8 or 9</td>
-</tr>
-<tr>
 <td>TEST.492</td>
 <td>Census re-baseline for every oddity share and the prevalence suite rows (one pass after train 9)</td>
 <td>GEN.1047</td>
@@ -1647,7 +1641,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.1746</td>
 <td>Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page</td>
-<td>GEN.1745, GEN.1740</td>
+<td>GEN.1745, GEN.1740, GEN.2142, GEN.2151</td>
 <td>Lane 03, 2026-11-15</td>
 </tr>
 <tr>
@@ -2283,7 +2277,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2071</td>
 <td>Reduce Tidally Locked Worlds: a generation setting, on by default</td>
-<td>none</td>
+<td>GEN.2102</td>
 <td>TODO, 2026-12-18</td>
 </tr>
 <tr>
@@ -2583,7 +2577,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2096</td>
 <td>Headline of the Earth-assumption removal: no Earth-fitted life rule is left</td>
-<td>GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974</td>
+<td>GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2131, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974</td>
 <td>TODO, 2026-12-19</td>
 </tr>
 <tr>
@@ -2719,12 +2713,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-19</td>
 </tr>
 <tr>
-<td>GEN.2119</td>
-<td>Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15)</td>
-<td>GEN.2094</td>
-<td>TODO, 2026-12-19</td>
-</tr>
-<tr>
 <td>GEN.2120</td>
 <td>Unusual energy sources in the library: vent light, radiolysis (plan N3)</td>
 <td>GEN.2105</td>
@@ -2739,7 +2727,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2122</td>
 <td>Periodic habitability around variable and dimming stars (plan N5)</td>
-<td>GEN.2095</td>
+<td>GEN.2095, GEN.2172</td>
 <td>TODO, 2026-12-19</td>
 </tr>
 <tr>
@@ -2841,7 +2829,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.555</td>
 <td>The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test</td>
-<td>GEN.315, GEN.331, GEN.332, GEN.581</td>
+<td>GEN.315, GEN.331, GEN.332, GEN.581, none</td>
 <td>Moved from 8.2 by Boss, 7:01 PM EST 12-21.</td>
 </tr>
 <tr>
@@ -2858,51 +2846,135 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </tr>
 <tr>
 <td>GEN.343</td>
-<td>The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter</td>
-<td>none</td>
-<td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
-</tr>
-<tr>
-<td>GEN.344</td>
-<td>Hill-radius warnings by the gravitational criterion, to the debug and activity logs</td>
-<td>none</td>
+<td>The IAS15-class adaptive encounter step with the reversible Hill-radius switch (tier 3 of the propagators): host, siblings, moons and outside perturbers integrated through an encounter</td>
+<td>GEN.2189</td>
 <td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
 </tr>
 <tr>
 <td>GEN.109</td>
 <td>N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning</td>
-<td>GEN.343, GEN.344</td>
-<td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
-</tr>
-<tr>
-<td>GEN.346</td>
-<td>Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events</td>
-<td>none</td>
+<td>GEN.343, GEN.2160</td>
 <td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
 </tr>
 <tr>
 <td>GEN.110</td>
 <td>Rogue planet collisions: asteroid fields, merged giants and new stars</td>
-<td>GEN.346</td>
+<td>GEN.2160, GEN.2136</td>
 <td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
 </tr>
 <tr>
-<td>GEN.290</td>
-<td>An encounter search that cannot miss a pass at large steps (100 years per second)</td>
-<td>GEN.343</td>
-<td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
+<td>GEN.570</td>
+<td>Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer</td>
+<td>GEN.565</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
 </tr>
 <tr>
-<td>GEN.291</td>
-<td>A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log</td>
-<td>GEN.290, GEN.343, GEN.346</td>
-<td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
+<td>GEN.575</td>
+<td>Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit</td>
+<td>GEN.565, GEN.570</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
 </tr>
 <tr>
-<td>GEN.347</td>
-<td>The last-collisions admin view and the test that runs the whole collision path</td>
-<td>GEN.346</td>
-<td>Moved from 8.3 by Boss, 7:01 PM EST 12-21.</td>
+<td>GEN.571</td>
+<td>Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1</td>
+<td></td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.587</td>
+<td>Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1</td>
+<td></td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.559</td>
+<td>Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity</td>
+<td></td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>TEST.239</td>
+<td>Tests for the unified chain: determinism by host, representation counts per kind and level, rogue and comet rates, derived remnant shares</td>
+<td>GEN.554, GEN.558, GEN.559</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>DB.78</td>
+<td>Central-object offsets replace the wobble: the reflex_offset columns, calculate_reflex_offset, the SQL mirror and the nine binary position columns go</td>
+<td>GEN.576</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>TEST.240</td>
+<td>Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own</td>
+<td>GEN.565, DB.74</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>MAP.253</td>
+<td>Map and scene read the parent chain: systemscene, body_positions, the browser twin orbitpositions.js and the systemmap branches drop the three origin conventions</td>
+<td>GEN.576, DB.78, GEN.577</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>DOC.71</td>
+<td>Docs for the System rule: database-schema.md, the system view in docs/design and the header of system_tree.py</td>
+<td>GEN.576, DB.78, GEN.578</td>
+<td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.339</td>
+<td>Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</td>
+<td></td>
+<td>Split from GEN.115. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.115</td>
+<td>The galaxy's own gravity: a smooth disk, bulge and halo potential</td>
+<td>GEN.339</td>
+<td>Model from Boss's &quot;Computational Astrodynamics.md&quot; (2026-10-07): bulge, disk and halo potential. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.212</td>
+<td>Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update)</td>
+<td></td>
+<td>Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.105</td>
+<td>Orbital updates</td>
+<td>GEN.115, GEN.109, GEN.110, GEN.2160</td>
+<td>Parent of the orbital update work. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.292</td>
+<td>Run the orbital update for a stated span in one go from the command line (elapsed years)</td>
+<td>GEN.2160</td>
+<td>Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.293</td>
+<td>Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets</td>
+<td>GEN.2160</td>
+<td>Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.295</td>
+<td>Nebulae as point groups whose shape follows the orbital update (design and research)</td>
+<td>GEN.109, GEN.292</td>
+<td>Boss 2026-10-16 1:01 AM EDT. Design only, no lane. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.198</td>
+<td>The gravity field evaluator: pull, potential and tidal gradient at any point from the point masses and the galaxy potential</td>
+<td></td>
+<td>Gravity map foundation (Boss 2026-10-10). Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it).</td>
+</tr>
+<tr>
+<td>GEN.199</td>
+<td>Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update</td>
+<td>GEN.198</td>
+<td>Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it).</td>
 </tr>
 <tr>
 <td>GEN.2127</td>
@@ -2973,7 +3045,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2136</td>
 <td>Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches)</td>
-<td>GEN.565, GEN.583</td>
+<td>GEN.565, GEN.583, none</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3001,9 +3073,45 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
+<td>GEN.2187</td>
+<td>The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit</td>
+<td>none</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2189</td>
+<td>The propagator interface and the Wisdom-Holman step (tier 2): one <code>advance(snapshot, t0, t1)</code> returning states and dense output, as a compiled kernel with a fixed operation order</td>
+<td>GEN.2187</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2190</td>
+<td>The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted</td>
+<td>GEN.2187, GEN.2135, GEN.2193</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2191</td>
+<td>The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements</td>
+<td>GEN.2187</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2192</td>
+<td>A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines</td>
+<td>GEN.2187, GEN.2189</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.2193</td>
+<td>The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin</td>
+<td>GEN.2189</td>
+<td>TODO, 2026-12-22</td>
+</tr>
+<tr>
 <td>GEN.2141</td>
 <td>One event record with a time: kinds, bodies, outcome numbers, one migration</td>
-<td>none</td>
+<td>GEN.2187</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3021,18 +3129,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2144</td>
 <td>Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D)</td>
-<td>GEN.2142</td>
+<td>GEN.2142, GEN.2177</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2145</td>
 <td>Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E)</td>
-<td>GEN.2142</td>
-<td>TODO, 2026-12-21</td>
-</tr>
-<tr>
-<td>GEN.2146</td>
-<td>Impacts no longer take the credit for the whole extinction curve (fix H)</td>
 <td>GEN.2142</td>
 <td>TODO, 2026-12-21</td>
 </tr>
@@ -3045,13 +3147,13 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2148</td>
 <td>Giant impact, piece 2: the moon comes from the event</td>
-<td>GEN.2147, GEN.2142</td>
+<td>GEN.2147, GEN.2142, GEN.2124</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2149</td>
 <td>Giant impact, piece 3: the impactor's composition is mixed into the target</td>
-<td>GEN.2147</td>
+<td>GEN.2147, GEN.473, GEN.475</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3135,37 +3237,37 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2159</td>
 <td>Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule</td>
-<td>GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977</td>
+<td>GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977, GEN.198, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2160</td>
 <td>Orbital update C2: encounter finding and resolution stages in the orbit job</td>
-<td>GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.290, GEN.344, GEN.291, GEN.346</td>
+<td>GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.343, GEN.2190</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2161</td>
 <td>Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates)</td>
-<td>GEN.2159, GEN.2141, GEN.2158</td>
+<td>GEN.2159, GEN.2141, GEN.2158, GEN.2191</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2162</td>
 <td>Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets</td>
-<td>GEN.2159, GEN.2136, GEN.2152, GEN.346</td>
+<td>GEN.2159, GEN.2136, GEN.2152, GEN.2160, GEN.2135, GEN.2177</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2163</td>
 <td>Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view</td>
-<td>GEN.2141, GEN.2160, GEN.347</td>
+<td>GEN.2141, GEN.2160, GEN.2136</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2164</td>
 <td>Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser</td>
-<td>GEN.2138, GEN.2159</td>
+<td>GEN.2138, GEN.2159, GEN.2193</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3177,13 +3279,13 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2166</td>
 <td>Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events</td>
-<td>GEN.2160, GEN.2138, GEN.2158, GEN.2169</td>
+<td>GEN.2160, GEN.2138, GEN.2158, GEN.2169, GEN.2172</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2167</td>
 <td>Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last)</td>
-<td>GEN.2138</td>
+<td>GEN.2138, GEN.1150</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3195,19 +3297,13 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2170</td>
 <td>Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars)</td>
-<td>GEN.2159, GEN.2140, GEN.2141</td>
-<td>TODO, 2026-12-21</td>
-</tr>
-<tr>
-<td>GEN.2175</td>
-<td>Live light readout and stage markers in the time-forward view (L4)</td>
-<td>GEN.2169, GEN.2166, GEN.2172</td>
+<td>GEN.2159, GEN.2140, GEN.2141, GEN.115</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2171</td>
 <td>Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183)</td>
-<td>GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2182, GEN.2183</td>
+<td>GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2162, GEN.2183</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3225,7 +3321,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2179</td>
 <td>A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3)</td>
-<td>GEN.2177</td>
+<td>GEN.2177, GEN.115</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3238,12 +3334,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>GEN.2181</td>
 <td>Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5)</td>
 <td>GEN.2160, GEN.2169, GEN.2177</td>
-<td>TODO, 2026-12-21</td>
-</tr>
-<tr>
-<td>GEN.2182</td>
-<td>Dense-core collisions and mergers in a cluster (cluster item K6)</td>
-<td>GEN.2135, GEN.2136, GEN.2162, GEN.2177</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3260,9 +3350,15 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </tr>
 <tr>
 <td>GEN.2185</td>
-<td>Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2)</td>
-<td>GEN.2186, GEN.2159</td>
+<td>Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half)</td>
+<td></td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>GEN.2188</td>
+<td>Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half)</td>
+<td>GEN.2185, GEN.2186, GEN.2159</td>
+<td>TODO, 2026-12-22</td>
 </tr>
 <tr>
 <td>GEN.2186</td>
@@ -3279,13 +3375,13 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>TEST.977</td>
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
-<td>GEN.343</td>
+<td>GEN.343, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
 <td>GEN.2168</td>
 <td>Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event</td>
-<td>GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158</td>
+<td>GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.1746, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -4093,12 +4189,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-04</td>
 </tr>
 <tr>
-<td>GEN.2004</td>
-<td>Near-equal cold classical pairs are built as a pair node</td>
-<td>none</td>
-<td>TODO, 2026-12-04</td>
-</tr>
-<tr>
 <td>GEN.2008</td>
 <td>(bug) The air is made on the lid the body ends with</td>
 <td>none</td>
@@ -4383,7 +4473,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.1973</td>
 <td>Seasons of an eccentric orbit</td>
-<td>none</td>
+<td>GEN.2172</td>
 <td>TODO, 2026-12-02</td>
 </tr>
 <tr>

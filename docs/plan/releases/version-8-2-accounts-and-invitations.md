@@ -140,11 +140,6 @@ The full recursion and the code and storage rebuild of the unified orbited-body 
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
-| GEN.570 | Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer | GEN.565 |  |
-| GEN.575 | Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit | GEN.565, GEN.570 |  |
-| GEN.587 | Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1 |  |  |
-| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1 |  |  |
-| GEN.559 | Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity |  |  |
 | GEN.1840 | The smallest ice mass scales with the star's mass | none | TODO, 2026-11-29 |
 | GEN.1849 | Free brown dwarfs leave the rogue planet rows for a star-like table | none | TODO, 2026-11-29 |
 | GEN.1850 | Bound bodies get peculiar velocities and non-circular galactic orbits | none | TODO, 2026-11-29 |
@@ -159,11 +154,6 @@ The full recursion and the code and storage rebuild of the unified orbited-body 
 | GEN.1438 | Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning | GEN.1430 | Boss, 2026-11-08. |
 | GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | TODO, 2026-12-04 |
 | GEN.349 | API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed |  | Split from GEN.300. Moved from 8.3. |
-| TEST.240 | Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own | GEN.565, DB.74 |  |
-| TEST.239 | Tests for the unified chain: determinism by host, representation counts per kind and level, rogue and comet rates, derived remnant shares | GEN.554, GEN.558, GEN.559 |  |
-| DOC.71 | Docs for the System rule: database-schema.md, the system view in docs/design and the header of system_tree.py | GEN.576, DB.78, GEN.578 |  |
-| MAP.253 | Map and scene read the parent chain: systemscene, body_positions, the browser twin orbitpositions.js and the systemmap branches drop the three origin conventions | GEN.576, DB.78, GEN.577 |  |
-| DB.78 | Central-object offsets replace the wobble: the reflex_offset columns, calculate_reflex_offset, the SQL mirror and the nine binary position columns go | GEN.576 |  |
 
 ## Phase 3: Settlements foundation
 

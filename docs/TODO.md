@@ -1497,6 +1497,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (maps).
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **MAP.280 Cloud layer, terminator and cover on solid worlds; cloud-deck worlds paint the deck as the surface**
    Design draft
@@ -2169,7 +2170,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the middle of a run takes effect in the next run's order. Open
   measurement: the sort cost on millions of due rows is not measured yet.
   Headline: 8.3 (the orbital update system).
-  Prerequisites: GEN.290, GEN.291.
+  Prerequisites: GEN.2160.
   Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
   Research (2026-10-09, orbital-solvers-and-integrators.md): the Full
   Algorithm's one-year macro step and "nightly" language are superseded
@@ -2186,6 +2187,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   sector-relative values, say that R_eff with focusing is a capture
   cross-section, and that the 2.44 Roche factor applies to fluid bodies
   only (rocky 1.26). Cross-link collisions-and-mergers.md.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
   - [ ] **GEN.115 The galaxy's own gravity: a smooth disk, bulge and halo potential**
     Boss (2026-10-07 17:11Z) approved scaling the potential with the
@@ -2259,6 +2261,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   only, never defaults (GEN.338 carries the rewrite).
     Prerequisites: GEN.339.
     Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
+    Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
   - [ ] **GEN.109 N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning**
     Boss (2026-10-03 05:38Z): "Add robust vector geometry updates for
@@ -2360,8 +2363,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the one core function, sectors are shells, bands and wedges (not
   rings, layers and slots), and the visit order is tier, then mass, in
   chunks that each read the state at their start.
-    Prerequisites: GEN.343, GEN.344.
+    Prerequisites: GEN.343, GEN.2160.
     Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
+    Plan rewrite 12-22: kept as a headline; closed by bundle B11 and B12, never built against.
 
   - [ ] **GEN.110 Rogue planet collisions: asteroid fields, merged giants and new stars**
     Boss (2026-10-03 05:38Z): "If rogue planets ever hit and at least
@@ -2448,10 +2452,12 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
     products here use their result. Finding TEST.306 (Bug Hunt, 12:40 AM
     EDT 2026-10-24 as the lane reported),
     reports/test-306-test-only-modules-2026-10-24.md.
-    Prerequisites: GEN.346.
+    Prerequisites: GEN.2160, GEN.2136.
     Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
   Folded in (2026-11-07, Boss approved the TODO plan): GEN.139 Orbit-update thresholds: per-object epoch, path-length rule and what the 0.01 mpc applies to (GEN.106 built).
   Mutual-effects scope (Boss, 2:58 PM EST on 2026-11-08, 'everything in a system effects everything else in the system'; docs/design/generation/system-interactions.md): orbital updates move every body under the gravity of every other body of the system (stars, planets, moons, belts), by 3D position; GEN.343 is the perturbed pass.
+  Plan rewrite 12-22: kept as a headline; closed by bundle B11 and B12, never built against.
+    Plan rewrite 12-22: kept as a headline; closed by bundle B11 and B12, never built against. GEN.346's apply half is GEN.2136.
 
 - [ ] **GEN.111 Email the admin when two objects are inside each other's Hill radius**
   Boss (2026-10-03 05:38Z): "If email is configured and that happens,
@@ -2468,7 +2474,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   gravitational-criterion warnings.
   Needs the Hill-warning child of GEN.109 (child d), not the whole
   umbrella (2026-10-16 review).
-  Prerequisites: GEN.344.
+  Prerequisites: GEN.2160.
   Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
 
 - [ ] **GEN.157 The `neighbor_galaxies` table drawn from the seed (the real Local Group list is a test reference only, no shipped content)**
@@ -2534,6 +2540,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   plausibility target only); the near and far split agrees with the
   exact sum to a stated tolerance on a random sector; the same seed
   gives the same field twice.
+  Moved to 8.1 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md; bundle B4 for the point-mass call, B12 for the galactic potential with GEN.115): it is the force function of the engine step (GEN.2159), so it comes with the engine. First check the shipped `galaxy/gravity_kernel`, `gravity_field`, `gravity_tree` and `gravity_cache`, which carry no GEN.198 tag; if they already do the work, this item retires as done. Version 8.1.
+  Plan rewrite 12-22: split into the point-mass call (bundle B4) and the galactic potential term with GEN.115 (bundle B12); it is the one force function of the engine step.
 
 - [ ] **GEN.199 Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update**
   Done: for a sector, the field (GEN.198) is sampled at the centre of
@@ -2555,6 +2563,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   same event that sets its next update due time (GEN.106). PERF.72 sets
   the multiples.
   Prerequisites: GEN.198. Related: GEN.105, PERF.72, MAP.167.
+  Moved to 8.1 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md; bundle B12). Version 8.1.
 
 - [ ] **GEN.209 Globular clusters are parent objects for their stars and are named when their sector is filled**
   GitHub issue [#1204](https://github.com/dwhagar/planetGen/issues/1204)
@@ -2615,6 +2624,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   EDT): code built for a pending feature stays.
   Prerequisites: GEN.340. Related: GEN.105, PERF.88.
   Design: [docs/design/architecture/math-and-library-efficiency.md](design/architecture/math-and-library-efficiency.md)
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.239 High-velocity clouds and the Magellanic Stream as placed gas clouds (later)**
   Step 10 of the whole-sphere train. High-velocity clouds are the one
@@ -2736,107 +2746,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: none. Related: GEN.113.
   Design: [docs/design/systems/phenomena-catalogue-and-fill.md](design/systems/phenomena-catalogue-and-fill.md)
 
-- [ ] **GEN.290 An encounter search that cannot miss a pass at large steps (100 years per second)**
-  Finding (orbital-encounters research, 2026-10-15, kind: gap in
-  GEN.109): GEN.109 describes forces from nearby bodies but no search
-  for close passes that stays safe when one step covers many years. A
-  pass at speed v and distance b needs a slice well under b / v (a
-  star-on-star pass at 40 km/s and 1,000 AU takes about 120 years), so a
-  century in one step steps straight over it. Done: a design for
-  stepping each object in slices short enough that a pass is never
-  missed, or an analytic closest-approach test between the paths of
-  nearby bodies over the whole step (a body with a mass at or above the
-  host's, such as a black hole or a neutron star, first), so that a
-  system is switched to the sub-stepped integrator only while a
-  perturber is inside its Hill sphere or its planets' orbits and every
-  other system keeps the cheap clockwork; the cost estimate on the
-  benchmark galaxy; and a test with a seeded black hole passing a seeded
-  system at a large step. Source: Boss's question of 2026-10-15 at 10:53
-  PM EDT (if the orbital motion ran 100 years of movement in 1 second,
-  what would the program account for when a black hole or neutron star
-  got close to a planetary system, and would planets be ejected?) and
-  its answer, /mnt/project-files/research/orbital-encounters/answer.md.
-  Boss asked on 2026-10-15 (11:06 PM EDT) for these gaps to be filled;
-  they join the Phase 2 and 3 workflow and no lane builds them yet.
-  Placement: Phase 2, after GEN.109 and GEN.289. Passing bodies (black
-  holes, neutron stars, any body at or above the host's mass) are
-  searched first; GEN.109's Hill-sphere influence radius decides who
-  joins a system's set. Boss's design (2026-10-15, 11:06 PM EDT): at
-  each step in which orbital changes are calculated, a planet or moon is
-  moved by the summed gravitational influence of point masses (the
-  vector of the gravitational gradient of the space it occupies), the
-  other planets and moons of its system counted by their point masses
-  too, plus passing objects such as black holes and neutron stars, so
-  planets can be captured or ejected; the orbital path comes out right
-  and agrees with the pass-through-the-sphere logic (the sector-crossing
-  guard of GEN.223 and GEN.265).
-  Prerequisites: GEN.343. Related: GEN.105,
-  GEN.109,
-  GEN.110,
-  GEN.115,
-  GEN.223.
-  Scope after the review (2026-10-16 review): deciding per system when
-  to switch to the perturbed pass (passing bodies of host mass or more
-  first, the system-radius filter from the first child of GEN.109), the
-  cost estimate on the benchmark galaxy and the seeded black-hole test;
-  the closest-approach maths comes from the library.
-  Reworded to match GEN.105 (contradiction sweep, 2026-10-21, 7:45 AM
-  EDT; GEN.105's Decided notes win where this item's older text
-  differs): the encounter search runs inside the same visit order (tier,
-  then mass band, chunk-start state) and uses the one global search
-  radius (largest Hill radius, GEN.370 first) to decide who joins a
-  system's set; a bound planet or moon works in its host's frame with
-  the host's pull taken out (F2).
-  Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
-
-- [ ] **GEN.291 A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log**
-  Finding (orbital-encounters research, 2026-10-15, kind: missing
-  behaviour): nothing in the update decides whether a planet stays
-  bound; rogue planets come only from generation, never from the update.
-  The design table in docs/design/orbits/orbital-updates.md (an object flung
-  out is kept and flagged, never deleted) is marked to come. Done: after
-  every encounter the planets' specific energy and eccentricity relative
-  to their star are recomputed (state_vectors.elements_from_state
-  handles hyperbolas); a planet at or above zero energy, or past the
-  system's Hill radius, is flagged unbound and becomes a rogue planet
-  row (kept, never deleted), a captured body gets an orbit around its
-  new host, and every ejection, capture, collision and warning goes to
-  the admin activity log with the event time. Collisions use GEN.110.
-  Tests: a black hole passing a seeded system ejects the outer planets
-  first, and the totals before and after match the rule. Source: Boss's
-  question of 2026-10-15 at 10:53 PM EDT (if the orbital motion ran 100
-  years of movement in 1 second, what would the program account for when
-  a black hole or neutron star got close to a planetary system, and
-  would planets be ejected?) and its answer,
-  /mnt/project-files/research/orbital-encounters/answer.md. Boss asked
-  on 2026-10-15 (11:06 PM EDT) for these gaps to be filled; they join
-  the Phase 2 and 3 workflow and no lane builds them yet. Placement:
-  Phase 2, last step of the orbital thread, after GEN.289, GEN.290 and
-  GEN.110, and before GEN.105 is done (its parent). Boss's design
-  (2026-10-15, 11:06 PM EDT): at each step in which orbital changes are
-  calculated, a planet or moon is moved by the summed gravitational
-  influence of point masses (the vector of the gravitational gradient of
-  the space it occupies), the other planets and moons of its system
-  counted by their point masses too, plus passing objects such as black
-  holes and neutron stars, so planets can be captured or ejected; the
-  orbital path comes out right and agrees with the
-  pass-through-the-sphere logic (the sector-crossing guard of GEN.223
-  and GEN.265).
-  Prerequisites: GEN.290, GEN.343, GEN.346. Related:
-  GEN.105,
-  GEN.109, GEN.110,
-  GEN.115, GEN.223, GEN.289, GEN.290.
-  The unbind and capture test and the rogue-planet conversion; its
-  "event log" half is calls to `record_event` (ejection, capture)
-  (2026-10-16 review).
-  Unified orbited-body design (GEN.550, design draft
-  /mnt/project-files/design-drafts/unified-star-like-objects.md,
-  coordinator 2026-10-17, 11:29 PM EDT as relayed): gets simpler: with
-  one body model a planet that leaves its star changes its parent and
-  keeps its row, ID and moons; there is no second `rogue-planet` table
-  row to create (the design is approved, Boss's cards of 11:28 to 11:31 PM EDT).
-  Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
-
 - [ ] **GEN.292 Run the orbital update for a stated span in one go from the command line (elapsed years)**
   Finding (orbital-encounters research, 2026-10-15, kind: gap in
   GEN.105): GEN.105 records Boss's wish (2026-10-07) for an option that
@@ -2870,7 +2779,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   stars, so planets can be captured or ejected; the orbital path comes
   out right and agrees with the pass-through-the-sphere logic (the
   sector-crossing guard of GEN.223 and GEN.265).
-  Prerequisite: GEN.291. Related: GEN.105, GEN.223, GEN.290.
+  Prerequisite: GEN.2160. Related: GEN.105, GEN.223, GEN.290.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.293 Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets**
   Finding (orbital-encounters research, 2026-10-15, kind: undefined
@@ -2904,7 +2814,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   planets can be captured or ejected; the orbital path comes out right
   and agrees with the pass-through-the-sphere logic (the sector-crossing
   guard of GEN.223 and GEN.265).
-  Prerequisite: GEN.290. Related: GEN.105, GEN.223, GEN.232, GEN.238.
+  Prerequisite: GEN.2160. Related: GEN.105, GEN.223, GEN.232, GEN.238.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.295 Nebulae as point groups whose shape follows the orbital update (design and research)**
   Boss asked (2026-10-16, 1:01 AM EDT, project chat): "should nebulae be
@@ -2948,6 +2859,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   GEN.109 and GEN.292.
   Prerequisites: GEN.292. Related: GEN.75, GEN.115,
   GEN.241, GEN.289, GEN.293, MAP.176, MAP.178.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
 - [ ] **GEN.296 The uncharted-star information panel shows the star's metallicity [Fe/H], which is already stored on bright_stars**
   Finding from Lane 12 (2026-10-16, 4:58 AM EDT, GEN.158 merged as
@@ -3079,8 +2991,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   EDT).
   Prerequisites: GEN.338. Related: GEN.115.
   Lane 13 (11:48 PM EST 2026-11-17): galaxy/sky.py seeds the stand-in velocity of an unbuilt scatter star from its uid (view only, nothing stored); key it on the scatter seed when this is built.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.3).
 
-- [ ] **GEN.343 The perturbed pass for a system: host, siblings, moons and outside perturbers integrated through an encounter**
+- [ ] **GEN.343 The IAS15-class adaptive encounter step with the reversible Hill-radius switch (tier 3 of the propagators): host, siblings, moons and outside perturbers integrated through an encounter**
   Split from GEN.109 (2026-10-16, Boss 1:07 PM EDT: look at each item
   for smaller chunks and shared work). capture-and-ejection-design.md
   section 3, Tier 2: an adaptive integrator (DOP853 or IAS15-class,
@@ -3093,60 +3006,10 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   against the tidal approximation, and one 100-year step against a
   hundred one-year steps; a system with no perturber still takes the
   cheap clockwork.
-  Prerequisites: GEN.342. Related: GEN.109.
+  Prerequisites: GEN.342, GEN.2189. Related: GEN.109.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
-
-- [ ] **GEN.344 Hill-radius warnings by the gravitational criterion, to the debug and activity logs**
-  Split from GEN.109 (2026-10-16, Boss 1:07 PM EDT: look at each item
-  for smaller chunks and shared work). A warning is raised only for a
-  bound or capture candidate, a deflection of at least 1 degree, or the
-  same system (collisions-and-mergers.md section 3.3), not for a plain
-  Hill entry (about 200 a day on a full-size galaxy; plain entries go to
-  debug). Hierarchy members are exempt from mutual warnings and
-  captures, a flyby inside the outermost orbit's Hill zone is flagged
-  'disrupts hierarchy', and an unbound flyby warns nothing. Done: a
-  warning reaches the debug and activity logs with both ids and
-  positions, a seeded pair inside each other's Hill sphere warns once
-  and a hierarchy pair never does.
-  Prerequisites: GEN.342. Related: GEN.109.
-  Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
-
-- [ ] **GEN.346 Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events**
-  Split from GEN.110 (2026-10-16, Boss 1:07 PM EDT: look at each item
-  for smaller chunks and shared work). The update step that finds
-  colliding rogues with the closest-approach library (differences taken
-  from sector-relative values, the 5.3 pair windows and window cap,
-  pairs that include a body already consumed in the run dropped, nothing
-  deleted mid-loop) and applies child a's outcome: it creates the field
-  (mass_kg, formed_at, origin_event_id and a velocity, columns from
-  GEN.294:m, not a second migration), the merged giant or the star
-  (reported to the admin), retires the destroyed bodies under the
-  object-ID rules of GEN.197, and writes each event through GEN.197's
-  `record_event`. Done: two seeded rogues on a collision course go
-  through the
-  update to a field, a merged giant and a star, each in the event
-  record.
-  Unified orbited-body design (GEN.550, design draft
-  /mnt/project-files/design-drafts/unified-star-like-objects.md,
-  coordinator 2026-10-17, 11:29 PM EDT as relayed): gets simpler in the
-  same way as GEN.291: an unbinding changes the parent link only
-  (storage item DB.73).
-  Prerequisites: GEN.197.
-  Related: GEN.110.
-  Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
-
-- [ ] **GEN.347 The last-collisions admin view and the test that runs the whole collision path**
-  Split from GEN.143 (2026-10-16, Boss 1:07 PM EDT: look at each item
-  for smaller chunks and shared work). The admin report of design
-  section 7 and a 'last collisions' admin view over child a's table; the
-  cross-links from nebula-and-asteroid-field-classes.md and
-  interstellar-object-rates.md to collisions-and-mergers.md; a test that
-  seeds two rogues on a collision course and runs the whole update
-  through the field, giant-merger and star branches. Done: the view
-  lists the three outcomes of the test and the test passes.
-  Prerequisites: GEN.346. Related: GEN.347.
-  Also covers (duplicate) (2026-11-07, Boss approved the TODO plan): GEN.143 The orbital-event admin report, the last-collisions view and a test that runs the whole collision path.
-  Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
+  Decided (Boss, 7:30 PM EST 12-21, relayed by the coordinator): the integrator is IAS15-class, written from the paper (not DOP853), and it replaces the DOP853 wording above, in GEN.105 and its research note, and in docs/design/orbits/orbital-solvers-and-integrators.md and orbital-updates.md (those two read as superseded on this point until a design pass rewrites them). Flagged groups use a symplectic Wisdom-Holman splitting with the stars as bodies; a close pair switches to the IAS15-class step at a Hill-radius threshold; REBOUND stays out (licence). Every stored fuse and every cached trajectory names its integrator and its step grid, so a later run reproduces it. The tests also cover the switch between the two, and TEST.977 checks the integrator against the iterated rule.
+  Plan rewrite 12-22 (bundle B4b; Boss, 7:35 PM EST 12-21: IAS15 class, not DOP853): the tier 3 Propagator; pure, no caller until the engine (bundle B11) wires it in GEN.2160. Prerequisite GEN.2189 (the propagator interface) added.
 
 - [ ] **GEN.349 API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed**
   Split from GEN.300 (2026-10-16, Boss 1:07 PM EDT: look at each item
@@ -4384,7 +4247,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   and any change to a drawn value bumps the generator epoch (OPS.56
   rule).
   Owner: unassigned (returned to the pool, Boss, 7:44 PM EDT 2026-10-22; work outside 8.1 waits for 8.1).
-  Prerequisites: GEN.315, GEN.331, GEN.332, GEN.581. Related: GEN.550,
+  Prerequisites: GEN.315, GEN.331, GEN.332, GEN.581, none. Related: GEN.550,
   GEN.331, GEN.332, GEN.129, GEN.327.
   Amended (Boss's cards S10 to S18, 12:30 to 12:32 AM EDT, 2026-10-18,
   as the coordinator relayed; docs/design/architecture/unified-system-barycentre.md):
@@ -4393,6 +4256,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   absolute positions.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.2004 Near-equal cold classical pairs are built as a pair node It is a slice of this item (near-equal cold classical pairs as a pair node, belt members included). Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.556 `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed**
   Part of GEN.550 (Boss's request, 2026-10-17, 11:19 and 11:21 PM EDT as
@@ -4493,6 +4357,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   selection fits are in the harness JSONs. Catalog section 4.
   Prerequisites: GEN.557. Related: GEN.550, GEN.520.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in. GEN.559 (unbound comets) moved by the TODO thread's default under the same plan.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.565 The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes**
   Part of the unified orbited-body chain (GEN.550; design note
@@ -4689,6 +4554,10 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
   Boss, 7:03 PM EST 12-21 (the goal of the chain, now 8.1): "all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." One rule set for every body with mass, no special case per body type. Special cases this item retires: the nine kind classes (Star, CompactRemnant, BlackHole, NeutronStar, BinaryStarProxy and the planet, rogue planet, moon and small-body families) with their nine hand-written `to_dict`, `from_dict` and `__str__` pairs (about 440 lines), the `HoldsOrbitPosition` mixin, and a separate motion rule for galactic, planetary and lunar motion (one state vector relative to the parent and one `advance` on `kepler.universal_step` for all).
+  Step rule (Boss, 7:09 PM EST 12-21): every mass object computes its own motion vector from its initial velocity, the gravitational forces on it and its previous motion vector; at each iteration all the vectors are computed first, from the same state, and then the objects are moved (no body is moved before another's vector is read). The cheap Kepler step stays the default for a body that nothing disturbs (tier 0 of GEN.2159); the plan thread is working out how the two sit together. (GEN.565b: the core's `advance` carries this rule; the state vector holds the previous motion vector.)
+  Position query (Boss, 7:14 PM EST 12-21): anytime the product needs to know where an object is, it asks that object where it should be. The object answers taking into account the other objects in the system, each of which is asked the same at every iteration, so every answer always uses the correct gravitational attractions. This is one query contract for every mass object, from the smallest asteroid to the biggest black hole.
+  Plan rewrite 12-22 (revised 7:35 PM EST 12-21: `position_at(t)`, `velocity_at(t)` and `mass_at(t)` land in bundle B10 with the parent link and System; bundle B9 adds the Hill radius, Roche limit and gravity-source methods and the Orbit adoption by file group, and changes no output): the core carries any code that needs where an object is calls that object's `position_at(t)`; it answers from its own last motion vector and the pull of the other objects of its system, supplied as their states for the same iteration; one iteration computes every acceleration from the same snapshot, then moves every object. Part 2.1 of the plan gives the cost, accuracy and determinism reasoning.
+  Plan rewrite 12-22: the class stays named `MassObject` (GEN.565 a to f are built; renaming churns about 36 test files). The family classes (`Star`, `Planet`, `Moon`, `SmallBody`, `Comet`, `Rogue`) keep only their draw rules, and the `StellarObject` and `PlanetaryObject` cores retire. `SpatialPosition3D` splits: about 110 of its 415 lines are body state and go into `MassObject`; about 305 are galaxy placement (sector address, anchors, `carry_*`) and stay in galaxy code as `Placement`. The barycentre is a derived `MassObject` that System builds and never stores (GEN.578, 584).
 
 - [ ] **GEN.570 Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4739,6 +4608,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.571 Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4817,6 +4687,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.575 Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4845,6 +4716,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-unit-quantity.md](design/architecture/unified-unit-quantity.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **GEN.576 system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4905,6 +4777,10 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
   Boss, 7:03 PM EST 12-21 (the goal of the chain, now 8.1): "all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." One rule set for every body with mass, no special case per body type. Special cases this item retires: the three origin conventions of the map and scene code and the binary-star reflex offset (see DB.78 and MAP.253): every system is one host plus its members, whatever the host.
+  Step rule (Boss, 7:09 PM EST 12-21): every mass object computes its own motion vector from its initial velocity, the gravitational forces on it and its previous motion vector; at each iteration all the vectors are computed first, from the same state, and then the objects are moved (no body is moved before another's vector is read). The cheap Kepler step stays the default for a body that nothing disturbs (tier 0 of GEN.2159); the plan thread is working out how the two sit together. (`system(host)` groups the bodies whose vectors are computed together in one iteration.)
+  Position query (Boss, 7:14 PM EST 12-21): anytime the product needs to know where an object is, it asks that object where it should be. The object answers taking into account the other objects in the system, each of which is asked the same at every iteration, so every answer always uses the correct gravitational attractions. This is one query contract for every mass object, from the smallest asteroid to the biggest black hole.
+  Plan rewrite 12-22 (bundle B10): the System object: host and member ids, its barycentre as one MassObject for the level above, tier and flag state, the update epoch grid; `system(host)`, `reparent`, `primary_first`; the stability tests (`stability`, `hierarchy_stability`, `quadruple_stability`, `resonant_chains`, `moon_resonances` and the other modules the plan lists); the regime of every orbit; choosing a tier and flagging a group; `step(group)` through a Propagator, nested by parent or flat; `populate(host)`; `illumination(receiver, t)`. It retires `Host`, `StarSystem.hosts`, the `system_tree` tree, the `multistar` tree builder and the hand-written parent sums. `generation/system.py` already holds `StarSystem`, so the new System goes in another module.
+  Plan rewrite 12-22 (OBJ5, bundle B10; Boss, 7:46 and 7:47 PM EST 12-21): `System` takes the 13 group modules whole (`stability`, `quadruple_stability`, `hierarchy_stability`, `secular_chain`, `resonant_chains`, `resonance_gaps`, `moon_resonances`, `evection`, `belt_forcing`, `hill_perturbers`, `system_tree`, `pair_orbit`, `nbody_check`) and splits the 4 mixed ones after a read (`hosting_gate`, `planet_architecture`, `clearance`, `clearance_ledger`); `nbody_check` becomes the Propagator test oracle; the barycentre is a derived `MassObject` (`Barycentre`) that System builds and never stores.
 
 - [ ] **GEN.577 Stored planet and moon states become the state of the barycentre of the body and its own members**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5010,6 +4886,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
+  Plan rewrite 12-22 (OBJ4, bundles B9 then B10; Boss, 7:46 and 7:47 PM EST 12-21): the point splits: the state half of `SpatialPosition3D` (about 110 of its 415 lines) goes into `MassObject`, and the galaxy half (about 305 lines: sector address, anchors, `carry_*`) becomes `Placement` in galaxy code; a live parent link replaces `carry_*`.
 
 - [ ] **GEN.581 primary_first(members): before a system is validated the heaviest branch becomes the primary and the others are recalculated, one function for the tree, the fill, moons and free pairs**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5073,6 +4950,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
+  Plan rewrite 12-22 (bundle B9): proposed, waiting for the owner's confirmation: GEN.1006 (every member knows the others when any is rebuilt) folds into GEN.581 and GEN.582 as acceptance, since primary-first recompute and that rule are one rebuild path.
 
 - [ ] **GEN.582 Origin and present-state split: fields marked origin or state in the Field table, the draw record held until validation finishes, and the zone and class re-run from the seed**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5185,6 +5063,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Folded in (2026-11-07, Boss approved the TODO plan): TEST.244 Tests: re-primary and reparent invariants, frame round trips, momentum conservation, a moon's velocity as the sum of its hops, a locked body's rate follows a primary change. Its Done line: all pass at several depths.
   Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check): stays in 8.1 as the state-preserving reparent used by GEN.1597 (a moved planet keeps its birth spin and state). Owner: unassigned (was Lane 23).
   Prerequisite GEN.578 lifted (TODO, 2026-11-12): moved to 8.2 under Boss's 9:19 PM EST plan; this item does not wait for it.
+  Plan rewrite 12-22 (bundle B9): names its callers: GEN.2136, GEN.2153, GEN.2160 and GEN.2162.
 
 - [ ] **GEN.584 The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5293,6 +5172,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
   Boss, 7:03 PM EST 12-21 (the goal of the chain, now 8.1): "all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." One rule set for every body with mass, no special case per body type. Special cases this item retires: derived columns held per kind (speed, axial tilt, rotation period, galactic orbit values): they are computed from the one kinematic record.
+  Plan rewrite 12-22 (bundle B10): stored states become anchors (a state vector at an epoch of record), so the stored world no longer depends on how often the update ran.
+  Plan rewrite 12-22 (OBJ4, bundles B9 then B10; Boss, 7:46 and 7:47 PM EST 12-21): the point splits: the state half of `SpatialPosition3D` (about 110 of its 415 lines) goes into `MassObject`, and the galaxy half (about 305 lines: sector address, anchors, `carry_*`) becomes `Placement` in galaxy code; a live parent link replaces `carry_*`.
 
 - [ ] **GEN.587 Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550;
@@ -5346,6 +5227,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Physics review, 2026-12-01: the orbital period is in Gaussian years against Julian constants, so a locked spin sits 1.889e-5 off the mean motion (a tiny spurious spin tide). Fix: the kepler constant AU3_PER_YR2_PER_SOLAR_MASS in Julian years (39.4769).
   Boss, 12-20 (sweep card): the golden galaxy is renewed once at 8.1 (Boss, 11-14), so a sweep here need not be bit-identical on the golden set; each change moves it only as its own note says (sweep card 11). The older "bit-identical on the golden set" wording above is superseded.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
+  Plan rewrite 12-22 (OBJ3, bundle B9; Boss, 7:46 and 7:47 PM EST 12-21): the Orbit duplicates are retired by file group with no shims: `OrbitNode`, the orbit columns of `multistar.Node`, `PairOrbit`, `irregular_orbits.Orbit` and the `comet_orbital_state` dict; the measured copies of Hill radius (15), Roche limit (6), Roche lobe (3), period or mean motion (8) and periapsis or apoapsis (4) get one definition each.
 
 - [ ] **GEN.588 Optional: operator arithmetic on Quantity for the edges (mass divided by volume gives a density), unscheduled**
   Part of the unified orbited-body plan (GEN.550;
@@ -5830,6 +5713,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   pieces merge freely first.
   Prerequisites: GEN.1017, GEN.1014, GEN.1015, GEN.1016.
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (multi-star overlap).
+  Plan rewrite 12-22 (bundle B9): proposed fold into GEN.581 and GEN.582 as their acceptance, waiting for the owner's confirmation; until then it stays and shares one edit of the spacing rule with GEN.2152 (the Hill spacing tests are replaced by fuse tests, never loosened).
 
 - [ ] **GEN.1086 System map and pages for irregular moons (eccentric, inclined, retrograde orbits on the moon-orbit view, a body page per irregular) and the clearance ledger taking the irregular zone as occupied space**
   Captured asteroid moons (Boss, 4:27 PM EDT 2026-10-30: "Jupiter has so
@@ -5939,20 +5823,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   (reproducible galaxies), with the GEN.1111 train.
   Prerequisites: none. Related: GEN.1118, GEN.1111, GEN.58.
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 16) (galaxy runs).
-
-- [ ] **GEN.1151 Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row**
-  Epoch lock, train 8 or 9. Report
-  /mnt/project-files/reports/lagrange-trojans-2026-10-30.md (not in the
-  repo). Boss approved building it 10-30 7:48 PM EDT. Rule: no forced
-  rate, no L1/L2/L3 bodies, stability test (m2+m3)/M under 0.0385.
-  Owner: Trojans lane. Needs the formation gate from the planet
-  architecture oligarch chain (solids in the 1:1 zone of a growing
-  planet), which does not model it yet. Brown dwarf and star secondaries
-  are allowed when the secondary is under 4 percent of the primary.
-  Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): build after the swarm trojans (GEN.1150), in that order.
-  Prerequisites: GEN.1150.
-  Owner (TODO sweep, 2026-11-12): unassigned (was Lane 07) (moons and orbits).
-  Progress (TODO, 2026-11-21): slice A (star and giant trojans, migration 0272) merged in PR 7307, Train 52, PR 7368, merged 11:05 AM EST 11-21. Later slices stay open.
 
 - [ ] **GEN.1175 Porosity weakening of body strength from a sourced law instead of the placeholder exponential**
   The engine's porosity rule is 'none' (RN5, L3) and an 'exponential'
@@ -6150,6 +6020,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, third PR (was physics review).
   Filed by the TODO thread.
   TODO, 2026-12-15: needs a Boss card (option 1, recommended: the stored argument of periapsis as the season phase, no migration; 2: phase 0; 3: a new column with a migration).
+  Prerequisites: GEN.2172.
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2172 added: seasons read the flux series (and still wait for a Boss card).
 
 - [ ] **GEN.1974 (bug) An ice giant's radius comes from giant_structure**
   The anchored line through Neptune and Saturn is Solar System content used as a law; they stay checks.
@@ -6170,15 +6042,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   From GEN.1990: the cold floor bodies are the sealed ocean's carbonate capacity (waterworld_carbon.ocean_pco2); real ice limits that exchange. Related: GEN.1916.
   Version 8.2. Owner (TODO, 2026-12-15): unassigned, report first (was Lane 02).
   Filed by the TODO thread.
-
-- [ ] **GEN.2004 Near-equal cold classical pairs are built as a pair node**
-  Boss, 12:19 PM EST 12-03. Stand-ins section 6.345.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, slice d open (was Lane 07, closed).
-  Filed by the TODO thread.
-  Boss, 3:16 PM EST 12-09 (card): yes, belt members too. Storage (Boss, 4:46 PM EST 12-04): two equal peers on a shared centre, a free pair node. Slice a rides Train 74 (PR 7722); slice b follows.
-  TODO, 2026-12-15: slice a merged in Train 74 (PR 7722); slice b (PR 7754) and slice c (PR 7818, migration 0290) rode Train 75.
-  Sweep, 2026-12-20: slices a, b and c are merged (release 8.0.5194). Open: slice d, the pairs of free planets that `small_body_pairs.draw_pair` waits for (wiring register); GEN.2002's fission pairs are out of range (rescoped to impact satellites, shipped), so this slice is the free-planet pairs only.
-  Boss, 12-20 (sweep card): slice d stays in 8.1 (sweep card 12).
 
 - [ ] **GEN.2008 (bug) The air is made on the lid the body ends with**
   The air and its history are made on a stagnant lid (planets.py:782), then the body draws a mobile one; one consistent order, no remake pass. Census and the Earth analog paired against main.
@@ -6319,6 +6182,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
   Boss, 12-20 (sweep card): builds after GEN.2102 (card 2). Card 1 says GEN.2102 does not touch the locking law, Boss's check card (12-19, 11:19 PM EST): GEN.2102 builds F24 and F25, and this item follows it; F25 may change the locking law itself (Boss, 11:20 PM EST 12-19, see GEN.2102).
+  Prerequisites: GEN.2102.
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2102 added: the setting's default is decided after the F25 meter of GEN.2102, since the locking law stays (GEN.2042).
 
 - [ ] **GEN.2072 (bug) The class digit is not in the help**
   Boss, 6:23 PM EST 12-16: add a Class codes: the digit table to `classes.html`, pointers from `class.html` and `class_type.html`, an optional ? link beside the code in `planet_summary.py` (about lines 21 to 26), and name the limiting domain for the digit 9.
@@ -6406,7 +6271,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2096 Headline of the Earth-assumption removal: no Earth-fitted life rule is left**
   Closes the plan of docs/design/habitability/earth-assumption-removal-plan.md: every HIGH and MEDIUM row of its register is replaced, labelled or retired, the rebaseline is recorded, and sentience is kept as the rarest stage by check and not by cap.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 15 close and rebaseline (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 15 close and rebaseline (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2131, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 - [ ] **GEN.2097 Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate**
@@ -6414,6 +6279,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Starlight input (Boss, 6:48 PM EST 12-21, orbit-stage light, GEN.2172 to GEN.2176): take the starlight as `light_at(age)`, the star's luminosity ratio at that age times a stage factor that is 1 until orbit stages exist (GEN.2173), so GEN.2174 plugs in later without reworking this item.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned, after PR 7868. Plan order 5 air history for every body (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Plan rewrite 12-22 (bundle B1): calls `star_age.of_body` from its first line (it still returns the star's age until bundle B5), and takes `light_at(age)` as the luminosity ratio times a stage factor.
 
 - [ ] **GEN.2098 Weatherability is a per-planet draw (fringe F2)**
   Plan from the fringe report: tropical ophiolite and arc collisions make weatherability vary by planet. A spread in the weathering constant could knock worlds off the 255 to 262 K parking that traps the 102 frozen seas. Source: the F2 entries of reports/fringe-earthlike-formation-2026-12-10.md (read the full text before registering). A stand-in with its tier and tweak level.
@@ -6461,6 +6327,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Replace BO7's hard gate (200 Pa of free oxygen) and GEN.2090's flat 1 in 4 share with an energy-per-genome ratio (Lane and Martin; a 2022 study: complex cells began without oxygen). Oxygen enters only through energy yield. Earth stays a test. Each merge alone, with a before and after meter.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2090, GEN.2105, TEST.973.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Plan rewrite 12-22 (bundle B8b): the stand-in row of GEN.2090 (the oxygen-free route) passes here: build the fringe lever only as measured; the derived rule replaces its stand-in.
 
 - [ ] **GEN.2108 Temperature windows from molecular stability (plan H11)**
   Replace the fixed 395 K, 346 K and 253 K limits and GEN.2093's pressure rule with the window where every essential molecule's half-life beats repair; pressure shifts both the solvent range and the rates. Must reproduce the 122 C record.
@@ -6481,11 +6348,13 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Replace the one hard step of mean 0.9 Gyr times class scale, shared by 1a, 1b and 1c, with a wait that scales with the photons needed (2 photons for 1.55 eV, 3 to 4 out to about 1,400 nm; read second-hand) and allow non-photosynthetic oxygen as physics. Touches M-dwarf worlds (1c) and the 17 worlds with no producers.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Plan rewrite 12-22 (bundle B8b): the stand-in row of GEN.2040 (early photosystem II) passes here: build the fringe lever only as measured; the derived rule replaces its stand-in.
 
 - [ ] **GEN.2112 The oxygen store from the planet's own reductants, not Earth's 0.714 Gyr (plan H3)**
   Replace BO3's store, BO11's plateau and BO12's second-rise ratio, all fitted to Earth, with a store from composition, hydrogen escape and the phosphorus limit; Earth becomes a test. Read GEN.2086 first.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2086, GEN.2111.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Plan rewrite 12-22 (bundle B8b): absorbs the age and crust-maturity factor on the reductant flux of GEN.2086 (GEN.2086 stays as the research until this item is built).
 
 - [ ] **GEN.2113 Gated steps instead of lucky steps (plan H5)**
   Replace the five exponential means (LF49, T7 L3; 60 Gyr for civilization is a needed output) with a wait of 1 over (turnover x mutation supply x chance), one chance per step (Mills et al., arXiv 2408.10293). Uplift (index 80) is off by default, in the fiction setting.
@@ -6517,11 +6386,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
-- [ ] **GEN.2119 Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15)**
-  Liebig limits from the stored composition; could cut oxygen on some worlds, so measure.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2094.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-
 - [ ] **GEN.2120 Unusual energy sources in the library: vent light, radiolysis (plan N3)**
   Extra energy couples (index 20; vent infrared organisms are recalled and must be verified). Astrophage (index 45) only in the fiction setting.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
@@ -6534,8 +6398,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2122 Periodic habitability around variable and dimming stars (plan N5)**
   Tie the dimming-star note to dormancy (index 30). Hibernation through a periodic star is the Vinge case.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2095.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2095, GEN.2172.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2172 added: it reads the light series and writes no second one.
 
 - [ ] **GEN.2123 Dependent and parasitic life, same-biosphere hosts only (plan N6)**
   A dependent-ecology row (parasitoids, eusocial hives; the filter of the Alien and Aliens films in section 3 of the removal plan). A parasitoid needs a co-evolved host from its own biosphere; hosts from another origin, fast growth and acid blood are excluded by default.
@@ -6581,6 +6446,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Slice C4 of `reports/life-cycles-plan-2026-12-21/life-cycles-plan-2026-12-21.md`. Phosphorus and nitrogen limit production and burial by Redfield stoichiometry (stand-in 106:16:1, T2); phosphorus recycling depends on ocean redox (the Alcott and COPSE feedback, second-hand sources, T3); a nitrogen-fixer guild beside the abiotic supply from lightning (the lightning-fixation study of the plan, section 3, T3). Reads `phosphorus_budget.py` (GEN.1367), which today does not reach `biogenic_oxygen.productivity`. Changes output (oxygen source, burial): paired census, epoch. Built after GEN.2094 because both act on burial and weathering and the climate coupling must be measured first (Boss widened it into 8.1 at 5:50 PM EST 12-21).
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: life cycles, after GEN.2094. Prerequisites: GEN.2129, GEN.2094.
   Filed by the coordinator (Boss, 5:49 PM EST 12-21, card option 1, widened at 5:50 PM EST: all nine slices C0 to C8 are 8.1, none waits for 8.2).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.2119 Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.2132 Life cycles C5: loop signs, gain and the connectivity of each world's species graph**
   Slice C5 of `reports/life-cycles-plan-2026-12-21/life-cycles-plan-2026-12-21.md`. From the species graph and the history, report each loop's sign and gain, the graph's connectivity (the published measure of whether a biosphere regulates or fails) and whether the climate coupling stabilises or destabilises it. Bistability is allowed to show up and is reported, never forced (Boss, 12-19 rule for Gaia). This is the input the sign check of GEN.2094 asks for: GEN.2094 reads it instead of guessing. Reports and a stored per-world summary; no output change of its own.
@@ -6604,7 +6470,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2136 Apply a collision outcome to stored bodies, as one pure function (planet, belt, star and rogue branches)**
   Merged item M2 (`reports/impact-orbit-merge-2026-12-21/merged-items.md`), absorbing impact piece 8 (full outcome on the target), the moon and mantle-remnant outcomes of pieces 2 and 4, the star branch of orbit C4 and age fix F (merger-product age basis). `collision_outcome.resolve` has no caller today. Write `collision_apply`: it takes a `resolve` result and returns the new bodies and the event row, with no draws: mass, radius and density, core and magnetism, orbit shift and a freed impactor, existing moons and rings, air and ocean at giant size, spin and tilt, debris, molten restart time. Star branch (Boss decision, 6:37 PM EST 12-21): a stellar merger leaves a physics-led remnant, one rejuvenated star or a remnant chosen by mass (reuse `multistar.py` and `stored_trees.py` `effective_age_yr`, the existing `collision_outcome` default of momentum conserved), and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed. Merger products carry the right age basis, or the doc says they keep none (age fix F, `reports/body-ages-2026-12-21/body-ages-report.md` section 8). Done: function, tests on every branch, no stored value changes.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 1 pure libraries, one PR each, no epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.565, GEN.583.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 1 pure libraries, one PR each, no epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.565, GEN.583, none.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
 
 - [ ] **GEN.2137 A restricted three-body library: Jacobi constant, zero-velocity curve, L1 gate and rotating frame**
@@ -6616,6 +6482,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Orbit item P1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.2). `physics/orbit_regime.py`: a planet or moon to one of s_type, p_type, s_type_retrograde, co_orbital (tadpole, horseshoe), chaotic_band, marginal, hopper, free. It reads only the finished orbit, the tree and the existing limits (`orbits.holman_wiegert_*`, `trojans.stable`, `stability`, the Mardling and Aarseth margin), so nothing is rolled and no game rate appears; a retrograde planet exists only if a mechanism made the inclination (its share is an output of GEN.2153). Tests on Kepler-16b, alpha Centauri, nu Octantis and a trojan. Uses the calibrated edges of GEN.2139. Built ahead of its reader (GEN.2158).
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 1 pure libraries, one PR each, no epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2139.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B4a): the regime label is stored on the Orbit; System computes it.
 
 - [ ] **GEN.2139 Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample**
   Orbit item P2 (`reports/multistar-orbits-2026-12-21/plan.md`, sections 3.2 and 5). A sandbox N-body sample (REBOUND is fine as a calibration tool; production keeps its own integrator) of the retrograde S-type edge and of the lower edge `X_LOW` of the chaotic band; supplies the registered stand-in rows (retrograde edge factor about 1.5 to 2 times the prograde limit, T6; `X_LOW` 0.6 of the limit, T7). Folds in GEN.1437's chain items 1 and 2 rather than repeating them. Done: the sample and its numbers saved, stand-in rows registered with tier and tweak level.
@@ -6629,8 +6496,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2141 One event record with a time: kinds, bodies, outcome numbers, one migration**
   Merged item M1 (`reports/impact-orbit-merge-2026-12-21/merged-items.md`), absorbing age fix C (event times), orbit C5 (kinds flyby, hop, secular_peak) and the stored future-collision time of an unstable pair. Extend `db/orbital_events.py` (done: writer, 96-bit ids; kinds collision, merger, split, ejection, capture, unbind, warning) with kinds impact, instability, flyby, hop and secular_peak, a time on the body-age clock, the bodies and the outcome numbers. The record that holds a predicted event (the fuse) carries its forecast basis, `integrated` to a horizon or `law` (a seeded law time), and the horizon time: the authority is a deterministic integration from the stored state and the stored time to the first event is its cache, replaced as the clock nears the horizon. The schema and loader come first, with no writers; the writers arrive with the items that make events (GEN.2143, GEN.2147, GEN.2151, GEN.2152, GEN.2153). Not checked yet: whether `orbital_events` can carry body-level formation-era events without a new table. One migration for this and GEN.2158 (migration numbers collide when lanes race: ask the coordinator for it). Done: schema, loader, unit-registry columns, fixture, tests.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 2 body clock and event record, one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: none.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 2 body clock and event record, one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2187.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B4b): this is the Event object: kind, parties, time, forecast basis (propagator, grid, horizon, seeded-law flag), confirmed flag and an Outcome; orbits before and after are Orbit values (GEN.2187) with the frame tag (host centre or barycentre); the schema and loader land with no writers, and the migration waits for bundle B5.
+  Decided (Boss, 7:30 PM EST 12-21): every stored fuse, forecast and event names its integrator (Wisdom-Holman splitting or IAS15-class) and its step grid, beside the forecast basis and horizon.
+  Plan rewrite 12-22 (OBJ6, bundle B4b; Boss, 7:46 and 7:47 PM EST 12-21): `Event` takes `closest_approach` and `collision_outcome` (their `Outcome`, `Survivor` and `Debris` become the frozen Outcome record); the loose fuse and contact structures retire.
 
 - [ ] **GEN.2142 Body clock: a formation-relative age for every planet and moon (age fixes A and B)**
   Merged item M7 (`reports/impact-orbit-merge-2026-12-21/merged-items.md`) and age fixes A and B (`reports/body-ages-2026-12-21/body-ages-report.md` sections 7 and 8). Every body runs its clock from the star's birth today (`generation/planet.py:582`, `physics/star_age.of_body` returns `body.star.age`, about 80 direct `star.age` reads). Add a per-body formation delay (planets: the star's `disk_time_yr`, `physics/disk_truncation.py:62`, plus a rocky assembly time; moons: the planet's plus their own) and have `of_body` return star age minus it, or age since the body's last molten restart; route the direct reads through it. Store a birth age on moons: born with the planet, giant-impact moon (tens of Myr, molten start), captured moon (its window time); the tide and heat clock (`physics/moon_history.py:208, 273`) starts there and the number is kept in `body_history`. Start with young systems as the test (planets of a star under 100 Myr, about 10 to 60 percent younger than the star). Not checked: whether stored galaxies need regeneration, and how the air history's 10 kyr start interacts. Changes heat, decay, air history and surface age: paired census and epoch. It cannot share a thread with the Class M chain or air history work, so it waits until thread 12 is done.
@@ -6641,19 +6511,16 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Age fix C (`reports/body-ages-2026-12-21/body-ages-report.md` section 8) with the event record GEN.2141. Late events are drawn as chances or windows with no stored time (`physics/belt_origin.py:310-317`, asteroid families, instabilities), so their aftermath cannot be aged from the event. Store an event time on each and age the belt's grinding (`belt_ledger.belt_state`) from it; not traced yet: whether a collisional belt's grinding clock starts at the collision or at the star's birth. Captured irregular moons also store their capture time. Paired census and epoch with GEN.2142.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 2 body clock and event record, one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2141, GEN.2142.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B5): also the fall time of fallen moons (`ring_origin.FallenMoon`), so one event path serves every late event.
 
 - [ ] **GEN.2144 Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D)**
   Age fix D (`reports/body-ages-2026-12-21/body-ages-report.md` sections 1 and 8). Cluster stars are drawn in a quarter-decade window around the component's age, each with its own age (`tuning.py:1329-1336`, `generation/open_clusters.py`), and bulge, halo, clusters and satellites draw uniformly in their window (`tuning.py:1339-1342`). Draw cluster stars at the component's age with a small spread and use short bursts for globular, halo and bulge populations. Not checked: whether stored galaxies need regeneration. Census and epoch.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: any time after step 2 (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2142.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: any time after step 2 (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2142, GEN.2177.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2177 added: cluster state and drawn age agree.
 
 - [ ] **GEN.2145 Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E)**
   Age fix E (`reports/body-ages-2026-12-21/body-ages-report.md` section 6). `physics/life_timeline.py` and `tuning.py:2623` start the wait for abiogenesis at `LIFE_START_AGE_GYR = 0.1` for every body. Start it when the body's own surface and ocean have settled (the air history already knows heat and the magma ocean), on the body clock of GEN.2142 and, after an impact, from the molten restart. Census and epoch.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: any time after step 2 (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2142.
-  Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
-
-- [ ] **GEN.2146 Impacts no longer take the credit for the whole extinction curve (fix H)**
-  Boss, 6:00 PM EST 12-21, fix H of the age thread. `impact_kill_share` credits impacts with the whole extinction curve: split the kills between impacts and flood basalt, and recheck the 10 km and 5 km impact rates. Census and epoch.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: any time after step 2 (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2142.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
 
@@ -6664,13 +6531,15 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2148 Giant impact, piece 2: the moon comes from the event**
   Boss, 6:12 PM EST 12-21, piece 2. A giant-impact moon is built from the stored event: the disk fits need a read pass, the disk is mixed rock, the moon starts molten (restart on the body clock), and it pairs with the moon birth age of GEN.2142. Census and epoch.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2147, GEN.2142.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2147, GEN.2142, GEN.2124.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2124 added: the moon generator draws are repaired first.
 
 - [ ] **GEN.2149 Giant impact, piece 3: the impactor's composition is mixed into the target**
   Boss, 6:12 PM EST 12-21, piece 3. The impactor is a generated object with its own composition; the target's composition after the event is the mass-weighted mix with the retained fraction, not an untouched copy. This is the base of the delivery items GEN.2154 to GEN.2156. Census and epoch.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2147.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2147, GEN.473, GEN.475.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.473, GEN.475 added: the impactor's composition reads the small-body taxon shares.
 
 - [ ] **GEN.2150 Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis)**
   Boss, 6:12 PM EST 12-21, piece 4. A dense mantle remnant of the impactor, registered at the hypothesis tier (the Earth LLSVP idea), stored and read by interior structure. Needs pieces 1 and 3. Census and epoch.
@@ -6686,6 +6555,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Merged item M3 (`reports/impact-orbit-merge-2026-12-21/merged-items.md`), with the fuse half of Boss's 6:18 PM EST linked rework. Read the planet-spacing law in `generation/planet_architecture.py` first (only its docstring was read so far). Planet pairs whose orbits are unstable (`planet_architecture.py:223`, the Hill rejection in `generation/validation.py`) are no longer rejected outright: they are kept with a stored collision time and its forecast basis and horizon (integrated to the horizon for a regular orbit; past it, for a chaotic or marginal orbit, a seeded law time marked `law`), before or after the system's age, written as an M1 event; a pair whose time falls inside the age collides at that time (through GEN.2136), the rest are shown with a future collision time. One path through the existing loss machinery (`planet_architecture.Loss`, `ejection_events`, `rogue_kick`) shared with the wide-node trigger of GEN.2153. Moon-moon too. Assumed yes (Boss, 6:15 PM EST 12-21): unstable orbits that survive the age may be shown with a future collision time. Census and epoch.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2135, GEN.2141, GEN.2142, GEN.2151, GEN.576, GEN.583.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B6): one edit of the spacing rule with GEN.1006; the pinned Hill rejection tests are replaced by fuse tests that fail the same cases, never loosened.
 
 - [ ] **GEN.2153 Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time**
   Orbit items P6 (`reports/multistar-orbits-2026-12-21/plan.md`, sections 4.3 and 7). For each node wider than about 1,000 AU, run GEN.2140's walk; if the pericentre fell inside the stability limit of a star's planetary system (Holman and Wiegert with the new eccentricity, or the Kozai screen) the outermost planets go through the loss machinery of GEN.2152: thrown, driven into the star or left eccentric, each with a time-stamped event. Acts on every star of the pair (GEN.332 builds planets for each). Retrograde planets come only from a mechanism. The first number the census must report is the share of stored systems it touches. Calibration target in GEN.2140. A second locked census and epoch of its own, apart from GEN.2152 (it changes only wide-companion systems), before the final census (thread 14).
@@ -6719,38 +6589,51 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2168 Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event**
   Closes the plan of `reports/impact-orbit-merge-2026-12-21/merged-items.md`: bodies run on a formation-relative clock, late events and impacts are stored events with a time and an outcome, giant impacts and delivery of elements and organics change composition, and wide pairs have a history. Not a lock by itself.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: closes the stack (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: closes the stack (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.1746, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
 
 - [ ] **GEN.2159 Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule**
   Orbit item C1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.1), extending GEN.343. The stars are bodies of the pass as well as the planets (Boss, "A and B", 6:46 PM EST 12-21: solve the stars' own orbits too): a stable hierarchy far from its limits stays on its Kepler nodes (tier 0), but a marginal triple or quadruple (inside the margin of `hierarchy_stability`, or a Kozai-flagged triple) is integrated as N bodies with the planets as test particles about them. Four tiers by span against timescale: clockwork (today's two-body steps, the default), secular rates, the perturbed pass (an integrator carrying only the planets and moons of the system, with the companion, node star or flyby star on its Kepler or hyperbola track, back-reaction only under about 100 times the planet's mass), and encounter resolution. Deterministic: random parts from a stream seeded by system seed, node id and epoch index. Stand-ins: tier-1 trigger 1 percent of the secular time (T5), integrator tolerance (T5). Built after the generation steps and the GEN.105 core stepper that is already in place.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977, GEN.198, GEN.2189.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B11): the tier rule is written as the position-query contract: tier 0 closed form (the default), tier 1 secular rates, tier 2 splitting or adaptive step, tier 3 a flat group for encounters; the cached answer is an Orbit value (GEN.2187) with `valid_until` and a perturbation flag; a subtree that cannot be nested (a young group, a chaotic band, a marginal or Kozai-flagged triple, an encounter) is flattened and integrated as N bodies. GEN.198 is the force function of the step.
+  Decided (Boss, 7:30 PM EST 12-21): the perturbed pass is a symplectic Wisdom-Holman splitting for flagged groups with the stars as bodies, with a Hill-radius switch to the IAS15-class integrator of GEN.343 (written from the paper, not DOP853); every stored fuse names its integrator and grid.
+  Retitled by the plan rewrite 12-22 (bundle B11; Boss, 7:35 PM EST 12-21): the tier rule is the contract: tier 0 anchored nested Kepler (`Orbit.state_at`), tier 1 secular (GEN.2191), tier 2 Wisdom-Holman (GEN.2189), tier 3 IAS15 class (GEN.343); a flag and `valid_until`; a flat group for subtrees that cannot be nested. The Orbit is GEN.2187.
 
 - [ ] **GEN.2160 Orbital update C2: encounter finding and resolution stages in the orbit job**
   Orbit item C2 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.5), extending GEN.290, GEN.344, GEN.291 and GEN.346. Two stages after the galactic one in `cli/orbits.py`: Finding encounters (segments swept pairwise against the neighbour list by `closest_approach.chunks`, pending rows) and Perturbed systems (tiers 1 to 3 on flagged systems, under the memory and load gate and the fair-share scheduler, with real counts on the bar: systems screened, flagged, integrated, events written). Tier 3 integrates both systems' stars and planets through a pass between unrelated systems as one group, classified hard or soft by binding energy against the pass energy, so a pass can ionise a wide pair, harden a close one, exchange a star or leave both untouched; the same group integration covers the planets of the two stars of a close wide pair meeting each other (the cross-system node screen of GEN.2135 flags them). Row ceiling PERF.103 applies by table.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.290, GEN.344, GEN.291, GEN.346.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2135, GEN.2136, GEN.2141, none, none, GEN.343, GEN.2190.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.290 An encounter search that cannot miss a pass at large steps (100 years per second) Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.291 A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.344 Hill-radius warnings by the gravitational criterion, to the debug and activity logs Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.346 Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events Its apply half is GEN.2136. Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
+  Decided (Boss, 7:30 PM EST 12-21): encounters are resolved by the IAS15-class integrator of GEN.343 after the Hill-radius switch; the stored encounter result names the integrator and its step grid.
+  Plan rewrite 12-22 (bundle B11): wires the event finder GEN.2190 and the IAS15-class step GEN.343 into the orbit job; the acceptance tests of GEN.290, 291 and 344 stay folded in.
 
 - [ ] **GEN.2161 Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates)**
   Orbit item C3a (`reports/multistar-orbits-2026-12-21/plan.md`, sections 4.5 and 11). Stored `arg_periapsis_rate` and `node_rate` for tree nodes (apsidal and nodal precession from the third body, relativity and tides: `star_pair_tides.py` holds the formulas), Kozai for flagged triples, and the tier-1 secular step for flagged bodies, advanced for every tree whose span is long enough. `advance_orbital_phases` keeps its mean-anomaly rule. The wide-node drift is GEN.2170.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2141, GEN.2158.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2141, GEN.2158, GEN.2191.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B11): stores the rates that the secular rates library GEN.2191 computes.
 
 - [ ] **GEN.2162 Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets**
   Orbit item C4 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.4), extending GEN.346 to stars: node pericentre contact, flyby collisions, the merged tree. Decided (Boss, card 6:37 PM EST 12-21): a stellar merger leaves a physics-led remnant (one rejuvenated star or a remnant by mass), and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed. Uses the star branch of GEN.2136, so it is not blocked.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2136, GEN.2152, GEN.346.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2136, GEN.2152, GEN.2160, GEN.2135, GEN.2177.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.2182 Dense-core collisions and mergers in a cluster (cluster item K6) Its dense-core collision rate is a rate source of this item. Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.2163 Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view**
   Orbit item C5 (`reports/multistar-orbits-2026-12-21/plan.md`), extending GEN.347. The update writes the new event kinds of GEN.2141 with their times, and the admin view lists the last events.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2141, GEN.2160, GEN.347.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2141, GEN.2160, GEN.2136.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.347 The last-collisions admin view and the test that runs the whole collision path Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.2164 Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser**
   Orbit item D1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.6). Replace "a scene body is a Kepler ellipse" with an `orbit_model` on each scene body: `kepler`, `node`, `trojan_arc` (as now) and `path` (precomputed samples of time, position and velocity from the same integration as the update, drawn as a polyline and interpolated by cubic Hermite). `body_positions.py` and `orbitpositions.js` stay twins, checked by `tests/test_js_unit.py`; `web/maps/systemmap.py` dispatches on the model. Needs the path samples of the engine, so it follows GEN.2159 (Boss moved the diagram into 8.1 at 6:56 PM EST 12-21).
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last, after the engine. Prerequisites: GEN.2138, GEN.2159.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last, after the engine. Prerequisites: GEN.2138, GEN.2159, GEN.2193.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (bundle B13): the diagram's `orbit_model` is the Orbit kind (kepler, node, trojan arc, path); the `Path` record (dense output of one Propagator step) is what the diagram and the browser twin read.
 
 - [ ] **GEN.2165 Diagram D2: a pair-frame scene and a forbidden-region layer**
   Orbit item D2 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.6). A linear scene about a node, co-rotating with the pair, where horseshoes, tadpoles, loops and hops are readable (the honest picture of any figure-8 shape, labelled as a rotating-frame shape; a planet cannot fly the three-equal-mass figure-8), and the Jacobi zero-velocity curve and the L1 gate drawn in the gravity layer beside the Lagrange points. A separate linear scene, not a mode of the log radial one.
@@ -6759,13 +6642,15 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2166 Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events**
   Orbit item D3 and merged item M6 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.6; `reports/impact-orbit-merge-2026-12-21/merged-items.md`). One overlay shows a predicted star pass (a dashed hyperbola with closest-approach time and distance) and a predicted planet collision from a stored fuse the same way, beside the records of past events and MAP.192's "what moved", plus regime labels in the marker's popup, event markers on the time control and a jump-to-next-event button that reads the forecast endpoint of GEN.2169. A collision shown there is a preview only and never changes the stored world (Boss, 6:45 PM EST 12-21). Durations in HMS.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last, after the engine. Prerequisites: GEN.2160, GEN.2138, GEN.2158, GEN.2169.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last, after the engine. Prerequisites: GEN.2160, GEN.2138, GEN.2158, GEN.2169, GEN.2172.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.2175 Live light readout and stage markers in the time-forward view (L4) Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.2167 Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last)**
   Orbit item P8 (`reports/multistar-orbits-2026-12-21/plan.md`). Optional and low value: horseshoe and quasi-satellite orbits for planets (not stars: a star pair has no stable L4 or L5), beyond the existing whole-planet trojans in `trojans.py`.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6, last and optional. Prerequisites: GEN.2138.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6, last and optional. Prerequisites: GEN.2138, GEN.1150.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.1151 Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.2169 One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6)**
   Section 10 of `reports/multistar-orbits-2026-12-21/plan.md` (addendum, Boss 6:45 PM EST 12-21: a planet that gets close to another star or planet in a multi-star system is handled in the real-time orbital update and when time is run forward in the system view; stable orbits can still have a fluke close approach; the systems that travel with each star of a close wide pair are checked against each other). One `forward_run(system, from, to)` (the perturbed pass, tier 2 of GEN.2159) serves both the monthly update and the view's time control (`orbitclock.js`, up to 100 years per second, which only calls `positionsAt` today). For a flagged system the view asks a forecast endpoint for path samples and event markers over a window, prefetches ahead of the clock and can jump to the next event; unflagged systems stay on the cheap Kepler path. The close-approach classes (distance in Hill and Roche units) end in `collision_outcome.resolve` applied by GEN.2136; an unbound body becomes a rogue row, kept and never deleted; capture by the other star only where a disk or a three-body energy loss allows it. Determinism: the authority is the integration from the stored state (the compiled stepper, fixed arithmetic), and the stored time to the first event is a cache of it to a horizon, a seeded law time marked `law` beyond it that the integration replaces as the clock nears the horizon. Boss asked whether the computer can solve ahead for star-star and star-planet collisions and answered "A and B" (solve the stars' own orbits too, and predict collisions ahead; his first question was cut off): yes for regular orbits to any horizon, for chaotic orbits only to a few Lyapunov times. Decided (Boss, card 6:45 PM EST 12-21, "Preview only"): a collision seen when running time forward in the system view does NOT change the stored world; the view is a preview and stored bodies change only when the real update clock passes the event. Boss said "sensor view"; read as the system view's time control, since the Sensor record is a per-object picture.
@@ -6774,33 +6659,32 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2170 Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars)**
   Orbit item C3b (`reports/multistar-orbits-2026-12-21/plan.md`, section 11, point 3). The wide node's own drift, the galactic tide plus passing stars, advanced forward in time for nodes wider than about 1,000 AU from the law of GEN.2140, so a pair's pericentre can fall and trigger the close-approach path of GEN.2169. Uses the classification of GEN.2135.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2140, GEN.2141.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2140, GEN.2141, GEN.115.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.115 added: reads the galactic tide.
 
 - [ ] **GEN.2171 Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183)**
   Orbit item C7 (`reports/multistar-orbits-2026-12-21/plan.md`, sections 11 and 13), moved into 8.1 as design and build by Boss (card 6:57 PM EST 12-21). The galactic stage treats a cluster's stars as separate points in the smooth potential, so a cluster does not hold itself together after generation and no star meets another. Solve a star that belongs to a bound cluster in three tiers by span against timescale: mean field (its path in the cluster's potential), an encounter stream drawn deterministically, and a local patch integrated for a star in view or sent close; plus collisions in dense cores and the cluster's own change with age. Not a full N-body of every cluster star. The design is section 13 of the plan; this item checks off when GEN.2177 to GEN.2183 are done.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 7, last among the orbit items, after the engine (GEN.2159 to GEN.2170). Prerequisites: GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2182, GEN.2183.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 7, last among the orbit items, after the engine (GEN.2159 to GEN.2170). Prerequisites: GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2162, GEN.2183.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
 
 - [ ] **GEN.2172 Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1)**
   Orbit item L1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12; Boss, 6:48 PM EST 12-21: a planet that comes too close to another star can lose its life, melt its oceans or change its climate, and a moon in its planet's shadow gets no light). Pure and lock-free: `physics/light_series.py`, for a stage's elements or a sampled path from the forward run it returns the minimum, mean and maximum total flux, each star's share, the time above and below named thresholds (the runaway-greenhouse flux of `orbits.KOPPARAPU_*`, the freezing and life limits the habitability code already has) and the eclipse and shadow record by geometry (a moon's shadow share through the year, eclipse seasons where its orbit plane crosses the sun line, the longest dark span; this is the pure part of GEN.2176). Reuse `radiation_field` (GEN.1441), `eclipses` (GEN.1462) and `daylight` (`parent_shadow_share`, `shadow_share_at`, `longest_eclipse_hours`); `insolation.flux_variation` (GEN.148) becomes derived from the series. Tests: a lone star gives today's value, a companion at 50 AU reproduces `insolation.companion_swing`, a pass at 0.5 AU gives the closed-form flux. Built ahead of its readers: wiring-register entry.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 1 pure libraries, with GEN.2135 to GEN.2140. Prerequisites: none.
   Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).
+  Plan rewrite 12-22 (bundle B4b): the light series and the frozen Illumination result (per-source flux, the shaded share, the stage and the longest dark span); `luminosity_at(age)` on a star's MassObject; `System.illumination(receiver, t)` is the one call that `eclipses`, `insolation`, `daylight` and `light_ledger` use. A shadow is a geometric result of three positions asked at one time, not an object with state.
 
 - [ ] **GEN.2173 Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2)**
   Orbit item L2 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12). A body's history becomes a list of stages written by the events of GEN.2141 and the fuses of GEN.2152 (an instability, a flyby, a hop, a secular peak, an impact that moved the orbit), each with the regime of GEN.2138. A body that never changes has one stage, so lone stars do not move. Locks stored output: paired census and epoch.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, after the event record and the fuses. Prerequisites: GEN.2141, GEN.2142, GEN.2152, GEN.2172.
   Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).
+  Plan rewrite 12-22 (bundle B7): the orbit stages are a list of Orbits (GEN.2187) with age ranges, and the stage boundaries are found by the event finder (GEN.2190).
 
 - [ ] **GEN.2174 Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3)**
   Orbit item L3 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12, point 3). The air history and the life clock read light by age as luminosity times the stage's flux factor: an excursion shorter than the response time of the body's oceans and ice moves temperature by its time-mean, a longer one by its full value (stand-in with L3: ocean and ice response times, mixed-layer ocean years, deep ocean about 1,000 years, ice sheets tens of thousands, T6, tweak L3). Flux over the runaway threshold for longer than the loss time takes the oceans through `runaway_history.loss_kg`; flux under the freezing limit for longer than the ice response time starts the snowball path the air history already has; flux beyond the life limits for longer than the organism tolerance ends the life age through the age-ending rule of GEN.1746 (30 percent of species). A moon with a long shadow span goes through `nightside_collapse` as its dark spell. Paired census (hot-ocean, frozen and life-age counts for multi-star systems); the Class M meter must not share a thread with it.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3b generation, locked, after GEN.2173 and the air history thread. Prerequisites: GEN.2173, GEN.2097.
   Filed by the coordinator (Boss, 6:48 PM EST 12-21: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).
-
-- [ ] **GEN.2175 Live light readout and stage markers in the time-forward view (L4)**
-  Orbit item L4 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12, point 4). When the forward run (GEN.2169) passes another star near a planet, the series uses the sampled positions, so the flux at the closest point (a G star at 5 AU gives about 4 percent of the Sun's flux at 1 AU, at 0.5 AU 400 percent) and its duration are real numbers. The view shows them as a live readout and stage markers beside the markers of GEN.2166, preview only (Boss, 6:45 PM EST 12-21: nothing changes in the stored world until the real clock passes the event). Durations in HMS.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last, after the engine. Prerequisites: GEN.2169, GEN.2166, GEN.2172.
-  Filed by the coordinator (Boss, 6:48 PM EST 12-21, moved from 8.3 to 8.1 at 6:56 PM EST: take light at each orbital stage into account; plan section 12 of reports/multistar-orbits-2026-12-21/plan.md).
+  Plan rewrite 12-22 (bundle B7): takes a variable star's luminosity series, which GEN.2122 also reads.
 
 - [ ] **GEN.2176 A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5)**
   Orbit item L5 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12, point 5). The yearly shadow share (`daylight.parent_shadow_share`) becomes a stored annual curve, the shadow share by season and the longest dark span, generated from the moon's orbit and the planet's tilt; the climate reads the dark spell with thermal inertia (it matters for a moon with a thin air, which freezes out, not for one with a thick air). The pure part is in GEN.2172; this is the stored curve, which rides with GEN.2173. Paired census and epoch.
@@ -6819,8 +6703,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2179 A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3)**
   Cluster item K3 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13, tier K-A, mean field). An update stage: members of a bound cluster move in the cluster's smooth potential (King or Plummer from the stored profile, shrinking with its history through GEN.2177) plus the galactic tide; dissolution releases stars to the galactic stage. Replaces the treatment of a cluster's stars as separate points in the galactic potential. Locks stored positions: paired census and one golden refit, never in the Class M meter's thread. Tests: energy and angular momentum conserved for a member in a fixed potential; a bound cluster's half-mass radius holds over 100 Myr within the literature spread; dissolution releases stars to the galactic stage.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, apart from the Class M chain. Prerequisites: GEN.2177.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, apart from the Class M chain. Prerequisites: GEN.2177, GEN.115.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.115 added: reads the galactic tide.
 
 - [ ] **GEN.2180 Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4)**
   Cluster item K4 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13, tier K-B). Apply a draw of GEN.2178 to a star's planets and companions through the flyby law and classifier (GEN.2140, GEN.2135), with events (GEN.2141) and the outcome function (GEN.2136) for losses and collisions; a close one escalates to GEN.2181. Locks stored output and events: paired census (surviving multi-planet systems of cluster stars, planets lost per Gyr against `cluster_unbinding` today) and the golden refit shared with GEN.2179. Tests: loss fractions reproduce `cluster_unbinding` and the field cross-sections at the field limit.
@@ -6832,11 +6717,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine. Prerequisites: GEN.2160, GEN.2169, GEN.2177.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
 
-- [ ] **GEN.2182 Dense-core collisions and mergers in a cluster (cluster item K6)**
-  Cluster item K6 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13). The collision screen of GEN.2135 with the core density; the outcome through GEN.2136 and the stellar-collision item GEN.2162. Not blocked: the merger outcome is decided (Boss, 6:37 PM EST 12-21: a physics-led remnant by mass, each planet of both stars re-resolved by its orbit as kept, ejected or swallowed). Tests: the collision count over a span equals the rate within Poisson scatter. Shares the paired census and golden refit of GEN.2179.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine. Prerequisites: GEN.2135, GEN.2136, GEN.2162, GEN.2177.
-  Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
-
 - [ ] **GEN.2183 The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7)**
   Cluster item K7 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13). The cluster's own scene (profile, member positions, patch radius) and a stage marker when a member is escalated to GEN.2181; uses the orbit-model interface of GEN.2164. The multi-star thread wrote this item as 8.3; filed 8.1 with the other diagram items (Boss moved the diagram into 8.1 at 6:56 PM EST 12-21), which the coordinator can reverse. Tests: the js twin of `body_positions` for member paths.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 6 diagram, last. Prerequisites: GEN.2181, GEN.2164.
@@ -6844,18 +6724,68 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2184 Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole**
   Boss, 7:03 PM EST 12-21: "I want to move into 8.1, all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." Closes the chain of docs/design/architecture/mass-object-class.md and unified-system-barycentre.md. Done means: one mass object core carries identity, mass, radius, parent-relative state vector (position, velocity, epoch, mu), age, spin and its own functions (advance along its orbit, derived quantities, serialize), with the kind as data and no per-type branch for motion, system membership or storage; every body of 10 m or more can be a row, and a system is one host plus its members whatever the host is. Existing per-type special cases the chain must retire: the nine kind classes and their nine serializer pairs (GEN.565), the `HoldsOrbitPosition` mixin and the separate galactic, planetary and lunar motion rules (GEN.565), one table per kind with its own insert and load (DB.74), the nearest-star system anchor and the three origin conventions of the map and scene code (GEN.576, GEN.578, MAP.253), the binary-star reflex offset and the nine binary position columns (DB.78), per-kind derived columns (GEN.584), and the hand-written unit conversions (GEN.570, GEN.571, GEN.575, GEN.587). The engine items GEN.2159 to GEN.2170, the event record (GEN.2141) and the outcome function (GEN.2136) read this core and add no special case per body type. Not a lock by itself; it checks off when its prerequisites are done.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 0, the mass object chain first in the orbit work, before the engine GEN.2159. Prerequisites: GEN.550, GEN.565, GEN.555, GEN.556, GEN.576, GEN.577, GEN.578, GEN.581, GEN.584, DB.74.
+  Step rule (Boss, 7:09 PM EST 12-21): every mass object computes its own motion vector from its initial velocity, the gravitational forces on it and its previous motion vector; at each iteration all the vectors are computed first, from the same state, and then the objects are moved (no body is moved before another's vector is read). The cheap Kepler step stays the default for a body that nothing disturbs (tier 0 of GEN.2159); the plan thread is working out how the two sit together. Done also means: the step rule below holds for every body.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: bundle B10, the last of the mass object chain (bundles B9 and B10), built before the body clock B5 (Boss, 7:47 PM EST 12-21); the chain comes before the engine GEN.2159. Prerequisites: GEN.550, GEN.565, GEN.555, GEN.556, GEN.576, GEN.577, GEN.578, GEN.581, GEN.584, DB.74.
   Filed by the coordinator (Boss, 7:01 PM EST 12-21 card: the whole chain is 8.1; restated at 7:03 PM EST).
+  Position query (Boss, 7:14 PM EST 12-21): anytime the product needs to know where an object is, it asks that object where it should be. The object answers taking into account the other objects in the system, each of which is asked the same at every iteration, so every answer always uses the correct gravitational attractions. This is one query contract for every mass object, from the smallest asteroid to the biggest black hole.
+  Goal text (plan rewrite 12-22): Every mass object answers one question, where are you at time t, through its own `position_at(t)`. It answers from its last motion vector (its initial velocity at the start) and the pull of the other objects of its system, which the system supplies as their states for the same iteration. One iteration computes every object's acceleration from the same snapshot first and then moves every object. The rule is the same for a 10 m rock and a black hole; far and light bodies drop out by an influence set, not by type. Systems are nested by parent, so a subsystem is one point of mass to the level above, and a group that cannot be nested (a chaotic triple, an encounter) is integrated flat. Where an object's only significant pull is its host, its answer is the closed-form Kepler solution of the same rule, kept until a perturbation flag says it no longer holds.
+  Plan rewrite 12-22 (OBJ7, bundle B10; Boss, 7:46 and 7:47 PM EST 12-21): one mover: `position_at(t)` sits over `Orbit.state_at`, and the update stores anchors, so the stored world no longer depends on how often the update ran. Eight places compute where a body is at a time today, and seven tables store elements under two column spellings; they retire by file group.
 
-- [ ] **GEN.2185 Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2)**
+- [ ] **GEN.2185 Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half)**
   Gravity item G2 (`reports/gravity-robustness-2026-12-22/report.md`, weakness 3). Gravity inside a system is point masses only: no J2 or oblateness term in `moon_orbits`, `moon_resonances`, `orbit_elements` or `trojans` (`cassini_state`, `evection` and `obliquity_variation` mention it and were not opened). A giant's J2 sets a moon's apsidal and nodal precession, the Laplace plane, the stability of rings and inner moons, and it quenches Kozai on a moon. Pure first: J2 as a function of radius, spin and density (Hubbard-style), then the precession rates it gives moons and rings, the Laplace plane and its effect on the Kozai and Hill screens; then a generation read (locks stored output: paired census and epoch). Stand-in rows registered (T6, tweak L3 until sourced). Uses the one gravity-source accessor of GEN.2186.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5b gravity robustness, after the engine. Prerequisites: GEN.2186, GEN.2159.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5b gravity robustness, after the engine. Prerequisites: none.
   Filed by the coordinator (Boss, card 7:05 PM EST 12-21: file the four gravity robustness items for 8.1; report reports/gravity-robustness-2026-12-22/report.md).
+  Plan rewrite 12-22 (bundle B4): the pure half only, no prerequisites, so GEN.2032 (Cassini tilt), GEN.2121 (shape and spin habitats) and the moon stability checks can read J2 early; the generation read is GEN.2188.
 
 - [ ] **GEN.2186 One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3)**
   Gravity item G3 (`reports/gravity-robustness-2026-12-22/report.md`, weakness 4 and 5). Pure, lock-free and small. One function lists a system's point masses with their positions and the barycentre (the unused `system_bodies.barycenter_au` gets its callers), used by `tide_sources`, `hill_perturbers`, `radiation_field`, `systemgravity` and the engine. One Hill function with the pericentre convention named replaces the six copies (`relations.hill_radius`, `orbits.calculate_hill_sphere`, `body_status`, `planets.update_hill_sphere`, `hosting_gate`, the galactic ones: five use the semi-major axis, one the pericentre, one omits the planet's mass in the denominator, a 0.03 percent difference), and one Roche function replaces the factor 2.456 and the second factor 2.44 of `collision_outcome` (the fluid limit only today). Rides the mass object core (GEN.565): built right after the chain, before the pure libraries that read it (GEN.2135).
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 0b, right after the mass object chain. Prerequisites: GEN.565.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: bundle B9, the first of the mass object chain, built before the body clock B5 (Boss, 7:47 PM EST 12-21). Prerequisites: GEN.565.
   Filed by the coordinator (Boss, card 7:05 PM EST 12-21: file the four gravity robustness items for 8.1; report reports/gravity-robustness-2026-12-22/report.md).
+  Plan rewrite 12-22 (bundle B9): also gives `system_bodies.barycenter_au` its callers and folds the second Roche factor (2.44 in `collision_outcome`) into the one Roche function. GEN.2135, 2136, 2137 and 2140 were built on plain numbers; bundle B9 swaps their inputs for this accessor in one small edit.
+  Plan rewrite 12-22 (bundle B9, revised): the Hill radius, Roche limit and gravity source become MassObject methods, and the measured copies (Hill radius 15, Roche limit 6, Roche lobe 3, period or mean motion 8, periapsis or apoapsis 4) are replaced by file group.
+
+- [ ] **GEN.2187 The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit**
+  Boss, 7:20 PM EST 12-21 (card in the 8.1 plan thread) decided the Orbit as a new 8.1 item, built before GEN.2141; at 7:35 PM EST 12-21 Boss's rule that every kind of thing carries all of its own code and callers ask it widened it from a bare value type to the home of all orbit code. Plan: reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md parts 2.2 and 2.3. The object set is five objects, Orbit, MassObject, System, Event and Propagator, plus two frozen result records, Outcome and Illumination; this item is the first. Dependency direction: Orbit knows nothing above it (numbers and ids only); MassObject uses Orbit; System uses MassObject, Orbit and Propagator; Event uses System; Propagator uses Orbit and a force callback; only System draws random numbers.
+  Do: a frozen object (never changed once built, so it can be cached, compared and handed between threads) that holds one orbit: parent id, frame tag (host centre or barycentre), central parameter, `valid_until`, regime label (GEN.2138), forecast basis (GEN.2141) and stored secular rates. The Orbit is a frozen object that `body.orbit` builds from the body's stored point when asked (Boss, 7:46 PM EST 12-21, card: frozen object built from the point, numbers and ids, never stored): the state exists once, in the point, and the Orbit holds numbers and ids only, not references to bodies, so the dependency runs one way. The cases with no body are the same seven: a past stage, a fuse, a drawn candidate, a belt member, an analytic perturber track, a star-tree node, and a body now. It carries `state_at(t)` by the anchored universal-variable solve (`kepler.universal_step`, `state_kernel`, and the browser twin `orbitpositions.js` as exactly the same function); elements from state and state from elements (`state_vectors`), which avoids the singular cases at eccentricity near 0 and inclination near 0; period, mean motion, periapsis and apoapsis (`orbit_elements`, `kepler`); the crossing screen against another Orbit; the comet and irregular forms; and `advance_elements(t)` from stored secular rates (`secular_chain`, GEN.2191). It never holds its members: they are found through System (GEN.576), the one object that knows parents and children, and belts, trojan swarms and pair nodes are System's group view plus one Orbit for the barycentre and a phase offset per member. It draws no random numbers.
+  Retires, by file group in bundle B9: `physics/system_tree.OrbitNode` and the orbit columns of `generation/multistar.Node` (the same eleven columns twice), `generation/pair_orbit.PairOrbit`, `physics/irregular_orbits.Orbit` and the `kepler.comet_orbital_state` dict (17 callers). `moon_orbits.OrbitResult` is a tidal-history result, not an orbit, and stays. Measured: `ascending_node_deg` is read in 85 files, `arg_periapsis_deg` in 49, 29 files import `kepler` directly, Hill radius is defined 15 times, Roche limit 6, period or mean motion 8 and periapsis or apoapsis 4 times. New code adopts it first (GEN.2135, 2138, 2141, 2152, 2158, 2159, 2164, 2169, 2173, 2186); the pure libraries already built on plain numbers (GEN.2135, 2136, 2137, 2140) keep their arguments and gain Orbit wrappers; bulk jobs such as the galactic NumPy move (GEN.212) keep arrays and call the same kernel (a method call costs about 35 microseconds a body against 0.43 for the compiled kernel, so a test checks that the two give the same answer). Stored rows stay as they are: an Orbit is built from rows and written back, never a second storage format.
+  Done: round-trip of state vector to elements and back for circular, equatorial, eccentric and hyperbolic cases; `state_at(t)` matches `kepler` for every case it covers and the browser twin to its stated tolerance; the crossing test agrees with the existing closest-approach screen; chunk invariance of tier 0 (a stored answer does not depend on how a span was cut); no stored column, no migration, no epoch and no output change.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4a, a pure object built before GEN.2141 and before any item that stores orbit elements (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: none.
+  Filed by the coordinator (Boss, 7:20 PM EST 12-21: the Orbit is a new 8.1 item built before GEN.2141; widened to the whole object at 7:35 PM EST 12-21).
+
+- [ ] **GEN.2189 The propagator interface and the Wisdom-Holman step (tier 2): one `advance(snapshot, t0, t1)` returning states and dense output, as a compiled kernel with a fixed operation order**
+  New item N2 of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md part 2.2; Boss, 7:35 PM EST 12-21). The Propagator holds only settings (grid, tolerance). Tier 0 is Orbit `state_at` (GEN.2187), tier 1 secular (GEN.2191), tier 2 the symplectic Wisdom-Holman splitting in Jacobi coordinates with the stars as bodies, written from the published method as a compiled kernel with a fixed operation order (tree order, no cross-thread reductions inside a group) and pinned build flags, tier 3 the IAS15-class step of GEN.343. A close pair switches to tier 3 at a Hill-radius threshold. The step grid is fixed and does not depend on how a span was cut (a group's stored state advances only on its own update epochs), and every result names its integrator and grid. `nbody_check`'s leapfrog is kept only as a test reference. Pure: no caller until the engine (GEN.2159) chooses it.
+  Done: the interface and the Wisdom-Holman step with tests for energy and angular momentum bounds on a regular group, step halving, chunk invariance, an eccentric pass against the IAS15-class step, order independence of the bodies, and the cost per flagged system (TEST.977 runs the contract tests for every tier).
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4b, pure, no epoch. Prerequisites: GEN.2187.
+  Filed by the coordinator (Boss, 7:35 PM EST 12-21: the object set and its five algorithms, from the 8.1 plan rewrite).
+
+- [ ] **GEN.2190 The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted**
+  New item N3 of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md part 2.2; Boss, 7:35 PM EST 12-21). `Event.find(system, window)`: the crossing screen (GEN.2135) on Orbits, the closest-approach sweep (`closest_approach`, `orbital_events.find_contact`), root finding on the dense output of a Propagator step (the `Path` record), and the chaos horizon after which a prediction is a seeded law time and not an integration. The Event object (GEN.2141) holds the result; `apply(system)` runs only at the real clock. Pure: GEN.2160 wires it into the orbit job.
+  Done: tests that every contact of a known three-body case is found at the right time, that no pass is missed at large steps, that a root found on dense output matches a direct fine-step integration, and that the horizon is reported.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4b, pure, no epoch. Prerequisites: GEN.2187, GEN.2135, GEN.2193.
+  Filed by the coordinator (Boss, 7:35 PM EST 12-21: the object set and its five algorithms, from the 8.1 plan rewrite).
+
+- [ ] **GEN.2191 The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements**
+  New item N4 of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md part 2.2; Boss, 7:35 PM EST 12-21). Laplace-Lagrange moves in from `secular_chain` (it needs all planets, so System computes the rates and `Orbit.advance_elements` applies them); the library adds the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide, and the J2 term of the pure half of GEN.2185. GEN.2161 stores the rates. Pure, no epoch.
+  Done: each term against its textbook limit (a known Laplace-Lagrange two-planet case, the Kozai period and the critical inclination, the general relativity precession of a known orbit), and the rates against a long direct integration over a span they are meant to cover.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4b, pure, no epoch, with GEN.2185. Prerequisites: GEN.2187.
+  Filed by the coordinator (Boss, 7:35 PM EST 12-21: the object set and its five algorithms, from the 8.1 plan rewrite).
+
+- [ ] **GEN.2192 A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines**
+  New item N5 of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md part 2.2; Boss, 7:35 PM EST 12-21). The algorithms thread flagged libm differences between machines (GEN.135): a stored fuse or anchor that depends on the last digits of a compiled kernel must give the same bits wherever it runs. Done: a test that runs the closed-form `state_at` and the Wisdom-Holman kernel on a fixed set of cases and compares the exact bits against stored references on every machine the project builds on, with the build flags pinned, and a failure message that names the first differing case.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4a, no epoch. Prerequisites: GEN.2187, GEN.2189.
+  Filed by the coordinator (Boss, 7:35 PM EST 12-21: the object set and its five algorithms, from the 8.1 plan rewrite).
+  Boss, 7:46 PM EST 12-21 (relayed): this item is in bundle B4a, with the Orbit object.
+
+- [ ] **GEN.2193 The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin**
+  New item (OBJ2) of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md, final fold-in from the algorithms thread; Boss, 7:46 and 7:47 PM EST 12-21). A small frozen record holding the dense output of one Propagator step (states and the interpolant over the step), so a result between grid points is read from the record and never re-integrated. `Event.find` (GEN.2190) root-finds on it; GEN.2164's `path` orbit model and the browser twin read it. Pure, no epoch.
+  Done: a record built from a Propagator step reproduces the step's states at its grid points and an interpolated state between them to the stated tolerance; a root found on it matches a direct fine-step integration; the record is the same on the Python side and in the browser twin.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4b, pure, no epoch. Prerequisites: GEN.2189.
+  Filed by the coordinator (Boss, 7:46 and 7:47 PM EST 12-21: the object set, from the 8.1 plan rewrite).
+
+- [ ] **GEN.2188 Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half)**
+  Split from GEN.2185 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md, conflict 3): the pure function of radius, spin and density, the precession rates and the Laplace plane stay in GEN.2185 and move to bundle B4; this item is the generation read that changes stored output (paired census and epoch, bundle B15). It uses the one gravity-source accessor of GEN.2186 and the engine of GEN.2159.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B15, after the engine. Prerequisites: GEN.2185, GEN.2186, GEN.2159.
+  Filed by the coordinator (the 8.1 plan rewrite, applied at the coordinator's request after Boss's 7:20 PM EST 12-21 decisions).
 
 ## PERF: Speed, caching, bulk generation and parallel work
 
@@ -7214,6 +7144,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 15) (storage).
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **DB.103 Storage for nation-states and cities: tables, Object IDs, column units and the migration**
   Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): "I want to
@@ -9053,6 +8984,7 @@ clears each one.
   lane's clock, on GEN.553 and GEN.565) and GEN.565a merged as #2274
   (reported 4:33 PM EDT 2026-10-18).
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **TEST.240 Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own**
   Part of the unified orbited-body chain (GEN.550; design note
@@ -9075,6 +9007,8 @@ clears each one.
   held it before; this replaces any earlier owner line).
   Prerequisites: GEN.565, DB.74. Related: GEN.550, TEST.239.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
+  Plan rewrite 12-22 (OBJ8; Boss, 7:46 and 7:47 PM EST 12-21): boundary tests: an Orbit built from a stored record equals an Orbit built from the same numbers; no outside import of an object's kernels; one definition each of Hill, Roche, period and periapsis.
 
 - [ ] **TEST.261 Release gate: a full bug hunt audit of the whole code base and its behaviour, done before every major or minor version change (8.1 first)**
   Boss, 2026-10-21, 5:10 PM EDT: before 8.1 is stamped finished there
@@ -9441,6 +9375,7 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-11-12): triage done by Lane 14 in reports/wiring-triage-2026-11-11.md (124 unread not by design: 93 wire, 9 of them already in flight in PRs 5976, 6000, 5990, 6013, 6023 and the Train 24 fudge table; 16 retire or confirm as duplicates; 15 hold for features not built). Owners per item as that table names them: Lane 04 GEN.1523 (helium, hycean in flight; atmosphere_retention retired as a duplicate, SH3 by GEN.1558), Lane 02 GEN.1019 and GEN.684, Lane 03 GEN.994 (hot_condensates), GEN.524 and GEN.1110 (hold), Lane 06 GEN.1201, GEN.1092, GEN.1150, GEN.1151, GEN.1022, GEN.1021, Lane 05 GEN.1016, Lane 15 GEN.492, Lane 07 GEN.361 and GEN.444, Lane 16 GEN.1070, GEN.346, GEN.291, GEN.332 and GEN.105 (hold); Lane 14 prebuilds, retires the traced duplicates (planet_zones.flux_at in PR 6085, confirmed by Lane 05; atmosphere_retention with GEN.1558; photometry.bolometric_correction_v is marked by design instead, it is the strict Flower fit that sky_photometry extends) and builds TEST.718 (PR 6084). Prerequisites: none. Related: GEN.754, GEN.1523, GEN.1558, TEST.718.
   Filed by the TODO thread. Top priority (Boss).
   TODO, 2026-11-22: Lane 05 reports its part of the list closed (2026-11-21).
+  Plan rewrite 12-22 (bundle B3): the wiring register gets 'built ahead of its reader' entries for the bundle B4 libraries, so the burn-down does not count them as dead.
 
 - [ ] **UX.305 (bug) Search facet tooltips for planet classes are empty: db/query.py (about lines 7177 and 7317) reads PLANET_CLASSES[letter]["description"], removed in GEN.1212**
   From the class description audit (as reported 9:58 PM EST on 2026-11-11; report reports/class-descriptions-vs-code-2026-11-12.md; text-only fixes in PR 6142). Do: read planet_class_text.description instead, and test that each class facet has a tooltip. Lock-free.
@@ -9555,7 +9490,7 @@ clears each one.
 - [ ] **GEN.1746 Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page**
   Boss picked option 1 "Full history, events, life ages" at 11:23 AM EST 2026-11-15 (GEN.1739; report reports/air-history-design-gen1739-2026-11-15.md, sections 5 and 7).
   Boss, 5:50 PM EST 2026-11-19 (card): the LA1 life-age threshold is 30 percent of species killed: an extinction that kills 30 percent or more ends a life age (about one age per 10 Myr). Lane 02 builds the next slice on it and registers it in GEN.725.
-  Version 8.1. Owner (TODO, 2026-11-16): unassigned (was Lane 02, closed; GEN.1745 slice 2 is built); lock item. Prerequisites: GEN.1745, GEN.1740. Related: GEN.1739, GEN.1740.
+  Version 8.1. Owner (TODO, 2026-11-16): unassigned (was Lane 02, closed; GEN.1745 slice 2 is built); lock item. Prerequisites: GEN.1745, GEN.1740, GEN.2142, GEN.2151. Related: GEN.1739, GEN.1740.
   Progress (TODO, 2026-11-19): slice 1 air events (EV1 to EV8, stand-in section 6.313, R5319 to R5322) merged in PR 7249 at 4:45 AM EST; slice 2 life ages cut at mass extinctions (LA1, LA2, section 6.314) merged in PR 7256.
   Filed by the TODO thread.
   LA1 registered as Boss's choice in PR 7321 (merged 2:22 AM EST 2026-11-21). Boss, 5:52 PM EST 2026-11-20 (slice 4): extinctions never kill microbial life; they can reset animal grades and civilization. Slice 3 (migration 0273) is PR 7348, Train 53.
@@ -9563,6 +9498,8 @@ clears each one.
   TODO, 2026-11-22: slice 4 (extinction effects, section 6.326) merged in Train 57, PR 7404; Boss 3:25 PM EST 2026-11-22: keep as built.
   Sweep (2026-12-20): GEN.2097 (newer) gives every planetary body an air history, replacing the 11-16 rule of GEN.1745 slice 2 that skipped bodies under 500 Pa. The events and life ages here apply to every body that has an air history, so a thin-air body takes them too.
   Boss, 12-20 (sweep card): the air events and life ages run for every body with an air history, thin and near-airless ones included (GEN.2097, sweep card 5).
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2151 added: impacts come from the event record, not a stream, so GEN.2151 comes first and GEN.1746 keeps only flood basalt and snowball on a stream.
+  Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.2146 Impacts no longer take the credit for the whole extinction curve (fix H) Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
 
 - [ ] **GEN.1373 Ice giant materials: rock-heavy mixed interiors, diamond precipitation, MgO and SiO2 and water miscibility, ammonia in the superionic phase**
   Real-material gaps (research, 2026-11-07; Boss, 5:24 PM EST on
@@ -10057,8 +9994,12 @@ clears each one.
 
 - [ ] **TEST.977 Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)**
   Gravity item G4 (`reports/gravity-robustness-2026-12-22/report.md`, weakness 8). Tests, before the engine relies on the integrators: energy and angular momentum conservation, convergence under step halving, and an eccentric close-pass case, for `kepler.universal_step`, `state_kernel` and the GEN.343 integrator. `nbody_check` uses a fixed kick-drift-kick step that can miss a close pass of a very eccentric orbit, so check what GEN.343 specifies: it needs an adaptive or regularised step. Rides the engine's first thread.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, with GEN.2159. Prerequisites: GEN.343.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, with GEN.2159. Prerequisites: GEN.343, GEN.2189.
   Filed by the coordinator (Boss, card 7:05 PM EST 12-21: file the four gravity robustness items for 8.1; report reports/gravity-robustness-2026-12-22/report.md).
+  Plan rewrite 12-22 (bundle B4): also tests that the Kepler step equals the iterated rule for two bodies, that answers do not depend on the order objects are asked, that chunking a span gives the same end state, the energy bound, and records the cost per flagged system.
+  Decided (Boss, 7:30 PM EST 12-21): also tests the Wisdom-Holman splitting against the IAS15-class step on the same flagged group, the Hill-radius switch between them, and that a stored fuse reproduces from its named integrator and grid.
+  Plan rewrite 12-22 (bundle B4b, revised): the contract tests run for every tier (energy and angular momentum, step halving, chunk invariance, an eccentric pass, order independence); `nbody_check`'s leapfrog stays only as a reference.
+  Plan rewrite 12-22 (OBJ8; Boss, 7:46 and 7:47 PM EST 12-21): boundary tests: an Orbit built from a stored record equals an Orbit built from the same numbers; no outside import of an object's kernels; one definition each of Hill, Roche, period and periapsis.
 
 ## USR: User accounts
 
@@ -11212,6 +11153,7 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   GEN.315, GEN.565.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
+  Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
 
 - [ ] **DOC.76 Docs for the condition-based classes: the rule table, the planet class pages and the help**
   Decided (Boss, 6:09 PM EDT 2026-10-23, card option 3 of GEN.644, 'A
