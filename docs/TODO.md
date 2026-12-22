@@ -1099,6 +1099,11 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
 
+- [ ] **UX.369 (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view**
+  Boss's live observation (8:50 PM EST 12-21): "make more contrast between the dots of an asteroid belt and the galaxy background in the 3D system view." The belt points are drawn in `src/html/static/systemview3d.js`. Do: raise the contrast of the belt dots against the galaxy background. Done: the belt dots read clearly against the background in the 3D system view; no generation change, no stored value, no migration, no epoch; a release note only. Fixed in PR 7917 (https://github.com/dwhagar/planetGen/pull/7917), which retires this item when it merges.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned (fix in PR 7917). Plan order: any time, a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 8:51 PM EST 12-21, from Boss's live observation).
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -6820,6 +6825,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Done: the hot-end list is its own class in `planet_classes.json` and `planet_class_fit.json` and out of M's alternatives; the derived refill re-derives stored classes; a default census (about 18 of the 29 old M expected to move to the new letter; the meter reports the counts before and after); Eyegyumoja I reads the hothouse class, not M; a test per edge of the list (mean 312 and 345 K, hottest 315 K, coldest 295 K, wet bulb 31 C). It changes stored classes: a new epoch and a paired census, in bundle B1 beside the Class M meters (after the GEN.2084 work).
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, with the Class M meters; needs the paired census and an epoch. Prerequisites: none.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
+
+- [ ] **GEN.2196 (bug) Adjacent asteroid belts merge into one belt**
+  Boss rule (12-22): if two belts of one star share a border, or no planet's orbit separates them, they are one belt. Plan (the thread "Merge adjacent asteroid belts into one"): `belt_origin.build` merges adjacent candidate stretches (the tail and the outer disk meeting at the growth limit; a snow-line bump beside a gap or tail; debris overlapping a gap) into one belt before tracing. The mass is the sum of the parts (conserved); the origin is the outer disk if one part is, otherwise the heaviest; the other causes become co-causes; the sentence says it joined. Done: no two belts of one star share a border or lack a planet orbit between them; mass is conserved in every merge; a test for each of the three adjacency cases and for a belt separated by a planet orbit (which stays two). The belt count drops, so generation output changes: a new epoch with `--affects` and a paired census, no shim.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned (the thread "Merge adjacent asteroid belts into one" opens the PR). Plan order: bundle B3 (small bodies and belts), a bug found live; paired census and epoch. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 8:52 PM EST 12-21, Boss's rule of 12-22).
 
 ## PERF: Speed, caching, bulk generation and parallel work
 

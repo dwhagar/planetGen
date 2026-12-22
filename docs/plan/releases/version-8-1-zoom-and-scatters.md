@@ -764,6 +764,8 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | TODO, 2026-12-22 |
 | GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | TODO, 2026-12-22 |
 | UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | GEN.2195 | TODO, 2026-12-22 |
+| UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | TODO, 2026-12-22 (fix in PR 7917) |
+| GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | TODO, 2026-12-22 |
 | GEN.2127 | Life cycles C0: measure and audit who feeds whom, before anything changes | none | TODO, 2026-12-21 |
 | GEN.2128 | Life cycles C1: close the ledger so every product has an eater and every input a maker | GEN.2127 | TODO, 2026-12-21 |
 | GEN.2129 | Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant | GEN.2128, GEN.2098, GEN.2099, GEN.2039, TEST.971 | TODO, 2026-12-21 |
