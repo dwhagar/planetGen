@@ -24,7 +24,7 @@ def _circular(mass_host, a, phase=0.0, inclination=0.0):
     return ((a * math.cos(phase), a * math.sin(phase), 0.0), (-speed * math.sin(phase), speed * math.cos(phase) * math.cos(inclination), speed * math.cos(phase) * math.sin(inclination)))
 
 
-def _body(mass, a, phase=0.0, radius=1.0e6, **extra):
+def _body(mass, a, phase=0.0, radius=7.0e7, **extra):
     position, velocity = _circular(SUN, a, phase)
     return pp.Body(mass, radius, position, velocity, **extra)
 
@@ -148,3 +148,26 @@ def test_bad_inputs_are_refused():
         pp.integrate(SUN, [_body(EARTH, AU)], -1.0)
     with pytest.raises(pp.PerturbedPassError):
         pp.integrate(SUN, [pp.Body(1.0, 1.0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))], 1.0)
+
+
+def test_the_radau_spacings_are_the_roots_of_the_legendre_combination():
+    """The eight-point Gauss-Radau rule on [0, 1] has the node 0 and the roots of (P7 + P8) / (1 + x) mapped from [-1, 1]; the table of the paper must be those roots."""
+    from numpy.polynomial import legendre
+    coefficients = np.zeros(9)
+    coefficients[8] = coefficients[7] = 1.0
+    roots = np.sort(legendre.legroots(coefficients).real)
+    assert roots[0] == pytest.approx(-1.0, abs=1e-12)
+    assert np.allclose((roots[1:] + 1.0) / 2.0, pp.RADAU, rtol=0, atol=1e-15)
+
+
+def test_the_integrator_names_itself_and_holds_energy_through_an_eccentric_orbit():
+    e = 0.9
+    a = 1.0 * AU
+    speed = math.sqrt(G * SUN / a * (1.0 + e) / (1.0 - e))
+    body = pp.Body(1.0e3, 1.0, (a * (1.0 - e), 0.0, 0.0), (0.0, speed, 0.0))
+    far = pp.Body(1.0, 1.0, (1.0e14, 0.0, 0.0), (0.0, 0.0, 0.0))
+    period = 2.0 * math.pi * math.sqrt(a ** 3 / (G * SUN))
+    result = pp.integrate(SUN, [body, far], 20.0 * period)
+    assert result.integrator == "ias15" == pp.INTEGRATOR
+    assert result.energy_error < 1.0e-11 and result.angular_momentum_error < 1.0e-11
+    assert result.steps < 20 * 400  # a few hundred steps an orbit at e = 0.9, as many as the close part asks for
