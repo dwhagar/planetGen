@@ -45,7 +45,7 @@ class PropagatorError(ValueError):
 
 @dataclasses.dataclass(frozen=True)
 class Answer:
-    """The bodies at the end of the span (`perturbed_pass.Body`, perturbers last when there were any), the `tier` and `integrator` that moved them, the grid step `grid_s` (0 for a closed form) and the `steps`, and `valid_until_s`."""
+    """The bodies at the end of the span (`perturbed_pass.Body`, perturbers last when there were any), the `tier` and `integrator` that moved them, the grid step `grid_s` (0 for a closed form) and the `steps`, `valid_until_s`, and the `event` (`perturbed_pass.Event`, a contact or a Roche crossing) that ended the span early, else `None`; `time_s` is then the time of the event."""
 
     bodies: tuple
     time_s: float
@@ -54,6 +54,12 @@ class Answer:
     grid_s: float
     steps: int
     valid_until_s: float | None
+    event: object = None
+
+
+def _shifted(event, offset_s):
+    """The pass's event with its time counted from the start of the whole span (the pass began `offset_s` in)."""
+    return None if event is None else dataclasses.replace(event, time_s=event.time_s + offset_s)
 
 
 def choose_tier(host_mass_kg, bodies, span_s, secular_time_s=None, flagged=False, perturbers=()):
@@ -130,6 +136,6 @@ def advance(host_mass_kg, bodies, span_s, secular_time_s=None, rates=None, flagg
         if not handed:
             return Answer(current, span_s, tier, INTEGRATORS[tier], grid, steps, None)
         rest = perturbed_pass.integrate(host_mass_kg, list(current), span_s - reached, energy_tolerance)
-        return Answer(tuple(rest.bodies), reached + rest.time_s, TIER_IAS15, f"{INTEGRATORS[tier]}+{INTEGRATORS[TIER_IAS15]}", grid, steps + rest.steps, None)
+        return Answer(tuple(rest.bodies), reached + rest.time_s, TIER_IAS15, f"{INTEGRATORS[tier]}+{INTEGRATORS[TIER_IAS15]}", grid, steps + rest.steps, None, _shifted(rest.event, reached))
     result = perturbed_pass.integrate(host_mass_kg, list(bodies) + list(perturbers), span_s, energy_tolerance)
-    return Answer(tuple(result.bodies), result.time_s, tier, INTEGRATORS[tier], 0.0, result.steps, None)
+    return Answer(tuple(result.bodies), result.time_s, tier, INTEGRATORS[tier], 0.0, result.steps, None, result.event)

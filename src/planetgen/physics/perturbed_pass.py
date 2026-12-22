@@ -57,6 +57,9 @@ MAX_ITERATIONS = 12
 """int: The most predictor-corrector iterations in a step. (measured: the IAS15 paper's own limit.)"""
 CONVERGED = 1.0e-14
 """float: A step's iteration has converged when `b6` changes by less than this share of the largest acceleration. (stand-in, tier T6, tweak L0: just above rounding, where the paper's 1e-16 can never be met in float64.)"""
+NOISE_FLOOR_GAIN = 0.5
+"""float: A shortened step whose error is more than this share of the error before the shortening has met the rounding floor of the positions, not the truncation of the polynomial (stand-in, tier T6, tweak L0: the shortening is by 0.72 or less, so the truncation error falls by 0.1 or less)."""
+
 MAX_STEPS = 2_000_000
 """int: The most steps a pass takes before it gives up (a collision course with a point). (stand-in, tier T6, tweak L0.)"""
 NEAR_HILL = 3.5
@@ -215,6 +218,7 @@ def _ias15(host_mu, mus, y0, dt_total, epsilon, bodies, radius, roche):
         final = time + dt >= dt_total * (1.0 - 1.0e-15)
         if final:
             dt = dt_total - time
+        shrunk = None
         while True:
             for _ in range(MAX_ITERATIONS):
                 nodes = np.empty((7, n, 3))
@@ -229,13 +233,21 @@ def _ias15(host_mu, mus, y0, dt_total, epsilon, bodies, radius, roche):
             reach = float(np.abs(nodes).max())
             error = float(np.abs(b[6]).max()) / reach if reach > 0.0 else 0.0
             wanted = dt * (epsilon / error) ** (1.0 / 7.0) if error > 0.0 else dt * STEP_GROWTH_LIMIT
+            if shrunk is not None and error > NOISE_FLOOR_GAIN * shrunk[2]:
+                # a step shorter by `ratio` should have cut the error by `ratio ** 7`; it did not, so what is left is the rounding of two close bodies far from the origin, which no shorter step removes:
+                # the step before the shrink is the one to take (shortening it further only stalls the run)
+                dt, b, wanted, error, final = shrunk[0], shrunk[1], shrunk[0], shrunk[2], shrunk[3]
+                shrunk = None
+                break
             if wanted < STEP_SHRINK_LIMIT * dt:
+                shrunk = (dt, b, error, final)
                 shorter = 0.9 * wanted
                 b = b * ((shorter / dt) ** (np.arange(7) + 1.0))[:, None, None]
                 dt = shorter
                 final = False
                 continue
             break
+        shrunk = None
         x1, v1 = _predict(x0, v0, a0, b, dt, 1.0)
         hit = _event_at_positions(x1, bodies, radius, roche)
         steps += 1
