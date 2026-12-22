@@ -1099,11 +1099,6 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
 
-- [ ] **UX.369 (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view**
-  Boss's live observation (8:50 PM EST 12-21): "make more contrast between the dots of an asteroid belt and the galaxy background in the 3D system view." The belt points are drawn in `src/html/static/systemview3d.js`. Do: raise the contrast of the belt dots against the galaxy background. Done: the belt dots read clearly against the background in the 3D system view; no generation change, no stored value, no migration, no epoch; a release note only. Fixed in PR 7917 (https://github.com/dwhagar/planetGen/pull/7917), which retires this item when it merges.
-  Version 8.1. Owner (TODO, 2026-12-22): unassigned (fix in PR 7917). Plan order: any time, a bug found live. Prerequisites: none.
-  Filed by the coordinator (relayed by another thread, 8:51 PM EST 12-21, from Boss's live observation).
-
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
