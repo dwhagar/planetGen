@@ -9,7 +9,7 @@ A picture of a rocky or icy world shows the scars of its impact history. The his
 (`air_events.impact_flux_ratio` is its derivative; `integrated_flux_ratio` here is its integral). Three things turn that into what is left to see:
 
 * *The air thins the impactors.* A stony body under a hundred metres or so breaks up and slows in the Earth's air, and more in a thicker one (Venus's surface has few craters under 30 km). The share of impactors of diameter `d` that reach the ground is `1 - exp(-(d / d_s)^2)` where `d_s` goes as the square root of the surface pressure (`air_cut_diameter_m`).
-* *The size of the scar.* The crater of an impactor comes from the pi-group scaling of Collins, Melosh and Marcus 2005 (Meteoritics & Planetary Science 40, 817), Eq. 21 for the transient crater (the impactor's density over the
+* *The size of the scar.* The crater of an impactor comes from the pi-group scaling of [R5426], Eq. 21 for the transient crater (the impactor's density over the
   ground's, its diameter, its speed, the surface gravity, a 45 degree angle) and Eq. 27 and 28 for the final one: simple (1.25 times the transient) under the transition diameter, complex above it
   (the transition falls as 1 over the gravity). The speed is `impact_history.impact_speed_ms`.
 * *What the surface keeps.* A crater is kept until the surface is made new: a plate tectonic world (a mobile lid) renews its crust every few hundred million years (the Earth's craters are younger
@@ -28,11 +28,11 @@ from planetgen import tuning
 from planetgen.physics import air_events, constants, impact_history
 
 IMPACTOR_GRID_RATIO = 1.5
-"""float: The ratio of one impactor-size bin to the next (a display grid)."""
+"""float: The ratio of one impactor-size bin to the next (a display grid). Display stand-in, tier T7, L3."""
 IMPACTOR_SMALLEST_M = 1.0
-"""float: The smallest impactor the grid starts at, m; under this, no crater the picture can show."""
+"""float: The smallest impactor the grid starts at, m; under this, no crater the picture can show. Display stand-in, tier T7, L3."""
 IMPACT_ANGLE_FACTOR = math.sin(math.radians(45.0)) ** (1.0 / 3.0)
-"""float: The most likely impact angle, 45 degrees, in the Collins scaling's `sin(theta)^(1/3)` (Collins et al. 2005)."""
+"""float: The most likely impact angle, 45 degrees, in the impact effects scaling's `sin(theta)^(1/3)` [R5426]."""
 FALLBACK_SPEED_MS = 20_000.0
 """float: The impact speed of a body whose orbital speed is not known, m/s: the Earth's, about 21 km/s [R0518: Table 1]. Display stand-in, T7, L3."""
 EARTH_AIR_CUT_M = 150.0
@@ -40,23 +40,23 @@ EARTH_AIR_CUT_M = 150.0
 AIR_CUT_PRESSURE_EXPONENT = 0.5
 """float: How the cut grows with the surface pressure: `P^0.5`, so that Venus's air (92 bar) stops what is under about 1.4 km, which digs a crater of about 20 km: the radar shows Venus short of craters under about 30 km. Display stand-in, T7, L3."""
 EARTH_PRESSURE_PA = 101_325.0
-"""float: The Earth's surface pressure, Pa, the reference of the cut."""
+"""float: The Earth's surface pressure, Pa, the reference of the cut (the standard atmosphere, measured)."""
 SIMPLE_COMPLEX_KM_EARTH = 3.2
-"""float: The simple-to-complex transition of the final crater on the Earth, km (Collins et al. 2005, Eq. 27), going as 1 over the gravity (19 km on the Moon, as observed)."""
+"""float: The simple-to-complex transition of the final crater on the Earth, km [R5426]: Eq. 27, going as 1 over the gravity (19 km on the Moon, as observed)."""
 SIMPLE_FACTOR = 1.25
-"""float: Final over transient diameter of a simple crater (Collins et al. 2005, Eq. 27)."""
+"""float: Final over transient diameter of a simple crater [R5426]: Eq. 27."""
 COMPLEX_FACTOR = 1.17
-"""float: The coefficient of the final diameter of a complex crater, `1.17 D_tc^1.13 / D_c^0.13` (Collins et al. 2005, Eq. 28)."""
+"""float: The coefficient of the final diameter of a complex crater, `1.17 D_tc^1.13 / D_c^0.13` [R5426]: Eq. 28."""
 RETENTION_GYR = {"mobile": 0.3, "ice-sealed": 0.06}
 """dict: How long a surface keeps its craters, Gyr, by what renews it: a mobile lid 0.3 (the Earth's craters, Venus's 0.5 for a stagnant lid that is renewed in a few events), a sealed ice shell 0.06 (Europa's 40 to 90 Myr). Display stand-ins, T6, L3."""
 MOLTEN_K = 1200.0
 """float: A body whose mean surface is hotter than this is molten and keeps no crater, K (about the solidus of silicate rock). Display stand-in, T6, L3."""
 VISIBLE_PIXELS = 1.5
-"""float: The smallest crater listed is this many pixels across on the largest texture (256 rows), so a smaller one is never drawn."""
+"""float: The smallest crater listed is this many pixels across on the largest texture (256 rows), so a smaller one is never drawn. Display stand-in, tier T7, L3."""
 TEXTURE_ROWS = 256
-"""int: The rows of the largest texture the painter makes (`TEXTURE` of bodyview.js)."""
+"""int: The rows of the largest texture the painter makes (`TEXTURE` of bodyview.js; derived from it)."""
 MAX_COUNT = 4000
-"""int: The most craters a bin lists (the painter thins them further): a bound on the record's length."""
+"""int: The most craters a bin lists (the painter thins them further): a bound on the record's length. Display stand-in, tier T7. Display stand-in, T7, L3. The standard atmosphere, measured. Display stand-in, T7, L3. Derived from `TEXTURE` of bodyview.js. Display stand-in, T7, L3."""
 
 
 def retention_gyr(age_gyr, lid_regime, hydrosphere, temperature_k):
@@ -106,7 +106,7 @@ def reaching_share(diameter_m, pressure_pa):
 
 
 def final_crater_km(impactor_m, speed_ms, gravity_ms2, impactor_density, target_density):
-    """The final crater, km, of an impactor of `impactor_m` metres at `speed_ms` (Collins, Melosh and Marcus 2005, Eq. 21, 27 and 28, at 45 degrees)."""
+    """The final crater, km, of an impactor of `impactor_m` metres at `speed_ms` ([R5426]: Eq. 21, 27 and 28, at 45 degrees)."""
     transient_m = (1.161 * (impactor_density / target_density) ** (1.0 / 3.0) * impactor_m ** 0.78 * speed_ms ** 0.44 * gravity_ms2 ** -0.22 * IMPACT_ANGLE_FACTOR)
     transient_km = transient_m / 1000.0
     transition_km = SIMPLE_COMPLEX_KM_EARTH * constants.EARTH_GRAVITY / gravity_ms2
