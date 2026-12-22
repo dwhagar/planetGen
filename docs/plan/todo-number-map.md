@@ -13,10 +13,10 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.365 |
+| UX | UX.368 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2194 |
+| GEN | GEN.2195 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -4715,6 +4715,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | none | open (unassigned) |
 | GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | none | open (unassigned) |
 | GEN.2193 | The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin | none | open (unassigned) |
+| GEN.2194 | (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr" | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -6069,6 +6070,9 @@ Each citation below resolves to one item by its date.
 | UX.362 | A Generated stats page: a big table of every type created | none | open (unassigned) |
 | UX.363 | The galaxy map zooms to the generated region at the closest zoom that shows it cleanly | none | open (unassigned) |
 | UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | none | open (unassigned) |
+| UX.365 | (bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads "100 percent M" while the M page says 275 to 305 K | none | open (unassigned) |
+| UX.366 | (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt | none | open (unassigned) |
+| UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 

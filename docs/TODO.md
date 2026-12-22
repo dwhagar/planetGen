@@ -1077,6 +1077,22 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: life cycles, after GEN.2130. Prerequisites: GEN.2130.
   Filed by the coordinator (Boss, 5:49 PM EST 12-21, card option 1, widened at 5:50 PM EST: all nine slices C0 to C8 are 8.1, none waits for 8.2).
 
+- [ ] **UX.365 (bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads "100 percent M" while the M page says 275 to 305 K**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `web/lib/classref.py` reads `class_fit.rule_words(fit)`, which is `cls.when` (the sweet spot), and never lists the alternatives of GEN.2084 (the cold, dry, wet and hot lists).
+  Do: the class page lists the alternatives with the sweet spot, and the planet page names which end a body fits on (cold, dry, wet or hot). Done: the M page and the planet page of a 335 K world agree on why it is Class M, with the alternative named; a test on `classref` for each of the four alternatives. A page text change: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
+- [ ] **UX.366 (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. The row is labelled hours, but `LOCKED_BELT_LIGHT_HOURS` (24 h) is shown as "1 day". Do: show 24 hours, never a day count, on a row labelled hours. Done: a test that the row shows "24 hours" for a locked-world terminator belt. A page text change: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
+- [ ] **UX.367 (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. "Hot Zone" (0.139 AU here) is the 1D inner habitable-zone edge, while the sea is kept by the locked 3D limit (GEN.2013), so the row misleads for a locked world. Do: the zone row says which limit it is and, for a locked world, gives the locked limit beside it. Done: a test on the zone row for a locked world and an unlocked one. Wording on the page: lock-free, no migration, no epoch. A design card for the hot end of Class M (the old class R: mean 312 to 345 K, no upper wet bulb or cover limit) is going to Boss from the thread that found these; its answer may change this item.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -6786,6 +6802,12 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Split from GEN.2185 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md, conflict 3): the pure function of radius, spin and density, the precession rates and the Laplace plane stay in GEN.2185 and move to bundle B4; this item is the generation read that changes stored output (paired census and epoch, bundle B15). It uses the one gravity-source accessor of GEN.2186 and the engine of GEN.2159.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B15, after the engine. Prerequisites: GEN.2185, GEN.2186, GEN.2159.
   Filed by the coordinator (the 8.1 plan rewrite, applied at the coordinator's request after Boss's 7:20 PM EST 12-21 decisions).
+
+- [ ] **GEN.2194 (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr"**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `physics/life_readings.py` `_ocean_lost` uses `orbits.runaway_greenhouse_flux` (the 1D limit), while the generator since GEN.2013 uses `orbits.runaway_limit_flux` (a locked world's limit is 1.5 to 2.0 times the 1D limit). A locked world at 1.25 times Earth flux keeps its sea in generation, but the life readings flag the ocean lost at the first 0.1 Gyr brightening step, so every kind reads "Declining, Dying out, conditions last about 0.1 Gyr" (and the 0.5 Gyr trend the same way).
+  Do: `_ocean_lost` uses `runaway_history.limit_flux_of` and `body_locked`, the same limit as generation. Done: a test on a locked cool-star world at 1.25 times Earth flux whose sea is kept in generation and whose readings do not flag the ocean lost; the page for Eyegyumoja I no longer reads "Dying out" for the sea. Page reading only: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
 
 ## PERF: Speed, caching, bulk generation and parallel work
 
