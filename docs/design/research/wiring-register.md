@@ -80,9 +80,9 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | row | 6.126:RN2 | by design | `roundness.ICE_STRENGTH_PA, ROCK_STRENGTH_PA`, the named copies of the default strengths of `data/roundness_strengths.json`; the engine reads them through `TABLE` (and through `ice_strength_pa` for the strength a kind of ice is a factor of, GEN.1684), the tests and the notes read the constants |
 | row | 6.126:RN4 | by design | `roundness.METAL_STRENGTH_PA`, the named copy of the metal strength of `data/roundness_strengths.json`; the engine reads it through `TABLE`, the tests and the notes read the constant |
 | row | 6.126:RN11 | by design | `roundness.ROCK_CREEP_COLUMNS`, the named copy of the olivine creep columns of `data/roundness_strengths.json`; the engine reads them through `TABLE.temperature` (GEN.1201 gives each body the shape-set temperature it is read at), the tests and the notes read the constant |
-| column | dynamical_state | GEN.2160 | `planets` and `moons`: every body is `bound`; the unbind and capture test of GEN.291 is what sets `unbound` |
-| column | formed_at | GEN.2160 | `asteroid_fields.formed_at`, the epoch an event-made field formed; written when a collision makes a field |
-| column | origin_event_id | GEN.2160 | `asteroid_fields.origin_event_id`, the orbital event that made the field; written when a collision makes a field |
+| column | dynamical_state | GEN.2160 | `planets` and `moons`: every body is `bound`; the unbind and capture test of GEN.2160 (folded in from GEN.291) is what sets `unbound` |
+| column | formed_at | GEN.2136 | `asteroid_fields.formed_at`, the epoch an event-made field formed; written when a collision makes a field |
+| column | origin_event_id | GEN.2136 | `asteroid_fields.origin_event_id`, the orbital event that made the field; written when a collision makes a field |
 | function | planetgen.galaxy.cellkey.cell_keys | by design | the numpy twin of `cell_key`; the tests hold `sphere_runs` and the stored key to it on many points at once, the generator keys one point at a time |
 | function | planetgen.galaxy.cellkey.sql_cell_key | by design | the text of the MySQL generated column's expression; `schema.sql` holds it written out and the schema test compares the two, so the column cannot drift from the Python key |
 | function | planetgen.galaxy.potential.vertical_force | by design | the disk's vertical pull `K_z` at a radius and height, the check of the potential against the Oort limit and the scale height of a disk; read by tests |

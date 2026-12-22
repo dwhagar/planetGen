@@ -13,10 +13,10 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.365 |
+| UX | UX.370 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2194 |
+| GEN | GEN.2197 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -24,7 +24,7 @@ release is stamped.
 | SEC | SEC.76 |
 | TEST | TEST.978 |
 | USR | USR.33 |
-| OPS | OPS.423 |
+| OPS | OPS.424 |
 | DOC | DOC.132 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3269,6 +3269,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | open (unassigned) |
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
+| OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4715,6 +4716,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | none | open (unassigned) |
 | GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | none | open (unassigned) |
 | GEN.2193 | The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin | none | open (unassigned) |
+| GEN.2194 | (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr" | none | open (unassigned) |
+| GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | open (unassigned) |
+| GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -6069,6 +6073,11 @@ Each citation below resolves to one item by its date.
 | UX.362 | A Generated stats page: a big table of every type created | none | open (unassigned) |
 | UX.363 | The galaxy map zooms to the generated region at the closest zoom that shows it cleanly | none | open (unassigned) |
 | UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | none | open (unassigned) |
+| UX.365 | (bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads "100 percent M" while the M page says 275 to 305 K | none | open (unassigned) |
+| UX.366 | (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt | none | open (unassigned) |
+| UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | open (unassigned) |
+| UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | none | open (unassigned) |
+| UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 

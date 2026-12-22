@@ -1077,6 +1077,33 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: life cycles, after GEN.2130. Prerequisites: GEN.2130.
   Filed by the coordinator (Boss, 5:49 PM EST 12-21, card option 1, widened at 5:50 PM EST: all nine slices C0 to C8 are 8.1, none waits for 8.2).
 
+- [ ] **UX.365 (bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads "100 percent M" while the M page says 275 to 305 K**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `web/lib/classref.py` reads `class_fit.rule_words(fit)`, which is `cls.when` (the sweet spot), and never lists the alternatives of GEN.2084 (the cold, dry, wet and hot lists).
+  Do: the class page lists the alternatives with the sweet spot, and the planet page names which end a body fits on (cold, dry, wet or hot). Done: the M page and the planet page of a 335 K world agree on why it is Class M, with the alternative named; a test on `classref` for each of the four alternatives. A page text change: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+  Plan 12-22: built together with UX.368 and GEN.2195 (Boss, 7:58 PM EST 12-21: bring back a hothouse class): the hot-end list leaves M and becomes its own class, so the alternatives named on the M page are the cold, dry and wet lists.
+
+- [ ] **UX.366 (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. The row is labelled hours, but `LOCKED_BELT_LIGHT_HOURS` (24 h) is shown as "1 day". Do: show 24 hours, never a day count, on a row labelled hours. Done: a test that the row shows "24 hours" for a locked-world terminator belt. A page text change: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
+- [ ] **UX.367 (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. "Hot Zone" (0.139 AU here) is the 1D inner habitable-zone edge, while the sea is kept by the locked 3D limit (GEN.2013), so the row misleads for a locked world. Do: the zone row says which limit it is and, for a locked world, gives the locked limit beside it. Done: a test on the zone row for a locked world and an unlocked one. Wording on the page: lock-free, no migration, no epoch. A design card for the hot end of Class M (the old class R: mean 312 to 345 K, no upper wet bulb or cover limit) is going to Boss from the thread that found these; its answer may change this item.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
+- [ ] **UX.368 (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot**
+  Companion of GEN.2195 (Boss's option 2, "Bring back a hothouse class", 7:58 PM EST 12-21). The class reference page (`web/lib/classref.py`) lists the new hothouse class with its rules (mean 312 to 345 K, hottest at least 315 K, coldest at least 295 K, wet bulb at least 31 C, any cover), and the M page keeps the 275 to 305 K sweet spot and its cold, dry and wet alternatives; UX.365 (the class page lists the alternatives) and this item are built together, so the four alternatives of GEN.2084 become three beside the hothouse class. Done: the class page and the planet page of Eyegyumoja I agree that it is the hothouse class and why; a test on `classref` for the new class. Page text only: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
+  Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
+
+- [ ] **UX.369 (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view**
+  Boss's live observation (8:50 PM EST 12-21): "make more contrast between the dots of an asteroid belt and the galaxy background in the 3D system view." The belt points are drawn in `src/html/static/systemview3d.js`. Do: raise the contrast of the belt dots against the galaxy background. Done: the belt dots read clearly against the background in the 3D system view; no generation change, no stored value, no migration, no epoch; a release note only. Fixed in PR 7917 (https://github.com/dwhagar/planetGen/pull/7917), which retires this item when it merges.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned (fix in PR 7917). Plan order: any time, a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 8:51 PM EST 12-21, from Boss's live observation).
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -6787,6 +6814,23 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B15, after the engine. Prerequisites: GEN.2185, GEN.2186, GEN.2159.
   Filed by the coordinator (the 8.1 plan rewrite, applied at the coordinator's request after Boss's 7:20 PM EST 12-21 decisions).
 
+- [ ] **GEN.2194 (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr"**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `physics/life_readings.py` `_ocean_lost` uses `orbits.runaway_greenhouse_flux` (the 1D limit), while the generator since GEN.2013 uses `orbits.runaway_limit_flux` (a locked world's limit is 1.5 to 2.0 times the 1D limit). A locked world at 1.25 times Earth flux keeps its sea in generation, but the life readings flag the ocean lost at the first 0.1 Gyr brightening step, so every kind reads "Declining, Dying out, conditions last about 0.1 Gyr" (and the 0.5 Gyr trend the same way).
+  Do: `_ocean_lost` uses `runaway_history.limit_flux_of` and `body_locked`, the same limit as generation. Done: a test on a locked cool-star world at 1.25 times Earth flux whose sea is kept in generation and whose readings do not flag the ocean lost; the page for Eyegyumoja I no longer reads "Dying out" for the sea. Page reading only: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+
+- [ ] **GEN.2195 (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot**
+  Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), which reads "100 percent M" while the M page says 275 to 305 K. Boss's answer to the hot-end card: option 2, bring back a hothouse class. Scope: worlds that fit M only by the hot-end list in `planet_class_fit.json` (mean 312 to 345 K, hottest at least 315 K, coldest at least 295 K, wet bulb at least 31 C, any cover) get a class letter of their own again. The old letter R sits in the `reserve` list of `planet_classes.json` since GEN.2084 (PR 7867); the design of that class is in `reports/class-families-and-positions-design-2026-10-31.md` section 3 ("Hothouse world"). Without a hothouse letter these worlds fall to the hole fallback, so the list is restored as its own class, not as a tighter M. This reverses part of GEN.2084.
+  Done: the hot-end list is its own class in `planet_classes.json` and `planet_class_fit.json` and out of M's alternatives; the derived refill re-derives stored classes; a default census (about 18 of the 29 old M expected to move to the new letter; the meter reports the counts before and after); Eyegyumoja I reads the hothouse class, not M; a test per edge of the list (mean 312 and 345 K, hottest 315 K, coldest 295 K, wet bulb 31 C). It changes stored classes: a new epoch and a paired census, in bundle B1 beside the Class M meters (after the GEN.2084 work).
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, with the Class M meters; needs the paired census and an epoch. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
+
+- [ ] **GEN.2196 (bug) Adjacent asteroid belts merge into one belt**
+  Boss rule (12-22): if two belts of one star share a border, or no planet's orbit separates them, they are one belt. Plan (the thread "Merge adjacent asteroid belts into one"): `belt_origin.build` merges adjacent candidate stretches (the tail and the outer disk meeting at the growth limit; a snow-line bump beside a gap or tail; debris overlapping a gap) into one belt before tracing. The mass is the sum of the parts (conserved); the origin is the outer disk if one part is, otherwise the heaviest; the other causes become co-causes; the sentence says it joined. Done: no two belts of one star share a border or lack a planet orbit between them; mass is conserved in every merge; a test for each of the three adjacency cases and for a belt separated by a planet orbit (which stays two). The belt count drops, so generation output changes: a new epoch with `--affects` and a paired census, no shim.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned (the thread "Merge adjacent asteroid belts into one" opens the PR). Plan order: bundle B3 (small bodies and belts), a bug found live; paired census and epoch. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 8:52 PM EST 12-21, Boss's rule of 12-22).
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**
@@ -10864,6 +10908,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   On GitHub's runner image systemd-analyze reports the host's own units (10 failures); the lint must read only the repo's example files (PR 7855 notes).
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
+
+- [ ] **OPS.423 (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate`**
+  Found on PR 7916 (docs only, labelled `no-release`): the `pregate` job fails on its own `release-note` line ("This PR adds no release note under changes/") while its test list is green and the separate `release-note` check passes, because `.github/workflows/release-note.yml` passes `--allow-no-fragment` when the PR carries the `no-release` label and `scripts/pregate.py` (line 241, `bump_version.py --check-pr`) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a `no-release` PR is green. Done: a docs-only PR with the `no-release` label passes `pregate`, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
+  Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).
 
 ## DOC: Documentation
 

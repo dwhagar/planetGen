@@ -2,6 +2,71 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5294+db291.gen150.api15] - 2026-12-22
+
+**Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.
+
+### Changed
+- **Belt dots are brighter and sit on a dark halo (UX.369).** In the 3D system view a belt's dots were a dull tan 1.6 px point at 0.8 opacity and were lost against the pale glow of the galaxy's band. Each dot is now a pale warm 2.6 px core on a 5 px dark halo at 0.6 opacity (a trojan region's halo turns with its dots), so it reads against both the black sky and the glow. Only the drawing changes; the belt's points, positions and the sky are as before.
+
+**Generation affects:**
+- nothing (3D system view drawing only).
+
+## [8.0.5293+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The limit slider tests read the floor default the page really has and the time in the units the page says it in.
+
+### Fixed
+- **`test_web_browser_limit_sliders` had a stale default and a stale word.** The galaxy-wide luminosity floor is 18000 (`tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL`), so the core follows it at 19800, not 9900, and a core floor of 12000 is under it and warned of; and the full cell cost reads "2h 46m 40s", the form Boss asked for, not "hours". No product change.
+
+**Generation affects:**
+- nothing (a test only).
+
+## [8.0.5292+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update steps keep the API address they are given, and the browser job's database sits on the stock port.
+
+### Fixed
+- **The API address of PR 7921 never reached `update.sh`.** The steps already run as root, and the `sudo` inside them resets the environment, so the address was dropped before the script read it; the steps now run `bash ./update.sh` directly.
+- **The browser job's test galaxy hung where the full-suite shards built it.** The shards give their MySQL service the stock port, the browser job a random one, and the build's commands are the only difference left; the browser job now maps 3306 as well.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5291+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job names the API address the update now asks for, and the browser job warms its galaxy the way it runs.
+
+### Fixed
+- **linux-update stopped at stage 2 ("no API address is configured").** The update asks one address whether the site answers (OPS.86, no loopback default); the job sets `PLANETGEN_API_BASE_URL` to `http://127.0.0.1/api`, which the sudo steps keep by name. Nothing serves it there, so the probe warns and the update goes on, as the script says it will.
+- **The browser job's first test still ran 1020 s after a warm-up that took 77 s.** The warm-up now runs the same four files with the same settings, narrowed to that first page, so what differs between the two runs shows in its log.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5290+db291.gen150.api15] - 2026-12-22
+
+**Headline:** Five reds that merges made without CI left on main are fixed: the new References page is classed for search engines, the Add sectors count uses the number rule, and three tests follow the code.
+
+### Fixed
+- **`test_every_web_page_is_classified_on_purpose`**: the References "Inspirations" page is in the indexing matrix with the other References pages.
+- **`test_a_script_does_not_round_or_group_a_measurement_itself`**: the Add sectors estimate (`generatesystems.js`) groups its count with `formatNumber` of `numberformat.js` instead of `toLocaleString`; the slider bar's four-digit rounding (`leversliders.js`) is listed as the form-field rounding it is.
+- **`test_every_writer_of_a_covered_table_is_accounted_for`**: `insert_belt_members` is listed as an INSERT the connection marks.
+- **`test_a_white_dwarf_row_is_never_a_runaway_by_the_catalogue`** builds a white dwarf of 1 solar mass, not an impossible 20, which the abundance table now refuses.
+
+**Generation affects:**
+- nothing (a page's search class, a count's grouping and tests).
+
+## [8.0.5289+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The archived lanes board is in American spelling again, which turns the spelling check green on every pull request.
+
+### Fixed
+- **`test_no_british_word_is_left_in_the_tree` was red on main.** The archived lanes board (`docs/archive/lanes-board-history-2026-12-19.md`, moved there by PR 7888) kept British words (colour, vapour, centre and others); the sweep script's `apply` rewrote them, and the archive's page on the docs site was rebuilt.
+
+**Generation affects:**
+- nothing (documents only).
+
 ## [8.0.5288+db291.gen150.api15] - 2026-12-21
 
 **Headline:** The browser job's warm-up and the linux-update steps after the install now get the settings they were written to use.
