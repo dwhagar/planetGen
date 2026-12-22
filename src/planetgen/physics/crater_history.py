@@ -9,7 +9,7 @@ A picture of a rocky or icy world shows the scars of its impact history. The his
 (`air_events.impact_flux_ratio` is its derivative; `integrated_flux_ratio` here is its integral). Three things turn that into what is left to see:
 
 * *The air thins the impactors.* A stony body under a hundred metres or so breaks up and slows in the Earth's air, and more in a thicker one (Venus's surface has few craters under 30 km). The share of impactors of diameter `d` that reach the ground is `1 - exp(-(d / d_s)^2)` where `d_s` goes as the square root of the surface pressure (`air_cut_diameter_m`).
-* *The size of the scar.* The crater of an impactor comes from the pi-group scaling of [R5426], Eq. 21 for the transient crater (the impactor's density over the
+* *The size of the scar.* The crater of an impactor comes from the pi-group scaling of [R5426: Eq. 21] for the transient crater (the impactor's density over the
   ground's, its diameter, its speed, the surface gravity, a 45 degree angle) and Eq. 27 and 28 for the final one: simple (1.25 times the transient) under the transition diameter, complex above it
   (the transition falls as 1 over the gravity). The speed is `impact_history.impact_speed_ms`.
 * *What the surface keeps.* A crater is kept until the surface is made new: a plate tectonic world (a mobile lid) renews its crust every few hundred million years (the Earth's craters are younger
