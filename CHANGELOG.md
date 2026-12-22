@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5295+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job looks for the sentence the update really prints when nothing is new.
+
+### Fixed
+- **linux-update stopped at its last check of "update.sh with nothing new".** The update now runs through (the API address and the root environment are right), but the job looked for "Done. Nothing new was pulled."; the script says "Nothing new was pulled." (`update.sh`, a notice line). No change to the script.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5294+db291.gen150.api15] - 2026-12-22
 
 **Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.
