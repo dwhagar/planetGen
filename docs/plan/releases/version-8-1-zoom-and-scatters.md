@@ -766,6 +766,26 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | GEN.2141, GEN.2142, GEN.2152, GEN.2172 | TODO, 2026-12-21 |
 | GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | GEN.2173, GEN.2097 | TODO, 2026-12-21 |
 | GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | GEN.2172, GEN.2173 | TODO, 2026-12-21 |
+| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | GEN.2135, GEN.2137 | TODO, 2026-12-21 |
+| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | GEN.2159, GEN.2135, GEN.2136, GEN.2141 | TODO, 2026-12-21 |
+| GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158 | TODO, 2026-12-21 |
+| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152 | TODO, 2026-12-21 |
+| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160 | TODO, 2026-12-21 |
+| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159 | TODO, 2026-12-21 |
+| GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | TODO, 2026-12-21 |
+| GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169 | TODO, 2026-12-21 |
+| GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138 | TODO, 2026-12-21 |
+| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136 | TODO, 2026-12-21 |
+| GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | GEN.2159, GEN.2140, GEN.2141 | TODO, 2026-12-21 |
+| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | GEN.2169, GEN.2166, GEN.2172 | TODO, 2026-12-21 |
+| GEN.2171 | Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183) | GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2182, GEN.2183 | TODO, 2026-12-21 |
+| GEN.2177 | Cluster state over time: mass, half-mass radius, density, dispersion, N and regime at any age (cluster item K1) | none | TODO, 2026-12-21 |
+| GEN.2178 | Deterministic encounter stream for a cluster star, with a survival fraction equal to cluster_unbinding's (cluster item K2) | GEN.2135, GEN.2140 | TODO, 2026-12-21 |
+| GEN.2179 | A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3) | GEN.2177 | TODO, 2026-12-21 |
+| GEN.2180 | Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4) | GEN.2159, GEN.2160, GEN.2170, GEN.2141, GEN.2136, GEN.2158, GEN.2142, GEN.2178 | TODO, 2026-12-21 |
+| GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | GEN.2160, GEN.2169, GEN.2177 | TODO, 2026-12-21 |
+| GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | GEN.2135, GEN.2136, GEN.2162, GEN.2177 | TODO, 2026-12-21 |
+| GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | GEN.2181, GEN.2164 | TODO, 2026-12-21 |
 | GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2146, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158 | TODO, 2026-12-21 |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |

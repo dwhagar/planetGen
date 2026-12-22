@@ -73,25 +73,6 @@ N-body influence, collisions, encounters and the Quantity class.
 | GEN.291 | A bound planet becomes a rogue planet when an encounter unbinds it: the unbind and capture test and the event log | GEN.290, GEN.343, GEN.346 |  |
 | GEN.105 | Orbital updates | GEN.115, GEN.109, GEN.110, GEN.290, GEN.291 | Parent of the orbital update work. |
 
-### Multi-star orbits: the engine and the diagram (added 2026-12-21)
-
-Orbit plan of `reports/multistar-orbits-2026-12-21/plan.md`. The pure libraries and the stored history it builds on (GEN.2135 to GEN.2140, GEN.2153, GEN.2158) are 8.1.
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | GEN.2135, GEN.2137 | Multi-star orbits (12-21). |
-| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | GEN.2159, GEN.2135, GEN.2136, GEN.2141 | Multi-star orbits (12-21). |
-| GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158 | Multi-star orbits (12-21). |
-| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152 | Multi-star orbits (12-21). |
-| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160 | Multi-star orbits (12-21). |
-| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159 | Multi-star orbits (12-21). |
-| GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | Multi-star orbits (12-21). |
-| GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169 | Multi-star orbits (12-21). |
-| GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138 | Multi-star orbits (12-21). |
-| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136 | Multi-star orbits (12-21). |
-| GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | GEN.2159, GEN.2140, GEN.2141 | Multi-star orbits (12-21). |
-| GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | GEN.2169, GEN.2166, GEN.2172 | Orbit-stage light (12-21). |
-
 ### The Quantity class
 
 | ID | Item | Needs | Note |
