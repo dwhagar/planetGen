@@ -36,10 +36,10 @@ from planetgen.physics import trojans
 
 REGIMES = ("free", "s_type", "s_type_retrograde", "p_type", "co_orbital", "chaotic_band", "marginal", "hopper", "unstable")
 """tuple: The labels `Regime.label` takes."""
-X_LOW = 0.6
-"""float: The lower edge of the chaotic band as a share of the critical limit. (stand-in, tier T7, tweak L3: the 12-21 plan's start value, to be replaced by the GEN.2139 N-body sample.)"""
-RETROGRADE_EDGE_FACTOR = 1.75
-"""float: A retrograde S-type orbit's stable edge over the prograde limit. (stand-in, tier T6, tweak L1: the plan's 1.5 to 2, retrograde orbits stable to about twice the prograde limit.)"""
+X_LOW = 0.8
+"""float: The lower edge of the chaotic band as a share of the critical limit. (stand-in, tier T6, tweak L2: the smallest ratio of the GEN.2139 N-body sample (IAS15, 1000 binary orbits, 4 start phases, three mass ratios, two eccentricities, steps of 0.05) with a surviving start that MEGNO calls chaotic; `docs/design/research/binary-edges-calibration.md`.)"""
+RETROGRADE_EDGE_FACTOR = 1.5
+"""float: A retrograde S-type orbit's stable edge over the prograde limit. (stand-in, tier T6, tweak L2: the GEN.2139 sample's edges run 1.4 to 1.8 over the grid, 1.5 is the middle; the shape follows the known retrograde stability gain of up to about twice the prograde edge.)"""
 MARGIN = 0.2
 """float: The share past the limit that a marginal orbit may stand, up to 20 percent. (stand-in, tier T2, tweak L0: the jagged edge may lie that far inside the fit.)"""
 ERA_ORBITS_AT_EDGE = 100.0
