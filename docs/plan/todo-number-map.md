@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2193 |
+| GEN | GEN.2194 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -4714,6 +4714,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2190 | The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted | none | open (unassigned) |
 | GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | none | open (unassigned) |
 | GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | none | open (unassigned) |
+| GEN.2193 | The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |

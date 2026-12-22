@@ -776,9 +776,10 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2140 | A wide-node history law: a seeded pericentre random walk over an age | none | TODO, 2026-12-21 |
 | GEN.2187 | The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit | none | TODO, 2026-12-22 |
 | GEN.2189 | The propagator interface and the Wisdom-Holman step (tier 2): one `advance(snapshot, t0, t1)` returning states and dense output, as a compiled kernel with a fixed operation order | GEN.2187 | TODO, 2026-12-22 |
-| GEN.2190 | The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted | GEN.2187, GEN.2135 | TODO, 2026-12-22 |
+| GEN.2190 | The event finder library: crossing screen on Orbits, closest-approach sweep, root finding on dense output, and the horizon law for what can be predicted | GEN.2187, GEN.2135, GEN.2193 | TODO, 2026-12-22 |
 | GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | GEN.2187 | TODO, 2026-12-22 |
 | GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | GEN.2187, GEN.2189 | TODO, 2026-12-22 |
+| GEN.2193 | The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin | GEN.2189 | TODO, 2026-12-22 |
 | GEN.2141 | One event record with a time: kinds, bodies, outcome numbers, one migration | GEN.2187 | TODO, 2026-12-21 |
 | GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | GEN.2141, GEN.565, GEN.584 | TODO, 2026-12-21 |
 | GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | GEN.2141, GEN.2142 | TODO, 2026-12-21 |
@@ -805,7 +806,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158, GEN.2191 | TODO, 2026-12-21 |
 | GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152, GEN.2160, GEN.2135, GEN.2177 | TODO, 2026-12-21 |
 | GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160, GEN.2136 | TODO, 2026-12-21 |
-| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159 | TODO, 2026-12-21 |
+| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159, GEN.2193 | TODO, 2026-12-21 |
 | GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | TODO, 2026-12-21 |
 | GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169, GEN.2172 | TODO, 2026-12-21 |
 | GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138, GEN.1150 | TODO, 2026-12-21 |
