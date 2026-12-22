@@ -35,11 +35,12 @@ import math
 from collections import namedtuple
 
 from planetgen.datasets.fetch import DataMissing
-from planetgen.physics import (alpha_tracks, atmosphere, constants, habitability_world, life_classes, life_supply, main_sequence, orbits,
+from planetgen.physics import (alpha_tracks, atmosphere, cloud_albedo, constants, habitability_world, life_classes, life_supply, main_sequence, orbits,
                                stellar_evolution, unit_registry)
 
 _kg_to_msun = unit_registry.converter("kg", "Msun")
 _kg_to_mearth = unit_registry.converter("kg", "Mearth")
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 KINDS = (("microbial", "Microbes"), ("flora", "Flora"), ("fauna", "Fauna"), ("sentient", "Sentient life"))
 """tuple: Each kind of life, `(stored name, label)`, in the order a page lists them; the score is the body's `life_<name>`."""
@@ -133,15 +134,29 @@ def _luminosity_ratio(star, years_gyr):
     return later / now if now > 0 else None
 
 
+LOCKED_KEY = "runaway_locked"
+"""str: The key of the mapping `readings` hands down that says whether the world spins slowly or is locked (GEN.2194)."""
+
+
+def _is_locked(values, star):
+    """Whether the world turns one face to its host, as generation holds it (`runaway_history.body_locked`): a moon is locked to its planet, a planet by the tide of its star at its stored distance by the star's age (`cloud_albedo.tidally_locked`); False when the star or the distance is not known."""
+    if values.get("is_moon"):
+        return True
+    mass, radius_km, distance_km = values.get("mass_kg"), values.get("radius_km"), values.get("distance_km")
+    if not star or not (mass and radius_km and distance_km):
+        return False
+    age_s = star["age_gyr"] * 1.0e9 * constants.SECONDS_PER_YEAR
+    return bool(cloud_albedo.tidally_locked(mass, radius_km * 1000.0, _msun_to_kg(star["mass_sol"]), distance_km * 1000.0, age_s))
+
+
 def _ocean_lost(values):
-    """Whether the starlight in `values` is over the runaway-greenhouse limit of its host (`orbits.runaway_greenhouse_flux`, Kopparapu et al.
-    2014) for a world with an open surface ocean: past it the sea boils off and the water classes that need it score nothing."""
+    """Whether the starlight in `values` is over the runaway-greenhouse limit of its host for a world with an open surface ocean: past it the sea boils off and the water classes that need it score nothing. The limit is the one generation asks (`orbits.runaway_limit_flux`, GEN.2013: a locked world's limit is 1.5 to 2.0 times the one-dimensional limit), read with the world's own rotation (`LOCKED_KEY`)."""
     teff, flux, mass = values.get("star_teff_k"), values.get("energy_flux_w_m2"), values.get("mass_kg")
     if values.get("hydrosphere") not in OPEN_WATER or not teff or not flux or not mass:
         return False
     earth_light = constants.SOLAR_LUMINOSITY / (4.0 * math.pi * constants.AU_TO_M ** 2)
     insolation = flux / habitability_world.LIGHT_SHARE / earth_light
-    return insolation > orbits.runaway_greenhouse_flux(teff, _kg_to_mearth(mass))
+    return insolation > orbits.runaway_limit_flux(teff, _kg_to_mearth(mass), bool(values.get(LOCKED_KEY)))
 
 
 def _likelihood(values, row, ratio):
@@ -263,7 +278,8 @@ def readings(values, star=None):
     living = life_classes.living_class_id(values.get("life_class"), values.get("life_class_variant"), values.get("life_stage"))
     outlook = (None, None, UNKNOWN)
     if living in life_classes.BY_ID and any(scores.values()):
-        outlook = _conditions(values, living, star_of(star))
+        host = star_of(star)
+        outlook = _conditions({**values, LOCKED_KEY: _is_locked(values, host)}, living, host)
     score_now, change, years_left = outlook
     found = []
     for kind, label in KINDS:
