@@ -200,6 +200,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.life_flows | GEN.2130 | the per-body closure test of the life stack calls `residuals` over the fluxes of the world's living classes; `ladder` and `steps_above` give GEN.2133 the grade of the animals |
 | module | planetgen.physics.propagator | GEN.2159 | the orbit job (GEN.2160) and `MassObject.position_at` for a perturbed group call `propagator.advance`; the diagram path (GEN.2164) takes its samples from the same answer |
 | module | planetgen.physics.forward_run | GEN.2169 | the monthly orbit job and the view's forecast endpoint call `forward_run` for one run of the flagged group |
+| module | planetgen.physics.oblateness | GEN.2188 | generation reads a giant's J2 for its moons, rings, the Laplace plane and the Kozai and Hill screens |
 | module | planetgen.physics.cluster_orbits | GEN.2179 | the update stage of GEN.2179 moves the members of a bound cluster with `advance_member` and hands released stars to the galactic stage |
 | module | planetgen.physics.flyby_effect | GEN.2180 | the update applies each encounter of `cluster_encounters.encounters` to the star's planets through `apply`, writes the events (GEN.2141) and escalates the close ones to the patch integration (GEN.2181) |
 | module | planetgen.physics.cluster_patch | GEN.2181 | `forward_run` (GEN.2169) draws the patch of a star in view with `plummer_patch` and integrates it with `advance` through the group integration of GEN.2160 |
