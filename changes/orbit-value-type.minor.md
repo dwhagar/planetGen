@@ -1,0 +1,4 @@
+**Headline:** There is now one Orbit value for a body's orbit, with its elements, period, Hill reach, crossing test and regime all derived from the state vector.
+
+### Added
+- `physics/orbit_value.py` (item N1 of the 8.1 plan, built before GEN.2141): a frozen `Orbit` holding the parent, the frame (host or barycentre), the central parameter, an epoch and the state vector. Elements are derived on demand (so no singular case at e near 0 or i near 0), `state_at` is the closed form through `kepler.universal_step` in either direction and refuses past `valid_until_s`, `track` and `crosses` reuse `collision_screen`, `regime` reuses the GEN.2138 classifier, and it can carry the GEN.2141 forecast. It never holds members and is never stored apart from the body's state. The five older orbit dataclasses are retired later, by file group, in the chain bundle. Nothing reads it yet (reader GEN.2141 and the engine).
