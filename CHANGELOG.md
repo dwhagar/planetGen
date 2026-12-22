@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5298+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job keeps the checkout path when it runs its steps as root.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: the root step read the old schema file from `$GITHUB_WORKSPACE`, which `sudo` dropped (`/src/tests/...: No such file`). The path is now in the preserved list for every root step.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5297+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The browser accessibility job gives the shared test galaxy three hours to build.
