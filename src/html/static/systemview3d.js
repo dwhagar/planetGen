@@ -52,6 +52,13 @@ const SPHERE_SEGMENTS = [28, 20];
 const DEFAULT_DIAMETER_PX = 40;
 // The number of points a belt is drawn with.
 const BELT_PARTICLES = 700;
+// How a belt's dots are drawn (the Boss's 12-22 observation: they were lost against the galaxy's glow): a pale warm core, 2.6 px across,
+// on a dark halo 5 px across at 0.6 opacity (a dark fringe, not a physical size).
+const BELT_CORE_COLOR = 0xffe2b0;
+const BELT_CORE_PX = 2.6;
+const BELT_HALO_COLOR = 0x05060a;
+const BELT_HALO_PX = 5;
+const BELT_HALO_OPACITY = 0.6;
 // How near the pointer has to be to a body, in pixels, to pick it.
 const PICK_REACH_PX = 16;
 // The camera's angle from straight above, radians, is kept between these two, so the view never tips over a pole.
@@ -279,7 +286,7 @@ export function buildSystemScene(scene, layout, options) {
 
   // MAP.433: a trojan region (`belt.region`, GEN.1150) is an arc about its giant's L4 or L5, not a ring: its particles are made about longitude zero and the
   // whole set is turned about the star's axis each update to the giant's longitude plus 60 degrees (L4) or minus 60 (L5) plus the libration.
-  const regionArcs = []; // {object, anchor, base, region, around}
+  const regionArcs = []; // {object, halo, anchor, base, region, around}
   // Each belt is `BELT_PARTICLES` points between its inner and its outer edge, from a stream seeded by the belt's id so that it
   // looks the same every time. A ring is spread up to 0.04 of the distance above and below its plane; a trojan region is spread
   // over its arc and over the sine of its mean inclination (0.5 degrees at the least).
@@ -298,11 +305,20 @@ export function buildSystemScene(scene, layout, options) {
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const points = new THREE.Points(geometry, new THREE.PointsMaterial({
-      color: 0xb8a58a, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.8, depthWrite: false,
+    // A belt dot reads against the sky, which is black between the stars but a pale glow along the galaxy's band: each dot is a
+    // bright warm core (`BELT_CORE_PX`) on a dark halo (`BELT_HALO_PX`, the same points), so it stands out of both. The halo is
+    // drawn first and hangs from the same parent and turns with the core; only the core is the belt's object.
+    const halo = new THREE.Points(geometry, new THREE.PointsMaterial({
+      color: BELT_HALO_COLOR, size: BELT_HALO_PX, sizeAttenuation: false, transparent: true, opacity: BELT_HALO_OPACITY, depthWrite: false,
     }));
+    halo.renderOrder = 1;
+    const points = new THREE.Points(geometry, new THREE.PointsMaterial({
+      color: BELT_CORE_COLOR, size: BELT_CORE_PX, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false,
+    }));
+    points.renderOrder = 2;
     points.userData.ref = belt.ref;
     points.userData.relativeLayer = "system belts";
+    hang(belt.around, halo);
     hang(belt.around, points);
     addBeltMembers(belt);
     // MAP.321: where the belt's symbol sits, on the belt's ring half way across it, riding what the belt goes round.
@@ -311,7 +327,7 @@ export function buildSystemScene(scene, layout, options) {
       local: layout.place(belt.around, [(belt.inner_km + belt.outer_km) / 2, 0, 0]), x: 0, y: 0, z: 0, radius: 0,
     };
     beltAnchors.push(anchor);
-    if (region && region.host) regionArcs.push({ object: points, anchor: anchor, base: anchor.local.slice(), region: region, around: belt.around });
+    if (region && region.host) regionArcs.push({ object: points, halo: halo, anchor: anchor, base: anchor.local.slice(), region: region, around: belt.around });
   });
 
   // Where a region's center lies from its giant at `years` after the epoch, degrees: the point's 60 plus the libration A sin(2 pi t / P + phase),
@@ -332,6 +348,7 @@ export function buildSystemScene(scene, layout, options) {
       if (!host || !center) return;
       const angle = Math.atan2(host[1] - center[1], host[0] - center[0]) + (regionOffsetDeg(arc.region, years || 0) * Math.PI) / 180;
       arc.object.rotation.z = angle;
+      arc.halo.rotation.z = angle;
       arc.anchor.local = [arc.base[0] * Math.cos(angle) - arc.base[1] * Math.sin(angle), arc.base[0] * Math.sin(angle) + arc.base[1] * Math.cos(angle), arc.base[2]];
     });
   }
