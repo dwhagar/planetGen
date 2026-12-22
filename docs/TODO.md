@@ -10909,6 +10909,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
+- [ ] **OPS.423 (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate`**
+  Found on PR 7916 (docs only, labelled `no-release`): the `pregate` job fails on its own `release-note` line ("This PR adds no release note under changes/") while its test list is green and the separate `release-note` check passes, because `.github/workflows/release-note.yml` passes `--allow-no-fragment` when the PR carries the `no-release` label and `scripts/pregate.py` (line 241, `bump_version.py --check-pr`) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a `no-release` PR is green. Done: a docs-only PR with the `no-release` label passes `pregate`, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
+  Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).
+
 ## DOC: Documentation
 
 - [ ] **DOC.7 The Galaxy Map help page: layers, zoom, fly-through, Color by, select modes, bookmarks and the locate box**

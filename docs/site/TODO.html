@@ -11852,6 +11852,12 @@ On GitHub's runner image systemd-analyze reports the host's own units (10 failur
 Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
 Filed by the coordinator.</p>
 </li>
+<li>
+<p>[ ] <strong>OPS.423 (bug) The pregate release-note step ignores the <code>no-release</code> label, so every <code>no-release</code> PR reads red in <code>pregate</code></strong>
+Found on PR 7916 (docs only, labelled <code>no-release</code>): the <code>pregate</code> job fails on its own <code>release-note</code> line (&quot;This PR adds no release note under changes/&quot;) while its test list is green and the separate <code>release-note</code> check passes, because <code>.github/workflows/release-note.yml</code> passes <code>--allow-no-fragment</code> when the PR carries the <code>no-release</code> label and <code>scripts/pregate.py</code> (line 241, <code>bump_version.py --check-pr</code>) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a <code>no-release</code> PR is green. Done: a docs-only PR with the <code>no-release</code> label passes <code>pregate</code>, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
+Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
+Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).</p>
+</li>
 </ul>
 <h2 id="doc-documentation">DOC: Documentation</h2>
 <ul>
