@@ -197,6 +197,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.event_finder | GEN.2160 | the engine's orbit job finds events with it and stores the fuses (GEN.2160) |
 | module | planetgen.physics.secular_rates | GEN.2161 | the engine stores the rates it computes for each orbit (GEN.2161) and `Orbit.advance_elements` applies them (GEN.2187) |
 | module | planetgen.physics.life_loops | GEN.2132 | the per-world summary of the loop signs, gain and connectivity is these functions over the reactions a world's living classes run; GEN.2094 reads the loops for its sign check |
+| module | planetgen.physics.life_flows | GEN.2130 | the per-body closure test of the life stack calls `residuals` over the fluxes of the world's living classes; `ladder` and `steps_above` give GEN.2133 the grade of the animals |
 | module | planetgen.physics.nbody_check | by design | the GEN.1468 N-body spot-check of the stability screens; scripts/nbody_spotcheck.py and its test read it, the generator never does (a check, not a law) |
 | row | 6.289:AT4 | by design | read only by `scripts/class_m_meter.py`, the Class M meter, which the guard does not count: the calibration target of the tier dials and not a generator input (GEN.1706, GEN.1559) |
 | function | planetgen.physics.ice_light.light_below | by design | the light under a lid for a given surface light, the caller's own star: the refuge term reads `transmission` and the light floor, so this is the form the tests and later climate lanes read (GEN.1726) |
