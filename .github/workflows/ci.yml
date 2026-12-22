@@ -420,7 +420,7 @@ jobs:
           grep -q "Already up to date" "$LOG"
           if grep -q "migration step(s)" "$LOG"; then echo "asked about a migration"; exit 1; fi
           if grep -E '^(Creating the virtual|Installing the locked|Missing, too old)|^  failed ' "$LOG"; then echo "installed something"; exit 1; fi
-          grep -q "Done. Nothing new was pulled." "$LOG"
+          grep -q "Nothing new was pulled." "$LOG"
 
       - name: update.sh on a database that needs migrating
         # Back to the oldest schema this planetGen upgrades from (v61, the
