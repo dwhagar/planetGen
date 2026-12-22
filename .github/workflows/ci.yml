@@ -415,7 +415,7 @@ jobs:
 
       - name: update.sh with nothing new
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           cd "$CHECKOUT"
           bash ./update.sh < /dev/null 2>&1 | tee "$LOG"
@@ -430,7 +430,7 @@ jobs:
         # fixture tests/test_db_old_schemas.py also loads, so the whole
         # revision chain runs.
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root -e "DROP DATABASE planetgen; CREATE DATABASE planetgen"
           zcat "$GITHUB_WORKSPACE/src/tests/fixtures/old_schemas/schema_v61.sql.gz" | mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen
@@ -443,7 +443,7 @@ jobs:
 
       - name: update.sh refuses a database newer than the code
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen -e \
             "INSERT INTO schema_migrations (version) SELECT MAX(version) + 1 FROM schema_migrations"
@@ -457,7 +457,7 @@ jobs:
 
       - name: update.sh stops on an unreachable server
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           cd "$CHECKOUT"
           sudo sed -i "s/\"port\": $DB_PORT/\"port\": 1/" config.json
@@ -469,7 +469,7 @@ jobs:
 
       - name: update.sh stops on a failed migration and keeps the version
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root -e "DROP DATABASE planetgen; CREATE DATABASE planetgen"
           zcat "$GITHUB_WORKSPACE/src/tests/fixtures/old_schemas/schema_v61.sql.gz" | mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen
