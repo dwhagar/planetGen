@@ -226,8 +226,8 @@ jobs:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: planetgen
         ports:
-          # Any free host port: a self-hosted machine may run several jobs
-          # (or its own MySQL) at once, so 3306 itself may be taken.
+          # The stock port, as the full-suite shards use it: the commands the
+          # tests run read the server from the program's default settings.
           - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1"
