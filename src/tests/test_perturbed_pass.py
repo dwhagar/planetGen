@@ -171,3 +171,13 @@ def test_the_integrator_names_itself_and_holds_energy_through_an_eccentric_orbit
     assert result.integrator == "ias15" == pp.INTEGRATOR
     assert result.energy_error < 1.0e-11 and result.angular_momentum_error < 1.0e-11
     assert result.steps < 20 * 400  # a few hundred steps an orbit at e = 0.9, as many as the close part asks for
+
+
+def test_a_head_on_close_pass_of_two_planets_far_from_the_origin_reaches_its_contact():
+    # two Earth-mass planets 0.01 AU apart closing at 10 km/s: the step used to shrink below the rounding floor of the positions and the run stalled at 26,000 km
+    speed = math.sqrt(constants.G * 1.989e30 / constants.AU_M)
+    first = pp.Body(5.97e24, 6.4e6, (constants.AU_M, 0.0, 0.0), (5.0e3, speed, 0.0))
+    second = pp.Body(5.97e24, 6.4e6, (1.01 * constants.AU_M, 0.0, 0.0), (-5.0e3, speed, 0.0))
+    result = pp.integrate(1.989e30, [first, second], 0.5 * constants.SECONDS_PER_YEAR)
+    assert result.event is not None and result.event.kind == "contact"
+    assert result.steps < 1000 and result.energy_error < 1.0e-9
