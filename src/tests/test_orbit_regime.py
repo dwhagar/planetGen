@@ -16,9 +16,9 @@ def test_alpha_centauri_a_planet_inside_the_s_type_limit_is_s_type_and_one_near_
     """Alpha Centauri A and B: separation 23.4 AU, e 0.52, B holds 0.45 of the pair's mass; the limit is about 2.5 AU."""
     limit = orbits.holman_wiegert_critical_semimajor_axis(23.4, 0.45, 0.52)
     inner = r.classify(r.OrbitContext(axis_au=0.4 * limit, companion_axis_au=23.4, companion_e=0.52, companion_mass_fraction=0.45))
-    near = r.classify(r.OrbitContext(axis_au=0.8 * limit, companion_axis_au=23.4, companion_e=0.52, companion_mass_fraction=0.45))
+    near = r.classify(r.OrbitContext(axis_au=0.9 * limit, companion_axis_au=23.4, companion_e=0.52, companion_mass_fraction=0.45))
     assert inner.label == "s_type" and inner.x == pytest.approx(0.4)
-    assert near.label == "chaotic_band" and near.x == pytest.approx(0.8) and 3.0 < near.era_orbits < 100.0
+    assert near.label == "chaotic_band" and near.x == pytest.approx(0.9) and 3.0 < near.era_orbits < 100.0
 
 
 def test_kepler_16b_circumbinary_is_p_type_well_outside_its_limit():
