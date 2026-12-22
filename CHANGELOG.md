@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5293+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The limit slider tests read the floor default the page really has and the time in the units the page says it in.
+
+### Fixed
+- **`test_web_browser_limit_sliders` had a stale default and a stale word.** The galaxy-wide luminosity floor is 18000 (`tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL`), so the core follows it at 19800, not 9900, and a core floor of 12000 is under it and warned of; and the full cell cost reads "2h 46m 40s", the form Boss asked for, not "hours". No product change.
+
+**Generation affects:**
+- nothing (a test only).
+
 ## [8.0.5292+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The linux-update steps keep the API address they are given, and the browser job's database sits on the stock port.
