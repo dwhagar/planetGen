@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5296+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The dependency audit ignores the one pillow advisory that has no fixed version yet.
+
+### Fixed
+- **The dependency-audit job failed on pillow 13.0.0 (CVE-2026-137940)**, which has no fixed release: 13.0.0 is the newest on PyPI. It is ignored by ID, as PYSEC-2026-3740 already is, on Boss's word (12-22, card); every other finding still fails the job. Revisit when pillow ships a fix.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5295+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The linux-update job looks for the sentence the update really prints when nothing is new.
