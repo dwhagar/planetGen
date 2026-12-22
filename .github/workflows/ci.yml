@@ -213,6 +213,8 @@ jobs:
 
   browser-a11y:
     needs: mathcheck
+    # The shared galaxy alone took longer than 77 minutes to build here (12-22), so the build step gets 3 hours and the job the cap.
+    timeout-minutes: 345
     # tests/test_web_a11y.py: every Flask page in headless Chromium at
     # phone and desktop widths, light and dark -- axe-core (vendored under
     # src/tests/vendor/), horizontal overflow, console/CSP errors, skip
@@ -277,7 +279,7 @@ jobs:
           PLANETGEN_MYSQL_USER: root
           PLANETGEN_MYSQL_PASSWORD: ""
           PLANETGEN_A11Y_SCREENSHOTS: a11y-screenshots
-        run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -k "web.account-desktop-light" -o timeout=4500 -p no:cacheprovider -rs
+        run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -k "web.account-desktop-light" -o timeout=10800 -p no:cacheprovider -rs
 
       - name: Keep the shared test galaxy for the next run
         if: always()
