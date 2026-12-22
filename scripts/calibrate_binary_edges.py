@@ -34,7 +34,9 @@ PHASES = (0.0, 1.5, 3.0, 4.5)
 GRID_MU = (0.1, 0.3, 0.5)
 GRID_E = (0.0, 0.3)
 RATIOS = tuple(round(0.30 + 0.05 * k, 2) for k in range(0, 17))
-"""tuple: `a / a_hw` from 0.30 to 1.10."""
+"""tuple: `a / a_hw` from 0.30 to 1.10 for a prograde orbit."""
+RETROGRADE_RATIOS = tuple(round(0.80 + 0.10 * k, 2) for k in range(0, 21))
+"""tuple: `a / a_hw` from 0.8 to 2.8 for a retrograde orbit: the first run stopped at 1.10 and found every start stable, so that run measured only a lower bound."""
 
 
 def run(mu, e, a, retrograde, phase):
@@ -72,7 +74,7 @@ def sample():
         for e in GRID_E:
             a_hw = orbits.holman_wiegert_critical_semimajor_axis(1.0, mu, e)
             for retro in (False, True):
-                for ratio in RATIOS:
+                for ratio in (RETROGRADE_RATIOS if retro else RATIOS):
                     keys.append((mu, e, retro, ratio, a_hw))
                     jobs.extend((mu, e, ratio * a_hw, retro, f) for f in PHASES)
     with multiprocessing.Pool() as pool:
@@ -90,8 +92,13 @@ def summaries(rows):
     edges = {}
     for mu in GRID_MU:
         for e in GRID_E:
-            retro = [r["ratio"] for r in rows if r["mu"] == mu and r["e"] == e and r["retro"] and r["stable"]]
-            edges[(mu, e)] = max(retro) if retro else 0.0
+            retro = sorted((r["ratio"], r["stable"]) for r in rows if r["mu"] == mu and r["e"] == e and r["retro"])
+            edge = 0.0
+            for ratio, stable in retro:
+                if not stable:
+                    break
+                edge = ratio
+            edges[(mu, e)] = edge
     chaotic = [r["ratio"] for r in rows if not r["retro"] and r["some_stable"] and not r["regular"]]
     return edges, (min(chaotic) if chaotic else None)
 
