@@ -31,7 +31,7 @@ Use:
 import math
 from dataclasses import dataclass
 
-from planetgen.physics import body_strength, constants, roundness as roundness_engine, unit_registry as units
+from planetgen.physics import body_strength, constants, relations, roundness as roundness_engine, unit_registry as units
 
 _kg_to_mearth = units.converter("kg", "Mearth")
 
@@ -87,7 +87,7 @@ def roundness(mass_kg, ice_fraction, ice_type=None):
 
 def hill_radius_au(a_au, mass_kg, star_mass_solar):
     """The Hill radius of a body of this mass at `a_au` round a star of `star_mass_solar`, in AU."""
-    return a_au * (mass_kg / (3.0 * star_mass_solar * constants.SOLAR_MASS_TO_KG)) ** (1.0 / 3.0)
+    return relations.hill_radius(a_au, mass_kg, star_mass_solar * constants.SOLAR_MASS_TO_KG)      # GEN.2186: the one Hill formula (it had left the body's own mass out of the denominator)
 
 
 def zone_mass_kg(a_au, mass_kg, star_mass_solar, neighbours=(), belts=()):

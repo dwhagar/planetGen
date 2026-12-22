@@ -41,7 +41,7 @@ Use:
 
 import math
 
-from planetgen.physics import constants, resonance_gaps, unit_registry as units
+from planetgen.physics import constants, relations, resonance_gaps, unit_registry as units
 
 _mearth_to_kg = units.converter("Mearth", "kg")
 _msun_to_kg = units.converter("Msun", "kg")
@@ -189,4 +189,4 @@ def loss_fates(theta):
 
 def hill_radius_au(mass_earth, distance_au, star_mass_solar):
     """The Hill radius of a body, AU: `d (m / 3 M*)^(1/3)`; the moons that can be kept through an encounter sit inside a fraction of it."""
-    return distance_au * (mass_ratio(mass_earth, star_mass_solar) / 3.0) ** (1.0 / 3.0)
+    return relations.hill_radius(distance_au, _mearth_to_kg(mass_earth), _msun_to_kg(star_mass_solar))      # GEN.2186: the one Hill formula (it had left the body's own mass out of the denominator, 0.03 percent for a Jupiter)
