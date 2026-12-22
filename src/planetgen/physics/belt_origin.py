@@ -144,11 +144,10 @@ Event = collections.namedtuple("Event", ("cause", "mass_earth", "giant_au", "tex
 
 BeltOrigin = collections.namedtuple("BeltOrigin", (
     "origin", "co_causes", "inner_au", "outer_au", "formation_snow_line_au", "primordial_mass_earth", "mass_earth", "cleared_earth",
-    "scattered_earth", "stirred", "history", "sentence", "cleared_spans", "stretches", "center_au"), defaults=((), 1, None))
+    "scattered_earth", "stirred", "history", "sentence", "cleared_spans", "center_au"), defaults=((), None))
 """A belt and where it came from: the formation cause, the others that coincide with it, the stretch, the snow line at formation, the mass it
 formed with, what is left, what the giants cleared, what an instability scattered, whether a giant stirs it, the shaping causes in order and
-the sentence for its page. `stretches` is how many stretches of the disk it joined (GEN.2196: 1 for a belt that is one) and `center_au` the distance with half of its solids inside it, for a belt that joined
-several (None for one that is one stretch: it is drawn at its inner edge)."""
+the sentence for its page. `center_au` is the distance with half of its solids inside it, for a belt that joined several stretches of the disk (GEN.2196; None for one that is one stretch: it is drawn at its inner edge)."""
 
 
 class BeltOriginError(DataError):
@@ -504,7 +503,7 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
     taken_spans = _gaps_between(lower, upper, remaining)
     center = _center_au(lower, upper, mass) if joined else None
     return BeltOrigin(candidate["cause"], tuple(candidate["co"]), lower, upper, formation_snow_line_au, primordial, left, cleared, scattered,
-                      stirred, tuple(history), sentence, taken_spans, 1 + len(joined), center)
+                      stirred, tuple(history), sentence, taken_spans, center)
 
 
 def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limit_au, disk_edge_au, u=0.5, debris=(), metal_ratio=1.0,

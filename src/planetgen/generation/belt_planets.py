@@ -77,7 +77,7 @@ def chosen(belt, limit=None):
     """
     The members of `belt` to promote: the `limit` (default `tuning.BELT_PLANETS_PER_BELT`) heaviest that are round and whose whole orbit lies inside the belt's ring, heaviest first. A member a planet caught (status `moon`) is a moon and is not one.
     """
-    limit = tuning.BELT_PLANETS_PER_BELT * getattr(belt, "stretches", 1) if limit is None else limit
+    limit = tuning.BELT_PLANETS_PER_BELT if limit is None else limit
     round_ones = [member for member in belt.members if member["status"] in ROUND_STATUSES and in_ring(belt, member)]
     return sorted(round_ones, key=lambda member: (-member["mass_kg"], member["rank"]))[:max(limit, 0)]
 
@@ -148,7 +148,7 @@ def promote(system, star, bodies):
         taken = 0
         cap = oligarch_cap_kg(star, belt)
         # the heaviest `BELT_PLANETS_PER_BELT` round members, and every round member over the oligarch mass, whatever their number (GEN.1561)
-        limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT * belt.stretches, sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap))
+        limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT, sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap))
         for member in chosen(belt, limit * TRIES_PER_PLANET):
             if taken >= limit:
                 break

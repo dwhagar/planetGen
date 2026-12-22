@@ -473,11 +473,11 @@ def test_a_planets_own_clearance_sets_where_a_belt_may_start():
     assert bo.keep_out(planet, STAR) == pytest.approx((0.9 - 0.2, 1.1 + 0.2))
 
 
-def test_a_joined_belt_counts_its_stretches_and_sits_where_half_its_solids_are_and_a_single_stretch_does_neither():
+def test_a_joined_belt_sits_where_half_its_solids_are_and_a_single_stretch_is_drawn_at_its_inner_edge():
     (joined,) = build([rocky(1.0)])
-    assert joined.stretches == 2 and joined.inner_au < joined.center_au < joined.outer_au
+    assert joined.inner_au < joined.center_au < joined.outer_au
     mass = lambda low, high: bo.planetesimals_earth(low, high, STAR, SNOW, SNOW)
     assert mass(joined.inner_au, joined.center_au) == pytest.approx(0.5 * mass(joined.inner_au, joined.outer_au), rel=1e-6), "half of the solids are inside the center"
     assert joined.center_au > SNOW, "a disk with its tail is drawn out where its cold solids are, not at its inner edge"
     (belt,) = [b for b in build([rocky(1.0), giant(5.2)]) if b.origin == "outer-disk"]
-    assert belt.stretches == 1 and belt.center_au is None
+    assert belt.center_au is None
