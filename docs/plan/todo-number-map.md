@@ -16,13 +16,13 @@ release is stamped.
 | UX | UX.365 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2177 |
+| GEN | GEN.2187 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.976 |
+| TEST | TEST.978 |
 | USR | USR.33 |
 | OPS | OPS.423 |
 | DOC | DOC.132 |
@@ -4692,12 +4692,22 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | none | open (unassigned) |
 | GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | none | open (unassigned) |
 | GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | none | open (unassigned) |
-| GEN.2171 | Cluster dynamics: design only, many stars bound together as an N-body system (engine item C7) | none | open (unassigned) |
+| GEN.2171 | Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183) | none | open (unassigned) |
 | GEN.2172 | Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1) | none | open (unassigned) |
 | GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | none | open (unassigned) |
 | GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | none | open (unassigned) |
 | GEN.2175 | Live light readout and stage markers in the time-forward view (L4) | none | open (unassigned) |
 | GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | none | open (unassigned) |
+| GEN.2177 | Cluster state over time: mass, half-mass radius, density, dispersion, N and regime at any age (cluster item K1) | none | open (unassigned) |
+| GEN.2178 | Deterministic encounter stream for a cluster star, with a survival fraction equal to cluster_unbinding's (cluster item K2) | none | open (unassigned) |
+| GEN.2179 | A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3) | none | open (unassigned) |
+| GEN.2180 | Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4) | none | open (unassigned) |
+| GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | none | open (unassigned) |
+| GEN.2182 | Dense-core collisions and mergers in a cluster (cluster item K6) | none | open (unassigned) |
+| GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | none | open (unassigned) |
+| GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | none | open (unassigned) |
+| GEN.2185 | Oblateness (J2) of giants and fast rotators, and what it does to moons and rings (gravity item G2) | none | open (unassigned) |
+| GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5807,6 +5817,8 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | none | open (unassigned) |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | none | open (unassigned) |
 | TEST.975 | Life cycles C8: close, census and rebaseline once at the end | none | open (unassigned) |
+| TEST.976 | Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1) | none | open (unassigned) |
+| TEST.977 | Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4) | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
