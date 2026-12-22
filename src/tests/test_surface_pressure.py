@@ -58,10 +58,12 @@ def test_the_balance_root_is_the_stable_crossing_the_supply_or_the_floor():
     assert sp.balance_root_bar(1.0, lambda p_bar: -1.0) == 1.0                       # one that never keeps up: the air holds the supply
 
 
-def test_wet_land_is_the_land_the_sea_waters_GEN1403():
-    earth = sp.wet_land_fraction(sp.LAND_FRACTION_EARTH, sp.OCEAN_COVER_EARTH)
-    assert earth == pytest.approx(sp.LAND_FRACTION_EARTH), "the Earth is the reference: all of its land is wet"
-    assert sp.wet_land_fraction(0.5, 0.5) == pytest.approx(0.5 * 0.5 / sp.OCEAN_COVER_EARTH)
-    assert sp.wet_land_fraction(0.1, 0.9) == pytest.approx(0.1), "a sea above the Earth's cover adds no rain to the land"
-    assert sp.wet_land_fraction(1.0, 0.0) == 0.0, "a world with land and no sea weathers nothing"
-    assert sp.wet_land_fraction(-0.1, 0.5) == 0.0 and sp.wet_land_fraction(0.3, -0.1) == 0.0
+def test_the_weathering_land_is_the_wet_share_of_the_sea_and_does_not_follow_the_land_GEN2099():
+    earth = sp.weathering_land_share(sp.LAND_FRACTION_EARTH, sp.OCEAN_COVER_EARTH)
+    assert earth == pytest.approx(sp.LAND_FRACTION_EARTH), "the Earth is the reference"
+    assert sp.weathering_land_share(0.5, 0.5) == pytest.approx(sp.LAND_FRACTION_EARTH * 0.5 / sp.OCEAN_COVER_EARTH)
+    assert sp.weathering_land_share(0.1, 0.9) == pytest.approx(sp.LAND_FRACTION_EARTH), "a sea above the Earth's cover waters all the land, and less land is rained on harder"
+    assert sp.weathering_land_share(0.2, 0.6) == sp.weathering_land_share(0.6, 0.6), "the share does not follow the land above the insensitive floor"
+    assert sp.weathering_land_share(0.05, 0.9) == pytest.approx(0.5 * sp.LAND_FRACTION_EARTH), "under the floor it falls in proportion"
+    assert sp.weathering_land_share(1.0, 0.0) == 0.0, "a world with land and no sea weathers nothing"
+    assert sp.weathering_land_share(0.0, 0.5) == 0.0 and sp.weathering_land_share(0.3, -0.1) == 0.0

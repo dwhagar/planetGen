@@ -73,7 +73,7 @@ LAND_FRACTION_EARTH = 0.29
 """float: The land share of the Earth's surface, the reference of the weathering law."""
 
 OCEAN_COVER_EARTH = 0.55
-"""float: The ocean cover above which a larger sea adds no rain to the land (GEN.1403, `wet_land_fraction`): the cover the generator itself makes for the Earth's own ocean mass (0.55 of the surface, 0.38 to 0.65 over 24
+"""float: The ocean cover above which a larger sea adds no rain to the land (GEN.1403, `weathering_land_share`): the cover the generator itself makes for the Earth's own ocean mass (0.55 of the surface, 0.38 to 0.65 over 24
 trials of the Earth analog; the Earth's measured 0.71 is not what the generator's basins give that much water), so an Earth-sized sea waters all the land of a body that has it (GEN.1830, Boss's yes of 3:24 PM EST 11-22 on the
 GEN.1829 report: with 0.71 an exact Earth copy had 0.55 / 0.71 of its land wet and ran 5 K warm). [Stand-in 6.309 WW2, tier T6 educated guess from physics, tweak L1: inside its range of 0.5 to 0.8.]"""
 
@@ -123,14 +123,20 @@ LIQUID_WATER_K = (273.15, 647.0)
 """tuple: The surface temperatures between which an ocean can exist (freezing point and critical point of water)."""
 
 
-def wet_land_fraction(land_fraction, ocean_cover):
+LAND_INSENSITIVE_MIN = 0.1
+"""float: The land share of the surface under which the rain on the land no longer rises as the land shrinks (GEN.2099, `weathering_land_share`): above it a world's continental weathering does not depend on how much land it has [R0009], below it a thinner land
+weathers in proportion. (stand-in, tier T6, tweak L1: the paper's range of land fractions is not read here; a tenth of the surface keeps the law linear for the specks of land of a waterworld.)"""
+
+
+def weathering_land_share(land_fraction, ocean_cover):
     """
-    The share of the surface that is wet land (GEN.1403, from Lane 14's PR 6062): the land, `land_fraction`, times the share of the Earth's ocean cover the world has, `min(1, ocean_cover / OCEAN_COVER_EARTH)`.
-    Silicate weathering needs rain to run off the rock, and the rain on the land comes from the sea, so a dry world's land weathers less than its area says and a world with the Earth's
-    ocean or more waters all of it. ([R0009] find the weathering of a world nearly insensitive to its land fraction, because less land is rained on harder: that is a
-    statement about land at a given sea, and does not make a land with no sea at all wet.) [Stand-in 6.309 WW1, tier T6 educated guess from physics, tweak L1.]
+    The share of the surface the continental weathering counts as (GEN.2099), in the units of `continental_weathering.pco2_bar`'s land argument, Earth's `LAND_FRACTION_EARTH` for a world as wet as Earth: the wet share of the sea
+    (`min(1, ocean_cover / OCEAN_COVER_EARTH)`) times Earth's land, whatever the land share, because less land is rained on harder [R0009: the weathering of a world is nearly insensitive to its land fraction; the seafloor term of the law is
+    the other half of the paper's two-term law]. Under `LAND_INSENSITIVE_MIN` of land it falls in proportion; no land weathers nothing; no sea waters none.
     """
-    return max(land_fraction, 0.0) * min(1.0, max(ocean_cover, 0.0) / OCEAN_COVER_EARTH)
+    if land_fraction <= 0.0 or ocean_cover <= 0.0:
+        return 0.0
+    return LAND_FRACTION_EARTH * min(1.0, ocean_cover / OCEAN_COVER_EARTH) * min(1.0, land_fraction / LAND_INSENSITIVE_MIN)
 
 
 def degassed_share(released_j, mantle_kg):
