@@ -1,0 +1,4 @@
+**Headline:** A gas giant's day is no longer allowed to be faster than the giant can hold together; a puffy giant that turned at 1.37 of its breakup rate is held at 0.85.
+
+### Fixed
+- `planets.draw_birth_spin` drew a giant's or moon's day (8 to 20 hours for a giant) with no check against breakup (GEN.2068, SP5). The rate is now held at `spin.BREAKUP_FRACTION` of `critical_spin_rad_s`, the cap a rocky planet's draw and the tide's balance already have. The random draws are the same, only the rate is held, so only giants that drew a day past their limit change; a Jupiter-like giant is untouched. The cap itself, 0.85, is past what a balanced body holds (0.58 with even density, 0.74 centrally condensed); lowering it moves 110 stored rocky planets and the Class M and Earth analog counts, so it waits for a paired census and a Boss choice and is not part of this change.

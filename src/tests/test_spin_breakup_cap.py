@@ -37,3 +37,26 @@ def test_a_balance_slower_than_the_breakup_fraction_is_left_as_it_is(monkeypatch
     monkeypatch.setattr(planets.body_spin, "evolve", lambda *args, **kwargs: slow)
     planets.generate_spin(planet, planet.primary_mass_kg, birth=planet.build.birth_spin)
     assert math.isclose(planet.rotation_period_hours, 2.0 * math.pi / (0.1 * breakup) / 3600.0, rel_tol=1e-9)
+
+
+def test_a_giant_drawn_a_day_past_what_it_can_hold_is_held_at_the_breakup_fraction(monkeypatch):
+    """GEN.2068: a giant's day is drawn 8 to 20 hours; a puffy one at that day stood at 1.37 of its breakup."""
+    import types
+    giant = types.SimpleNamespace(body_type="g", is_moon=False, mass=3.0e26, radius=1.2e5)      # about 0.16 Jupiter masses at 1.7 Jupiter radii
+    critical = spin.critical_spin_rad_s(giant.mass, giant.radius)
+    monkeypatch.setattr(spin, "planet_day_hours", lambda body_type: 8.0)
+    monkeypatch.setattr(planets.giant_tilt, "tilt_after_merger_deg", lambda mass, radius, tilt: tilt)
+    assert 2.0 * math.pi / (8.0 * 3600.0) > spin.BREAKUP_FRACTION * critical      # the drawn day is past what it can hold
+    with draw.bound(5):
+        rate, _tilt, _units = planets.draw_birth_spin(giant)
+    assert math.isclose(rate, spin.BREAKUP_FRACTION * critical, rel_tol=1e-12)
+
+
+def test_a_giant_that_can_hold_its_drawn_day_keeps_it(monkeypatch):
+    import types
+    jupiter_like = types.SimpleNamespace(body_type="g", is_moon=False, mass=1.898e27, radius=7.1e4)
+    monkeypatch.setattr(spin, "planet_day_hours", lambda body_type: 10.0)
+    monkeypatch.setattr(planets.giant_tilt, "tilt_after_merger_deg", lambda mass, radius, tilt: tilt)
+    with draw.bound(5):
+        rate, _tilt, _units = planets.draw_birth_spin(jupiter_like)
+    assert math.isclose(rate, 2.0 * math.pi / (10.0 * 3600.0), rel_tol=1e-12)
