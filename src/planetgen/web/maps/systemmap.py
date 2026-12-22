@@ -2028,23 +2028,33 @@ def _node_pair_hosts(system, stars, planets, belts=()):
         })
         for planet in bodies:
             planet["_star_temperature_k"] = host["temperature_k"]
+            planet["_system_age_gyr"] = host.get("age_gy")
             for moon in planet.get("moons") or []:
                 moon["_star_temperature_k"] = host["temperature_k"]
+                moon["_system_age_gyr"] = host.get("age_gy")
+                if planet.get("orbital_speed_kms") is not None:
+                    moon["_primary_speed_ms"] = planet["orbital_speed_kms"] * 1000.0
         hosts.append((host, bodies, belts_of.get(node_no, [])))
     return hosts
 
 
-def put_star_temperatures(stars, planets):
+def put_star_facts(stars, planets):
     """MAP.244: each planet and moon row carries `_star_temperature_k`, the effective temperature of the star it orbits (the primary for
-    a close pair, whose planets have no `star_id`), which `bodylook.air_colour` needs for the colour of its air."""
+    a close pair, whose planets have no `star_id`), which `bodylook.air_colour` needs for the colour of its air, and `_system_age_gyr`, that
+    star's age, which `bodylook.put_craters` needs for the impacts the body has had; a moon also carries `_primary_speed_ms`, its planet's speed round the
+    star, which the speed of the impacts on it goes by."""
     if not stars:
         return
-    by_id = {star["id"]: star.get("temperature_k") for star in stars}
+    by_id = {star["id"]: star for star in stars}
     for planet in planets:
-        temperature = by_id.get(planet.get("star_id"), stars[0].get("temperature_k"))
-        planet["_star_temperature_k"] = temperature
+        star = by_id.get(planet.get("star_id"), stars[0])
+        for body in [planet] + list(planet.get("moons") or []):
+            body["_star_temperature_k"] = star.get("temperature_k")
+            body["_system_age_gyr"] = star.get("age_gy")
+        speed = planet.get("orbital_speed_kms")
         for moon in planet.get("moons") or []:
-            moon["_star_temperature_k"] = temperature
+            if speed is not None:
+                moon["_primary_speed_ms"] = speed * 1000.0
 
 
 def _finite_body(row):
@@ -2145,7 +2155,7 @@ def render_system_map_panel(system, stars, planets, belts, facilities=None, scen
     planets = [planet for planet in map(_finite_body, planets) if planet is not None]
     belts = [finite_row(belt) for belt in belts]
     facilities = [finite_row(facility) for facility in facilities] if facilities else facilities
-    put_star_temperatures(stars, planets)
+    put_star_facts(stars, planets)
     # MAP.290: a system's stars beyond the pair (`role` "member") are companion markers in the whole-system scene,
     # each with a scene of its own; the pair, its planets and belts make the scene as for any pair.
     members = [(star, [p for p in planets if p.get("star_id") == star["id"]],

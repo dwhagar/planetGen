@@ -75,13 +75,13 @@ def _with_air(conn, kind, row):
     return store.with_gases(conn, [row], kind == "moon")[0]
 
 
-def _host_temperature(conn, row):
-    """The temperature, K, of the star the row names (`star_id`); `None` when it names none or that star is not stored."""
+def _host_star(conn, row):
+    """`(temperature_k, age_gy)` of the star the row names (`star_id`); `(None, None)` when it names none or that star is not stored."""
     star_id = row.get("star_id")
     if star_id is None:
-        return None
-    found = conn.execute("SELECT temperature_k FROM stars WHERE id = ?", (star_id,)).fetchone()
-    return None if found is None else found["temperature_k"]
+        return None, None
+    found = conn.execute("SELECT temperature_k, age_gy FROM stars WHERE id = ?", (star_id,)).fetchone()
+    return (None, None) if found is None else (found["temperature_k"], found["age_gy"])
 
 
 def _planet(kind):
@@ -89,7 +89,11 @@ def _planet(kind):
     def build(conn, row):
         """The record of the stored row, read with its gases, its host star's temperature and, for a planet, its moons."""
         row = _with_air(conn, kind, row)
-        row["_star_temperature_k"] = _host_temperature(conn, row)
+        row["_star_temperature_k"], row["_system_age_gyr"] = _host_star(conn, row)
+        if kind == "moon":      # the speed of the impacts on it is its planet's speed round the star
+            parent = conn.execute("SELECT orbital_speed_kms FROM planets WHERE id = ?", (row["planet_id"],)).fetchone()
+            if parent is not None and parent["orbital_speed_kms"] is not None:
+                row["_primary_speed_ms"] = parent["orbital_speed_kms"] * 1000.0
         if kind == "planet":      # the gaps its moons dig in a ring
             row["moons"] = [dict(moon) for moon in conn.execute("SELECT * FROM moons WHERE planet_id = ?", (row["id"],)).fetchall()]
         look = bodylook.planet_look(row, kind)

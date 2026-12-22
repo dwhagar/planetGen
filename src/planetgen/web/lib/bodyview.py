@@ -28,7 +28,9 @@ def view(kind, row, stars):
     elif kind in ("planet", "moon"):
         planet = row["planet"] if kind == "moon" else row
         host = next((s for s in stars if s["id"] == planet.get("star_id")), stars[0] if stars else None)
-        look = planet_look(dict(row, _star_temperature_k=host.get("temperature_k") if host else None), kind)
+        speed = planet.get("orbital_speed_kms")
+        look = planet_look(dict(row, _star_temperature_k=host.get("temperature_k") if host else None, _system_age_gyr=host.get("age_gy") if host else None,
+                                _primary_speed_ms=speed * 1000.0 if kind == "moon" and speed is not None else None), kind)
     else:
         return None
     return {"look": look_json(look), "note": look_note(look), "estimate": sensor.estimates_of(look)}

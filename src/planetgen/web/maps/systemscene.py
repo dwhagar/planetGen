@@ -50,7 +50,7 @@ from planetgen.galaxy import object_uid
 from planetgen.physics import body_state, habitability, state_vectors, trojan_overlay, trojans
 from planetgen.physics import constants as pc
 from planetgen.web.maps.bodylook import comet_nucleus_color, member_look, planet_look, star_look
-from planetgen.web.maps.systemmap import _TROJAN_MIN_HALF_ARC_DEG, finite_row, put_star_temperatures
+from planetgen.web.maps.systemmap import _TROJAN_MIN_HALF_ARC_DEG, finite_row, put_star_facts
 from planetgen.physics import system_bodies as ledger
 from planetgen.physics import unit_registry as units
 from planetgen.util import settings
@@ -343,7 +343,7 @@ def build_scene(conn, system_id):
     detail = query.system_detail(conn, system_id)
     row = dict(conn.execute("SELECT * FROM star_systems WHERE id = ?", (system_id,)).fetchone())
     stars = detail["stars"]
-    put_star_temperatures(stars, detail["planets"])
+    put_star_facts(stars, detail["planets"])
     tree = _tree(conn, system_id, stars, row)
     pair_around = _pair_around(tree, stars)
     planets = []
