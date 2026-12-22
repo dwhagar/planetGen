@@ -16,8 +16,7 @@ semi-diurnal frequency `sigma = 2 (omega - n)`:
 
     N_g = - F K_g b_g(sigma),      K_g = G M^2 R^5 / a^6,      b_g(sigma) = sign(sigma) k2/Q (|sigma|)
 
-`F` is `GRAVITATIONAL_TORQUE_FACTOR`: 3 as the despinning has had it since GEN.731 (af[R1584]; SP7) and 3/2 in Murray and Dermott and in
-[R2606] (the same constant-Q result written for a different definition of Q). `k2/Q` comes from a callable, so it can be constant
+`F` is `GRAVITATIONAL_TORQUE_FACTOR`: 3/2 in Murray and Dermott and in [R2606], with `b_g = k2/Q` the standard Q that `tidal_rheology` computes (GEN.1928; the despinning had 3 from GEN.731, af[R1584], SP7, which made spin and moon tides run twice too fast against the eccentricity tide). `k2/Q` comes from a callable, so it can be constant
 (`constant_dissipation`, today's behaviour: a torque that does not depend on the spin, flipping sign at synchronous rotation) or the
 frequency-dependent rheology of the body (`rheology_dissipation`, which has no discontinuity at synchronism and, at low frequency, a torque
 proportional to it, so that asynchronous states can exist).
@@ -55,10 +54,9 @@ from scipy import integrate, optimize
 
 from planetgen.physics import constants, tidal_rheology, tidal_spin
 
-GRAVITATIONAL_TORQUE_FACTOR = 3.0
-"""float: `F` of the gravitational torque as the despinning has had it since GEN.731 [R1584, R2606] and Murray and
-Dermott write 3/2 for the same constant-Q result. The thermal torque is scaled with it, so the ratio of the two stays the paper's. Source tier T3,
-tweak level L0."""
+GRAVITATIONAL_TORQUE_FACTOR = 1.5
+"""float: `F` of the gravitational torque: 3/2 for `b_g = k2/Q` with the standard Q of `tidal_rheology` [R2606] and Murray and Dermott (GEN.1928; it was 3, the despinning's constant from GEN.731 [R1584], which is the same
+constant-Q result written for a different Q and ran the tide twice too fast). The thermal torque is scaled with it, so the ratio of the two stays the paper's. Source tier T3, tweak level L0."""
 THERMAL_TABLE = (
     # (surface pressure bar, q0 Pa at 1366 W/m2, 1 / omega0 s at 1366 W/m2)
     (1.0, 1180.0, 1.0 / 2.30e-6),
