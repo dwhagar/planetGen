@@ -195,6 +195,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.wisdom_holman | GEN.2159 | the engine's tier 2 propagator: System chooses the tier and calls the map for a flagged group (GEN.2159, GEN.2161) |
 | module | planetgen.physics.orbit_path | GEN.2164 | the diagram's path orbit model and the browser twin read the Path record (GEN.2164, GEN.2190) |
 | module | planetgen.physics.event_finder | GEN.2160 | the engine's orbit job finds events with it and stores the fuses (GEN.2160) |
+| module | planetgen.physics.secular_rates | GEN.2161 | the engine stores the rates it computes for each orbit (GEN.2161) and `Orbit.advance_elements` applies them (GEN.2187) |
 | module | planetgen.physics.nbody_check | by design | the GEN.1468 N-body spot-check of the stability screens; scripts/nbody_spotcheck.py and its test read it, the generator never does (a check, not a law) |
 | row | 6.289:AT4 | by design | read only by `scripts/class_m_meter.py`, the Class M meter, which the guard does not count: the calibration target of the tier dials and not a generator input (GEN.1706, GEN.1559) |
 | function | planetgen.physics.ice_light.light_below | by design | the light under a lid for a given surface light, the caller's own star: the refuge term reads `transmission` and the light floor, so this is the form the tests and later climate lanes read (GEN.1726) |
