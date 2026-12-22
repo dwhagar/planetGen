@@ -1,0 +1,4 @@
+**Headline:** A system can now be integrated through an encounter: host, siblings, moons and an outside perturber, adaptively, with the energy held and contact and Roche limits checked every sub-step.
+
+### Added
+- `physics/perturbed_pass.py` (GEN.343): `integrate` runs the exact N-body problem in the host's frame (the host tide included) with an eighth-order adaptive step, reruns at a tighter tolerance when the energy drifts past the limit, ends at the first contact or Roche-limit crossing at its time, and `advance` takes the cheap clockwork (`kepler.universal_step`) when there is no perturber and no pair is near. Tests: a direct barycentric integration, energy and angular momentum, a head-on fall against the analytic cycloid, a far pass against the tidal impulse, one long step against thirty short ones. Nothing reads it yet (reader GEN.2160).
