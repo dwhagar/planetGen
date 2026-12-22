@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5294+db291.gen150.api15] - 2026-12-22
+
+**Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.
+
+### Changed
+- **Belt dots are brighter and sit on a dark halo (UX.369).** In the 3D system view a belt's dots were a dull tan 1.6 px point at 0.8 opacity and were lost against the pale glow of the galaxy's band. Each dot is now a pale warm 2.6 px core on a 5 px dark halo at 0.6 opacity (a trojan region's halo turns with its dots), so it reads against both the black sky and the glow. Only the drawing changes; the belt's points, positions and the sky are as before.
+
+**Generation affects:**
+- nothing (3D system view drawing only).
+
 ## [8.0.5293+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The limit slider tests read the floor default the page really has and the time in the units the page says it in.
