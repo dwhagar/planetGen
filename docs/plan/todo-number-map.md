@@ -16,9 +16,9 @@ release is stamped.
 | UX | UX.370 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2206 |
+| GEN | GEN.2207 |
 | PERF | PERF.306 |
-| DB | DB.153 |
+| DB | DB.155 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
@@ -4728,6 +4728,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2203 | The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label | none | open (unassigned) |
 | GEN.2204 | Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime | none | open (unassigned) |
 | GEN.2205 | Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map | none | open (unassigned) |
+| GEN.2206 | Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5948,6 +5949,8 @@ Each citation below resolves to one item by its date.
 | DB.150 | (bug) A count started in a job process leaves a 10-minute claim | none | open (unassigned, was bug hunt) |
 | DB.151 | Migration 0132 cannot be rerun after stopping mid-fill | none | open (unassigned, was bug hunt) |
 | DB.152 | (bug) Renaming a rogue planet's moon leaves its sector unmarked | none | done (PR 7813, 2026-12-10) |
+| DB.153 | Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only) | none | open (unassigned) |
+| DB.154 | Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split | none | open (unassigned) |
 | items 64-69 (PR #154) | 2026-10-01 02:25Z | USR.2 to USR.7 |
 | TODO 64-73 (PR #155, commit a18bc46) | 2026-10-01 02:24Z to 02:26Z | drill-down: 64 MAP.28, 65 MAP.29, 66 MAP.16, 67 MAP.20, 68 MAP.21, 69 MAP.22, 70 MAP.23, 71 MAP.24, 72 MAP.25, 73 MAP.27 (note 6) |
 | "renumber the drill-down items to 70-79" (PR #156) | 2026-10-01 02:31Z | MAP.28, MAP.29, MAP.16 to MAP.27 |

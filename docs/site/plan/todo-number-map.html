@@ -75,7 +75,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2206</td>
+<td>GEN.2207</td>
 </tr>
 <tr>
 <td>PERF</td>
@@ -83,7 +83,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>DB</td>
-<td>DB.153</td>
+<td>DB.155</td>
 </tr>
 <tr>
 <td>API</td>
@@ -26606,6 +26606,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</td>
 </tr>
 <tr>
+<td>GEN.2206</td>
+<td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -31535,6 +31539,16 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DB.152</td>
 <td>(bug) Renaming a rogue planet's moon leaves its sector unmarked</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.153</td>
+<td>Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.154</td>
+<td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
 <td>none</td>
 </tr>
 <tr>

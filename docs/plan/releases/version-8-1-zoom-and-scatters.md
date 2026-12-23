@@ -746,10 +746,13 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.559 | Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity |  | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
 | TEST.239 | Tests for the unified chain: determinism by host, representation counts per kind and level, rogue and comet rates, derived remnant shares | GEN.554, GEN.558, GEN.559 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
 | DB.78 | Central-object offsets replace the wobble: the reflex_offset columns, calculate_reflex_offset, the SQL mirror and the nine binary position columns go | GEN.576 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| DB.153 | Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only) | none | TODO, 2026-12-23 |
+| DB.154 | Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split | DB.74 | TODO, 2026-12-23 |
 | TEST.240 | Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own | GEN.565, DB.74 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
 | MAP.253 | Map and scene read the parent chain: systemscene, body_positions, the browser twin orbitpositions.js and the systemmap branches drop the three origin conventions | GEN.576, DB.78, GEN.577 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
 | DOC.71 | Docs for the System rule: database-schema.md, the system view in docs/design and the header of system_tree.py | GEN.576, DB.78, GEN.578 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
 | GEN.339 | Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded |  | Split from GEN.115. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.2206 | Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row | GEN.339 | TODO, 2026-12-23 |
 | GEN.115 | The galaxy's own gravity: a smooth disk, bulge and halo potential | GEN.339 | Model from Boss's "Computational Astrodynamics.md" (2026-10-07): bulge, disk and halo potential. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
 | GEN.212 | Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update) |  | Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
 | GEN.105 | Orbital updates | GEN.115, GEN.109, GEN.110, GEN.2160 | Parent of the orbital update work. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |

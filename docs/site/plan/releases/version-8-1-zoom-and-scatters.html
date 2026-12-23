@@ -2905,6 +2905,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
 </tr>
 <tr>
+<td>DB.153</td>
+<td>Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)</td>
+<td>none</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>DB.154</td>
+<td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
+<td>DB.74</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>TEST.240</td>
 <td>Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own</td>
 <td>GEN.565, DB.74</td>
@@ -2927,6 +2939,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</td>
 <td></td>
 <td>Split from GEN.115. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
+</tr>
+<tr>
+<td>GEN.2206</td>
+<td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
+<td>GEN.339</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.115</td>
