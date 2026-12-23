@@ -13,7 +13,7 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.370 |
+| UX | UX.371 |
 | MAP | MAP.444 |
 | NAV | NAV.85 |
 | GEN | GEN.2211 |
@@ -6099,6 +6099,7 @@ Each citation below resolves to one item by its date.
 | UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | open (unassigned) |
 | UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | none | open (unassigned) |
 | UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | done (retired in the TODO docs pass of 2026-12-22, PR 7917) |
+| UX.370 | (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K) | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 

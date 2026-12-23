@@ -771,6 +771,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | TODO, 2026-12-22 |
 | GEN.2203 | The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label | GEN.684, GEN.688, GEN.2195, GEN.1706 | TODO, 2026-12-23 |
 | UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | GEN.2195 | TODO, 2026-12-22 |
+| UX.370 | (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K) | none | TODO, 2026-12-23 |
 | GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | TODO, 2026-12-22 |
 | GEN.1228 | Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug) |  | Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B16). |
 | GEN.1850 | Bound bodies get peculiar velocities and non-circular galactic orbits | GEN.339 | TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B12). |

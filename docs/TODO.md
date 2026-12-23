@@ -1099,6 +1099,11 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
 
+- [ ] **UX.370 (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K)**
+  Boss's live observation, 11:01 PM EST 12-22: the planet page of Elyumion I (Object ID 000BCFFCF80047-0000002-002, Class I, Hot Zone, 0.125 AU, locked, 2.61 g, 1,355 K mean surface temperature, 80.9 percent hydrogen and 13.5 percent helium air, gas envelope 1.33 percent of its mass) draws its sensor view as a red ground with a blue limb glow. The page itself says "No surface to stand on: any rock lies deep under a thick envelope", and the note under the picture says the ground colour is "worked out from the temperature, because it is not stored". A world with no solid surface has no ground to colour, so the picture should be an envelope top like a giant's. Fix: PR 7936 (the thread "Sensor view: paint worlds with no solid surface as envelope tops"), rendering only: no stored value moves, no epoch. Done: the sensor view of a no-surface world is drawn as an envelope top, a test on the Elyumion I case, and a world with a solid surface is drawn as before. Retire this item when PR 7936 merges.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned (the fix is PR 7936). Plan order: a bug found live, rendering only. Prerequisites: none.
+  Filed by the coordinator (Boss, 11:01 PM EST 12-22, live observation; fix in PR 7936).
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
