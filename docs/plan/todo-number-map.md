@@ -13,7 +13,7 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.371 |
+| UX | UX.372 |
 | MAP | MAP.444 |
 | NAV | NAV.85 |
 | GEN | GEN.2211 |
@@ -24,7 +24,7 @@ release is stamped.
 | SEC | SEC.76 |
 | TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.425 |
+| OPS | OPS.428 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3271,6 +3271,9 @@ Parents marked "new parent" had no old number of their own.
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
 | OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
 | OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | done (retired in the TODO docs pass of 2026-12-23, PR 7937) |
+| OPS.425 | Generate always supersedes and cancels a warm-up, so it never waits on one | none | open (unassigned) |
+| OPS.426 | Only one held warm-up can exist at a time | none | open (unassigned) |
+| OPS.427 | A warm-up retries when the /galaxy page answers 503 during a generation | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -6100,6 +6103,7 @@ Each citation below resolves to one item by its date.
 | UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | none | open (unassigned) |
 | UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | done (retired in the TODO docs pass of 2026-12-22, PR 7917) |
 | UX.370 | (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K) | none | done (retired in the TODO docs pass of 2026-12-23, PR 7936) |
+| UX.371 | (bug) The stage number is shown differently in the header, the run list and the log | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 
