@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5307+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The accessibility test names the widest elements when a page is too wide but nothing visible sticks out.
+
+### Changed
+- **`test_web_a11y._overflow` returned an empty list for `/admin/stats` on a phone (scrollWidth 405 > 390).** When no unclipped element reaches past the screen, the message now lists the five elements reaching furthest right with their position and overflow, so the cause can be read from the log. No check is loosened.
+
+**Generation affects:**
+- nothing (test only).
+
 ## [8.0.5306+db291.gen150.api15] - 2026-12-23
 
 **Headline:** The time guess for a stage nothing has timed now scales with the size of its units.
