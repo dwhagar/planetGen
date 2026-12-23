@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5308+db291.gen150.api15] - 2026-12-23
+
+**Headline:** Generate now always cancels a running cache warm-up instead of waiting on it (OPS.425).
+
+### Changed
+
+- A generation run now always cancels every cache warm-up: when a run is live or asking for the machine (a Generate job, an API job, a one-sector regenerate) the supervisor cancels each live or held warm-up through the normal cancel path (queued units end at once, running ones stop between two pieces and give their memory claim back) and says how many units it canceled and how many were done and kept. The warm-up does not start again while a generation run is live or waiting (one started by hand is refused), and the generation's own end warms the new galaxy; the changes a canceled automatic warm-up had taken are put back so none is forgotten.
+
 ## [8.0.5307+db291.gen150.api15] - 2026-12-23
 
 **Headline:** The accessibility test names the widest elements when a page is too wide but nothing visible sticks out.
