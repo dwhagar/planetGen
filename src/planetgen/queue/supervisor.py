@@ -122,6 +122,11 @@ class RedisStore:
         pipe.expire(alive_key(), ALIVE_SECONDS)
         pipe.execute()
 
+    def publish_holders(self, held, now):
+        """Writes the claims the duties hold, for the gate's line in the processes that follow a run (`memorygate.publish_engine`)."""
+        from planetgen.queue import memorygate
+        memorygate.publish_engine(self.connection, held, now)
+
     def retract(self):
         """Takes the sign of life down, as the supervisor does when it ends."""
         self.connection.delete(alive_key())
@@ -695,6 +700,7 @@ class Supervisor:
                 log.swallowed("queue/supervisor", "Supervisor.turn", exc)
             else:
                 self._worked(place, now)
+        self._publish_holders(now)
         failing = self.failing_now()
         fault = getattr(self.store, "fault", None)          # a store that keeps no faults (the simulator's) is not asked
         if fault is not None and (failing or self._faulted):
@@ -704,6 +710,17 @@ class Supervisor:
             unwell = "".join(f"; {item['duty']} has failed for {item['turns']} turn(s): {item['cause']}" for item in failing)
             self.say(f"The supervisor {self.pid}, turn {self.turns}: {'something to watch' if busy else 'nothing to watch'}{unwell}.")
         return busy
+
+    def _publish_holders(self, now):
+        """Publishes what the duties hold (`holders()` of each that has one) so that a log line in another process says who holds the memory and the cores; a store that cannot is skipped, and a failure is not a failed turn."""
+        publish = getattr(self.store, "publish_holders", None)
+        if publish is None:
+            return
+        try:
+            held = [holder for duty in self.duties for holder in (getattr(duty, "holders", None) or (lambda: []))()]
+            publish(held, now)
+        except Exception as exc:  # noqa: BLE001 -- an addition to a line that is said anyway
+            log.swallowed("queue/supervisor", "Supervisor._publish_holders", exc)
 
     def _failed(self, place, duty, exc, now):
         """
