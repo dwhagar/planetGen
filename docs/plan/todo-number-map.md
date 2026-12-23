@@ -4721,7 +4721,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | open (unassigned) |
 | GEN.2197 | Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast | none | open (unassigned) |
 | GEN.2198 | Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants | none | open (unassigned) |
-| GEN.2199 | Ice-shell breach and volatile delivery on ice-covered-ocean bodies (history record only) | none | open (unassigned) |
+| GEN.2199 | Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean | none | open (unassigned) |
 | GEN.2200 | Crater painter reads the stored impact history instead of a display-only record | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |

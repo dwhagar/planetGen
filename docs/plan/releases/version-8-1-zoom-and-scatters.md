@@ -806,7 +806,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2156 | Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis | GEN.2155, GEN.2128 | TODO, 2026-12-21 |
 | GEN.2157 | Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8) | GEN.2136, GEN.2147, GEN.2142 | TODO, 2026-12-21 |
 | GEN.2198 | Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants | GEN.2197, GEN.2151, GEN.2157, GEN.2141, GEN.2142 | TODO, 2026-12-23 |
-| GEN.2199 | Ice-shell breach and volatile delivery on ice-covered-ocean bodies (history record only) | GEN.2198, GEN.2154, GEN.2155 | TODO, 2026-12-23 |
+| GEN.2199 | Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean | GEN.2198, GEN.2154, GEN.2155, GEN.2156 | TODO, 2026-12-23 |
 | GEN.2200 | Crater painter reads the stored impact history instead of a display-only record | GEN.2198 | TODO, 2026-12-23 |
 | GEN.2158 | Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5) | GEN.2138, GEN.2141, GEN.2152 | TODO, 2026-12-21 |
 | GEN.2172 | Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1) | none | TODO, 2026-12-21 |
