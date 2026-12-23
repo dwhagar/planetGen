@@ -418,7 +418,7 @@ one names it before the habitable one does), Fixture Belt a belt."""
 
 CLASS_FIELD = [
     {"id": 9001, "name": "Fixture Eden", "letter": "K", "n": 2, "x": STAR_FIELD_CENTER_PC[0] + 6.0, "y": -6.0, "z": 2.0},
-    {"id": 9001, "name": "Fixture Eden", "letter": "O", "n": 1, "x": STAR_FIELD_CENTER_PC[0] + 6.0, "y": -6.0, "z": 2.0},
+    {"id": 9001, "name": "Fixture Eden", "letter": "M", "n": 1, "x": STAR_FIELD_CENTER_PC[0] + 6.0, "y": -6.0, "z": 2.0},
     {"id": 9002, "name": "Fixture Rest", "letter": "K", "n": 1, "x": STAR_FIELD_CENTER_PC[0] - 5.0, "y": -9.0, "z": -3.0},
     {"id": 9004, "name": "Fixture Rock", "letter": "G", "n": 2, "x": STAR_FIELD_CENTER_PC[0] - 2.0, "y": 5.0, "z": -1.0},
     {"id": 9003, "name": "Fixture Jove", "letter": "J", "n": 3, "x": STAR_FIELD_CENTER_PC[0] + 1.0, "y": 8.0, "z": 1.0},
@@ -426,7 +426,7 @@ CLASS_FIELD = [
     {"id": 9008, "name": "Fixture Ember", "reason": "lifeclass-6", "n": 1, "x": STAR_FIELD_CENTER_PC[0] - 8.0, "y": 2.0, "z": 3.0},
 ]
 """The fixture systems with a planet or moon of a class (the `class-` reasons, MAP.220), listed only by the nodes of 3 shells or fewer as the
-server does: Fixture Eden holds two class K worlds and a class O one, Fixture Rest a class K one, Fixture Rock two class G, Fixture Jove
+server does: Fixture Eden holds two class K worlds and a class M one, Fixture Rest a class K one, Fixture Rock two class G, Fixture Jove
 three class J (gas giants). An entry with a `reason` and no `letter` is a life class one (`lifeclass-`, MAP.351): two worlds with class 2
 life in Fixture Dawn, one with class 6 life in Fixture Ember."""
 
