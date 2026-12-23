@@ -78,7 +78,7 @@ Fields (all optional but `v`, `kind`, `body`, `seed`):
                 orbit's normal)
     tiltDeg     axial tilt, 0 to 180 degrees (past 90 the body turns backwards)
     craters     (solid world) the scars of its impact history, `[[diameter_km, count], ...]` smallest first: the craters over the whole body that the Earth's impact rules gave it over its
-                age (its size, gravity and orbit), less what its air stopped and its surface renewed (`physics/crater_history.py`); `static/solidpaint.js` draws them from `seed`. Left out
+                age (its size, gravity, orbit and the belts and leftovers of its own system that send it impactors: `impactsources.flux_scales`), less what its air stopped and its surface renewed (`physics/crater_history.py`); `static/solidpaint.js` draws them from `seed`. Left out
                 when the star's age or the body's mass or density is not stored, and when it keeps none the picture could show
     thermal     {hex, strength} the body's own glow when it is hotter than about 800 K (MAP.275); left out when it is not
     ring        the body's stored ring system (MAP.275, `ringlook.ring_look`): {kind, origin, in, out (radii), tau, ice, alpha, rgb, gaps}; left out when none
@@ -434,7 +434,8 @@ def put_craters(look, planet, kind):
     speed = planet.get("_primary_speed_ms") if kind == "moon" else (planet["orbital_speed_kms"] * 1000.0 if planet.get("orbital_speed_kms") is not None else None)
     record = crater_history.crater_record(
         radius, mass, density, age, pressure_pa=planet.get("atmospheric_pressure_pa"), orbital_speed_ms=speed,
-        lid_regime=planet.get("lid_regime"), hydrosphere=planet.get("hydrosphere"), temperature_k=planet.get("surface_temperature_k"))
+        lid_regime=planet.get("lid_regime"), hydrosphere=planet.get("hydrosphere"), temperature_k=planet.get("surface_temperature_k"),
+        flux_scale=planet.get("_impact_flux_scale") or 1.0)
     if record:
         look["craters"] = record
 

@@ -116,7 +116,7 @@ def final_crater_km(impactor_m, speed_ms, gravity_ms2, impactor_density, target_
     return COMPLEX_FACTOR * transient_km ** 1.13 / transition_km ** 0.13
 
 
-def crater_record(radius_km, mass_kg, density_g_cm3, age_gyr, pressure_pa=None, orbital_speed_ms=None, lid_regime=None, hydrosphere=None, temperature_k=None):
+def crater_record(radius_km, mass_kg, density_g_cm3, age_gyr, pressure_pa=None, orbital_speed_ms=None, lid_regime=None, hydrosphere=None, temperature_k=None, flux_scale=1.0):
     """
     The craters of a solid body as `[[diameter_km, count], ...]`, smallest first: the craters of that final diameter over the whole body that its history made and its surface kept.
 
@@ -130,6 +130,7 @@ def crater_record(radius_km, mass_kg, density_g_cm3, age_gyr, pressure_pa=None, 
         lid_regime (str, optional): `mobile` or `stagnant`.
         hydrosphere (str, optional): The stored hydrosphere.
         temperature_k (float, optional): The mean surface temperature.
+        flux_scale (float, optional): The flux of impactors on the body over the generic law's, from the sources of its own system (`system_impacts.flux_scale`); 1 when the system is not known.
 
     Returns:
         list: Pairs `[diameter_km, count]`, counts rounded to whole craters (at least 1), the diameters to 3 significant digits; an empty list when the body keeps none the picture can show.
@@ -139,7 +140,7 @@ def crater_record(radius_km, mass_kg, density_g_cm3, age_gyr, pressure_pa=None, 
     keep = retention_gyr(age_gyr, lid_regime, hydrosphere, temperature_k)
     if keep <= 0.0 or gravity <= 0.0 or density_g_cm3 is None or density_g_cm3 <= 0.0:
         return []
-    window = integrated_flux_ratio(max(age_gyr - keep, 0.0), age_gyr)
+    window = integrated_flux_ratio(max(age_gyr - keep, 0.0), age_gyr) * flux_scale
     speed = impact_history.impact_speed_ms(mass_kg, radius_m, orbital_speed_ms) if orbital_speed_ms else max(FALLBACK_SPEED_MS, 1.5 * math.sqrt(2.0 * gravity * radius_m))
     smallest_km = math.pi * radius_km * VISIBLE_PIXELS / TEXTURE_ROWS
     largest_m = air_events.IMPACT_LARGEST_KM * 1000.0

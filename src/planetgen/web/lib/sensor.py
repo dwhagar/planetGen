@@ -20,7 +20,7 @@ from typing import Callable, Optional
 
 from planetgen.db import store
 from planetgen.describe.sheet import TABLES
-from planetgen.web.maps import bodylook, phenomenonrender
+from planetgen.web.maps import bodylook, impactsources, phenomenonrender
 from planetgen.web.maps.starmap import NEBULA_SURROUNDINGS_PATH, NEBULA_VOLUME_PATH, nebula_look
 
 SENSOR_VERSION = 1
@@ -84,6 +84,16 @@ def _host_star(conn, row):
     return (None, None) if found is None else (found["temperature_k"], found["age_gy"])
 
 
+def _impact_scale(conn, row, kind):
+    """The flux of impactors the belts and leftovers of the row's own system send it, over the generic law's (`impactsources.flux_scales`); a moon takes its planet's. `None` when the system is not stored."""
+    system_id = row.get("star_system_id")
+    planet_id = row.get("planet_id") if kind == "moon" else row.get("id")
+    if system_id is None or planet_id is None:
+        return None
+    rows = lambda table: [dict(r) for r in conn.execute(f"SELECT * FROM {table} WHERE star_system_id = ?", (system_id,)).fetchall()]
+    return impactsources.flux_scales(rows("stars"), rows("planets"), rows("asteroid_belts")).get(planet_id)
+
+
 def _planet(kind):
     """The record builder of a planet or a moon (`kind`): the look of `bodylook.planet_look`, its caption and what the picture guessed."""
     def build(conn, row):
@@ -94,6 +104,9 @@ def _planet(kind):
             parent = conn.execute("SELECT orbital_speed_kms FROM planets WHERE id = ?", (row["planet_id"],)).fetchone()
             if parent is not None and parent["orbital_speed_kms"] is not None:
                 row["_primary_speed_ms"] = parent["orbital_speed_kms"] * 1000.0
+        scale = _impact_scale(conn, row, kind)
+        if scale is not None:
+            row["_impact_flux_scale"] = scale
         if kind == "planet":      # the gaps its moons dig in a ring
             row["moons"] = [dict(moon) for moon in conn.execute("SELECT * FROM moons WHERE planet_id = ?", (row["id"],)).fetchall()]
         look = bodylook.planet_look(row, kind)

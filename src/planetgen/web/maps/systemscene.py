@@ -343,7 +343,7 @@ def build_scene(conn, system_id):
     detail = query.system_detail(conn, system_id)
     row = dict(conn.execute("SELECT * FROM star_systems WHERE id = ?", (system_id,)).fetchone())
     stars = detail["stars"]
-    put_star_facts(stars, detail["planets"])
+    put_star_facts(stars, detail["planets"], detail.get("belts") or ())
     tree = _tree(conn, system_id, stars, row)
     pair_around = _pair_around(tree, stars)
     planets = []

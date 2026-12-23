@@ -7,3 +7,4 @@
 - **The old fixed crater speckle on airless worlds is gone**; a world's craters now come only from its impact history.
 
 generation-affects: none
+- **A body's craters follow where its impactors come from.** Each planet takes a source scale from its own system's belts and leftover planetesimals (the same late-supply rules the generator's late accretion uses: a giant between a belt and the body shields it, an outer belt with no giant feeds it), and a moon takes its planet's. Design: `docs/design/composition/impact-solving-all-bodies.md`, which also lays out the stored impact history and ice-shell breach for the 8.1 bundles B5 and B6.

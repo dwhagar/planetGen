@@ -13,13 +13,14 @@ from flask import abort
 
 from planetgen.galaxy import objectref, object_uid
 from planetgen.web.lib import sensor
+from planetgen.web.maps import impactsources
 from planetgen.web.maps.bodylook import look_json, look_note, member_look, planet_look, star_look
 
 
-def view(kind, row, stars):
+def view(kind, row, stars, planets=(), belts=()):
     """`{"look", "note", "estimate"}` for a star, planet or moon row of a system's detail (`stars` are the system's star rows, for the
     temperature of the star a body's air is seen under), or `None` for a kind the Sensor registry (`web/lib/sensor.py`) has no `sphere` painter
-    for. `estimate` lists what the picture guessed (UX.276)."""
+    for. `estimate` lists what the picture guessed (UX.276). `planets` and `belts` are the system's, for the impactors its own belts and leftovers send the body (`impactsources`)."""
     entry = sensor.REGISTRY.get(kind)
     if entry is None or entry.painter != "sphere":
         return None
@@ -29,8 +30,9 @@ def view(kind, row, stars):
         planet = row["planet"] if kind == "moon" else row
         host = next((s for s in stars if s["id"] == planet.get("star_id")), stars[0] if stars else None)
         speed = planet.get("orbital_speed_kms")
+        scale = impactsources.flux_scales(stars, list(planets), list(belts)).get(planet.get("id")) if host else None
         look = planet_look(dict(row, _star_temperature_k=host.get("temperature_k") if host else None, _system_age_gyr=host.get("age_gy") if host else None,
-                                _primary_speed_ms=speed * 1000.0 if kind == "moon" and speed is not None else None), kind)
+                                _primary_speed_ms=speed * 1000.0 if kind == "moon" and speed is not None else None, _impact_flux_scale=scale), kind)
     else:
         return None
     return {"look": look_json(look), "note": look_note(look), "estimate": sensor.estimates_of(look)}
