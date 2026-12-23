@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.370 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2197 |
+| GEN | GEN.2201 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
@@ -4719,6 +4719,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2194 | (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr" | none | open (unassigned) |
 | GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | open (unassigned) |
 | GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | open (unassigned) |
+| GEN.2197 | Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast | none | open (unassigned) |
+| GEN.2198 | Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants | none | open (unassigned) |
+| GEN.2199 | Ice-shell breach and volatile delivery on ice-covered-ocean bodies (history record only) | none | open (unassigned) |
+| GEN.2200 | Crater painter reads the stored impact history instead of a display-only record | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
