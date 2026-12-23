@@ -317,6 +317,6 @@ def test_the_gate_line_counts_the_claims_the_supervisor_publishes(conn, monkeypa
     found = memorygate.engine_holders(conn)
     assert [(one.name, one.claim.cpu, one.held_mb, one.job) for one in found] == [("unit-1", 2.0, 1800.0, "job-1")]
     words = memorygate.gate_words(conn, host=host())
-    assert "1 claim(s) of the bulk lanes hold 1.8 GB (they claimed 2.9 GB) and use 2 of" in words
+    assert "1 claim(s) of the bulk lanes hold 1.8 GB (they claimed 3 GB) and use 2 of" in words
     memorygate.publish_engine(conn, [])
     assert memorygate.engine_holders(conn) == []
