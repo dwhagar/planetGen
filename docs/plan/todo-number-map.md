@@ -17,14 +17,14 @@ release is stamped.
 | MAP | MAP.444 |
 | NAV | NAV.85 |
 | GEN | GEN.2211 |
-| PERF | PERF.306 |
+| PERF | PERF.307 |
 | DB | DB.156 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
 | TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.424 |
+| OPS | OPS.425 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3270,6 +3270,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
 | OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
+| OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4802,6 +4803,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.303 | A full random system takes 20 to 554 s, 96 percent in the air solver | none | open (unassigned, was Lane 13, PR 7728) |
 | PERF.304 | (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core | none | open (unassigned) |
 | PERF.305 | (bug) Web workers rebuild the sampling tables after every update | none | done (PR 7810, 2026-12-10) |
+| PERF.306 | (bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours | none | open (unassigned) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
 | SEC.2.3 | SEC.5 |

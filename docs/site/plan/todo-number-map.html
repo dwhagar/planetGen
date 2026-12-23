@@ -79,7 +79,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.306</td>
+<td>PERF.307</td>
 </tr>
 <tr>
 <td>DB</td>
@@ -107,7 +107,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>OPS</td>
-<td>OPS.424</td>
+<td>OPS.425</td>
 </tr>
 <tr>
 <td>DOC</td>
@@ -19402,6 +19402,12 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>open (unassigned)</td>
 </tr>
 <tr>
+<td>OPS.424</td>
+<td>(bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
 <td>DOC.120</td>
 <td>Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md)</td>
 <td>none</td>
@@ -26900,6 +26906,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>PERF.305</td>
 <td>(bug) Web workers rebuild the sampling tables after every update</td>
+</tr>
+<tr>
+<td>PERF.306</td>
+<td>(bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours</td>
 </tr>
 <tr>
 <td>SEC.2.1</td>
