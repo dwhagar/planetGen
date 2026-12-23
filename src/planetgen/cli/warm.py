@@ -52,11 +52,11 @@ import time
 
 from planetgen.admin import stop_reason, updateguard
 from planetgen.cli import warm_log, warm_progress
-from planetgen.queue import redisqueue, runrecord, units, warmphases, warmstart, wrapper
+from planetgen.queue import redisqueue, runrecord, units, warmphases, warmstart, warmsupersede, wrapper
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
-RUN_TITLE = "Cache warm-up"
+RUN_TITLE = warmsupersede.WARM_TITLE
 """str: The title of the warm-up's run in the run record: what `--follow` looks for among the maintenance runs."""
 
 UPDATE_WAIT_SECONDS = 1200
@@ -160,8 +160,13 @@ SUPERSEDED_BY = "the update's cache warm-up, which has priority over every other
 
 
 class Superseded(Exception):
-    """The warm-up was canceled because the update's own warm-up has priority (OPS.117). Not a failure: the update's warm-up warms the whole
-    list, so what this one would have warmed is built by it."""
+    """The warm-up was canceled because the update's own warm-up has priority (OPS.117) or because a generation run began (`warmsupersede`). Not a failure: the update's warm-up warms the whole
+    list, and the warm-up after a generation warms the new galaxy, so what this one would have warmed is built by them. `by_generation` says which."""
+
+    @property
+    def by_generation(self):
+        """Whether a generation run canceled it."""
+        return warmsupersede.superseded(str(self))
 
 
 def _holder_is_warm_up(conn, holder):
@@ -189,6 +194,19 @@ def _cancel_other_warm_up(conn, holder, sleep, clock):
         sleep(1.0)
 
 
+def _generation_holder(conn):
+    """What a warm-up waits for: the live generation run (not a dead one), else a generation run that has asked for the machine (`warmsupersede.generation_wanted`); `None` when there is none."""
+    live = runrecord.active_run(conn, runrecord.GENERATION)
+    if live is not None and not runrecord.holder_is_dead(conn, live):
+        return live
+    return warmsupersede.generation_wanted(conn) if live is None else None
+
+
+def _generation_words(conn, holder):
+    """The generation run `holder` in words: its record when it is a run, else the title of the ask."""
+    return runrecord.busy_message(conn, holder) if runrecord.read_run(conn, holder) is not None else f"a generation run is waiting to start ({holder})"
+
+
 def _wait_for_generation(conn, database, sleep, log_line=True):
     """
     A warm-up a change started does not run while a generation run is live: the run changes the data the warm-up
@@ -196,14 +214,14 @@ def _wait_for_generation(conn, database, sleep, log_line=True):
     (a dead one is let go), keeps its automatic-warm-up lock fresh so no second waiter starts, and the run's end
     asks for a warm-up of its own, so nothing is left unwarmed.
     """
-    holder = runrecord.active_run(conn, runrecord.GENERATION)
-    if holder is None or runrecord.holder_is_dead(conn, holder):
+    holder = _generation_holder(conn)
+    if holder is None:
         return
-    log.normal(f"{runrecord.busy_message(conn, holder)}: no warm-up runs during generation; waiting for it to end.")
+    log.normal(f"{_generation_words(conn, holder)}: no warm-up runs during generation (a generation run has priority over every warm-up); waiting for it to end.")
     while True:
         sleep(OTHER_WARM_POLL_SECONDS)
-        holder = runrecord.active_run(conn, runrecord.GENERATION)
-        if holder is None or runrecord.holder_is_dead(conn, holder):
+        holder = _generation_holder(conn)
+        if holder is None:
             log.normal("The generation run has ended: starting this warm-up.")
             return
         if database is not None:
@@ -233,6 +251,9 @@ def _settle_with_other_runs(origin, sleep=time.sleep, clock=time.monotonic, data
         return
     if origin == warm_log.AUTOMATIC:
         _wait_for_generation(conn, database, sleep)
+    elif origin == warm_log.HAND and (generating := _generation_holder(conn)) is not None:
+        raise Failed(f"{_generation_words(conn, generating)}. A generation run has priority over every warm-up, so none starts while it runs or waits: "
+                     f"the warm-up after it warms the new galaxy, or run this again when it has ended")
     holder = runrecord.active_run(conn, runrecord.MAINTENANCE)
     if holder is None or runrecord.holder_is_dead(conn, holder) or runrecord.followed_here(conn, holder):
         return
@@ -390,7 +411,7 @@ def _warm_once(args, reason=None):
         try:
             _warm_run(args, reason, record)
         except Superseded as exc:       # not an error: the run is recorded as canceled, said once, and the exception goes on afterwards
-            record.superseded = SUPERSEDED_BY
+            record.superseded = warmsupersede.BY_GENERATION if exc.by_generation else SUPERSEDED_BY
             superseded = exc
     if superseded is not None:
         raise superseded
@@ -455,7 +476,7 @@ def _warm_run(args, reason, record):
             warmphases.end(args.database)
         except (redisqueue.Unavailable, runrecord.Busy, units.RunStopped) as exc:
             warmphases.end(args.database, error=str(exc))
-            if isinstance(exc, units.RunStopped) and str(exc) == f"canceled by {SUPERSEDED_BY}":
+            if isinstance(exc, units.RunStopped) and str(exc) in (f"canceled by {SUPERSEDED_BY}", f"canceled by {warmsupersede.BY_GENERATION}"):
                 raise Superseded(str(exc)) from exc
             raise Failed(str(exc)) from exc
         except BaseException as exc:
@@ -530,12 +551,18 @@ def _warm_on_change(args):
         refreshed otherwise."""
         log.normal(f"Warming after a change ({', '.join(kinds)}).")
         args.index_mode = "build" if set(kinds) & set(warmstart.FULL_INDEX_TAGS) else "refresh"
-        _warm_once(args, reason=', '.join(kinds))
+        try:
+            _warm_once(args, reason=', '.join(kinds))
+        except Superseded as exc:
+            if exc.by_generation:       # the changes it took go back, so the warm-up that follows the generation warms them too
+                warmstart.put_back(args.on_change, kinds)
+            raise
 
     try:
         rounds = warmstart.drain(args.on_change, run)
-    except Superseded:
-        log.normal(f"This warm-up was canceled by {SUPERSEDED_BY}; the update's run warms everything this one would have.")
+    except Superseded as exc:
+        log.normal(f"This warm-up was canceled by {warmsupersede.BY_GENERATION}; the warm-up after the generation warms the new galaxy." if exc.by_generation
+                   else f"This warm-up was canceled by {SUPERSEDED_BY}; the update's run warms everything this one would have.")
         return
     except Failed as exc:
         log.error(f"The cache warm-up after a change stopped: {exc}")
@@ -568,8 +595,8 @@ def run_warm(args):
             return
         try:
             _warm_once(args)
-        except Superseded:
-            log.warning(f"The cache warm-up was canceled by {SUPERSEDED_BY}. What it stored is kept.")
+        except Superseded as exc:
+            log.warning(f"The cache warm-up was canceled by {warmsupersede.BY_GENERATION if exc.by_generation else SUPERSEDED_BY}. What it stored is kept.")
             raise SystemExit(1)
         except Failed as exc:
             log.error(f"The cache warm-up stopped: {exc}")
