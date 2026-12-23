@@ -658,20 +658,30 @@ def _overflow(page):
                     }
                 }
                 if (!out.length) {
-                    // Nothing sticks out of an unclipped parent: name the five elements reaching furthest right, clipped or not, with what
-                    // clips them, so the message says where the page's extra width comes from.
+                    // Nothing sticks out of an unclipped parent in the page's own tree: look inside the components' shadow roots too (an
+                    // element there is not in `body *`), skipping what a scrolling or hidden parent clips, and name the five reaching furthest.
                     const all = [];
-                    for (const el of document.querySelectorAll("body *")) {
-                        const r = el.getBoundingClientRect();
-                        if (r.right > view + 1) {
-                            const cs = getComputedStyle(el);
+                    const walk = (root) => {
+                        for (const el of root.querySelectorAll("*")) {
+                            if (el.shadowRoot) walk(el.shadowRoot);
+                            const r = el.getBoundingClientRect();
+                            if (r.right <= view + 1) continue;
+                            let clipped = false;
+                            for (let up = el.parentNode; up && up !== document.body && up !== document; up = up.parentNode || up.host) {
+                                if (up.nodeType === 1 && getComputedStyle(up).overflowX !== "visible") { clipped = true; break; }
+                                if (up.nodeType === 11) up = up.host;
+                                if (!up) break;
+                            }
+                            if (clipped || getComputedStyle(el).position === "fixed") continue;
                             all.push([r.right, el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
                                 (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).join(".") : "") +
-                                " right=" + Math.round(r.right) + " position=" + cs.position + " overflow-x=" + cs.overflowX]);
+                                " right=" + Math.round(r.right)]);
                         }
-                    }
-                    all.sort((a, b) => b[0] - a[0]);
+                    };
+                    walk(document);
+                    all.sort((x, y) => y[0] - x[0]);
                     for (const item of all.slice(0, 5)) out.push(item[1]);
+                    if (!out.length) out.push("nothing reaches past " + view + " in the page or its components' shadow roots");
                 }
                 return out;
             }"""
