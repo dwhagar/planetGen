@@ -650,11 +650,23 @@ def _gate_note(conn, seen, units):
         return ""
 
 
+def _limit_note(conn, run_id, stage, seen, units):
+    """` Held back: ` and what the supervisor says holds the stage's units from starting (`launcher.Launcher._publish_limits`: the stage's own limit, or the gate's reason for the units that wait), so the line names the limit; `""` when none is said."""
+    if seen >= units:
+        return ""
+    try:
+        said = conn.get(runrecord.limit_key(run_id, stage))
+    except Exception as exc:  # noqa: BLE001 -- the note is an addition to a line that is said anyway
+        log.swallowed("queue/units", "_limit_note", exc)
+        return ""
+    return f" Held back: {runrecord._s(said)}." if said else ""
+
+
 def _quiet_line(conn, run_id, stage, units, seen, quiet_for):
     """The line the log gets when a stage has finished no unit for `quiet_for` seconds (OPS.253): how long, how many units are done, and what the running ones are doing."""
     from planetgen.queue import runview, unitwatch, wrapper
     cause = runview.stall_cause(unitwatch.read(conn, run_id, stage))
-    return f"Stage '{wrapper.stage_name(conn, run_id, stage)}': no unit has finished for {format_duration_seconds(quiet_for)}; {seen} of {units} units are done" + (f", the others: {cause}." if cause else ".") + _gate_note(conn, seen, units)
+    return f"Stage '{wrapper.stage_name(conn, run_id, stage)}': no unit has finished for {format_duration_seconds(quiet_for)}; {seen} of {units} units are done" + (f", the others: {cause}." if cause else ".") + _limit_note(conn, run_id, stage, seen, units) + _gate_note(conn, seen, units)
 
 
 def _follow(conn, run_id, stage, units, on_result, on_progress, ensure, clock, sleep, on_debug, touch, on_step=None):

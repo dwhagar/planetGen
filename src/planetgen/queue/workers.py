@@ -47,7 +47,7 @@ sector, 10 percent more with the margin. The horse alone showed 1,487 MB (reside
 worker beside it), and a count by that figure let 10 workers in where 5 fit a 16 GB host."""
 
 STAGE_MEMORY_SHARE = 0.5
-"""float: The share of the host's memory a stage's workers may take (less than `HOST_MEMORY_SHARE`): MySQL's buffer pool, Redis,
+"""float: The share of the host's memory the splitter sizes a stage's workers by (`stage_worker_cap`, `splitter.resources_now`; PERF.306: the launcher no longer holds a stage to it, the memory gate admits each unit by the claims held and what the host has free) (less than `HOST_MEMORY_SHARE`): MySQL's buffer pool, Redis,
 the web server and the kernel keep the rest, so a stage that grows past its figure is slowed, not killed. 50 percent of a 16 GB
 host in 700 MB workers is 11, in 2,100 MB ones 3, in 3,050 MB ones 2."""
 
