@@ -31,4 +31,4 @@ Every stored-output piece is a generator-epoch change and goes through its bundl
 
 - B6 (impacts and loss with a time) owns the stored history and the breach; this note is its design input.
 - The source scale and the crater painter are display only and need no census or epoch.
-- New item numbers are assigned by TODO and listed in the PR that carries this note.
+- Items (filed by TODO from Boss's 8:45 PM EST 12-22 order, bundle B6, one paired census, epoch 6, goal issue 7914): GEN.2197 impactor source populations per system (belts, comets, moons, debris, with a supply ledger); GEN.2198 impact history for every body, stored as event rows, replacing the impact draws of `air_events`; GEN.2199 ice-shell breach and volatile delivery on ice-covered-ocean bodies, history record only (a breach changing the stored hydrosphere is a separate Boss call, not filed); GEN.2200 the crater painter reads the stored history instead of the display-only `crater_history.py`. The epoch is numbered at merge and owned by the B6 build thread, not by PR 7930.
