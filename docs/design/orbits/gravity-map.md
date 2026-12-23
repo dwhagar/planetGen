@@ -8,6 +8,8 @@ and calculating it per zone ... the gravitational gradients of the vector
 field as kind of a heat map of the inside of the sector". Foundations are
 phase 2; the feature roll-out is phase 3 and phase 3 of 9.0 (9.1 was folded into 9.0 on 2026-11-05; its foundations are built in 8.2, 8.3 and 8.5).
 
+**Update (2026-12-22, Boss 9:09 PM EST):** unplanned cells will store a point-mass gravity summary and the map will read it outside generated sectors (MAP.443); the plan is [gravity-library.md](gravity-library.md).
+
 ## What is drawn
 
 The field has three useful scalars at every point, and the map offers each

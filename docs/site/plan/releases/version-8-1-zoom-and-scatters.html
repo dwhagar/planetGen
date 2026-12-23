@@ -2275,12 +2275,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-18</td>
 </tr>
 <tr>
-<td>GEN.2071</td>
-<td>Reduce Tidally Locked Worlds: a generation setting, on by default</td>
-<td>GEN.2102</td>
-<td>TODO, 2026-12-18</td>
-</tr>
-<tr>
 <td>GEN.2072</td>
 <td>(bug) The class digit is not in the help</td>
 <td>none</td>
@@ -2617,6 +2611,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-19</td>
 </tr>
 <tr>
+<td>GEN.2202</td>
+<td>Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)</td>
+<td>GEN.2102</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>GEN.2103</td>
 <td>Day length gates the oxygen a mat exports (fringe F30)</td>
 <td>GEN.2040</td>
@@ -2905,6 +2905,24 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Moved from 8.2 by Boss, 7:09 PM EST 12-21.</td>
 </tr>
 <tr>
+<td>DB.153</td>
+<td>Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)</td>
+<td>none</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>DB.154</td>
+<td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
+<td>DB.74</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>DB.155</td>
+<td>The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights</td>
+<td>GEN.198</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>TEST.240</td>
 <td>Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own</td>
 <td>GEN.565, DB.74</td>
@@ -2977,10 +2995,28 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it).</td>
 </tr>
 <tr>
-<td>GEN.2194</td>
-<td>(bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads &quot;Declining, Dying out, conditions last about 0.1 Gyr&quot;</td>
-<td>none</td>
-<td>TODO, 2026-12-22</td>
+<td>GEN.2207</td>
+<td>Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice</td>
+<td>DB.155, GEN.198</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2208</td>
+<td>The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source</td>
+<td>GEN.2207, GEN.198, GEN.2159, GEN.2160, GEN.2210</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2210</td>
+<td>One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy</td>
+<td>GEN.2209, GEN.2207, GEN.2159, GEN.2184</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>MAP.443</td>
+<td>The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level</td>
+<td>DB.155, GEN.2207, GEN.199, GEN.2210</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>UX.365</td>
@@ -3007,16 +3043,22 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-22</td>
 </tr>
 <tr>
+<td>GEN.2203</td>
+<td>The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label</td>
+<td>GEN.684, GEN.688, GEN.2195, GEN.1706</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>UX.368</td>
 <td>(bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot</td>
 <td>GEN.2195</td>
 <td>TODO, 2026-12-22</td>
 </tr>
 <tr>
-<td>UX.369</td>
-<td>(bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view</td>
+<td>UX.370</td>
+<td>(bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K)</td>
 <td>none</td>
-<td>TODO, 2026-12-22 (fix in PR 7917)</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2196</td>
@@ -3025,10 +3067,52 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-22</td>
 </tr>
 <tr>
+<td>GEN.1228</td>
+<td>Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug)</td>
+<td></td>
+<td>Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B16).</td>
+</tr>
+<tr>
+<td>GEN.1850</td>
+<td>Bound bodies get peculiar velocities and non-circular galactic orbits</td>
+<td>GEN.339</td>
+<td>TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B12).</td>
+</tr>
+<tr>
+<td>GEN.1840</td>
+<td>The smallest ice mass scales with the star's mass</td>
+<td></td>
+<td>TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2).</td>
+</tr>
+<tr>
+<td>GEN.1994</td>
+<td>Ice cover limits the air-ocean CO<sub>2</sub> exchange of a sealed world</td>
+<td></td>
+<td>TODO, 2026-12-04 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2).</td>
+</tr>
+<tr>
+<td>GEN.1916</td>
+<td>Life's light is the surface light through the air and clouds</td>
+<td>GEN.2111</td>
+<td>TODO, 2026-11-30 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B8b).</td>
+</tr>
+<tr>
+<td>GEN.1493</td>
+<td>The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed</td>
+<td></td>
+<td>Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10).</td>
+</tr>
+<tr>
 <td>OPS.423</td>
 <td>(bug) The pregate release-note step ignores the <code>no-release</code> label, so every <code>no-release</code> PR reads red in <code>pregate</code></td>
 <td>none</td>
 <td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>OPS.424</td>
+<td>(bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s</td>
+<td>none</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2127</td>
@@ -3119,6 +3203,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample</td>
 <td>none</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>GEN.2205</td>
+<td>Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</td>
+<td>GEN.2139</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2140</td>
@@ -3217,9 +3307,15 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
+<td>GEN.2197</td>
+<td>Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast</td>
+<td>GEN.2135, GEN.2141, GEN.2142</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>GEN.2151</td>
 <td>Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply</td>
-<td>GEN.2135, GEN.2136, GEN.2141, GEN.2147</td>
+<td>GEN.2135, GEN.2136, GEN.2141, GEN.2147, GEN.2197</td>
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
@@ -3259,6 +3355,24 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
+<td>GEN.2198</td>
+<td>Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants</td>
+<td>GEN.2197, GEN.2151, GEN.2157, GEN.2141, GEN.2142</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2199</td>
+<td>Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean</td>
+<td>GEN.2198, GEN.2154, GEN.2155, GEN.2156</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2200</td>
+<td>Crater painter reads the stored impact history instead of a display-only record</td>
+<td>GEN.2198</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>GEN.2158</td>
 <td>Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5)</td>
 <td>GEN.2138, GEN.2141, GEN.2152</td>
@@ -3281,6 +3395,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3)</td>
 <td>GEN.2173, GEN.2097</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>GEN.2204</td>
+<td>Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime</td>
+<td>GEN.483, GEN.2174</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2201</td>
+<td>Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)</td>
+<td>GEN.2174, GEN.2097</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2176</td>
@@ -3421,6 +3547,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
+<td>GEN.2209</td>
+<td>One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object</td>
+<td>GEN.2186, GEN.2187, GEN.198, GEN.2185</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>TEST.976</td>
 <td>Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1)</td>
 <td>GEN.2159</td>
@@ -3431,6 +3563,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
 <td>GEN.343, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>TEST.978</td>
+<td>Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle</td>
+<td>GEN.2207, GEN.2208, GEN.2209</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>DOC.132</td>
+<td>Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land</td>
+<td>GEN.2210</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2168</td>
@@ -4031,6 +4175,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>(bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core</td>
 <td>none</td>
 <td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>PERF.306</td>
+<td>(bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours</td>
+<td>none</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>UX.337</td>
