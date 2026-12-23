@@ -16,6 +16,7 @@
 // Imported with this module's own `?v=` query, as systemmap.js explains.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
+const { reflexShifts } = await import(`./orbitpositions.js${VERSION_QUERY}`);
 
 // The two modes of a layout.
 export const MODE_TRUE = "true";
@@ -217,20 +218,22 @@ export function createLayout(scene, mode) {
 }
 
 // World positions of every body (the offsets summed up their parents) from
-// relativeAt()'s answer: {ref: [x, y, z]} in world units.
+// relativeAt()'s answer: {ref: [x, y, z]} in world units. Each star, planet and pair center that has bodies going round it is
+// moved off its nominal point by their pull, so it circles the true barycenter (orbitpositions.reflexShifts, worked on the
+// distances as drawn), and what goes round it goes with it.
 export function layoutPositions(layout, relative) {
+  const offsets = {};
+  for (const ref of Object.keys(relative)) offsets[ref] = layout.place(relative[ref].around, relative[ref].rel);
+  const shifts = reflexShifts(relative, (ref) => offsets[ref]);
   const out = {};
-  // The world position of one body: its parent's position plus its own drawn offset, worked out once.
+  // The world position of one body: its parent's position plus its own drawn offset and wobble, worked out once.
   const resolve = (ref) => {
     if (out[ref]) return out[ref];
-    const { around, rel } = relative[ref];
-    const offset = layout.place(around, rel);
-    if (around === "barycenter") {
-      out[ref] = offset;
-    } else {
-      const base = resolve(around);
-      out[ref] = [base[0] + offset[0], base[1] + offset[1], base[2] + offset[2]];
-    }
+    const { around } = relative[ref];
+    const offset = offsets[ref];
+    const own = shifts[ref] || [0, 0, 0];
+    const base = around === "barycenter" ? [0, 0, 0] : resolve(around);
+    out[ref] = [base[0] + offset[0] + own[0], base[1] + offset[1] + own[1], base[2] + offset[2] + own[2]];
     return out[ref];
   };
   for (const ref of Object.keys(relative)) resolve(ref);

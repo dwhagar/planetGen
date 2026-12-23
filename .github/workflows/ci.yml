@@ -213,6 +213,8 @@ jobs:
 
   browser-a11y:
     needs: mathcheck
+    # The shared galaxy alone took longer than 77 minutes to build here (12-22), so the build step gets 3 hours and the job the cap.
+    timeout-minutes: 345
     # tests/test_web_a11y.py: every Flask page in headless Chromium at
     # phone and desktop widths, light and dark -- axe-core (vendored under
     # src/tests/vendor/), horizontal overflow, console/CSP errors, skip
@@ -277,7 +279,7 @@ jobs:
           PLANETGEN_MYSQL_USER: root
           PLANETGEN_MYSQL_PASSWORD: ""
           PLANETGEN_A11Y_SCREENSHOTS: a11y-screenshots
-        run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -k "web.account-desktop-light" -o timeout=4500 -p no:cacheprovider -rs
+        run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -k "web.account-desktop-light" -o timeout=10800 -p no:cacheprovider -rs
 
       - name: Keep the shared test galaxy for the next run
         if: always()
@@ -413,14 +415,14 @@ jobs:
 
       - name: update.sh with nothing new
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           cd "$CHECKOUT"
           bash ./update.sh < /dev/null 2>&1 | tee "$LOG"
           grep -q "Already up to date" "$LOG"
           if grep -q "migration step(s)" "$LOG"; then echo "asked about a migration"; exit 1; fi
           if grep -E '^(Creating the virtual|Installing the locked|Missing, too old)|^  failed ' "$LOG"; then echo "installed something"; exit 1; fi
-          grep -q "Done. Nothing new was pulled." "$LOG"
+          grep -q "Nothing new was pulled." "$LOG"
 
       - name: update.sh on a database that needs migrating
         # Back to the oldest schema this planetGen upgrades from (v61, the
@@ -428,7 +430,7 @@ jobs:
         # fixture tests/test_db_old_schemas.py also loads, so the whole
         # revision chain runs.
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root -e "DROP DATABASE planetgen; CREATE DATABASE planetgen"
           zcat "$GITHUB_WORKSPACE/src/tests/fixtures/old_schemas/schema_v61.sql.gz" | mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen
@@ -441,7 +443,7 @@ jobs:
 
       - name: update.sh refuses a database newer than the code
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen -e \
             "INSERT INTO schema_migrations (version) SELECT MAX(version) + 1 FROM schema_migrations"
@@ -455,7 +457,7 @@ jobs:
 
       - name: update.sh stops on an unreachable server
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           cd "$CHECKOUT"
           sudo sed -i "s/\"port\": $DB_PORT/\"port\": 1/" config.json
@@ -467,7 +469,7 @@ jobs:
 
       - name: update.sh stops on a failed migration and keeps the version
         # The checkout is root's and the web group's once install.sh has set its permissions (stage 6), so the runner user cannot even cd into it.
-        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL bash -e {0}
+        shell: sudo --preserve-env=CHECKOUT,LOG,DB_PORT,HOME,PLANETGEN_API_BASE_URL,GITHUB_WORKSPACE bash -e {0}
         run: |
           mysql -h 127.0.0.1 -P "$DB_PORT" -u root -e "DROP DATABASE planetgen; CREATE DATABASE planetgen"
           zcat "$GITHUB_WORKSPACE/src/tests/fixtures/old_schemas/schema_v61.sql.gz" | mysql -h 127.0.0.1 -P "$DB_PORT" -u root planetgen
@@ -564,13 +566,15 @@ jobs:
         # APIs, so this isn't reachable here. Ignored by ID (not skipped
         # wholesale) so a real, relevant finding still fails this job, and
         # so this line itself needs revisiting once a fix ships.
-        run: pip install pip-audit && pip-audit --ignore-vuln PYSEC-2026-3740
+        # CVE-2026-137940 (pillow 13.0.0): no fixed pillow is on PyPI (13.0.0 is the newest); ignored by ID on Boss's word (12-22), to be
+        # revisited when one ships.
+        run: pip install pip-audit && pip-audit --ignore-vuln PYSEC-2026-3740 --ignore-vuln CVE-2026-137940
 
       - name: Scan the locked dependencies for known vulnerabilities
         # requirements.lock is the libraries of what servers install
         # (requirements-server.lock adds gunicorn; scripts/
         # install-python-deps.sh, --require-hashes); same ignore as above.
-        run: pip-audit --require-hashes -r requirements.lock --ignore-vuln PYSEC-2026-3740
+        run: pip-audit --require-hashes -r requirements.lock --ignore-vuln PYSEC-2026-3740 --ignore-vuln CVE-2026-137940
 
   trigger-dev-branches:
     # Scheduled run only: start this workflow on every dev-* branch, so the

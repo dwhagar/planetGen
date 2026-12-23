@@ -369,6 +369,7 @@ function starPositionsKm(scene, years) {
 // is its parent's. Belts have no single point and are left out.
 export function relativeAt(scene, years) {
   const out = {};
+  const rootNode = scene.tree ? scene.tree.nodes.find((node) => node.parent_node_no == null) : null;
   if (scene.stars.length) {
     const { centers, offsets } = treeAt(scene, years);
     const parentOf = new Map(scene.tree.nodes.map((node) => [node.node_no, node.parent_node_no]));
@@ -377,18 +378,22 @@ export function relativeAt(scene, years) {
       const parentCenter = parent == null ? [0, 0, 0] : centers.get(parent);
       out[nodeRef(nodeNo)] = {
         around: parent == null ? "barycenter" : nodeRef(parent), rel: center.map((c, axis) => c - parentCenter[axis]), virtual: true,
+        mass_kg: massBelowNode(scene.tree, scene.stars, nodeNo),
       };
     }
     const memberNode = new Map(scene.tree.members.map((member) => [member.ref, member.parent_node_no]));
     for (const star of scene.stars) {
       const node = memberNode.get(star.ref);
-      out[star.ref] = { around: centers.has(node) ? nodeRef(node) : "barycenter", rel: offsets[star.ref] };
+      out[star.ref] = { around: centers.has(node) ? nodeRef(node) : "barycenter", rel: offsets[star.ref], mass_kg: star.mass_kg };
     }
   }
+  // What a body's pull is felt by (its `host`): a planet's star, a close pair's center (`node:N`), or the whole system's, which is
+  // the root node's center when the planet goes round the barycenter itself; a moon's planet.
+  const hostOf = (around) => (around === "barycenter" && rootNode ? nodeRef(rootNode.node_no) : around);
   for (const planet of scene.planets) {
-    out[planet.ref] = { around: planet.orbit.around, rel: relativeStateKm(planet.orbit, years, scene.epoch_unix) };
+    out[planet.ref] = { around: planet.orbit.around, rel: relativeStateKm(planet.orbit, years, scene.epoch_unix), mass_kg: planet.mass_kg, host: hostOf(planet.orbit.around) };
     for (const moon of planet.moons) {
-      out[moon.ref] = { around: planet.ref, rel: relativeStateKm(moon.orbit, years, scene.epoch_unix) };
+      out[moon.ref] = { around: planet.ref, rel: relativeStateKm(moon.orbit, years, scene.epoch_unix), mass_kg: moon.mass_kg, host: planet.ref };
     }
   }
   for (const comet of scene.comets) {
@@ -397,6 +402,62 @@ export function relativeAt(scene, years) {
     out[comet.ref] = { around: comet.orbit.around, rel: rel, gone: gone };
   }
   return out;
+}
+
+// The mass of the stars below tree node `nodeNo`, kg (body_positions._stars_below, whose center of mass a body going round `node:N` goes round).
+function massBelowNode(tree, stars, nodeNo) {
+  const below = new Set([nodeNo]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const node of tree.nodes) {
+      if (below.has(node.parent_node_no) && !below.has(node.node_no)) {
+        below.add(node.node_no);
+        grew = true;
+      }
+    }
+  }
+  const held = new Set(tree.members.filter((member) => below.has(member.parent_node_no)).map((member) => member.ref));
+  return stars.filter((star) => held.has(star.ref)).reduce((sum, star) => sum + (star.mass_kg || 0), 0);
+}
+
+// A parent's displacement from its nominal point by the pull of what goes round it (orbits.calculate_reflex_offset): `children` are
+// [mass, [x, y, z]], each child's vector from the parent, in any one unit; the answer is in that unit.
+export function reflexOffset(parentMass, children) {
+  const offset = [0, 0, 0];
+  for (const [mass, vector] of children) {
+    const share = mass / (parentMass + mass);
+    for (let axis = 0; axis < 3; axis += 1) offset[axis] -= share * vector[axis];
+  }
+  return offset;
+}
+
+// The wobble of every body (and pair center) that has planets or moons going round it, from relativeAt()'s answer: {host ref:
+// [x, y, z]}, in the unit of `vectorOf(ref)`, the vector of a planet or moon from what it goes round (km when it is `rel`, drawn
+// units when it is the layout's). A body with no stored mass, or whose host has none, adds nothing.
+export function reflexShifts(relative, vectorOf) {
+  const held = new Map();
+  for (const ref of Object.keys(relative)) {
+    const entry = relative[ref];
+    if (!entry.host || !entry.mass_kg || entry.gone) continue;
+    if (!held.has(entry.host)) held.set(entry.host, []);
+    held.get(entry.host).push([entry.mass_kg, vectorOf(ref)]);
+  }
+  const out = {};
+  for (const [host, children] of held) {
+    const parent = relative[host];
+    if (parent && parent.mass_kg) out[host] = reflexOffset(parent.mass_kg, children);
+  }
+  return out;
+}
+
+// The wobble `ref` carries with it: its own and that of everything it hangs from (a moon rides on its planet's, which rides on its star's).
+export function carriedShift(relative, shifts, ref) {
+  let total = [0, 0, 0];
+  for (let at = ref; at && at !== "barycenter"; at = relative[at].around) {
+    if (shifts[at]) total = add(total, shifts[at]);
+  }
+  return total;
 }
 
 // {ref: [x, y, z]} km, `years` after the scene's epoch (negative: before),
@@ -415,6 +476,12 @@ export function positionsAt(scene, years) {
   };
   for (const ref of Object.keys(relative)) {
     if (!relative[ref].virtual) resolve(ref);
+  }
+  // The wobble (body_positions._wobble_km): each host moves about the true barycenter, and what goes round it moves with it.
+  const shifts = reflexShifts(relative, (ref) => relative[ref].rel);
+  for (const ref of Object.keys(out)) out[ref] = add(out[ref], carriedShift(relative, shifts, ref));
+  for (const ref of Object.keys(out)) {
+    if (relative[ref] && relative[ref].virtual) delete out[ref];     // a pair's center a planet goes round was placed on the way: it is a point, not a body
   }
   return out;
 }

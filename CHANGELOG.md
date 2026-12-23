@@ -2,6 +2,75 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5300+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The 3D system map now draws every star and planet wobbling about the true barycenter.
+
+### Changed
+- **Stars, planets and close-pair centers move under the pull of what goes round them.** A star with planets, a planet with moons and a close pair with planets of its own are drawn displaced by `orbits.calculate_reflex_offset` (the function that stores each body's `reflex_offset_*`), so the star circles the barycenter and its planets and moons go with it, and separations stay the true ones. The browser (`orbitpositions.js` `reflexOffset`, `reflexShifts`; `systemscale.js` `layoutPositions`) and `body_positions.positions_at` (so course plans aim at the drawn place) are checked against each other. In the compressed view the pull is worked on the distances as drawn. A body with no stored mass pulls nothing. Generation-affects: none (no stored value changes).
+generation-affects: none
+
+## [8.0.5299+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The Galaxy Map's class marker list and the browser accessibility screenshots match the current classes and page lengths.
+
+### Fixed
+- **The Galaxy Map's World classes menu listed 26 class markers; there are 22 planet classes.** `PLANET_CLASS_LETTERS` in `galaxymarkers.js` now holds the letters of `tuning.PLANET_CLASSES` (H, O, P and R were folded into M, GEN.2084), so no marker offers a class that no planet has (`test_galaxy_map_class_markers_are_off_until_chosen...`).
+- **The accessibility test failed on the two longest reference pages** (`references_papers_page`, `references_stand_ins`): Chromium cannot take a page picture taller than 16,384 px. The picture is only kept for people to look at, so a page that long now gets its top screen; every check on the page still runs.
+
+**Generation affects:**
+- nothing (map page and test only).
+
+## [8.0.5298+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job keeps the checkout path when it runs its steps as root.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: the root step read the old schema file from `$GITHUB_WORKSPACE`, which `sudo` dropped (`/src/tests/...: No such file`). The path is now in the preserved list for every root step.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5297+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The browser accessibility job gives the shared test galaxy three hours to build.
+
+### Fixed
+- **browser-a11y built its shared galaxy for 77 minutes, hit the 4,500 s limit and left no dump**, so every test after it waited on a dead lock or failed (5 failed, 644 errors). The build step now has 10,800 s and the job its 345-minute cap, so the dump is saved and the later steps load it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5296+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The dependency audit ignores the one pillow advisory that has no fixed version yet.
+
+### Fixed
+- **The dependency-audit job failed on pillow 13.0.0 (CVE-2026-137940)**, which has no fixed release: 13.0.0 is the newest on PyPI. It is ignored by ID, as PYSEC-2026-3740 already is, on Boss's word (12-22, card); every other finding still fails the job. Revisit when pillow ships a fix.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5295+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job looks for the sentence the update really prints when nothing is new.
+
+### Fixed
+- **linux-update stopped at its last check of "update.sh with nothing new".** The update now runs through (the API address and the root environment are right), but the job looked for "Done. Nothing new was pulled."; the script says "Nothing new was pulled." (`update.sh`, a notice line). No change to the script.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5294+db291.gen150.api15] - 2026-12-22
+
+**Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.
+
+### Changed
+- **Belt dots are brighter and sit on a dark halo (UX.369).** In the 3D system view a belt's dots were a dull tan 1.6 px point at 0.8 opacity and were lost against the pale glow of the galaxy's band. Each dot is now a pale warm 2.6 px core on a 5 px dark halo at 0.6 opacity (a trojan region's halo turns with its dots), so it reads against both the black sky and the glow. Only the drawing changes; the belt's points, positions and the sky are as before.
+
+**Generation affects:**
+- nothing (3D system view drawing only).
+
 ## [8.0.5293+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The limit slider tests read the floor default the page really has and the time in the units the page says it in.
