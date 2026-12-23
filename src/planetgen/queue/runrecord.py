@@ -225,6 +225,11 @@ def progress_key(run_id, index):
     return _k("run", run_id, f"s{index}", "progress")
 
 
+def limit_key(run_id, index):
+    """The key of the words that say what holds the units of stage `index` back (`launcher.Launcher._publish_limits`): the stage's own limit and the gate's reason."""
+    return _k("run", run_id, f"s{index}", "limit")
+
+
 def gaps_key(run_id):
     """The hash of the longest counter gap of each command the run ran, seconds (OPS.135: `commandgaps`)."""
     return _k("run", run_id, "gaps")
