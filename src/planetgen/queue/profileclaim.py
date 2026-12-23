@@ -37,6 +37,7 @@ import time
 
 from planetgen.queue import memorygate
 from planetgen.util import log
+from planetgen.util.format import format_duration_seconds
 from planetgen.util.format import format_megabytes
 
 ENV_VAR = "PLANETGEN_SELF_TUNING"
@@ -319,7 +320,8 @@ def log_change(conn, what, kind, old, new, reason, now=None, **extra):
         digits = ",.1f" if max(abs(old or 0.0), abs(new)) < 100 else ",.0f"
         if what in ("workers", "start limit"):
             digits = ",.0f"          # worker counts are whole numbers
-        log.normal(f"Self-tuning: {what} of {kind} {'was ' + format(old, digits) if old is not None else 'had no earlier figure'}, now {format(new, digits)} ({reason}).")
+        show = format_duration_seconds if what == "expected unit seconds" else (lambda value: format(value, digits))        # a duration is said as hours, minutes and seconds
+        log.normal(f"Self-tuning: {what} of {kind} {'was ' + show(old) if old is not None else 'had no earlier figure'}, now {show(new)} ({reason}).")
         conn.lpush(_changes_key(), json.dumps({"at": now, "what": what, "kind": kind, "old": old, "new": new, "reason": reason, **extra}))
         conn.ltrim(_changes_key(), 0, KEEP_CHANGES - 1)
     except Exception as exc:        # noqa: BLE001
