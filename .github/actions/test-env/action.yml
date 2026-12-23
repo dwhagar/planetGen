@@ -117,4 +117,15 @@ runs:
         if sudo -n true 2>/dev/null; then
           sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fonts-inter || echo "::warning::fonts-inter could not be installed; the layout tests may measure another font"
         fi
+        # Installing it is not enough: the runner's own default (DejaVu Sans) still answers `system-ui` and `sans-serif`, so Inter goes first.
+        mkdir -p "$HOME/.config/fontconfig"
+        cat > "$HOME/.config/fontconfig/fonts.conf" <<'FONTS'
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+        <fontconfig>
+          <alias binding="same"><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+          <alias binding="same"><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+        </fontconfig>
+        FONTS
+        fc-cache -f >/dev/null 2>&1 || true
         echo "Font for system-ui: $(fc-match system-ui) / sans-serif: $(fc-match sans-serif)"
