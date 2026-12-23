@@ -67,7 +67,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>MAP</td>
-<td>MAP.443</td>
+<td>MAP.444</td>
 </tr>
 <tr>
 <td>NAV</td>
@@ -75,7 +75,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2207</td>
+<td>GEN.2211</td>
 </tr>
 <tr>
 <td>PERF</td>
@@ -83,7 +83,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>DB</td>
-<td>DB.155</td>
+<td>DB.156</td>
 </tr>
 <tr>
 <td>API</td>
@@ -99,7 +99,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.978</td>
+<td>TEST.979</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -111,7 +111,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>DOC</td>
-<td>DOC.132</td>
+<td>DOC.133</td>
 </tr>
 <tr>
 <td>VIEW</td>
@@ -26610,6 +26610,22 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
 </tr>
 <tr>
+<td>GEN.2207</td>
+<td>Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice</td>
+</tr>
+<tr>
+<td>GEN.2208</td>
+<td>The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source</td>
+</tr>
+<tr>
+<td>GEN.2209</td>
+<td>One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object</td>
+</tr>
+<tr>
+<td>GEN.2210</td>
+<td>One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -27060,6 +27076,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DOC.131</td>
 <td>A tweak register page: every fiction and fringe value with its source rung, index and item</td>
+</tr>
+<tr>
+<td>DOC.132</td>
+<td>Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land</td>
 </tr>
 <tr>
 <td>SEC.42</td>
@@ -31054,6 +31074,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
 </tr>
 <tr>
+<td>TEST.978</td>
+<td>Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle</td>
+</tr>
+<tr>
 <td>USR.1.1</td>
 <td>USR.2</td>
 </tr>
@@ -31549,6 +31573,11 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DB.154</td>
 <td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.155</td>
+<td>The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights</td>
 <td>none</td>
 </tr>
 <tr>
@@ -32598,6 +32627,11 @@ commit that wrote them. Only the last row is still in the code.</p>
 <tr>
 <td>MAP.442</td>
 <td>(bug) Two navy surfaces the black guard cannot read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP.443</td>
+<td>The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level</td>
 <td>none</td>
 </tr>
 <tr>

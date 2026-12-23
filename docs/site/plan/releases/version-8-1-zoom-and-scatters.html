@@ -2917,6 +2917,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-23</td>
 </tr>
 <tr>
+<td>DB.155</td>
+<td>The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights</td>
+<td>GEN.198</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>TEST.240</td>
 <td>Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own</td>
 <td>GEN.565, DB.74</td>
@@ -2939,12 +2945,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</td>
 <td></td>
 <td>Split from GEN.115. Moved from 8.3 by Boss, 7:09 PM EST 12-21.</td>
-</tr>
-<tr>
-<td>GEN.2206</td>
-<td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
-<td>GEN.339</td>
-<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.115</td>
@@ -2993,6 +2993,30 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update</td>
 <td>GEN.198</td>
 <td>Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it).</td>
+</tr>
+<tr>
+<td>GEN.2207</td>
+<td>Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice</td>
+<td>DB.155, GEN.198</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2208</td>
+<td>The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source</td>
+<td>GEN.2207, GEN.198, GEN.2159, GEN.2160, GEN.2210</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2210</td>
+<td>One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy</td>
+<td>GEN.2209, GEN.2207, GEN.2159, GEN.2184</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>MAP.443</td>
+<td>The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level</td>
+<td>DB.155, GEN.2207, GEN.199, GEN.2210</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>UX.365</td>
@@ -3511,6 +3535,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-21</td>
 </tr>
 <tr>
+<td>GEN.2209</td>
+<td>One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object</td>
+<td>GEN.2186, GEN.2187, GEN.198, GEN.2185</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>TEST.976</td>
 <td>Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1)</td>
 <td>GEN.2159</td>
@@ -3521,6 +3551,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
 <td>GEN.343, GEN.2189</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>TEST.978</td>
+<td>Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle</td>
+<td>GEN.2207, GEN.2208, GEN.2209</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>DOC.132</td>
+<td>Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land</td>
+<td>GEN.2210</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2168</td>
