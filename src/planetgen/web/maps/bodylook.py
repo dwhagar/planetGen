@@ -95,7 +95,8 @@ import math
 from types import SimpleNamespace
 
 from planetgen.physics import (
-    aerosol_material, atmosphere, atmosphere_colour, crater_history, gases, giant_colour, photometry, regional_temperature, stellar_library, surface_composition)
+    aerosol_material, atmosphere, atmosphere_colour, crater_history, gases, giant_colour, photometry, planet_type, regional_temperature, stellar_library,
+    surface_composition)
 from planetgen.web.maps.ringlook import ring_look
 from planetgen.web.maps.starmap import star_color
 from planetgen.physics import unit_registry as units
@@ -232,6 +233,15 @@ def planet_row_namespace(row):
     return SimpleNamespace(**{field: row.get(field) for field in surface_composition.FRACTION_FIELDS})
 
 
+def is_envelope(planet):
+    """
+    Whether a planet or moon row shows an envelope top and no ground: a giant, or a body whose stored `planet_type` has no ground (a sub-Neptune, a gas dwarf or a
+    super-puff under a deep envelope, GEN.1334, `planet_type.has_ground_type`), the same line the object sheet uses for "No solid surface". Such a body is painted
+    by the giant painter from its air, never with a ground colour or craters.
+    """
+    return planet.get("body_type") == "g" or not planet_type.has_ground_type(planet.get("planet_type"))
+
+
 def giant_color(temp_k):
     """Cloud-top colour estimate for a gas or ice giant from temperature alone."""
     return _DEFAULT_LAND_COLOR if temp_k is None else _band(_GIANT_BANDS, temp_k)
@@ -250,7 +260,7 @@ def air_colour(planet):
         body_type=planet.get("body_type"), gravity=planet.get("gravity_g"), atmospheric_pressure=planet.get("atmospheric_pressure_pa"),
         ozone_column_du=planet.get("ozone_column_du"), star=SimpleNamespace(temperature=temperature),
         **{atmosphere.GAS_FIELD: atmosphere.gas_partials_pa(planet)})
-    if planet.get("body_type") == "g":
+    if is_envelope(planet):
         return giant_colour.body_giant_colour(body)
     return atmosphere_colour.body_atmosphere_colour(body)
 
@@ -276,7 +286,7 @@ def air_glow(planet):
     (needs the stored gases for the mean molar mass, the temperature and the radius). The twilight grows with the strength.
     """
     pressure_pa, gravity_g = planet.get("atmospheric_pressure_pa"), planet.get("gravity_g")
-    if planet.get("body_type") == "g":
+    if is_envelope(planet):
         strength = GIANT_GLOW_STRENGTH
     elif pressure_pa and gravity_g and pressure_pa > 0 and gravity_g > 0:
         column = pressure_pa / (gravity_g * 9.80665) / EARTH_COLUMN_KG_M2
@@ -454,7 +464,7 @@ def planet_look(planet, kind="planet"):
     atmosphere = planet.get("atmosphere")
     has_atmosphere = bool(atmosphere) and atmosphere != "None"
     temp_k = planet.get("surface_temperature_k")
-    gas = planet.get("body_type") == "g"
+    gas = is_envelope(planet)
     look = {
         "v": LOOK_VERSION, "kind": kind, "body": "gas" if gas else "solid",
         "seed": seed_for(kind, planet["id"]),
