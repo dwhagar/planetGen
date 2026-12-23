@@ -110,6 +110,8 @@ class Stage:
             (`stagetimes`), which `runeta` turns into a rate once the units are known (PERF.184).
         unit_seconds (float, optional): What the job profile says a unit of the stage's command takes on this machine (OPS.159, `profiletime`), which the untimed
             estimate (`roughtime`) uses in place of its typed 20 s.
+        item_seconds (float, optional): What the job profile says one item of the stage's command takes on this machine (OPS.424, `profiletime.item_seconds`). The untimed estimate multiplies it by the unit's cost once the stage is cut, so a
+            unit of a big sector is not taken for the median unit of the samples; `unit_seconds` stands where it is not known.
         workers (int): Workers the stage runs on, for the ETA's time constant.
         cap (int, optional): The most units of the stage that run at once, as the run was asked (`--workers`); none when it was not asked (the gate decides).
         row (dict, optional): The `generation_stage_runs` row the unit that completes the stage writes (PERF.106:
@@ -125,6 +127,7 @@ class Stage:
     prior_rate: float = None
     worker_rate: float = None
     unit_seconds: float = None
+    item_seconds: float = None
     workers: int = 1
     cap: int = None
     row: dict = None
