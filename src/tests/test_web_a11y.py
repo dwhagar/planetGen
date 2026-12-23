@@ -711,8 +711,13 @@ def test_page_is_accessible_and_fits(browser, axe_source, base_url, page_targets
 
         if SCREENSHOT_DIR:
             os.makedirs(SCREENSHOT_DIR, exist_ok=True)
-            page.screenshot(path=os.path.join(SCREENSHOT_DIR, f"{endpoint[4:]}-{viewport}-{scheme}.png"),
-                            full_page=True)
+            shot = os.path.join(SCREENSHOT_DIR, f"{endpoint[4:]}-{viewport}-{scheme}.png")
+            try:
+                page.screenshot(path=shot, full_page=True)
+            except sync_api.Error:
+                # Chromium cannot capture a page taller than 16,384 px ("clip dimensions are too large"): the picture is for people to look at,
+                # so a page that long gets its top screen instead of failing a test whose checks are the ones below.
+                page.screenshot(path=shot)
 
         problems += _overflow(page)
         problems += _axe_blocking(page, axe_source)
