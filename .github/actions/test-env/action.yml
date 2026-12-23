@@ -111,3 +111,10 @@ runs:
         else
           echo "No passwordless sudo: skipping Chromium's system libraries (install them once, see docs/reference/ci-runners.md)"
         fi
+        # The pages' font is `system-ui`, which is whatever the machine's default font is, and the layout tests (widths of the phone pages, the
+        # system map's controls, the info card's height) are written against Inter, the default of the machines they were written on. A runner
+        # whose default is wider fails them by a few pixels, so the runner gets Inter too and the log says which font answered.
+        if sudo -n true 2>/dev/null; then
+          sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fonts-inter || echo "::warning::fonts-inter could not be installed; the layout tests may measure another font"
+        fi
+        echo "Font for system-ui: $(fc-match system-ui) / sans-serif: $(fc-match sans-serif)"
