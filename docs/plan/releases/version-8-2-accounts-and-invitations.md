@@ -10,6 +10,8 @@ Status: paused until 8.1 is complete (Boss, 7:44 PM EDT 2026-10-22: the five cor
 
 ## Goal
 
+Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: option 1 on all seven cards): the settlements design and storage (POP.16, POP.29, GEN.798, DB.103 to DB.106, GEN.774, POP.25 to POP.28) moved to 8.4, the generator tail now closes the generator before anything else here (GEN.1927, GEN.1849, GEN.1466, then sentient life per life class, GEN.864 and GEN.865, moved up from 9.5), GEN.1930, GEN.1917 and GEN.1922 moved into 8.1, and the sky foundations take GEN.1292 and VIEW.46. The bundles are C1 to C7 in [8-2-onward-bundles-2026-12-23.md](../8-2-onward-bundles-2026-12-23.md).
+
 Boss (5:36 PM EST on 2026-11-05): user accounts, bookmarks and API keys are the main features of 8.2; everything else in it is the foundations for later versions (the continuous zoom, tile caching, the settlements design and storage, the gravity grid). The description that follows is the detail of those features.
 
 Two headlines: the continuous zoom (the Galaxy Map rebuilt so one camera drives every scene, MAP.334 to MAP.338, Boss 6:28 PM EDT 2026-10-28) and user accounts. User accounts, with sign-up by an email invitation that only an admin can send (USR.1): roles, SMTP settings, invitations, password emails and owner transfer first, then what a signed-in user gets: bookmarks in the account, API keys, the one-off system page and a home field.
@@ -92,29 +94,9 @@ Boss: the zoom chain is a seminal feature of 8.2. Z0 (MAP.333, the quick fixes) 
 | MAP.141 | Context around the selection: faint neighbours, and the sectors above and below |  | GitHub issues [#718](https://github.com/dwhagar/planetGen/issues/718) and [#716](https://github.com/dwhagar/planetGen/issues/716), one context view. The #716 bug label was overruled. |
 | MAP.156 | View one layer or a range of layers top-down from the galaxy view, as a secondary option |  | Boss 2026-10-09 23:17Z; secondary option, not a main control. |
 
-### Halo mass research
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-
 ### Viewers and object pages
 
 Boss (6:10 and 6:12 PM EDT, 2026-10-21): the viewing windows fit the browser window, and selecting anything opens the same info box with a View button to a dedicated page for every kind of item, with links to where it is.
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-
-### Search by physical values
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-
-### Generation records
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-
-### Gravity grid foundations (Boss, 5:14 PM EST on 2026-11-05)
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
@@ -126,6 +108,8 @@ Boss (6:10 and 6:12 PM EDT, 2026-10-21): the viewing windows fit the browser win
 | VIEW.4 | Constellation names in the name generator |  | Constellation names from the codec under the naming key, not sliced word lists. Floats: no blockers, can run any time. |
 | VIEW.6 | Settle the handedness of the generated galaxy before mapping real sky coordinates |  | Research: needed before real sky coordinates. |
 | VIEW.8 | A dust model for the sky: the galactic extinction law and `nebulae.extinction_av` |  | Research. |
+| VIEW.46 | The dust layer's thickness comes from the galaxy potential's vertical force (GEN.115) and the 40 pc floor goes | GEN.115 | Moved from 8.3 (replan). |
+| GEN.1292 | The central molecular zone as a gas ring in the dust model: the ring of galaxy.core_gas (GEN.282) adds its extinction toward the galactic centre (later) | VIEW.46 | Moved from later (replan). |
 | VIEW.11 | Photometry library: apparent magnitude, bolometric correction, blackbody colour and the extinction law |  | Split from VIEW.2. Extends GEN.416 (the blackbody colour, 9.0). |
 | VIEW.12 | Sky catalogue: the stars an observer sees, with direction, brightness and light-time | VIEW.11 | Split from VIEW.2. |
 | VIEW.13 | Galactic band: the glow of the unresolved stars and dust along each line of sight | VIEW.11, VIEW.8 | Split from VIEW.2. |
@@ -141,40 +125,17 @@ The full recursion and the code and storage rebuild of the unified orbited-body 
 | ID | Item | Needs | Note |
 |---|---|---|---|
 | GEN.1849 | Free brown dwarfs leave the rogue planet rows for a star-like table | none | TODO, 2026-11-29 |
-| GEN.1917 | Pigment bands follow a measured absorption curve | none | TODO, 2026-11-30 |
-| GEN.1922 | Life's energy curve per metabolism and its energy by chemistry | none | TODO, 2026-11-30 |
 | GEN.1927 | Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now | none | TODO, 2026-12-01 |
-| GEN.1930 | Stars and planets draw from separate streams in stage D | none | TODO, 2026-12-01 |
 | GEN.1466 | Galactic tide and passing stars on the outer edge of a system: the local galactic field sets the Oort-type cloud, the outer limit and the stability of very wide companions |  | Boss, 2026-11-08, approved for Train 21. |
+| GEN.864 | Sentient life per life class: sentient species and civilizations draw from the life class scores of a world |  | Moved from 9.5 (Boss, 1:06 AM EST 12-23 replan). |
+| GEN.865 | Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it | GEN.864 | Moved from 9.5 (replan); no longer a headline. |
 | GEN.1434 | Derived sky and clock fields from physics: gravitational time dilation, the host's sky size, the eclipse calendar and the solar-lens focus distance |  | Boss, 2026-11-08. |
 | GEN.1438 | Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning | GEN.1430 | Boss, 2026-11-08. |
 | GEN.349 | API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed |  | Split from GEN.300. Moved from 8.3. |
 
-## Phase 3: Settlements foundation
+## Phase 3: Fictional materials and flavor settings
 
-The design, storage and draw streams for nation-states, cities and ports on a planet with a technological civilization (Boss, 9:27 PM EDT 2026-10-24: earliest foundation in 8.2, nothing in 8.1). The generation is in 8.4, the editors in 8.6, the dynamic version in 9.2.
-
-### Settlements and space-faring governments
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-| POP.16 | Design: settlements and nation-states on a planet with a technological civilization (the tech gate, nation count and dominance laws, the city size law, the city to nation draw, space ports), with the sources and stand-in tiers |  | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
-| DB.103 | Storage for nation-states and cities: tables, Object IDs, column units and the migration | POP.16 | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
-| GEN.774 | Settlement draw streams: the named draw.py streams for nation count, dominance, city sizes, city names, city positions and the city to nation assignment, and their stand-in registry rows | POP.16 | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
-| POP.25 | Option: how many space-faring governments the galaxy has (a number, or natural), on the Generate page, the CLI, the API and the stored plan | POP.16 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
-| DB.104 | Storage for a government's territory: homeworld system, growth state and a territory history, ready for 9.2 to make it dynamic | POP.16, DB.103 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
-| POP.26 | Generate toward the requested number of space-faring governments by tilting the odds that a species becomes space-faring (nothing forced, nothing cancelled), homeworlds spread apart, and report what came out | POP.25, DB.104, GEN.774 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
-| POP.27 | Territories of several worlds and sectors: every government's homeworld is inside its territory, a government that really reaches only its own system holds one system and the page says why, and the check is a test | POP.26 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
-| POP.28 | Show the governments: the option and result on the Generate page and galaxy page, a government page with its worlds, systems and sectors, and the territories overlay legend | POP.27 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
-| POP.29 | Design: the world population simulation and the trade routes between spaceports (partners, hop runs, the global list, map filters, nearest-route query), with sources and stand-in tiers | POP.16 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
-| DB.105 | Storage for world population and the global trade route list: tables, Object IDs, column units and the migration | POP.29, DB.103 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
-
-### Resource locations
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-| GEN.798 | Design: resource locations (what counts as a valuable resource, how a belt, field, giant or icy body is scored, the sources and the stand-in tiers) |  | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
-| DB.106 | Storage for resource locations: grade, mass estimate and score per resource for belts, fields, giants and icy bodies, with column units and the migration | GEN.798 | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
+The default-off fictional materials chain and the flavor settings and signals. The settlements foundation (design, storage and draw streams) moved to 8.4 on 2026-12-23 (Boss, 1:06 AM EST, replan card 4): nothing fills those tables until 8.4, so their migrations wait for the generator to be final.
 
 ### Fictional materials (Boss, 2026-11-08)
 

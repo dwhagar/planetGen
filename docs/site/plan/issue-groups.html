@@ -63,7 +63,7 @@ main{padding:16px 16px 60px}}
 <p>Issue labels: <code>goal</code> marks a goal issue; one label per TODO ID (for example <code>GEN.250</code>) lets the issue list filter to an item's issue. Bugs also carry <code>bug</code>.</p>
 </li>
 <li>
-<p>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a thread is working an item of the goal right now), <code>queued for 8.1</code> and <code>paused until 8.1</code> (the goal's open items wait in a lane queue or for 8.1), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. The <code>lane:</code> labels were all deleted on 2026-12-20 (12:20 AM EST): every lane thread is closed (2026-12-15), so no issue carries one.</p>
+<p>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a thread is working an item of the goal right now), <code>queued for 8.1</code> (the goal holds an open 8.1 item), <code>paused until X.Y</code> (every open item of the goal is in version X.Y or later, X.Y being the earliest; added with the replan of 2026-12-23) and <code>not scheduled</code> (only <code>later</code> items), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. The <code>lane:</code> labels were all deleted on 2026-12-20 (12:20 AM EST): every lane thread is closed (2026-12-15), so no issue carries one.</p>
 </li>
 <li>
 <p>An issue closes when every item in its row is done or dropped; the row stays so the reference page keeps its links.</p>
@@ -76,6 +76,9 @@ main{padding:16px 16px 60px}}
 </li>
 <li>
 <p>Sweep of 2026-12-21 (coordinator, Boss): three goals made for the life-cycle, body-clock and impact, and multi-star orbit items filed that evening (#7913 to #7915); their item labels were created with the category colours.</p>
+</li>
+<li>
+<p>Replan of 2026-12-23 (Boss, 1:06 AM EST, option 1 on all seven cards; <a href="8-2-onward-bundles-2026-12-23.html">8-2-onward-bundles-2026-12-23.md</a>): the version labels of the 81 open goals were recomputed from each goal's earliest open item, so 39 goals that still said <code>queued for 8.1</code> or <code>paused until 8.1</code> while holding only 8.2 or later items now carry <code>paused until 8.2</code> to <code>paused until 9.4</code> or <code>not scheduled</code>; item labels of the retired and shipped ids (VIEW.2, VIEW.3, GEN.95, GEN.537, NAV.4, NAV.56, UX.144, MAP.416, 418, 420, 421, 422) were deleted and VIEW.4, API.17, OPS.16 and OPS.17 got theirs back on their old goals (#1693, #1683, #1687).</p>
 </li>
 </ul>
 <div class="table"><table>

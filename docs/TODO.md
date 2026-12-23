@@ -165,9 +165,9 @@ item has no row there.
 | Version | Plan | Headline |
 |---|---|---|
 | 8.1 | [version-8-1-zoom-and-scatters.md](plan/releases/version-8-1-zoom-and-scatters.md) | Infinite zoom and the new generate scatters |
-| 8.2 | [version-8-2-accounts-and-invitations.md](plan/releases/version-8-2-accounts-and-invitations.md) | User accounts, bookmarks and API keys, with the foundations for later versions |
-| 8.3 | [version-8-3-moving-galaxy.md](plan/releases/version-8-3-moving-galaxy.md) | The moving galaxy |
-| 8.4 | [version-8-4-new-worlds.md](plan/releases/version-8-4-new-worlds.md) | New worlds and the first settlements |
+| 8.2 | [version-8-2-accounts-and-invitations.md](plan/releases/version-8-2-accounts-and-invitations.md) | User accounts, bookmarks and API keys, with the generator tail and the foundations for later versions |
+| 8.3 | [version-8-3-moving-galaxy.md](plan/releases/version-8-3-moving-galaxy.md) | The moving galaxy, shown on the maps (the engine itself is 8.1) |
+| 8.4 | [version-8-4-new-worlds.md](plan/releases/version-8-4-new-worlds.md) | New worlds, then the whole settlements and population chain |
 | 8.5 | [version-8-5-courses-around-gravity-wells.md](plan/releases/version-8-5-courses-around-gravity-wells.md) | Courses that bend around gravity wells |
 | 8.6 | [version-8-6-edit-everything.md](plan/releases/version-8-6-edit-everything.md) | Edit everything |
 | 8.7 | [version-8-7-console-and-help.md](plan/releases/version-8-7-console-and-help.md) | Full help for all pages |
@@ -178,13 +178,14 @@ item has no row there.
 | 9.2 | [version-9-2-politics-and-territories.md](plan/releases/version-9-2-politics-and-territories.md) | Politics and territories |
 | 9.3 | [version-9-3-ships-and-stations.md](plan/releases/version-9-3-ships-and-stations.md) | Ships and stations |
 | 9.4 | [version-9-4-galaxy-types.md](plan/releases/version-9-4-galaxy-types.md) | Galaxy types |
-| 9.5 | [version-9-5-life-classes.md](plan/releases/version-9-5-life-classes.md) | Life classes and sentient life |
 | 10.0 | [version-10-0-roles-and-permissions.md](plan/releases/version-10-0-roles-and-permissions.md) | Roles and permissions |
 | later | [version-later-future-features.md](plan/releases/version-later-future-features.md) | Future features (not scheduled) |
 
 Version 8.0 is the finished Phase 0 and has no file. Version "later" holds
 possible future features that belong to no version yet (multiple
 galaxies).
+
+Replan of 2026-12-23 (Boss, 1:06 AM EST, option 1 on all seven cards): 8.1 took the engine of the old 8.3, the composition work of the old 9.0 and the gravity library, so the versions after it were re-cut. 8.2 is accounts, bookmarks and API keys behind a generator tail (80 items); 8.3 is the small "moving galaxy, shown" (7 items); 8.4 is new worlds and then the whole settlements and population chain (47 items); 9.5 retired. The bundle layer is [plan/8-2-onward-bundles-2026-12-23.md](plan/8-2-onward-bundles-2026-12-23.md).
 
 Version: the next revision is 8.1 (Boss, 2026-10-09 18:12Z: no 8.1 until
 Phase 1 is complete; Phase 1 is now version 8.1). Boss (23:07Z) put the
@@ -1709,7 +1710,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   body_resources through the (system, reason) side table of MAP.305, not
   by reading every belt. Done: a browser test on a fixture system with a
   metal-rich belt finds the mark, the reason with the resource in the
-  infobox and the menu row. Version 8.3, phase 4. Owner: Aux 10 style.
+  infobox and the menu row. Version 8.4, phase 4. Owner: Aux 10 style.
   Rules: draws through draw.py; stand-ins get GEN.725 registry rows with
   tier and tweak level; every number has a unit or scale (GEN.772) and a
   column_units entry; a change to drawn output carries
@@ -1723,6 +1724,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Owner (housekeeping) (2026-10-30 2:55 PM EDT): released to the pool:
   the owner named above (Aux 10) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **MAP.313 Galaxy Map resource richness layer: a heat map of the resource score by sector, by resource kind, with the richest sectors listed**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -2503,6 +2505,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   umbrella (2026-10-16 review).
   Prerequisites: GEN.2160.
   Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md).
+  Mail goes out only where SMTP is set (the settings form of USR.3 is built in 8.2); until then the warning is logged and no mail is sent, so this item does not need USR.3 and sits in 8.1 with the Hill warnings of GEN.2160.
 
 - [ ] **GEN.157 The `neighbor_galaxies` table drawn from the seed (the real Local Group list is a test reference only, no shipped content)**
   One Alembic revision, no change to existing tables, and the data file
@@ -2528,6 +2533,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): rewrite as the seed-drawn neighbour table; the list of about 25 real galaxies lives only in a test file, never as shipped data. The data-file wording above is replaced.
   Prerequisites: none.
   Design: [docs/design/galaxy/multiple-galaxies.md](design/galaxy/multiple-galaxies.md)
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B12 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.198 The gravity field evaluator: pull, potential and tidal gradient at any point from the point masses and the galaxy potential**
   Boss (2026-10-10 20:57Z): the orbits come from point-mass vectors, so
@@ -2623,6 +2630,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   is building its setup entry); galaxy tables from Courteau, Comeron,
   Pizzella and Munoz are in the VizieR folder. Catalog sections 1 and 3.
   Related: GEN.160, GEN.164.
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B14 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.212 Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update)**
   Math Research (2026-10-14;
@@ -3474,6 +3483,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: GEN.384, GEN.386, GEN.387, GEN.385, GEN.382, GEN.383. Related: API.28, GEN.369, GEN.297, GEN.301.
   Design: [docs/design/galaxy/galaxy-types.md](design/galaxy/galaxy-types.md)
   Folded in (2026-11-07, Boss approved the TODO plan): DOC.59 Docs: the galaxy types note moves to built and the density, potential, schema, API and Generate page notes say the shape holds a family and components.
+  Version 9.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): goes back to 9.4 (card 2): its prerequisites GEN.380 to 387 are all 9.4 and it leaves 8.1 bundle B12.
 
 - [ ] **GEN.390 Headline of 9.4: generate a galaxy of any known type, with spiral, lenticular, elliptical, irregular and dwarf families from one set of rules**
   Boss (2026-10-16, 8:48 PM EDT, for 9.4): different galactic models for
@@ -5522,7 +5533,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   dominance spread, rank-size exponent, largest-city cap, assignment
   weighting) with their tier and tweak labels. Done: a test lists the
   streams and the registry rows and fails on a settlement draw outside
-  draw.py; no output changes yet (no epoch). Version 8.2, phase 3.
+  draw.py; no output changes yet (no epoch). Version 8.4, phase 3.
   Owner: Draws lane (Aux 13) or Aux 8 for the registry rows. Rules for
   every item of this tree: draws go through draw.py (one named stream
   per draw, order fixed); a PR that changes drawn output carries
@@ -5536,6 +5547,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 8) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16. Related: GEN.725, GEN.772.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.798 Design: resource locations (what counts as a valuable resource, how a belt, field, giant or icy body is scored, the sources and the stand-in tiers)**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -5564,7 +5576,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   (mining depletes). Sources: asteroid taxon composition literature and
   meteorite compositions, with GEN.725 tier labels for every invented
   number. Done: the design is in the docs with sources and stand-in
-  list, and every later item of the tree cites it. Version 8.2, phase 3.
+  list, and every later item of the tree cites it. Version 8.4, phase 3.
   Owner: a research thread with Aux 6 (bulk composition). Rules: draws
   through draw.py; stand-ins get GEN.725 registry rows with tier and
   tweak level; every number has a unit or scale (GEN.772) and a
@@ -5583,6 +5595,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   names the deposit fields 8.1 stores) and the host minerals of GEN.1355
   to GEN.1357. Still 8.2 for the build.
   Prerequisites: GEN.477. Related: GEN.477, GEN.473, GEN.725, MAP.305, GEN.1380.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.799 Resource scan: compute the grade, mass and score of every resource for belts, fields, giants and icy bodies from their stored composition, as its own command and galaxy stage**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -5601,7 +5614,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   `--affects fill` and the next epoch. Done: a sample galaxy has
   resource rows for belts, fields and giants, an M-type belt scores high
   on iron and metals, a C-type on carbon and water, and the same seed
-  gives the same rows. Version 8.3, phase 4. Owner: Aux 3 style. Rules:
+  gives the same rows. Version 8.4, phase 4. Owner: Aux 3 style. Rules:
   draws through draw.py; stand-ins get GEN.725 registry rows with tier
   and tweak level; every number has a unit or scale (GEN.772) and a
   column_units entry; a change to drawn output carries
@@ -5611,6 +5624,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   tree: GEN.798, DB.106, GEN.799, MAP.312, UX.223, TEST.386, NAV.64,
   ADM.133, DOC.81, API.34, MAP.313; nothing in 8.1.
   Prerequisites: DB.106, GEN.798. Related: GEN.477, PERF.125, PERF.120.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.805 The surface dose and the habitability radiation component read the stored flare irradiation index and magnetopause (G2, step 2)**
   Unused stored values audit chain
@@ -5656,14 +5670,15 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the registry holds the life-class stand-in rows (LF*). Catalog
   sections 3 and 4.
   Prerequisites: GEN.863.
+  Version 8.2.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 9.5 into 8.2 (card 5) so the tech gate of settlements (POP.17) has real sentient worlds; the 9.5 label retires. Plan order: bundle C1 (docs/plan/8-2-onward-bundles-2026-12-23.md), the generator tail.
 
-- [ ] **GEN.865 Headline of 9.5: sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it**
+- [ ] **GEN.865 Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it**
   Boss (2026-10-28, 7:41 PM EDT): the life class system and sentient
-  life. Done when every need has merged and Boss has said the version is
-  ready; the version number is stamped by the release process and never
-  by hand, and no `.major.md` note is written without Boss's word.
-  Headline: 9.5 (life classes and sentient life).
+  life. Done when GEN.864 has merged and the paired census shows every sentient world rated for the life class that built it. The 9.5 label retired with the replan (the stamp is the release process's, never by hand).
   Prerequisites: GEN.864.
+  Version 8.2.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 9.5 into 8.2 (card 5); no longer a version headline. Plan order: bundle C1 (docs/plan/8-2-onward-bundles-2026-12-23.md), the generator tail.
 
 - [ ] **GEN.1006 Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards**
   Boss (2026-10-30, 10:51 AM EDT): merge the quick fix for the missing
@@ -5933,8 +5948,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   molecular zone, the gas ring of galaxy.core_gas (GEN.282), to the dust
   model so the centre's extinction is a feature and not a floor, and
   check the Galactic Center column against 31 to 59 mag. Lock-free.
-  Version: later. Owner: none yet. Filed by the TODO thread.
+  Version: 8.2. Owner: none yet. Filed by the TODO thread.
   Prerequisites: VIEW.46. Related: GEN.282, GEN.115.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from later into 8.2 C7 (the replan). Plan order: bundle C7 (docs/plan/8-2-onward-bundles-2026-12-23.md), after VIEW.46.
 
 - [ ] **GEN.1293 The orbital update runs registered steps: another domain (population, politics, trade) registers a step that receives the galaxy time step dt and a named draw stream, and the run calls them in a fixed order**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -5995,13 +6011,15 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1917 Pigment bands follow a measured absorption curve**
   The pigment band of each class is a flat window. Replace it by a measured absorption curve of each pigment.
-  Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1916.
+  Version 8.1. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1916.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 3), same Earth-assumption removal and the same meters as GEN.1916. Plan order: bundle B8b, after GEN.1916 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1922 Life's energy curve per metabolism and its energy by chemistry**
   Burn-down rows 6.18:LF18 and 6.19:LF34 to LF39 (moved from GEN.878, done): a curve per metabolism and energy by chemistry replace the one log scale and the placeholder supplies of the classes. Needs measured growth yields; no measured flux of these metabolisms on other worlds exists.
-  Version 8.2. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
+  Version 8.1. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 3), same Earth-assumption removal and the same meters as GEN.1916. Plan order: bundle B8b, after GEN.1916 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1927 Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now**
   Design note docs/design/generation/sector-lite-probed-sectors.md (PR 7649). Boss, 2:37 PM EST 12-01: Charted is per sector (one chart ledger row per sector; charting one system is an admin tool and leaves the sector probed). Recommended order: measure, decouple the stage D stream (GEN.1930), store, jobs and API, map and pages.
@@ -6016,8 +6034,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1930 Stars and planets draw from separate streams in stage D**
   Planets share the stage D stream with stars, so any change in planet draw counts redraws every later star and position in every sector; and stage 0 resident_share lets a later rogue arrival change a sector's system count (GEN.1927 note, F2 and F3). Design the split (per-system seed, D1 stars and D2 bodies) as one fill epoch; report first.
-  Version 8.2. Owner (TODO, 2026-12-01): none yet. Related: GEN.1927, GEN.251, GEN.1124.
+  Version 8.1. Owner (TODO, 2026-12-01): none yet. Related: GEN.1927, GEN.251, GEN.1124.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 1): bundle B12 already redraws the galaxy once, and a second galaxy-wide redraw in 8.2 would void the one golden renewed in B16. Plan order: bundle B12, beside GEN.339 and GEN.1129 so one epoch pays for all (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1937 One melting-curve set**
   Boss, 4:07 PM EST 12-01: one melt set, [R2857] liquidus and MELT_RANGE_K solidus. Sourced solidus follows as GEN.1960.
@@ -7325,7 +7344,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   and the read functions. Nothing is drawn yet. Done: the migration
   round-trips, test_db_column_round_trip and the unit registry tests
   pass for the new columns, and the tables are in docs/reference.
-  Version 8.2, phase 3. Owner: Aux 12 style (database foundations).
+  Version 8.4, phase 3. Owner: Aux 12 style (database foundations).
   Rules for every item of this tree: draws go through draw.py (one named
   stream per draw, order fixed); a PR that changes drawn output carries
   `tests.golden_update --reason ... --affects population` and takes the
@@ -7338,6 +7357,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16. Related: DB.101, DB.102, POP.9, GEN.568.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.104 Storage for a government's territory: homeworld system, growth state and a territory history, ready for 9.2 to make it dynamic**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -7367,7 +7387,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   read functions. Nothing changes in the drawn territories. Done:
   migration round-trips, test_db_column_round_trip passes for the new
   columns, and the first history row exists for every polity after a
-  population run. Version 8.2, phase 3. Owner: Aux 12 style. Rules:
+  population run. Version 8.4, phase 3. Owner: Aux 12 style. Rules:
   draws through draw.py (GEN.774 streams); a PR that changes drawn
   output carries `tests.golden_update --reason ... --affects population`
   and the next epoch; every number has a unit or scale (GEN.772) and a
@@ -7378,6 +7398,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16, DB.103. Related: DB.101, POP.9, GEN.568.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.105 Storage for world population and the global trade route list: tables, Object IDs, column units and the migration**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -7410,7 +7431,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   migration) with the old-schema fixture and the read functions. The
   list is global: no account column. Nothing is drawn yet. Done: the
   migration round-trips and test_db_column_round_trip passes for the new
-  columns. Version 8.2, phase 3. Owner: Aux 12 style. Rules: draws
+  columns. Version 8.4, phase 3. Owner: Aux 12 style. Rules: draws
   through draw.py (GEN.774 streams); a PR that changes drawn output
   carries `tests.golden_update --reason ... --affects population` and
   the next epoch; every number has a unit or scale (GEN.772) and a
@@ -7423,6 +7444,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.29, DB.103. Related: DB.101, POP.21.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.106 Storage for resource locations: grade, mass estimate and score per resource for belts, fields, giants and icy bodies, with column units and the migration**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -7453,6 +7475,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: GEN.798. Related: DB.70, DB.101.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.110 Storage for dynamic politics: the journal table (what, old value, new value, cause, step number), lock flags on polities, nations and cities, and a cohesion column on polities, with units**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -7694,6 +7718,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
     run resumes and resends only what the server hasn't confirmed.
     Research (2026-10-09, api-design-standards.md): same unit as API.3:
     `StarSystem.to_dict()` objects in a versioned envelope.
+
+- [ ] **API.17 Remote generation reproduces what the server would make**
+  A galaxy part generated on a user's own machine and uploaded must be byte-for-byte what the server would have made for the same plan, seed and generator version; the upload check re-derives a sample of the part and refuses the upload when it differs. Part of the remote build chain of 8.9 (recipes API.10 to API.14, the upload chain API.12 and API.13).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: API.12, API.13, API.8. Related: API.10, API.18.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
 
   - [ ] **API.14 Upload routes, compressed, in batches**
     Done: upload routes for gzip batches, with their own body limit
@@ -9642,8 +9671,9 @@ clears each one.
 
 - [ ] **API.50 Default planet settings as a JSON file format: the inputs a user can set for the planets of a created system**
   Boss, 9:43 AM EST on 2026-11-14 (project chat): "Also for 8.2 create a sequence of JSON file formats. Specify the inputs for what a default system should look like so the user can specify that when a system is created. These are the system settings and it should contain things like what kind of star we're looking for. Leave the planning of that till 8.2 but I want it in there so that we can decide later what we want to have specified and whatnot, but not yet. Have to build that out but put all the to-do items for 8.2 and forward. Let's have this planetary default be 8.3". Placeholder for the planetary half (8.3): what the format specifies is planned later. Follows API.49.
-  Version 8.3. Owner (TODO, 2026-11-14): to be routed when 8.3 opens. Prerequisites: API.49. Related: ADM.155, API.28.
+  Version 8.4. Owner (TODO, 2026-11-14): to be routed when 8.3 opens. Prerequisites: API.49. Related: ADM.155, API.28.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.1727 Check the lichen 256 K photosynthesis floor in the GEN.1724 report against its source paper before it is used as a refuge limit**
   From GEN.1724 (/mnt/project-files/reports/life-adaptations-climate-2026-11-14.md): the figure is quoted second-hand. Do: read it from the paper or a verified second-hand citation (reports/secondhand-citations-2026-10-24.md if the paper is out of reach) and correct the report and the registry row.
@@ -10757,6 +10787,16 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Prerequisites: ADM.88. Related: OPS.16, ADM.87,
   ADM.91.
 
+- [ ] **OPS.16 A daily maintenance script for Linux and macOS, with its lock helper**
+  The logic lives once, in a module run as the web user by a thin launcher, once a day: the positional update (`planetgen.cli.orbits`, for every galaxy database), then the nightly backup (OPS.55). A lock file stops two runs overlapping, and the run is skipped (exit 75) while a Generate job is running; each step logs and any failure exits non-zero. The delta merge and the 18-slot rotation of the first plan were dropped (design: docs/design/generation/reproducible-galaxies.md, status of 2026-11-19).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: none. Related: OPS.17, OPS.55.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
+- [ ] **OPS.17 Install and update set up the daily maintenance schedule**
+  Install and update call the installers that already exist in `examples/maintenance/`: a systemd timer (cron.d where there is no systemd) on Linux, launchd on macOS. The daily run replaces the monthly orbit timers, tasks and plists (`planetgen-orbits@`, `org.planetgen.orbits.*`), which are removed when it is installed. Update keeps an existing schedule and adds a missing one (design: docs/design/generation/reproducible-galaxies.md).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: OPS.16. Related: OPS.55.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
 - [ ] **OPS.299 (bug) After a reload the site health check reads HTTP 000 for about 60 s**
   Filed 6:15 PM EST 11-23 (log /mnt/project-files/bugs/update-2026-11-23/). Recording merged (PR 7427, masked by Boss's rule: first 4 and last 2 characters). Stays open until a slow update names the cause; a per-probe health log was added to the ask (11-24).
   Version 8.1. Owner (TODO, 2026-11-23): unassigned (was Lane 13), lock-free. Related: OPS.300, OPS.310.
@@ -11397,6 +11437,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Prerequisites: none.
   Design: [docs/design/orbits/sky-view.md](design/orbits/sky-view.md)
 
+- [ ] **VIEW.4 Constellation names in the name generator**
+  Constellation names come from the name codec under the naming key, not from sliced word lists. Floats: no blockers, can run any time. Used by the constellations of the planet sky (VIEW.16).
+  Version 8.2. Owner (TODO, 2026-12-23): unassigned. Prerequisites: none. Related: VIEW.16, VIEW.17.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
 - [ ] **VIEW.8 A dust model for the sky: the galactic extinction law and `nebulae.extinction_av`**
   The galactic law of sky-view.md 2.5 plus the use of
   `nebulae.extinction_av`.
@@ -11551,8 +11596,9 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   2026-10-22 as the lane's clock reads): `physics/light_travel.py` is built and
   tested but no production Python imports it yet; this item is one of its planned callers. Boss (8:04 PM
   EDT): code built for a pending feature stays.
-  Prerequisites: none. Related: VIEW.1, MAP.167, GEN.421.
+  Prerequisites: VIEW.14, VIEW.17. Related: VIEW.1, MAP.167, GEN.421.
   Folded in (2026-11-07, Boss approved the TODO plan): VIEW.1 View from a planet. Its Done line: pick a planet (or moon), and get every star visible from it with its direction and brightness as seen there, placed where it was when the light now arriving left it (light-travel time back along its galactic orbit; the correlative update now moves everything along galactic orbits, GEN.6, PR #157).
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): VIEW.2 and VIEW.3 were split into VIEW.6 to VIEW.17 and retired as split; this headline needs the two ends of the split, VIEW.14 and VIEW.17.
 
 - [ ] **VIEW.26 System sky S7b: a one-off command for sectors charted earlier: build the sky tiers on demand (Generate console and CLI)**
   Plan: reports/system-sky-from-the-system-2026-11-04.md (research
@@ -11630,9 +11676,10 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   galaxy.potential.vertical_force (the bulge and the dark halo
   included), drop the 40 pc floor and its stand-in DU4 once the centre's
   extinction is checked on a lane machine with datasets. Lock-free, no
-  migration, no epoch. Version 8.3. Owner: none yet. Filed by the TODO
+  migration, no epoch. Version 8.2. Owner: none yet. Filed by the TODO
   thread.
   Prerequisites: GEN.115. Related: GEN.115, VIEW.8.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.2 C7 beside GEN.1292, which needs it (the plan put GEN.1292 in 8.2 and VIEW.46 in 8.3, and no item may need a later version). Plan order: bundle C7 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DOC.105 Docs for politics: the help page for borders, contested systems, splits and the map time control, and the design note**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -11827,6 +11874,8 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   Owner (housekeeping) (2026-10-30 2:55 PM EDT): released to the pool:
   the owner named above (Aux 11) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.17 Which worlds get settlements: the tech gate and the planet inputs (habitable land area, carrying capacity) for a species whose civilization is dated**
   Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): "I want to
@@ -12150,7 +12199,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   check of GEN.180 does. Done: the option is accepted, stored and echoed
   on the plan and the galaxy page; a refused count says why; `natural`
   changes nothing. The effect arrives with POP.26 in the same version.
-  Version 8.2, phase 3. Owner: unassigned (was Lane 15) style (Generate and commands).
+  Version 8.4, phase 3. Owner: unassigned (was Lane 15) style (Generate and commands).
   Rules: draws through draw.py (GEN.774 streams); a PR that changes
   drawn output carries `tests.golden_update --reason ... --affects
   population` and the next epoch; every number has a unit or scale
@@ -12167,6 +12216,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   N, the dice gave M). Store the asked number and the result. The 9.2
   rule that nothing is created from nothing holds.
   Prerequisites: POP.16. Related: GEN.180, GEN.764, PERF.125.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.26 Generate toward the requested number of space-faring governments by tilting the odds that a species becomes space-faring (nothing forced, nothing cancelled), homeworlds spread apart, and report what came out**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12200,7 +12250,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   system. All draws reproducible from the galaxy seed. Done: a galaxy
   generated with N=5 has exactly 5 polities, each with a distinct
   separated homeworld, `met_forced` appears when chance would give
-  fewer, and the same seed gives the same five. Version 8.2, phase 3.
+  fewer, and the same seed gives the same five. Version 8.4, phase 3.
   Owner: unassigned (was Lane 15) style. Rules: draws through draw.py (GEN.774 streams); a
   PR that changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12220,6 +12270,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   with another seed. The held-back and met_forced states are dropped.
   Spacing ruling (2026-11-07, 1:58 PM EST, read from Boss's decision G1 of 5:44 PM EST on 2026-11-05 that no civilization physics allowed is cancelled, and from his rule that a civilization is never forced): the homeworld spacing only lowers the odds of a new space-faring homeworld near an existing one and never removes a natural civilization; a hard minimum distance is not used.
   Prerequisites: POP.25, DB.104, GEN.774. Related: GEN.180, POP.17.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.27 Territories of several worlds and sectors: every government's homeworld is inside its territory, a government that really reaches only its own system holds one system and the page says why, and the check is a test**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12265,6 +12316,8 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   holds one system and its page says why; the reach floor is not raised
   to meet a minimum. A lone-system polity is allowed.
   Prerequisites: POP.26. Related: PERF.125.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.28 Show the governments: the option and result on the Generate page and galaxy page, a government page with its worlds, systems and sectors, and the territories overlay legend**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12289,7 +12342,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   and sizes (every number with its unit or noun, GEN.772); the API
   returns the same. Sections hidden when absent, collapsed at start.
   Done: pages and API for a galaxy with N=5, and a browser test of the
-  legend. Version 8.2, phase 3. Owner: Aux 6 and Lane 12 (the overlay
+  legend. Version 8.4, phase 3. Owner: Aux 6 and Lane 12 (the overlay
   legend). Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12301,6 +12354,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   natural, N met, or asked N and got M (G1 option 1); there is no
   met_forced.
   Prerequisites: POP.27. Related: UX.143, MAP.132, UX.211.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.29 Design: the world population simulation from habitability scores and the trade routes between spaceports (partner selection, hop runs, the global route list, the map filters, the nearest-route query)**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12344,7 +12398,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   path and the nearest point on a hop segment); (7) what is fixed until
   9.2 makes it dynamic. Done: the design is in the docs with its sources
   and its stand-in list, and every later item of the tree cites it.
-  Owner: a research thread with Lane 12 for the map parts. Version 8.2,
+  Owner: a research thread with Lane 12 for the map parts. Version 8.4,
   phase 3. Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12354,6 +12408,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   `scripts/test.py changed --resume`; no fixed content from the Milky
   Way or the Solar System. Part of the trade tree: POP.29 to POP.36, DB.105, MAP.309, MAP.310, NAV.63, TEST.382.
   Prerequisites: POP.16. Related: POP.16, POP.21, GEN.725, NAV.5.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.30 World population simulation from habitability scores: population, carrying capacity and growth state for every world with a civilization, as its own command and galaxy stage**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12386,7 +12441,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   Epoch bump with `--affects population`. Done: a world with a higher
   habitability score and a longer-lived civilization holds more people
   in a sample of 1,000 worlds, populations never exceed capacity, and
-  the same seed gives the same populations. Version 8.3, phase 4. Owner:
+  the same seed gives the same populations. Version 8.4, phase 4. Owner:
   Lane 15 style (population commands) with Aux 3 for the habitability
   inputs. Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
@@ -12407,6 +12462,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   in galaxyregionlist.js stays hidden until a region has the field. When
   POP.30 stores head counts, feed them to population_slot and the client
   column shows with no further map work.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.31 Population on the pages and API: world population, capacity and share of capacity on the planet, species and polity pages**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12431,7 +12487,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   polity's total population, on the object pages and in the API; hidden
   when absent, in the Properties list, collapsed sections at start.
   Done: pages and API for a sample world and species, and a browser
-  test. Version 8.3, phase 4. Owner: Aux 6. Rules: draws through
+  test. Version 8.4, phase 4. Owner: Aux 6. Rules: draws through
   draw.py (GEN.774 streams); a PR that changes drawn output carries
   `tests.golden_update --reason ... --affects population` and the next
   epoch; every number has a unit or scale (GEN.772) and a column_units
@@ -12443,6 +12499,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   the owner named above (Aux 6) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.30. Related: UX.211, GEN.772.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.33 Generate the trade routes: a hop-based run on the navigation graph between each pair of spaceports, saved in the one global route list**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you

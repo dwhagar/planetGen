@@ -775,9 +775,13 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | TODO, 2026-12-22 |
 | GEN.1228 | Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug) |  | Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B16). |
 | GEN.1850 | Bound bodies get peculiar velocities and non-circular galactic orbits | GEN.339 | TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B12). |
+| GEN.1930 | Stars and planets draw from separate streams in stage D |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.157 | The `neighbor_galaxies` table drawn from the seed (the real Local Group list is a test reference only, no shipped content) |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
 | GEN.1840 | The smallest ice mass scales with the star's mass |  | TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2). |
 | GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world |  | TODO, 2026-12-04 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2). |
 | GEN.1916 | Life's light is the surface light through the air and clouds | GEN.2111 | TODO, 2026-11-30 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B8b). |
+| GEN.1917 | Pigment bands follow a measured absorption curve |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.1922 | Life's energy curve per metabolism and its energy by chemistry |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
 | GEN.1493 | The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed |  | Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10). |
 | OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | TODO, 2026-12-22 |
 | OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | TODO, 2026-12-23 |
@@ -836,6 +840,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158, GEN.2191 | TODO, 2026-12-21 |
 | GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152, GEN.2160, GEN.2135, GEN.2177 | TODO, 2026-12-21 |
 | GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160, GEN.2136 | TODO, 2026-12-21 |
+| GEN.111 | Email the admin when two objects are inside each other's Hill radius | GEN.2160 | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
 | GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159, GEN.2193 | TODO, 2026-12-21 |
 | GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | TODO, 2026-12-21 |
 | GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169, GEN.2172 | TODO, 2026-12-21 |
@@ -848,6 +853,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2179 | A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3) | GEN.2177, GEN.115 | TODO, 2026-12-21 |
 | GEN.2180 | Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4) | GEN.2159, GEN.2160, GEN.2170, GEN.2141, GEN.2136, GEN.2158, GEN.2142, GEN.2178 | TODO, 2026-12-21 |
 | GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | GEN.2160, GEN.2169, GEN.2177 | TODO, 2026-12-21 |
+| GEN.209 | Globular clusters are parent objects for their stars and are named when their sector is filled |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
 | GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | GEN.2181, GEN.2164 | TODO, 2026-12-21 |
 | GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | GEN.550, GEN.565, GEN.555, GEN.556, GEN.576, GEN.577, GEN.578, GEN.581, GEN.584, DB.74 | TODO, 2026-12-21 |
 | GEN.2185 | Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half) |  | TODO, 2026-12-21 |
