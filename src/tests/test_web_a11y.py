@@ -657,6 +657,22 @@ def _overflow(page):
                         if (out.length >= 5) break;
                     }
                 }
+                if (!out.length) {
+                    // Nothing sticks out of an unclipped parent: name the five elements reaching furthest right, clipped or not, with what
+                    // clips them, so the message says where the page's extra width comes from.
+                    const all = [];
+                    for (const el of document.querySelectorAll("body *")) {
+                        const r = el.getBoundingClientRect();
+                        if (r.right > view + 1) {
+                            const cs = getComputedStyle(el);
+                            all.push([r.right, el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+                                (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).join(".") : "") +
+                                " right=" + Math.round(r.right) + " position=" + cs.position + " overflow-x=" + cs.overflowX]);
+                        }
+                    }
+                    all.sort((a, b) => b[0] - a[0]);
+                    for (const item of all.slice(0, 5)) out.push(item[1]);
+                }
                 return out;
             }"""
         )
