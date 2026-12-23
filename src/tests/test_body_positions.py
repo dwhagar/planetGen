@@ -15,7 +15,7 @@ import pytest
 from planetgen.physics import constants
 from planetgen.physics.body_positions import positions_at
 from planetgen.physics.constants import AU_TO_KM as AU_KM
-from planetgen.physics.orbits import circular_orbital_velocity_au_per_year, orbital_position_au
+from planetgen.physics.orbits import calculate_reflex_offset, circular_orbital_velocity_au_per_year, orbital_position_au
 
 KMS_PER_AU_YR = constants.AU_TO_KM / constants.SECONDS_PER_YEAR
 
@@ -311,3 +311,79 @@ def test_a_planet_of_a_pair_below_a_further_star_goes_round_the_pairs_center_not
     away = [here["planet:1"][axis] - center[axis] for axis in range(3)]
     assert norm(away) == pytest.approx(1.5 * AU_KM, rel=1e-9)
     assert norm(center) > 1.0 * AU_KM, "the pair's center is far from the barycenter"
+
+
+SOLAR_MASS_KG = 1.989e30
+"""float: One solar mass, kg (the massive scenes' star masses)."""
+
+
+def with_masses(scene, planet_kg=1.9e27, moon_kg=7.3e22):
+    """`scene` with every star, planet and moon given the mass the scene API stores (`mass_kg`), so bodies pull on what they go round: a
+    star its tree member's mass, each planet `planet_kg` and each moon `moon_kg`."""
+    solar = {member["ref"]: member["mass_solar"] for member in scene["tree"]["members"]}
+    for star in scene["stars"]:
+        star["mass_kg"] = solar[star["ref"]] * SOLAR_MASS_KG
+    for planet in scene["planets"]:
+        planet["mass_kg"] = planet_kg
+        for moon in planet["moons"]:
+            moon["mass_kg"] = moon_kg
+    return scene
+
+
+def massive_scene():
+    """The sample scene with masses, and a lone star's planet beside it (a single-star system's `star:N` host)."""
+    scene = with_masses(sample_scene())
+    scene["planets"][0]["orbit"]["around"] = "node:0"       # round the close pair's center, which the barycenter is here
+    return scene
+
+
+def test_a_planet_pulls_its_star_and_the_star_carries_its_other_planets_with_it():
+    """The wobble is `calculate_reflex_offset` over the planet's stored distance from its host, and a body hangs on its host's wobble."""
+    scene = with_masses(_wide_scene(30.0, 0.0), planet_kg=1.0e28)
+    scene["planets"] = [{"ref": "planet:3", "mass_kg": 1.0e28, "orbit": state_orbit("star:2", 1.2, 1.4, 5.0, 20.0, 60.0, SCENE_EPOCH), "moons": []}]
+    scene["comets"] = []
+    nominal_scene = with_masses(_wide_scene(30.0, 0.0))
+    nominal_scene["planets"], nominal_scene["comets"] = [], []       # the same stars with no planet to pull them
+    nominal = positions_at(nominal_scene, 0.3)
+    pulled = positions_at(scene, 0.3)
+    relative = sub(pulled["planet:3"], pulled["star:2"])
+    shift = calculate_reflex_offset(0.25 * SOLAR_MASS_KG, [(1.0e28, *relative)])
+    assert sub(pulled["star:2"], nominal["star:2"]) == pytest.approx(list(shift), rel=1e-9, abs=1e-6)
+    assert norm(relative) == pytest.approx(1.2 * AU_KM, rel=1e-9)        # the separation stays the true one
+    assert pulled["star:1"] == pytest.approx(nominal["star:1"])           # the other star is not pulled by a planet it does not hold
+
+
+def test_a_moon_pulls_its_planet_and_its_planets_star_follows_the_planet_system():
+    scene = massive_scene()
+    scene["planets"][0]["mass_kg"] = 1.0e24      # a light planet, so that its moon's pull is a visible share of it
+    scene["planets"][0]["moons"][0]["mass_kg"] = 1.0e23
+    base = massive_scene()
+    base["planets"][0]["moons"][0]["mass_kg"] = None     # no moon mass: no wobble of the planet
+    base["planets"][0]["mass_kg"] = 1.0e24
+    pulled, flat = positions_at(scene, 0.4), positions_at(base, 0.4)
+    relative = sub(pulled["moon:1"], pulled["planet:1"])
+    shift = calculate_reflex_offset(1.0e24, [(1.0e23, *relative)])
+    assert sub(pulled["planet:1"], flat["planet:1"]) == pytest.approx(list(shift), rel=1e-6, abs=1e-3)
+    assert norm(relative) == pytest.approx(0.002 * AU_KM, rel=1e-9)
+
+
+def test_a_planet_round_the_root_center_moves_the_pair_and_not_the_barycenter():
+    scene = massive_scene()
+    scene["planets"][0]["orbit"]["around"] = "barycenter"
+    scene["planets"][0]["moons"][0]["mass_kg"] = None        # (a moon would pull the planet itself)
+    flat = positions_at(sample_scene(), 0.1)
+    pulled = positions_at(scene, 0.1)
+    assert pulled["planet:1"] == pytest.approx(flat["planet:1"], abs=1e-3)         # a planet round the barycenter stays on its orbit
+    shift = sub(pulled["star:1"], flat["star:1"])
+    assert shift == pytest.approx(sub(pulled["star:2"], flat["star:2"]), abs=1e-3)    # both stars move together
+    assert norm(shift) > 0.0
+
+
+def test_bodies_with_no_stored_mass_pull_nothing():
+    assert positions_at(massive_scene(), 0.2).keys() == positions_at(sample_scene(), 0.2).keys()
+    scene = massive_scene()
+    for planet in scene["planets"]:
+        planet["mass_kg"] = None
+        for moon in planet["moons"]:
+            moon["mass_kg"] = None
+    assert positions_at(scene, 0.2) == positions_at(sample_scene(), 0.2)
