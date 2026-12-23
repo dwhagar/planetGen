@@ -241,3 +241,29 @@ Boss decided the Orbit value type and merging by bundle at 7:20 PM EST 12-21; th
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine. Prerequisites: GEN.2135, GEN.2136, GEN.2162, GEN.2177.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
 ```
+
+## GEN.2194 folded into GEN.2201
+
+Boss, 8:55 PM EST 12-22 (card "Yes, all six", scan reports/robust-scan-2026-12-23/robust-generator-scan.md).
+
+```text
+- [ ] **GEN.2194 (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr"**
+  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `physics/life_readings.py` `_ocean_lost` uses `orbits.runaway_greenhouse_flux` (the 1D limit), while the generator since GEN.2013 uses `orbits.runaway_limit_flux` (a locked world's limit is 1.5 to 2.0 times the 1D limit). A locked world at 1.25 times Earth flux keeps its sea in generation, but the life readings flag the ocean lost at the first 0.1 Gyr brightening step, so every kind reads "Declining, Dying out, conditions last about 0.1 Gyr" (and the 0.5 Gyr trend the same way).
+  Do: `_ocean_lost` uses `runaway_history.limit_flux_of` and `body_locked`, the same limit as generation. Done: a test on a locked cool-star world at 1.25 times Earth flux whose sea is kept in generation and whose readings do not flag the ocean lost; the page for Eyegyumoja I no longer reads "Dying out" for the sea. Page reading only: lock-free, no migration, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
+  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+```
+
+## GEN.2071 folded into GEN.2202
+
+Boss, 8:55 PM EST 12-22 (card "Yes, all six", scan reports/robust-scan-2026-12-23/robust-generator-scan.md).
+
+```text
+- [ ] **GEN.2071 Reduce Tidally Locked Worlds: a generation setting, on by default**
+  Boss, 6:17 PM EST 12-16: too many planets come out tidally locked (see the closed thread Check too many tidally locked planets and GEN.2042). A setting in the generation settings section, default ON, with text that says plainly what it does: it artificially reduces how many worlds are tidally locked. Registered in GEN.725 as a stand-in with its tier and tweak level, since it is a tuning knob and not physics. Comes right after Train 75.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+  Boss, 12-20 (sweep card): builds after GEN.2102 (card 2). Card 1 says GEN.2102 does not touch the locking law, Boss's check card (12-19, 11:19 PM EST): GEN.2102 builds F24 and F25, and this item follows it; F25 may change the locking law itself (Boss, 11:20 PM EST 12-19, see GEN.2102).
+  Prerequisites: GEN.2102.
+  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2102 added: the setting's default is decided after the F25 meter of GEN.2102, since the locking law stays (GEN.2042).
+```

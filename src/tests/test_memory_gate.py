@@ -307,3 +307,16 @@ def running(conn, fake_host):
     memorygate.refresh(conn, "w1")
     return conn
 
+
+
+def test_the_gate_line_counts_the_claims_the_supervisor_publishes(conn, monkeypatch):
+    """The job engine's units are held by the supervisor, not in the claims hash: a stage followed in another process read `0 claim(s) ... use 0 of 7 core(s)` while its units ran. The supervisor publishes what its duties hold and the line counts it."""
+    monkeypatch.setattr(memorygate, "outside_owners", lambda held, **_: [])
+    assert memorygate.engine_holders(conn) == []
+    memorygate.publish_engine(conn, [Holder("unit-1", Claim("unit:scatter", 3000.0, 2.0, "bulk"), 77, socket.gethostname(), 1800.0, 2000.0, "job-1")])
+    found = memorygate.engine_holders(conn)
+    assert [(one.name, one.claim.cpu, one.held_mb, one.job) for one in found] == [("unit-1", 2.0, 1800.0, "job-1")]
+    words = memorygate.gate_words(conn, host=host())
+    assert "1 claim(s) of the bulk lanes hold 1.8 GB (they claimed 3 GB) and use 2 of" in words
+    memorygate.publish_engine(conn, [])
+    assert memorygate.engine_holders(conn) == []

@@ -866,7 +866,7 @@ def render_item(kind, printed_id):
         object_id=printed_id,
         former=formerly.view(found.get("former_designations")),
         facts=trusted_html(blocks_html(piece["blocks"], _ref_link) if piece else ""),
-        example=bodyview.view(kind, row, detail["stars"]) if row is not None else None,
+        example=bodyview.view(kind, row, detail["stars"], detail["planets"], detail["belts"]) if row is not None else None,
         day_counter=day_counter.counter(row, kind) if kind in ("planet", "moon") and row is not None else None,
         life_air=life_air_view(db, kind, printed_id, row),
         **annotated_sheet(sheet, found),

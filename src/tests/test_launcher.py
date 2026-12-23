@@ -307,6 +307,47 @@ def test_a_stage_runs_no_more_units_at_once_than_its_run_was_asked_to_use(contro
     assert len(one.turn()) == 1, "one ended, one more starts"
 
 
+def _stage_of_units(control, count, cap=None, command="fill-unit"):
+    run = ledger.add_run(control, "generate", "g1")
+    opened = {"index": 0, "plan": {}, "run_id": "20261115-x", **({"cap": cap} if cap else {})}
+    ledger.add_jobs(control, run, [{"stage": "fill", "command": "open", "arguments": opened}]
+                    + [{"stage": "fill", "command": command, "item_key": str(n), "arguments": {"args": {}, "cost": 1.0}, "claim_mb": 2000} for n in range(count)])
+    control.execute("UPDATE engine_jobs SET state = 'done' WHERE run_id = ? AND item_key = ''", (run,))
+    control.execute("UPDATE engine_jobs SET state = 'ready' WHERE run_id = ? AND item_key <> ''", (run,))
+    control.commit()
+    return run
+
+
+def test_the_memory_gate_not_a_static_share_of_the_host_limits_how_many_units_of_a_stage_run(control, redis_server, monkeypatch):
+    """PERF.306 (job-20261220-174625-033a): a stage of 3,050 MB claims was held to 2 units on a 16 GB host by half the host's memory over the worst-case figure, with 8 GB free and 7 cores idle."""
+    from planetgen.queue import workers
+    monkeypatch.setattr(workers, "stage_worker_cap", lambda *given, **named: 2)
+    _stage_of_units(control, 6)
+    forker = FakeForker()
+    _conn, one = _redis_launcher(control, redis_server, monkeypatch, forker)
+    assert len(one.turn()) > 2, "the gate (2,000 MB claims on 12,000 MB available) lets more than the old static share of two"
+
+
+def test_a_stage_held_to_its_workers_setting_says_so_where_the_stall_line_reads_it(control, redis_server, monkeypatch):
+    from planetgen.queue import runrecord, units
+    _stage_of_units(control, 5, cap=2)
+    conn, one = _redis_launcher(control, redis_server, monkeypatch)
+    assert len(one.turn()) == 2
+    said = runrecord._s(conn.get(runrecord.limit_key("20261115-x", 0)))
+    assert "limit of 2 unit(s) at once" in said and "holds 3 unit(s) back" in said
+    assert units._limit_note(conn, "20261115-x", 0, 0, 5) == f" Held back: {said}."
+    assert units._limit_note(conn, "20261115-x", 0, 5, 5) == ""
+
+
+def test_a_stage_that_waits_for_the_gate_says_the_gates_reason_where_the_stall_line_reads_it(control, redis_server, monkeypatch):
+    from planetgen.queue import claims, runrecord
+    _stage_of_units(control, 3)
+    conn, one = _redis_launcher(control, redis_server, monkeypatch)
+    monkeypatch.setattr(claims, "unit_table_mb", lambda kind: 9000.0)
+    assert 0 < len(one.turn()) < 3
+    assert "unit(s) wait for the memory gate: " in runrecord._s(conn.get(runrecord.limit_key("20261115-x", 0)))
+
+
 def test_a_launcher_with_redis_claims_what_the_gate_has_learned_not_the_minimum(control, redis_server, monkeypatch):
     from planetgen.queue import claims, redisqueue
     conn = redisqueue.connect(redis_server)

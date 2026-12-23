@@ -63,11 +63,11 @@ release is stamped.</p>
 <tbody>
 <tr>
 <td>UX</td>
-<td>UX.370</td>
+<td>UX.371</td>
 </tr>
 <tr>
 <td>MAP</td>
-<td>MAP.443</td>
+<td>MAP.444</td>
 </tr>
 <tr>
 <td>NAV</td>
@@ -75,15 +75,15 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2197</td>
+<td>GEN.2211</td>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.306</td>
+<td>PERF.307</td>
 </tr>
 <tr>
 <td>DB</td>
-<td>DB.153</td>
+<td>DB.156</td>
 </tr>
 <tr>
 <td>API</td>
@@ -99,7 +99,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.978</td>
+<td>TEST.979</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -107,11 +107,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>OPS</td>
-<td>OPS.424</td>
+<td>OPS.425</td>
 </tr>
 <tr>
 <td>DOC</td>
-<td>DOC.132</td>
+<td>DOC.133</td>
 </tr>
 <tr>
 <td>VIEW</td>
@@ -19402,6 +19402,12 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>open (unassigned)</td>
 </tr>
 <tr>
+<td>OPS.424</td>
+<td>(bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
 <td>DOC.120</td>
 <td>Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md)</td>
 <td>none</td>
@@ -26570,6 +26576,62 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) Adjacent asteroid belts merge into one belt</td>
 </tr>
 <tr>
+<td>GEN.2197</td>
+<td>Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast</td>
+</tr>
+<tr>
+<td>GEN.2198</td>
+<td>Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants</td>
+</tr>
+<tr>
+<td>GEN.2199</td>
+<td>Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean</td>
+</tr>
+<tr>
+<td>GEN.2200</td>
+<td>Crater painter reads the stored impact history instead of a display-only record</td>
+</tr>
+<tr>
+<td>GEN.2201</td>
+<td>Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)</td>
+</tr>
+<tr>
+<td>GEN.2202</td>
+<td>Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)</td>
+</tr>
+<tr>
+<td>GEN.2203</td>
+<td>The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label</td>
+</tr>
+<tr>
+<td>GEN.2204</td>
+<td>Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime</td>
+</tr>
+<tr>
+<td>GEN.2205</td>
+<td>Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</td>
+</tr>
+<tr>
+<td>GEN.2206</td>
+<td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
+</tr>
+<tr>
+<td>GEN.2207</td>
+<td>Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice</td>
+</tr>
+<tr>
+<td>GEN.2208</td>
+<td>The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source</td>
+</tr>
+<tr>
+<td>GEN.2209</td>
+<td>One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object</td>
+</tr>
+<tr>
+<td>GEN.2210</td>
+<td>One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -26846,6 +26908,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) Web workers rebuild the sampling tables after every update</td>
 </tr>
 <tr>
+<td>PERF.306</td>
+<td>(bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours</td>
+</tr>
+<tr>
 <td>SEC.2.1</td>
 <td>SEC.3</td>
 </tr>
@@ -27020,6 +27086,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DOC.131</td>
 <td>A tweak register page: every fiction and fringe value with its source rung, index and item</td>
+</tr>
+<tr>
+<td>DOC.132</td>
+<td>Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land</td>
 </tr>
 <tr>
 <td>SEC.42</td>
@@ -31014,6 +31084,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
 </tr>
 <tr>
+<td>TEST.978</td>
+<td>Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle</td>
+</tr>
+<tr>
 <td>USR.1.1</td>
 <td>USR.2</td>
 </tr>
@@ -31499,6 +31573,21 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DB.152</td>
 <td>(bug) Renaming a rogue planet's moon leaves its sector unmarked</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.153</td>
+<td>Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.154</td>
+<td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.155</td>
+<td>The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights</td>
 <td>none</td>
 </tr>
 <tr>
@@ -32284,6 +32373,12 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>UX.369</td>
 <td>(bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view</td>
 <td>none</td>
+<td>done (retired in the TODO docs pass of 2026-12-22, PR 7917)</td>
+</tr>
+<tr>
+<td>UX.370</td>
+<td>(bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K)</td>
+<td>none</td>
 <td>open (unassigned)</td>
 </tr>
 </tbody>
@@ -32548,6 +32643,11 @@ commit that wrote them. Only the last row is still in the code.</p>
 <tr>
 <td>MAP.442</td>
 <td>(bug) Two navy surfaces the black guard cannot read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP.443</td>
+<td>The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level</td>
 <td>none</td>
 </tr>
 <tr>

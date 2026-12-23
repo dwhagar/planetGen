@@ -77,6 +77,9 @@ Fields (all optional but `v`, `kind`, `body`, `seed`):
     axis        the unit spin axis [x, y, z] in the system's frame, right-handed (a retrograde body's points against its
                 orbit's normal)
     tiltDeg     axial tilt, 0 to 180 degrees (past 90 the body turns backwards)
+    craters     (solid world) the scars of its impact history, `[[diameter_km, count], ...]` smallest first: the craters over the whole body that the Earth's impact rules gave it over its
+                age (its size, gravity, orbit and the belts and leftovers of its own system that send it impactors: `impactsources.flux_scales`), less what its air stopped and its surface renewed (`physics/crater_history.py`); `static/solidpaint.js` draws them from `seed`. Left out
+                when the star's age or the body's mass or density is not stored, and when it keeps none the picture could show
     thermal     {hex, strength} the body's own glow when it is hotter than about 800 K (MAP.275); left out when it is not
     ring        the body's stored ring system (MAP.275, `ringlook.ring_look`): {kind, origin, in, out (radii), tau, ice, alpha, rgb, gaps}; left out when none
     locked      true when the body is tidally locked (its rotation period is its orbital period, UX.244); the views then keep
@@ -92,7 +95,8 @@ import math
 from types import SimpleNamespace
 
 from planetgen.physics import (
-    aerosol_material, atmosphere, atmosphere_colour, gases, giant_colour, photometry, planet_type, regional_temperature, stellar_library, surface_composition)
+    aerosol_material, atmosphere, atmosphere_colour, crater_history, gases, giant_colour, photometry, planet_type, regional_temperature, stellar_library,
+    surface_composition)
 from planetgen.web.maps.ringlook import ring_look
 from planetgen.web.maps.starmap import star_color
 from planetgen.physics import unit_registry as units
@@ -427,6 +431,25 @@ def _put_spin(look, row):
         look["locked"] = True
 
 
+def put_craters(look, planet, kind):
+    """
+    The craters of a solid body's history (`physics/crater_history.crater_record`), as `look["craters"]`, a list of `[diameter_km, count]` smallest first: the impacts the body's own age, size and gravity
+    gave it by the Earth's rules, with what its air stops and its surface renews taken out. Left out when the row lacks its radius, mass, density or its star's age (the picture then shows none), and
+    when the body keeps no crater the picture could show.
+    """
+    age = planet.get("_system_age_gyr")
+    mass, radius, density = planet.get("mass_kg"), planet.get("radius_km"), planet.get("density_g_cm3")
+    if None in (age, mass, radius, density) or not (age > 0 and mass > 0 and radius > 0):
+        return
+    speed = planet.get("_primary_speed_ms") if kind == "moon" else (planet["orbital_speed_kms"] * 1000.0 if planet.get("orbital_speed_kms") is not None else None)
+    record = crater_history.crater_record(
+        radius, mass, density, age, pressure_pa=planet.get("atmospheric_pressure_pa"), orbital_speed_ms=speed,
+        lid_regime=planet.get("lid_regime"), hydrosphere=planet.get("hydrosphere"), temperature_k=planet.get("surface_temperature_k"),
+        flux_scale=planet.get("_impact_flux_scale") or 1.0)
+    if record:
+        look["craters"] = record
+
+
 def giant_gas_fractions(planet):
     """The mole fractions of `GIANT_CLOUD_GASES` in a row's stored mixture (a gas it lacks left out); `None` with no stored mixture."""
     partials = atmosphere.gas_partials_pa(planet)
@@ -485,6 +508,7 @@ def planet_look(planet, kind="planet"):
         look["oceanColor"] = ocean_color(planet.get("ocean_class"))
         _put(look, "oceanKm", _rounded(planet.get("ocean_depth_km"), 3))
         _put(look, "iceKm", _rounded(planet.get("ice_shell_km"), 3))
+        put_craters(look, planet, kind)
     return look
 
 

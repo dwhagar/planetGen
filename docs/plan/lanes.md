@@ -10,7 +10,7 @@ Standing order (Boss, 1:53 PM EST 2026-12-18): build everything left for 8.1 and
 |---|---|---|---|
 | Step 1: Fix stalled massive-stars stage | OPS.414, OPS.419, OPS.413, OPS.417 first part (running at 12-18) | changed-file tests | OPS.415, OPS.416, OPS.418, OPS.420 |
 | Step 2: Merge the Planet Material slider | GEN.2076 (PR 7858) | hosted CI red only on the downloads CeilingReached | Train 75 |
-| Step 3: Trains | Train 75 (PR 7839, gate not finished), Train 76 (PR 7857, a draft stacked on Train 75) | the shared golden gate, then the full census | GEN.2071 right after Train 75; TEST.968 after Train 76 |
+| Step 3: Trains | Train 75 (PR 7839, gate not finished), Train 76 (PR 7857, a draft stacked on Train 75) | the shared golden gate, then the full census | GEN.2202 (was GEN.2071) in bundle B1; TEST.968 after Train 76 |
 | Step 4: Class M label and air stack | GEN.2084 (PR 7867) and the air stack (PR 7868, GEN.2012 to 2016, 2023, 2026, 2028, 2031, 2034, 2044), merged as a pair | TEST.970 (default census and Abundant meter on the 7868 branch, in the cloud) before 7868 merges | GEN.2085 and GEN.2086 (PR 7869, docs only) |
 | Step 5: Measured small fixes | none started | per-fix changed-file tests | GEN.2087, GEN.2088, GEN.2124, GEN.2125, GEN.2078, GEN.2079 |
 | Step 6: Air history for every body | none started; waits for PR 7868 | air history tests | GEN.2097 (500 Pa decision tree, physical-possibility gate) |
