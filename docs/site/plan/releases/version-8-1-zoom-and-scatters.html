@@ -2275,12 +2275,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-18</td>
 </tr>
 <tr>
-<td>GEN.2071</td>
-<td>Reduce Tidally Locked Worlds: a generation setting, on by default</td>
-<td>GEN.2102</td>
-<td>TODO, 2026-12-18</td>
-</tr>
-<tr>
 <td>GEN.2072</td>
 <td>(bug) The class digit is not in the help</td>
 <td>none</td>
@@ -2615,6 +2609,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25)</td>
 <td>GEN.2038</td>
 <td>TODO, 2026-12-19</td>
+</tr>
+<tr>
+<td>GEN.2202</td>
+<td>Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)</td>
+<td>GEN.2102</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2103</td>
@@ -2977,12 +2977,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it).</td>
 </tr>
 <tr>
-<td>GEN.2194</td>
-<td>(bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads &quot;Declining, Dying out, conditions last about 0.1 Gyr&quot;</td>
-<td>none</td>
-<td>TODO, 2026-12-22</td>
-</tr>
-<tr>
 <td>UX.365</td>
 <td>(bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads &quot;100 percent M&quot; while the M page says 275 to 305 K</td>
 <td>none</td>
@@ -3007,6 +3001,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-22</td>
 </tr>
 <tr>
+<td>GEN.2203</td>
+<td>The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label</td>
+<td>GEN.684, GEN.688, GEN.2195, GEN.1706</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
 <td>UX.368</td>
 <td>(bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot</td>
 <td>GEN.2195</td>
@@ -3017,6 +3017,42 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>(bug) Adjacent asteroid belts merge into one belt</td>
 <td>none</td>
 <td>TODO, 2026-12-22</td>
+</tr>
+<tr>
+<td>GEN.1228</td>
+<td>Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug)</td>
+<td></td>
+<td>Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B16).</td>
+</tr>
+<tr>
+<td>GEN.1850</td>
+<td>Bound bodies get peculiar velocities and non-circular galactic orbits</td>
+<td>GEN.339</td>
+<td>TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B12).</td>
+</tr>
+<tr>
+<td>GEN.1840</td>
+<td>The smallest ice mass scales with the star's mass</td>
+<td></td>
+<td>TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2).</td>
+</tr>
+<tr>
+<td>GEN.1994</td>
+<td>Ice cover limits the air-ocean CO<sub>2</sub> exchange of a sealed world</td>
+<td></td>
+<td>TODO, 2026-12-04 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2).</td>
+</tr>
+<tr>
+<td>GEN.1916</td>
+<td>Life's light is the surface light through the air and clouds</td>
+<td>GEN.2111</td>
+<td>TODO, 2026-11-30 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B8b).</td>
+</tr>
+<tr>
+<td>GEN.1493</td>
+<td>The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed</td>
+<td></td>
+<td>Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10).</td>
 </tr>
 <tr>
 <td>OPS.423</td>
@@ -3113,6 +3149,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample</td>
 <td>none</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>GEN.2205</td>
+<td>Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</td>
+<td>GEN.2139</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2140</td>
@@ -3299,6 +3341,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3)</td>
 <td>GEN.2173, GEN.2097</td>
 <td>TODO, 2026-12-21</td>
+</tr>
+<tr>
+<td>GEN.2204</td>
+<td>Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime</td>
+<td>GEN.483, GEN.2174</td>
+<td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>GEN.2201</td>
+<td>Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)</td>
+<td>GEN.2174, GEN.2097</td>
+<td>TODO, 2026-12-23</td>
 </tr>
 <tr>
 <td>GEN.2176</td>

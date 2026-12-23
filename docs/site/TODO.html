@@ -6362,7 +6362,8 @@ bands in the table (written in docs/design/interface/body-rendering.md
 section 4.1). Changes the colour of oxidised worlds on the map and
 body pages only; no stored generator value moves. Lock-free (the
 land colour, MAP.274, has merged).
-Prerequisites: none.</p>
+Prerequisites: none.
+Version 8.1. Boss, 8:55 PM EST 12-22 (robust-scan card, small item 11): moved from 8.4 to 8.1, bundle B16: the hematite spectrum comes from the mineral table. Render only, no epoch.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1292 The central molecular zone as a gas ring in the dust model: the ring of galaxy.core_gas (GEN.282) adds its extinction toward the galactic centre (later)</strong>
@@ -6409,8 +6410,9 @@ Prerequisites: GEN.105. Related: POP.24, POP.35, POP.30.</p>
 <li>
 <p>[ ] <strong>GEN.1840 The smallest ice mass scales with the star's mass</strong>
 Lane 04, 11-23: the minimum ice mass of a body does not follow the star's mass. Moved to 8.2 (no observable test yet).
-Version 8.2. Owner (TODO, 2026-11-23): unassigned (was Lane 04, closed). Prerequisites: none.
-Filed by the TODO thread.</p>
+Version 8.1. Owner (TODO, 2026-11-23): unassigned (was Lane 04, closed). Prerequisites: none.
+Filed by the TODO thread.
+Boss, 8:55 PM EST 12-22 (robust-scan card, small item 8): moved from 8.2 to 8.1, bundle B2, pairing with GEN.2041 (pebble flux): the smallest ice mass scales with the star's mass or the snow-line physics.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1849 Free brown dwarfs leave the rogue planet rows for a star-like table</strong>
@@ -6422,8 +6424,10 @@ Boss, 12-20 (sweep card): stays in 8.2 (sweep card 9).</p>
 <li>
 <p>[ ] <strong>GEN.1850 Bound bodies get peculiar velocities and non-circular galactic orbits</strong>
 Lane 05 (GEN.554): galactic_orbit.py is circular only. Draw peculiar velocities and non-circular orbits for bound bodies from the disk's velocity dispersion.
-Version 8.2. Owner (TODO, 2026-11-24): none yet. Related: GEN.554.
-Filed by the TODO thread.</p>
+Version 8.1. Owner (TODO, 2026-11-24): none yet. Related: GEN.554.
+Filed by the TODO thread.
+Prerequisites: GEN.339.
+Boss, 8:55 PM EST 12-22 (robust-scan card, small item 10): moved from 8.2 to 8.1, bundle B12, in the same epoch as GEN.339, which already reseeds stored velocities: peculiar velocities are drawn from the disk dispersion in the same step.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1871 Too few small planets at 256 to 500 days around FGK stars</strong>
@@ -6434,8 +6438,10 @@ Filed by the TODO thread.</p>
 <li>
 <p>[ ] <strong>GEN.1916 Life's light is the surface light through the air and clouds</strong>
 The energy source per class (GEN.878) reads the star's spectrum at the top of the air. Use the light that reaches the ground or the water: the spectrum after the air's absorption and the cloud cover.
-Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1917.
-Filed by the TODO thread.</p>
+Version 8.1. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1917.
+Filed by the TODO thread.
+Prerequisites: GEN.2111.
+Boss, 8:55 PM EST 12-22 (robust-scan card &quot;Yes, all six&quot;, item 6): moved from 8.2 to 8.1, bundle B8b, riding the photon budget of GEN.2111. GEN.1917 and GEN.1922 stay 8.2 (they need yields).</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1917 Pigment bands follow a measured absorption curve</strong>
@@ -6541,8 +6547,9 @@ Filed by the TODO thread.</p>
 <li>
 <p>[ ] <strong>GEN.1994 Ice cover limits the air-ocean CO<sub>2</sub> exchange of a sealed world</strong>
 From GEN.1990: the cold floor bodies are the sealed ocean's carbonate capacity (waterworld_carbon.ocean_pco2); real ice limits that exchange. Related: GEN.1916.
-Version 8.2. Owner (TODO, 2026-12-15): unassigned, report first (was Lane 02).
-Filed by the TODO thread.</p>
+Version 8.1. Owner (TODO, 2026-12-15): unassigned, report first (was Lane 02).
+Filed by the TODO thread.
+Boss, 8:55 PM EST 12-22 (robust-scan card, small item 7): moved from 8.2 to 8.1, bundle B2 (frozen seas, epoch 2): the exchange is gated by the ice cover of the stored state. One census inside epoch 2.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.2008 (bug) The air is made on the lid the body ends with</strong>
@@ -6705,15 +6712,6 @@ Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
 Filed by the coordinator.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.2071 Reduce Tidally Locked Worlds: a generation setting, on by default</strong>
-Boss, 6:17 PM EST 12-16: too many planets come out tidally locked (see the closed thread Check too many tidally locked planets and GEN.2042). A setting in the generation settings section, default ON, with text that says plainly what it does: it artificially reduces how many worlds are tidally locked. Registered in GEN.725 as a stand-in with its tier and tweak level, since it is a tuning knob and not physics. Comes right after Train 75.
-Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
-Filed by the coordinator.
-Boss, 12-20 (sweep card): builds after GEN.2102 (card 2). Card 1 says GEN.2102 does not touch the locking law, Boss's check card (12-19, 11:19 PM EST): GEN.2102 builds F24 and F25, and this item follows it; F25 may change the locking law itself (Boss, 11:20 PM EST 12-19, see GEN.2102).
-Prerequisites: GEN.2102.
-Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2102 added: the setting's default is decided after the F25 meter of GEN.2102, since the locking law stays (GEN.2042).</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.2072 (bug) The class digit is not in the help</strong>
 Boss, 6:23 PM EST 12-16: add a Class codes: the digit table to <code>classes.html</code>, pointers from <code>class.html</code> and <code>class_type.html</code>, an optional ? link beside the code in <code>planet_summary.py</code> (about lines 21 to 26), and name the limiting domain for the digit 9.
 Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
@@ -6851,7 +6849,8 @@ Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every
 The zone-edge moves of GEN.1807 gave +3 to +5 Class M per 400, the only lever that beat noise in the Class M lever run; F24 is the same family. F25 stops assuming the rotation of a close-in world is locked. Needs a Boss card for the locked-world law (it nearly closes Class M to locked worlds). Boss, 10:40 PM EST 12-19 (sweep card 1): the setting only, the locking law is kept, so F25 is not built. Conflict (sweep, 2026-12-20): Boss kept the tidal locking law (GEN.2038 card, 12-09) and then asked for a setting that reduces how many worlds are locked (GEN.2071, 12-16); F25 would change the same rotation rule, so build it only with the same card, and read the setting first.
 Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2038.
 Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-Boss, 12-20 (sweep card): GEN.2071 builds after this item (card 2). Cards 1 and 2 pull against each other (if F25 is not built, this item has little to change for GEN.2071 to follow): recorded as given, Boss answered the check card (11:17 PM EST 12-19): only the zone edges (F24), then changed his mind at 11:19 PM EST: keep F25. So GEN.2102 builds F24 and F25 (rotation that is not assumed locked); GEN.2071 follows after it. Boss then answered (12-19, 11:20 PM EST): F25 may change the locking law itself (card option &quot;Yes, change the law&quot;), which overrides the earlier &quot;keep the law&quot; answer for F25.</p>
+Boss, 12-20 (sweep card): GEN.2071 builds after this item (card 2). Cards 1 and 2 pull against each other (if F25 is not built, this item has little to change for GEN.2071 to follow): recorded as given, Boss answered the check card (11:17 PM EST 12-19): only the zone edges (F24), then changed his mind at 11:19 PM EST: keep F25. So GEN.2102 builds F24 and F25 (rotation that is not assumed locked); GEN.2071 follows after it. Boss then answered (12-19, 11:20 PM EST): F25 may change the locking law itself (card option &quot;Yes, change the law&quot;), which overrides the earlier &quot;keep the law&quot; answer for F25.
+Boss, 8:55 PM EST 12-22 (robust-scan card &quot;Yes, all six&quot;, item 2): the rotation half (F25) is built as GEN.2202, lock state from physics for every body, which replaces GEN.2071 (dropped); this item keeps the zone edges (F24) and goes first.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.2103 Day length gates the oxygen a mat exports (fringe F30)</strong>
@@ -7210,6 +7209,36 @@ Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B6 (impact
 Filed by the coordinator (Boss, 8:45 PM EST 12-22, in the craters thread: &quot;build it and ship it, add it to our generator plan, I want impact solving for all bodies, same rules as for terrestrial worlds, objects must come from somewhere&quot;).</p>
 </li>
 <li>
+<p>[ ] <strong>GEN.2201 Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)</strong>
+Boss, 8:55 PM EST 12-22 (scan item 1). It replaces the narrow fix GEN.2194, which is dropped and folded here (its text is in docs/plan/folded-items-2026-12-22.md). <code>physics/life_readings.py</code> re-simulates the trend and the time left on every page read from the four 0 to 9 scores (star brightening by L^(1/4), greenhouse, albedo, ice, water frozen) and uses its own runaway limit (<code>orbits.runaway_greenhouse_flux</code>), while the generator uses <code>orbits.runaway_limit_flux</code>. So a locked cool-star world at 1.25 times Earth flux that generation keeps wet reads &quot;Declining, Dying out, conditions last about 0.1 Gyr&quot; (seen live on Eyegyumoja I, Object ID 000BAFFCF00044-0000018-003). Nothing is stored. Do: the generator's forward climate (the air history of GEN.2097, <code>runaway_history</code> and the light series of GEN.2172 to GEN.2174) writes for each body the horizon (years to ocean loss, to freeze, or until the class score reaches 0) and the trend, and stores them with the body; the page and the API read the stored values and no longer simulate; delete the page-side simulation (no second path, no shim). One limit for every body, the locked-world limit included. Done: the Eyegyumoja I case, and a locked cool-star world at 1.25 times Earth flux that keeps its sea, store a long horizon and the page does not read &quot;Dying out&quot;; a world that does lose its ocean stores a finite horizon; a test that the page reads exactly the stored value. New columns and one migration, no change to existing values. Paired census: counts of Declining and Dying out by class before and after. Until it merges the page keeps the wrong reading of GEN.2194, because the narrow fix is dropped.
+Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B7 (docs/plan/8-1-bundles-2026-12-22.md), epoch 8. Prerequisites: GEN.2174, GEN.2097.
+Filed by the coordinator (Boss, 8:55 PM EST 12-22, card &quot;Yes, all six&quot; on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2202 Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)</strong>
+Boss, 8:55 PM EST 12-22 (scan item 2); it revisits his 12-19 sweep answer &quot;setting only&quot; and replaces GEN.2071, which is dropped and folded here (text in docs/plan/folded-items-2026-12-22.md). Today a knob lowers the share of locked worlds while the locking law (GEN.2038, GEN.2042) stays. Do: the rotation state of every body, planet and moon, follows from physics: its birth spin (the giant-impact spin of GEN.2147 when it has one), the tidal despin time from the host's tide with the body's own tidal Q and the thermal tide of a thick air (a Venus-like air can keep a world from locking), spin-orbit resonances for eccentric orbits (a Mercury-like 3:2 capture instead of a forced 1:1), and the time since formation on the body clock (GEN.2142). The result (locked, resonant, slow or free) is stored; the locked share is reported as an output and no setting for it exists. Read the current locking rule first and replace it, with no second path. The Q values and the air-tide law are sourced and registered (GEN.725) with tier and tweak level. Done: tests for a Mercury-like orbit (captured in 3:2 and not 1:1), a thick-air near-Venus body that is not locked, a small cold moon that locks fast, and no setting named for the locked share; the paired census reports the locked share and the Class M count before and after. Moves stored spin and lock for many close-in planets and the Class M count: epoch 1 of bundle B1, after GEN.2102 (which keeps the zone edges, F24).
+Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B1 (docs/plan/8-1-bundles-2026-12-22.md), epoch 1 with a paired census. Prerequisites: GEN.2102.
+Filed by the coordinator (Boss, 8:55 PM EST 12-22, card &quot;Yes, all six&quot; on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2203 The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label</strong>
+Boss, 8:55 PM EST 12-22 (scan item 3). Today a Class M passes through a stored fudge width (<code>class_fit</code> soft caps and <code>class_fudge_values</code>; read the code first, the scan read only the items) and the abundance dials (<code>--class-m</code>, <code>--life-energy</code>, <code>--disk-material</code>, the L4 tier values) steer counts. Do: finish GEN.684 (the class from the finished body only, the class ranges deleted) and GEN.688 (requests name conditions, not letters); remove the stored fudge width and the soft caps, so the label is a plain function of the finished body's stored values; keep the dials only as inputs to physics (a dial nudges the disk, the supply or the air draw, the body is made again and then judged), never as input to the label. This also answers Boss's 12-18 hold on fix layers: no layer sits between the physics and the label. Check it against the 11-13 design that a tier never names a letter. GEN.2195's hothouse class is a label of the same function; GEN.1706 (tier dial values) is calibrated once, on the new law, and GEN.2043 (the Abundant tier) is measured on it. Done: no stored fudge value and no soft cap remain; a test that the label is the same for the same stored body whatever the dials; one census of label changes by class. Every label can move, so it rides the one rebaseline of bundle B16.
+Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B16 (docs/plan/8-1-bundles-2026-12-22.md), with the rebaseline. Prerequisites: GEN.684, GEN.688, GEN.2195, GEN.1706.
+Filed by the coordinator (Boss, 8:55 PM EST 12-22, card &quot;Yes, all six&quot; on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2204 Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime</strong>
+Boss, 8:55 PM EST 12-22 (scan item 5). The registry rows RD1, RD2, RD3 and RD5 (all L4, GEN.483) give a runaway planet a uniform random 0 to 1 share of its air and fitted depth windows below the cosmic shoreline. First read RD1, RD2, RD3 and RD5 in the code and the stand-in file, because the scan read only the registry rows, and list which of them still draw. Then: the loss is integrated over the body's stored flux history (<code>runaway_history.loss_kg</code> and the light series of GEN.2172 to GEN.2174) with energy-limited or diffusion-limited escape by regime and the sourced shoreline constants of GEN.483, and the share kept is what remains, with no draw. Done: no uniform random retention share; each of RD1, RD2, RD3 and RD5 is removed or replaced by a sourced law; a test that kept plus lost equals the starting inventory; the paired census reports the change of air-pressure class for rocky bodies near the limit. Moves most such airs: epoch 8 of bundle B7, with the light series.
+Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B7 (docs/plan/8-1-bundles-2026-12-22.md), epoch 8. Prerequisites: GEN.483, GEN.2174.
+Filed by the coordinator (Boss, 8:55 PM EST 12-22, card &quot;Yes, all six&quot; on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2205 Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</strong>
+Boss, 8:55 PM EST 12-22 (scan item 9, a small item folded into a bundle that pays an epoch). The trojan stand-ins TJ4 (eccentricity 0.2), TJ5 (inclination 35 degrees), TJ7 (ramp 1.0) and TJ8 (margin 2.0) are fitted L4 values. Extend the N-body sample of GEN.2139 to these limits, register the measured values with tier and tweak level (GEN.725), and make swarm survival read them. Changes trojans only. Done: the sample and its numbers saved, TJ4, TJ5, TJ7 and TJ8 replaced or confirmed with a source, the paired census reports the trojan counts before and after.
+Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B3 (docs/plan/8-1-bundles-2026-12-22.md), with its epoch. Prerequisites: GEN.2139.
+Filed by the coordinator (Boss, 8:55 PM EST 12-22, card &quot;Yes, all six&quot; on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).</p>
+</li>
+<li>
 <p>[ ] <strong>GEN.2158 Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5)</strong>
 Merged item M5 and orbit item P7 (<code>reports/multistar-orbits-2026-12-21/plan.md</code>, sections 4.2, 4.7 and 6). <code>planets.orbit_regime</code> (enum, with <code>marginal</code> carrying a stored collision time from GEN.2152), page text, flavor gate, and the hopper era (a planet thrown out of one star of a close wide pair on its way out or into the other star; no steady two-star orbit is drawn). GEN.1437's chain items 3 to 5 (chaotic zone, era, flux swing over several stars) belong here or beside it. Shares the migration of GEN.2141. Census and epoch before the final census.
 Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3b, with the wide-node history (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2138, GEN.2141, GEN.2152.
@@ -7447,13 +7476,6 @@ Filed by the coordinator (Boss, 7:46 and 7:47 PM EST 12-21: the object set, from
 Split from GEN.2185 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md, conflict 3): the pure function of radius, spin and density, the precession rates and the Laplace plane stay in GEN.2185 and move to bundle B4; this item is the generation read that changes stored output (paired census and epoch, bundle B15). It uses the one gravity-source accessor of GEN.2186 and the engine of GEN.2159.
 Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B15, after the engine. Prerequisites: GEN.2185, GEN.2186, GEN.2159.
 Filed by the coordinator (the 8.1 plan rewrite, applied at the coordinator's request after Boss's 7:20 PM EST 12-21 decisions).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.2194 (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads &quot;Declining, Dying out, conditions last about 0.1 Gyr&quot;</strong>
-From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing <code>class_fit</code> on the page values; nothing was changed. <code>physics/life_readings.py</code> <code>_ocean_lost</code> uses <code>orbits.runaway_greenhouse_flux</code> (the 1D limit), while the generator since GEN.2013 uses <code>orbits.runaway_limit_flux</code> (a locked world's limit is 1.5 to 2.0 times the 1D limit). A locked world at 1.25 times Earth flux keeps its sea in generation, but the life readings flag the ocean lost at the first 0.1 Gyr brightening step, so every kind reads &quot;Declining, Dying out, conditions last about 0.1 Gyr&quot; (and the 0.5 Gyr trend the same way).
-Do: <code>_ocean_lost</code> uses <code>runaway_history.limit_flux_of</code> and <code>body_locked</code>, the same limit as generation. Done: a test on a locked cool-star world at 1.25 times Earth flux whose sea is kept in generation and whose readings do not flag the ocean lost; the page for Eyegyumoja I no longer reads &quot;Dying out&quot; for the sea. Page reading only: lock-free, no migration, no epoch.
-Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
-Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.2195 (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot</strong>
@@ -10183,14 +10205,15 @@ Filed by the TODO thread.</p>
 <li>
 <p>[ ] <strong>GEN.1493 The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed</strong>
 Found by Lane 22 in GEN.1453 (2026-11-09). Today a planet's late accretion is one Solar-System number (0.7 percent of its mass times mass^-1/3, GEN.739) worked out inside the planet's atmosphere draw, which runs before the system adds its belts, so a belts-and-giants influx cannot feed the air. Slice A (the derived influx index of every planet, GEN.1440 with GEN.1453) comes first. Do: design first (a note under docs/design/), then the build: let the atmosphere draw read the influx from the system's belt and comet reservoirs, shielded or scattered by the giants and stirred by a companion, in place of the single late-accretion number, without a second path; a lone star with the Solar System's architecture must stay inside the published range. This reorders the planet and belt draws, so it is a lock item with a wide epoch (--affects plan, scatter, fill). Reuse the slice A influx function; stand-ins registered in GEN.725.
-Version 8.2. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): unassigned (proposed Lane 06, closed), design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
+Version 8.1. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): unassigned (proposed Lane 06, closed), design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
 Filed by the TODO thread.
 Design note for slices 2 and 3 (Lane 06, PR 7154, docs/design/composition/late-accretion-from-the-system.md): three questions sent to Boss 10:07 PM EST 2026-11-17 (two fitted L4 numbers for inward share by giant mass; comets as a source; keep floor and ceiling until the census). Slice 3 census may start.
 Slice 3 census (Lane 06, PR 7159, 10:35 PM EST 2026-11-17, reports/gen1493-veneer-by-architecture-2026-11-18.md): in 240 Sun-like systems 71 percent of rocky planets sit on the veneer floor (51 percent for default stars), every planet of giant systems is at the floor, median veneer 0.04 percent of mass against 0.2 to 0.7 published. Slice 2 must read the reservoir the system had (primordial disk, giant-scattered material, outer-disk comets), possibly a stored primordial disk mass. Slice 2 waits on Boss's three answers.
 Boss, 5:44 and 5:45 PM EST 2026-11-20: (a) yes, giant-dependent inward share with two fitted L4 numbers; (b) yes, comets count only for stars with an outer disk; (c) floor and ceiling kept until slice 2. Slice 2 PR 7324 merged in Train 52, PR 7368, merged 11:05 AM EST 11-21.
 TODO, 2026-11-22: Boss, 2:31 PM EST 2026-11-21: build slice 3 (the scattering step). PR 7379, census reports/gen1493-slice3-census-2026-11-22.md (median late material 2.47 to 0.137 percent of planet mass); Boss, 8:52 PM EST 2026-11-21: merge in the next train (Train 54). GEN.1828 answered why the giant groups stay at the floor; Boss closed it with no further research.
 TODO, 2026-11-22: slice 3 merged in Train 54, PR 7386.
-Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).</p>
+Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
+Boss, 8:55 PM EST 12-22 (robust-scan card &quot;Yes, all six&quot;, item 4): moved from 8.2 to 8.1, bundle B10 (epoch 4), because the populate order changes there (belts and giants are built before the air). The scan read only the title: slices A, 2 and 3 are merged (Trains 52 and 54), so the first job is to read the code and docs/design/composition/late-accretion-from-the-system.md and list what is still open (the air built after the belts and giants, the inward scattering row IF6), then build that; the two L4 numbers fitted at Boss's 11-20 answer are checked against the new census.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1559 Rewire burn-down: every physics module, function, registry row, data file, dataset and column that the wiring guard lists as unread and not by design gets wired, retired or marked by design, class-moving ones first</strong>
