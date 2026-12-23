@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impact solving for all bodies - planetGen docs</title>
+<meta name="description" content="Boss, 8:45 PM EST 12-22: impact solving for every body, the same rules as for the terrestrial worlds, and the objects that hit must come from somewhere.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/composition/impact-solving-all-bodies.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/composition/impact-solving-all-bodies.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="impact-solving-for-all-bodies">Impact solving for all bodies</h1><p class="meta">docs/design/composition/impact-solving-all-bodies.md</p><details class="toc"><summary>On this page (4 headings)</summary><ul><li style="margin-left:0px"><a href="#the-rule">The rule</a></li><li style="margin-left:0px"><a href="#built-in-the-first-slice-display-only-no-stored-output">Built in the first slice (display only, no stored output)</a></li><li style="margin-left:0px"><a href="#not-built-yet-needs-the-clock-and-the-stored-state-so-it-rides-the-81-bundles">Not built yet (needs the clock and the stored state, so it rides the 8.1 bundles)</a></li><li style="margin-left:0px"><a href="#plan-placement">Plan placement</a></li></ul></details>
+<p>Boss, 8:45 PM EST 12-22: impact solving for every body, the same rules as for the terrestrial worlds, and the objects that hit must come from somewhere. This note is the design, what the first slice builds, and where the rest sits in the 8.1 plan.</p>
+<h2 id="the-rule">The rule</h2>
+<p>Every solid body (planet, moon, belt member, comet nucleus, rogue planet) is hit by impactors that come from a named source in its own system or its own field, at a rate the geometry gives, over the time the body has existed, and every hit is solved by the same crater and outcome rules. No body gets a free-floating sky.</p>
+<ol>
+<li><strong>Sources (where the objects come from).</strong> The reservoirs the generator already makes: asteroid belts (primordial mass, stirring, scatter fates), the scattered disk and centaurs an outer belt threw inward, the leftover planetesimals of the rocky zone, comets of the outer reservoirs, and for a moon the same sources as its planet plus the planet's own debris (rings, other moons). For a rogue planet, the field it was ejected into (cluster or field cloud). Reused from <code>physics/late_supply.py</code> (GEN.1493), which already follows a reservoir's inward mass past the bodies from the farthest in.</li>
+<li><strong>Delivery (how many reach a body).</strong> Opik chance per revolution over the years the planetesimals stay on crossing orbits, with the giants in between taking or ejecting what they cross (<code>late_supply.fates</code>). A giant between a belt and a planet shields it; a planet with an outer belt and no giant takes more.</li>
+<li><strong>Rate over time.</strong> The lunar chronology's flux shape (<code>air_events.impact_flux_ratio</code>, <code>crater_history.integrated_flux_ratio</code>) scales the source's rate over the body's age; a source that is used up falls off as the chronology does.</li>
+<li><strong>Size law and speed.</strong> The Earth's cumulative size law (<code>air_events.impact_rate_per_gyr</code>), speed from the body's escape speed and its orbit (<code>impact_history.impact_speed_ms</code>).</li>
+<li><strong>Outcome.</strong> Crater scaling for solid ground ([R5426]: Eq. 21, 27, 28); the air's thinning of small impactors (<code>crater_history.reaching_share</code>); resurfacing that renews craters (<code>crater_history.retention_gyr</code>); for an ice-covered ocean, whether the transient crater is deeper than the shell (a breach), the volatiles delivered, and the time the hole stays open before the shell refreezes.</li>
+<li><strong>Loss and gain.</strong> Erosion of the air, delivery of volatiles (<code>impact_history.veneer_balance</code>) and ocean unsealing use the same stream of impacts, not a separate draw, so a world's craters, its veneer and its breach history agree.</li>
+</ol>
+<h2 id="built-in-the-first-slice-display-only-no-stored-output">Built in the first slice (display only, no stored output)</h2>
+<ul>
+<li><code>physics/crater_history.py</code> (PR 7930): the crater record of a body from the Earth's rules over its age, with the air and resurfacing.</li>
+<li><code>physics/system_impacts.py</code> and <code>web/maps/impactsources.py</code>: the <strong>source scale</strong>, the mass a body takes from its own system's belts and leftovers (<code>late_supply</code>) over what the generic Earth-like law gives a body of that mass, clamped to 0.05 to 20. The crater record multiplies its flux by it, so a body behind a giant, or in a system with no belt, shows fewer craters than one with an outer belt and no giant. A moon takes its planet's scale (the planet's focusing is left out). Used by the System Map, the 3D system view and the object page the same way.</li>
+</ul>
+<h2 id="not-built-yet-needs-the-clock-and-the-stored-state-so-it-rides-the-81-bundles">Not built yet (needs the clock and the stored state, so it rides the 8.1 bundles)</h2>
+<ul>
+<li>A stored impact history per body (the events themselves, with times, sizes, sources) instead of a record worked out when a page is drawn: B5 (body clock) and B6 (impacts and loss with a time, GEN.2147 to 2157) are the places. The record then becomes a function of the stored events and <code>crater_history</code> only draws it.</li>
+<li>Ice-shell breach and delivered volatiles for ice-covered ocean bodies, with unsealing of the ocean for the time the hole stays open and the air it can build, feeding the life and water code (B6, B8a). Boss decided (8:50 PM EST 12-22) that a breach changes the stored ocean state, so GEN.2199 is a stored-output change in B6's epoch.</li>
+<li>Belt members, comets and rogue planets as targets (belt members need a collisional model on top: they are hit by their own belt's members, not by the planets' sources).</li>
+<li>Impactor sources for moons beyond the planet's (a planet's rings and sibling moons).</li>
+</ul>
+<p>Every stored-output piece is a generator-epoch change and goes through its bundle's paired census, not on its own.</p>
+<h2 id="plan-placement">Plan placement</h2>
+<ul>
+<li>B6 (impacts and loss with a time) owns the stored history and the breach; this note is its design input.</li>
+<li>The source scale and the crater painter are display only and need no census or epoch.</li>
+<li>Items (filed by TODO from Boss's 8:45 PM EST 12-22 order, bundle B6, one paired census, epoch 6, goal issue 7914): GEN.2197 impactor source populations per system (belts, comets, moons, debris, with a supply ledger); GEN.2198 impact history for every body, stored as event rows, replacing the impact draws of <code>air_events</code>; GEN.2199 ice-shell breach and volatile delivery on ice-covered-ocean bodies, a breach changes the stored ocean state (Boss chose this on a card, 8:50 PM EST 12-22: the unsealed ocean meets the air for the time the hole stays open, and the air, the ocean and the life code read the changed state); GEN.2200 the crater painter reads the stored history instead of the display-only <code>crater_history.py</code>. The epoch is numbered at merge and owned by the B6 build thread, not by PR 7930.</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>
