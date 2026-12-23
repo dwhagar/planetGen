@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5305+db291.gen150.api15] - 2026-12-23
+
+**Headline:** A world with no solid surface now shows its envelope top in the sensor view, not a red rocky ground.
+
+### Fixed
+- **The sensor view painted a ground color and a rock-world limb glow on worlds under a deep envelope.** A sub-Neptune, gas dwarf or super-puff (stored `planet_type` with no ground) is now drawn like a giant: cloud-top color, gas bands and haze from its stored air, and the giant's limb glow. Drawing only; nothing stored changes.
+
+generation-affects: none
+
 ## [8.0.5304+db291.gen150.api15] - 2026-12-23
 
 **Headline:** A generation stage runs as many units at once as the memory gate allows, not two.
