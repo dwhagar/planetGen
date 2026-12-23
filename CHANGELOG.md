@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5310+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The CI browser jobs install the Inter font the layout tests were written against.
+
+### Fixed
+- **The browser layout tests failed on the hosted runner by a few pixels** (`/admin/stats` 405 px on a 390 px phone, the system map's Menu button over the 3D button, the map info card scrolling in a short window) while they pass on the machines they were written on. The pages use `system-ui`, which is Inter there and a wider font on the runner. The `test-env` action now installs `fonts-inter` with Chromium and prints which font `system-ui` resolves to. No test is loosened.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5309+db291.gen150.api15] - 2026-12-23
 
 **Headline:** The accessibility test's overflow message now looks inside the page's components for what is too wide.
