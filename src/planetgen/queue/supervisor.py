@@ -25,7 +25,7 @@ import time
 import redis
 
 from planetgen.admin import maintenance
-from planetgen.queue import lightjobs, planrows, redisqueue, runline, runrecord
+from planetgen.queue import lightjobs, planrows, redisqueue, runline, runrecord, warmsupersede
 from planetgen.util import log, logrecord, process
 from planetgen.util.format import format_duration_seconds
 
@@ -430,6 +430,10 @@ class LostRuns:
         """Nothing to drop."""
 
 
+WARM_UP_LOOK_SECONDS = 2.0
+"""float: How often `RunStarts` looks for a cache warm-up to cancel while a generation run is live or asking (the look reads the run records)."""
+
+
 class RunStarts:
     """
     OPS.211: the starting of runs, which each process that wanted one did for itself and is the supervisor's alone now. A process that wants a run leaves its ask (`runline.start_when_free`: a
@@ -446,6 +450,7 @@ class RunStarts:
         self.connection = connection
         self.start = start
         self.supervisor = None
+        self.looked_for_warm_ups = 0.0
 
     def attach(self, supervisor):
         """Takes the supervisor that runs this duty, so each run it starts goes into the supervisor's acts."""
@@ -474,6 +479,19 @@ class RunStarts:
         self.connection.set(runrecord.supervised_key(run_id), "1", ex=SUPERVISED_SECONDS)       # watched from its first moment, whatever the next turn of the reconciler does
         return run_id
 
+    def _supersede_warm_ups(self):
+        """A generation run that is live or asks for the machine cancels every cache warm-up (`warmsupersede`); a failure to do it is said and the turn goes on."""
+        if time.monotonic() - self.looked_for_warm_ups < WARM_UP_LOOK_SECONDS:
+            return
+        self.looked_for_warm_ups = time.monotonic()
+        try:
+            for run_id, left in warmsupersede.supersede(self.connection):
+                self._act("canceled a cache warm-up", f"{run_id}, {left:,} unit{'' if left == 1 else 's'} left: a generation run has priority over every warm-up")
+        except redis.exceptions.RedisError:
+            raise
+        except Exception as exc:  # noqa: BLE001 -- the generation run must still start
+            log.swallowed("queue/supervisor", "RunStarts._supersede_warm_ups", exc)
+
     def turn(self):
         """
         Answers every ask that does not wait and starts the first waiting run if the machine is free. A Redis error ends the turn and the next one carries on: what was not answered is
@@ -483,6 +501,7 @@ class RunStarts:
             int: How many runs it started.
         """
         started = 0
+        self._supersede_warm_ups()
         for ticket, spec in runline.direct_starts(self.connection).items():
             if runline.verdict(self.connection, ticket) is None:
                 try:

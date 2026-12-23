@@ -87,6 +87,19 @@ def take(database, client=None):
     return sorted(pipe.execute()[0])
 
 
+def put_back(database, kinds, client=None):
+    """Asks again for the changes `kinds` on `database` (a warm-up a generation run canceled had taken them), so the next warm-up, which the generation's end starts, warms them too. Best effort."""
+    try:
+        client = client or _client()
+        pipe = client.pipeline(transaction=True)
+        for kind in kinds:
+            pipe.hset(wanted_key(database), kind, int(time.time()))
+        pipe.expire(wanted_key(database), WANTED_SECONDS)
+        pipe.execute()
+    except redis.RedisError as exc:
+        log.degraded("warmstart", "putting back the changes of a canceled warm-up in Redis failed", exc)
+
+
 def acquire(database, pid=None, client=None):
     """Takes the lock for process `pid` (default this one); a lock whose process is gone is taken over. Returns whether it is ours."""
     client = client or _client()
