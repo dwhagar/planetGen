@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5314+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The shared test galaxy is built once, in a job of its own, and the 32 shards and the browser job load it.
+
+### Fixed
+- **Each of the 32 full-suite shards spent 78 minutes building the shared galaxy, was killed at its 4,500 s limit, and then timed out every file that needed it** (run 51471078723, 12-23: `test_fingerprint`, `test_deferred_sectors`, `test_nebula_field_table`, `test_generation_mix`, `test_web_browser_crumbs`, `test_redraw_rates`, `test_cellkey_motion`, `test_web_system_nav_row` and more). A new `rich-galaxy` job builds it once (up to 18,000 s) and saves it in the cache under a key of the source; `full-suite` and `browser-a11y` need it and load the dump, so their own warm-up steps are gone.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5313+db291.gen150.api15] - 2026-12-24
 
 **Headline:** Surface ice and the tidal lock estimate no longer take a made-up star age when a body has none.
