@@ -39,7 +39,7 @@ import math
 from dataclasses import dataclass
 from functools import lru_cache
 
-from planetgen.physics import belt_mass, belt_origin, constants, unit_registry as units
+from planetgen.physics import belt_mass, constants, unit_registry as units
 from planetgen.util.checks import finite_domain
 
 _kg_to_msun = units.converter("kg", "Msun")
@@ -212,29 +212,13 @@ def draw_exponentials(stream):
     return [next_exponential(stream) for _ in range(LEDGER_MAX_BODIES)]
 
 
-def max_body_kg(lower_au, upper_au, star_mass_kg, snow_line_au, metal_ratio=1.0):
-    """
-    The heaviest body a belt between `lower_au` and `upper_au` can hold (Boss, 2026-12-23: a metal-poor star's belt made 194 planets): the isolation mass of its stretch (`belt_origin.isolation_cap_earth`, GEN.1261), the mass
-    a body that took the solids of its feeding zone reaches. A body of that mass would have cleared the stretch and left no belt, and a real belt holds none near it (GEN.1561, [R3539]). The size law's top is scaled by the
-    belt's mass, so a heavy belt in a thin (metal-poor) disk drew hundreds of bodies above it; they stay in the belt's remainder (the mass is kept, the bodies are the small ones the law has below).
-    """
-    return _mearth_to_kg(belt_origin.isolation_cap_earth(lower_au, upper_au, star_mass_kg, snow_line_au, metal_ratio))
-
-
 @finite_domain()
-def ledger_from(law, belt_mass_kg, exponentials, max_body_kg=None):
-    """The ledger of a belt of this mass from the `draw_exponentials` of a stream (the heaviest body is rank 0). A body over `max_body_kg` is not stored: its mass stays in the remainder (`max_body_kg`, the isolation mass)."""
+def ledger_from(law, belt_mass_kg, exponentials):
+    """The ledger of a belt of this mass from the `draw_exponentials` of a stream (the heaviest body is rank 0)."""
     raw, gap = [], 0.0
     for e in exponentials:
         gap += e
-        mass = mass_at_count(law, belt_mass_kg, gap)
-        if max_body_kg is None or mass <= max_body_kg:
-            raw.append(mass)
-    while len(raw) < LEDGER_MAX_BODIES:        # bodies over `max_body_kg` were left out: the law's next bodies (at the mean gap of one) fill their places, so the ledger holds the same number
-        gap += 1.0
-        mass = mass_at_count(law, belt_mass_kg, gap)
-        if mass <= max_body_kg:
-            raw.append(mass)
+        raw.append(mass_at_count(law, belt_mass_kg, gap))
     above = sum(1 for m in raw if m >= L1_MASS_KG)
     n = min(above, LEDGER_MAX_BODIES)
     held = sum(raw[:n])
@@ -270,7 +254,7 @@ class BeltLedger:
 
 
 @finite_domain()
-def solve_belt(primordial_earth, lower_au, upper_au, star_mass_solar, age_myr, law, stream, max_body_kg=None):
+def solve_belt(primordial_earth, lower_au, upper_au, star_mass_solar, age_myr, law, stream):
     """
     The belt's ledger and mass, with `Dc` and `belt_mass.belt_mass_earth` settled together (step 4 above).
 
@@ -281,7 +265,6 @@ def solve_belt(primordial_earth, lower_au, upper_au, star_mass_solar, age_myr, l
         age_myr (float): The belt's age.
         law (SizeLaw): `ICY_LAW` or `ROCKY_LAW`.
         stream: An object with `random()` (a `draw.Stream`); `LEDGER_MAX_BODIES` draws are taken, whatever the belt.
-        max_body_kg (float, optional): The heaviest body a stored ledger may hold (`ledger_from`).
 
     Returns:
         BeltLedger
@@ -296,9 +279,9 @@ def solve_belt(primordial_earth, lower_au, upper_au, star_mass_solar, age_myr, l
     def ledger_for(largest_km):
         nonlocal passes
         passes += 1
-        return ledger_from(law, left_kg(largest_km), exponentials, max_body_kg)
+        return ledger_from(law, left_kg(largest_km), exponentials)
 
-    high = ledger_from(law, primordial_earth * kg_per_earth, exponentials, max_body_kg).largest_km
+    high = ledger_from(law, primordial_earth * kg_per_earth, exponentials).largest_km
     passes += 1
     young = ledger_for(high)
     if abs(young.belt_mass_kg - primordial_earth * kg_per_earth) <= SOLVE_TOLERANCE * young.belt_mass_kg:
@@ -345,7 +328,7 @@ def belt_state(lower_au, upper_au, star_mass_kg, snow_line_au, metal_ratio, age_
     primordial = belt_mass.primordial_mass_earth(lower_au, upper_au, star_mass_kg, snow_line_au, metal_ratio) if primordial_earth is None else primordial_earth
     if not primordial > 0.0:       # the giants took all of it: no belt, no largest body
         return 0.0, "sparse", None
-    settled = solve_belt(primordial, lower_au, upper_au, star_solar, age_myr, law, stream, max_body_kg(lower_au, upper_au, star_mass_kg, snow_line_au, metal_ratio))
+    settled = solve_belt(primordial, lower_au, upper_au, star_solar, age_myr, law, stream)
     reference = _reference_mass_earth(lower_au, upper_au, star_mass_kg, snow_line_au, age_myr, law)
     word = belt_mass.density_word(belt_mass.surface_density_earth_per_au2(settled.mass_earth, lower_au, upper_au), belt_mass.surface_density_earth_per_au2(reference, lower_au, upper_au))
     return _mearth_to_kg(settled.mass_earth), word, settled

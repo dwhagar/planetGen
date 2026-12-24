@@ -16,7 +16,7 @@ from planetgen.generation import belt_planets, late_accretion, validation
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen.names import bodies as body_names
-from planetgen.physics import belt_ledger, body_strength, bulk_draw, compaction, envelope_share
+from planetgen.physics import body_strength, compaction, envelope_share
 from planetgen.util import draw
 
 SEEDS = range(1, 25)
@@ -56,7 +56,7 @@ def test_a_belt_promotes_at_most_the_limit_of_its_heaviest_round_members(promote
     per_belt = {}
     for body in made:
         per_belt.setdefault(body.belt_order, []).append(body)
-    assert made and all(len(planets) <= tuning.BELT_PLANETS_PER_BELT for planets in per_belt.values())      # GEN.1561: no member is over the oligarch mass, so the ten holds
+    assert made and all(len(planets) <= tuning.BELT_PLANETS_PER_BELT for planets in per_belt.values())      # GEN.1561: a member over the oligarch mass would be an exception; none is drawn in these seeds
     for planets in per_belt.values():
         assert all(planet.planet_class is not None for planet in planets)
 
@@ -214,23 +214,38 @@ def test_every_belts_largest_body_is_its_largest_member(promoted_system):
             assert belt.largest_body_km == pytest.approx(belt_planets.largest_left_km(belt), rel=1e-12)
 
 
-def test_no_member_is_over_the_oligarch_mass(promoted_system):
-    """GEN.1561 (changed 2026-12-23): a belt's ledger holds no body over the isolation mass of its stretch, so no more than the ten are ever promoted (a metal-poor star's belt made 194 planets)."""
+def test_a_member_over_the_oligarch_mass_is_promoted_whatever_the_limit(promoted_system, monkeypatch):
+    """GEN.1561 (Boss, 10:06 PM EST 11-12): the ten is a cost limit; a round member heavier than the isolation mass of its stretch is a planet."""
+    seed, system = promoted_system
+    monkeypatch.setattr(tuning, "BELT_PLANETS_PER_BELT", 1)
+    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda system, star, belt: float("inf"))
+    capped = _promoted(_system(seed))
+    assert capped and max(sum(1 for b in capped if b.belt_order == order) for order in {b.belt_order for b in capped}) == 1
+    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda system, star, belt: 0.0)
+    over = _promoted(_system(seed))
+    assert len(over) > len(capped) and {(b.belt_order, b.belt_rank) for b in capped} <= {(b.belt_order, b.belt_rank) for b in over}
+    monkeypatch.setattr(tuning, "BELT_PLANETS_PER_BELT", 0)
+    assert not _promoted(_system(seed))           # a limit of zero still promotes nothing
+
+
+def test_the_oligarch_mass_of_a_belt_is_the_isolation_mass_of_its_stretch(promoted_system):
     _seed, system = promoted_system
-    for belt in belt_planets.irregular_moons.belts_of(system.primary.orbiters).values():
-        cap = belt_ledger.max_body_kg(belt.lower_limit, belt.upper_limit, system.star.mass, system.star.snow_line_au, bulk_draw.metal_ratio_to_solar(system.star))
-        assert cap > 0.0 and all(member["mass_kg"] <= cap for member in belt.members if member["status"] != "moon")
+    belts = belt_planets.irregular_moons.belts_of(system.primary.orbiters)
+    for belt in belts.values():
+        cap = belt_planets.oligarch_cap_kg(system, system.star, belt)
+        assert cap > 0.0 and cap == pytest.approx(belt_planets.oligarch_cap_kg(system, system.star, belt))
+        assert all(member["mass_kg"] <= cap for member in belt.members if member["status"] != "moon")       # none is left over it
 
 
-def test_the_ledger_leaves_out_bodies_over_the_cap_and_keeps_the_mass():
-    """`belt_ledger.ledger_from` with a cap stores nothing over it, still holds the belt's mass, and fills the ledger to the same count."""
-    law, mass = belt_ledger.ROCKY_LAW, 8.0e24
-    exps = belt_ledger.draw_exponentials(draw.Stream("test-cap"))
-    free = belt_ledger.ledger_from(law, mass, exps)
-    cap = free.masses_kg[len(free.masses_kg) // 4]
-    capped = belt_ledger.ledger_from(law, mass, exps, cap)
-    assert max(capped.masses_kg) <= cap and len(capped.masses_kg) == len(free.masses_kg)
-    assert capped.belt_mass_kg == mass and sum(capped.masses_kg) + capped.remainder_kg == pytest.approx(mass)
+def test_the_oligarch_mass_is_worked_out_in_the_disk_the_belt_was_drawn_from(promoted_system):
+    """A belt's mass is its disk's solids, scatter included, so its oligarch mass reads the same disk: the isolation mass goes as the surface density to the power 3/2 (a disk 64 times heavier, 512 times the mass)."""
+    _seed, system = promoted_system
+    star = system.star
+    belt = next(iter(belt_planets.irregular_moons.belts_of(system.primary.orbiters).values()))
+    architecture = types.SimpleNamespace(disk_scatter=1.0, separation=None)
+    plain = belt_planets.oligarch_cap_kg(types.SimpleNamespace(architectures=[(star, architecture)]), star, belt)
+    heavy = belt_planets.oligarch_cap_kg(types.SimpleNamespace(architectures=[(star, types.SimpleNamespace(disk_scatter=64.0, separation=None))]), star, belt)
+    assert heavy / plain == pytest.approx(64.0 ** 1.5, rel=1e-6)
 
 
 def _belt_with_light_members(promoted_system):

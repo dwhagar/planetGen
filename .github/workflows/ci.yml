@@ -73,14 +73,85 @@ jobs:
       - name: Math check tests
         run: pytest src/tests/test_math_check.py -p no:cacheprovider
 
+  rich-galaxy:
+    needs: mathcheck
+    # About twenty test files (and the browser job's map tests) read one galaxy that takes longer to build than the 900 s or 1,500 s a test is held
+    # to (77 minutes and more on a hosted machine, 12-22). Every shard that built its own was killed at its limit, so each of the 32 spent 78 minutes
+    # for nothing and then timed out every file that needed it (12-23, run 51471078723). It is built here once, with the time it needs, and kept in
+    # the cache under a key of the source; the shards and the browser job load it (`tests/rich_galaxy_cache.py` loads a dump when there is one).
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    timeout-minutes: 345
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: planetgen
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_TEST_MYSQL_USER: root
+      PLANETGEN_TEST_MYSQL_PASSWORD: ""
+      PLANETGEN_TEST_MYSQL_PORT: 3306
+      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      PLANETGEN_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_MYSQL_PORT: 3306
+      PLANETGEN_MYSQL_USER: root
+      PLANETGEN_MYSQL_PASSWORD: ""
+      PLANETGEN_REQUIRE_MYSQL: "1"
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: ./.github/actions/test-env
+        with:
+          extras: test,api,browser
+          browser: "true"
+
+      - name: Load the shared test galaxy kept by an earlier run
+        id: galaxy-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
+
+      - name: Build the shared test galaxy
+        # Any test that reads it builds it when no dump is there and saves the dump; this one is the first of them, with a limit that lets it finish.
+        if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}
+        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=18000 -p no:cacheprovider -rs
+
+      - name: Keep the shared test galaxy for the next run
+        if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/planetgen-rich-galaxy
+          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
+
   full-suite:
     # The dedicated full run before a version bump (Boss, 2026-12-15). By hand only. The 1,770 test files add up to about 28 hours of
     # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 32 machines by their last durations
     # (scripts/train_gate.py shard), each file in a pytest of its own (scripts/train_gate.py run), the way the train gate runs them.
     # A shard is red when a file fails that scripts/data/known_reds.json does not list; the log of each failing file is in the
     # job's log and, with the results, in the shard's artifact. To run one shard again: Run workflow, shards [N].
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.full-suite }}
-    needs: mathcheck
+    if: ${{ !cancelled() && needs.mathcheck.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.full-suite }}
+    needs: [mathcheck, rich-galaxy]
     name: full suite, shard ${{ matrix.shard }} of 32
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
     # GitHub stops any job at 6 hours; a shard is about 1.8 hours of estimated test time.
@@ -143,22 +214,8 @@ jobs:
           # Sixteen shards asking the same data hosts at once: five seconds apart each.
           stagger: ${{ matrix.shard }}
 
-      - name: Restore the shared test galaxy kept by an earlier run
+      - name: Load the shared test galaxy built by the rich-galaxy job
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: /tmp/planetgen-rich-galaxy
-          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
-
-      - name: Build the shared test galaxy once, before the tests
-        # About twenty test files read one galaxy that takes longer to build than the 900 s a test is held to, so the build was killed with its dump
-        # unsaved and every file after it waited or built again. Here it has the time it needs (the limit of the tests themselves stays 900 s); the
-        # files then load the dump (`tests/rich_galaxy_cache.py`).
-        continue-on-error: true
-        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=4500 -p no:cacheprovider
-
-      - name: Keep the shared test galaxy for the next run
-        if: always()
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /tmp/planetgen-rich-galaxy
           key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
@@ -212,7 +269,8 @@ jobs:
           if-no-files-found: ignore
 
   browser-a11y:
-    needs: mathcheck
+    if: ${{ !cancelled() && needs.mathcheck.result == 'success' }}
+    needs: [mathcheck, rich-galaxy]
     # The shared galaxy alone took longer than 77 minutes to build here (12-22), so the build step gets 3 hours and the job the cap.
     timeout-minutes: 345
     # tests/test_web_a11y.py: every Flask page in headless Chromium at
@@ -261,29 +319,8 @@ jobs:
           extras: test,api,browser
           browser: "true"
 
-      - name: Restore the shared test galaxy kept by an earlier run
+      - name: Load the shared test galaxy built by the rich-galaxy job
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: /tmp/planetgen-rich-galaxy
-          key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
-
-      - name: Build the shared test galaxy once, before the tests
-        # About twenty test files read one galaxy that takes longer to build than the 900 s a test is held to, so the build was killed with its dump
-        # unsaved and every file after it waited or built again. Here it has the time it needs (the limit of the tests themselves stays 900 s); the
-        # files then load the dump (`tests/rich_galaxy_cache.py`).
-        continue-on-error: true
-        env:
-          PLANETGEN_TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
-          PLANETGEN_MYSQL_HOST: 127.0.0.1
-          PLANETGEN_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
-          PLANETGEN_MYSQL_USER: root
-          PLANETGEN_MYSQL_PASSWORD: ""
-          PLANETGEN_A11Y_SCREENSHOTS: a11y-screenshots
-        run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -k "web.account-desktop-light" -o timeout=10800 -p no:cacheprovider -rs
-
-      - name: Keep the shared test galaxy for the next run
-        if: always()
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: /tmp/planetgen-rich-galaxy
           key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}

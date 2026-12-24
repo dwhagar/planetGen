@@ -318,8 +318,7 @@ class AsteroidBelt:
         """The belt's stored bodies for `mass_kg` (`belt_ledger.ledger_from` on the draw `present_state` takes), or None for a belt with nothing left."""
         if not mass_kg > 0.0:
             return None
-        cap = belt_ledger.max_body_kg(self.lower_limit, self.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star))
-        return belt_ledger.ledger_from(law, mass_kg, belt_ledger.draw_exponentials(draw.Stream(f"belt-largest:{self.distance!r}:{self.lower_limit!r}:{star.mass!r}")), cap)
+        return belt_ledger.ledger_from(law, mass_kg, belt_ledger.draw_exponentials(draw.Stream(f"belt-largest:{self.distance!r}:{self.lower_limit!r}:{star.mass!r}")))
 
     def settle_to_mass(self, mass_kg):
         """

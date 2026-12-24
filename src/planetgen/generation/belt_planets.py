@@ -20,7 +20,9 @@ What a promoted member is:
 * **Out of the belt.** The member leaves the belt's members (its rank is not used again) and its mass leaves the belt's (`mass_kg`), so the belt and the planets made of it add up to the belt that was drawn. The belt's
   largest body (`largest_body_km`) is the largest member it still holds (GEN.1561: it was the drawn body's, a planet now), for every belt with members, promoted from or not (GEN.1605: the size
   law's figure is the heaviest body at the law's density, the member's is at its own taxon's, up to 15 percent apart); its other numbers are as they were drawn.
-* **No member is over the oligarch mass** (GEN.1561, changed 2026-12-23). The belt's ledger holds no body heavier than the isolation mass of its stretch (`belt_ledger.max_body_kg`): a body of that mass would have cleared the stretch, and a real belt holds none near it (the main belt and the Kuiper belt with its largest objects hold 4.0e-4 and 2.0e-2 Earth masses, R3539). The mass the size law put above it stays in the belt's remainder. (Before, such members were all made planets: a metal-poor star's thin disk has a tiny isolation mass and its belt was drawn heavy, so one system held 194 planets of a fifth of Ceres' mass.)
+* **Every member over the oligarch mass is a planet** (GEN.1561). The ten is a cost limit, not a physical one: a member heavier than the isolation mass of the stretch the belt lies in (`oligarch_cap_kg`) would have
+  cleared it, so it is promoted whatever the count, and the belt keeps its mass in the members below the cap. A real belt holds no body near that size (the main belt and the Kuiper belt
+  with its largest objects hold 4.0e-4 and 2.0e-2 Earth masses, R3539), while a debris disk's belt is a mass of small planetesimals (R5253), so the cut leaves the mass and takes only the worlds out.
 
 It runs once, when the planets, belts and ages of the system are final and before the irregular moons are given (`StarSystem._add_irregular_moons`), so a promoted planet can catch moons by the same rule as any planet, and
 no body that a planet caught from the belt (status `moon`) is promoted. The first settle pass (`StarSystem._settle_to_final_age`) is over by then, so a promoted planet is given its own (`StarSystem._settle_promoted`, GEN.1668): the tides of its orbit, its envelope and end stages, then the tilt range and chaotic-tilt check (`settle_obliquity`) and the locked moons' Cassini states (`settle_moon_tilts`) against the modes of all its star's planets. The secular exchange and the Kozai pumping are not run again. A belt that was read back from a store holds the members it was saved with, minus the promoted ones; promoting is only done by generation.
@@ -29,7 +31,7 @@ no body that a planet caught from the belt (status `moon`) is promoted. The firs
 from planetgen import tuning
 from planetgen.generation import irregular_moons, late_accretion, validation
 from planetgen.generation.planet import Planet
-from planetgen.physics import belt_ledger, body_status, orbits
+from planetgen.physics import belt_ledger, belt_origin, body_status, bulk_draw, orbits, unit_registry as units
 from planetgen.util import draw, log
 
 TRIES_PER_PLANET = 2
@@ -37,6 +39,19 @@ TRIES_PER_PLANET = 2
 
 ROUND_STATUSES = (body_status.DWARF_PLANET, body_status.PLANET)
 """tuple: The statuses of a member that is round (`body_status`): the ones that can be promoted."""
+
+
+def oligarch_cap_kg(system, star, belt):
+    """
+    The mass above which a member of `belt` is a planet and not a belt member (GEN.1561; Boss, 10:06 PM EST on 2026-11-12: "belt members above the oligarch mass go to the planet pass and the belt keeps
+    its mass"): the isolation mass of the stretch the belt lies in, the same figure the belt's origin gives the most solids a planetless stretch can hold (`belt_origin.isolation_cap_earth`, GEN.1261).
+    A body of that mass would have cleared the stretch and left no belt. It is worked out in the disk the belt was drawn from: the disk's scatter and the spacing of the star's planets (`planet_architecture.Architecture`),
+    since the belt's mass is that disk's solids (an isolation mass goes as the solids' surface density to the power 3/2, so a disk 64 times heavier than the median has an isolation mass 512 times larger; with the
+    median disk's, a heavy belt of a metal-poor star stood over it by two to three decades and made 194 planets).
+    """
+    architecture = next((architecture for planned, architecture in getattr(system, "architectures", ()) if planned is star), None)
+    scatter, separation = (1.0, None) if architecture is None else (architecture.disk_scatter, architecture.separation)
+    return units.convert(belt_origin.isolation_cap_earth(belt.lower_limit, belt.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star), scatter, separation), "Mearth", "kg")
 
 
 def in_ring(belt, member):
@@ -135,7 +150,9 @@ def promote(system, star, bodies):
     ceiling = system._orbit_ceiling_au(star)        # the star's own ceiling and the place's survival limit (GEN.325), the one the slots keep
     for order, belt in irregular_moons.belts_of(bodies).items():
         taken = 0
-        limit = max(tuning.BELT_PLANETS_PER_BELT, 0)
+        cap = oligarch_cap_kg(system, star, belt)
+        # the heaviest `BELT_PLANETS_PER_BELT` round members, and every round member over the oligarch mass, whatever their number (GEN.1561)
+        limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT, sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap))
         for member in chosen(belt, limit * TRIES_PER_PLANET):
             if taken >= limit:
                 break

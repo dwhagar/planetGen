@@ -2,6 +2,48 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5315+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The CI jobs start from the newest kept copy of the datasets when the exact one is gone, so a down data host no longer fails the run.
+
+### Fixed
+- **Two full runs (12-24) were cancelled in their first job**: a change to the datasets code changed the cache key, the cold fetch asked warwick.ac.uk and mist.science, both timed out for six rounds, and the math check hit its 30 minute limit, which skipped every other job. The datasets cache now has `restore-keys: datasets-v1-`, so the newest earlier copy is restored and the fetch (which keeps every file it has) only asks for what is new.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5314+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The shared test galaxy is built once, in a job of its own, and the 32 shards and the browser job load it.
+
+### Fixed
+- **Each of the 32 full-suite shards spent 78 minutes building the shared galaxy, was killed at its 4,500 s limit, and then timed out every file that needed it** (run 51471078723, 12-23: `test_fingerprint`, `test_deferred_sectors`, `test_nebula_field_table`, `test_generation_mix`, `test_web_browser_crumbs`, `test_redraw_rates`, `test_cellkey_motion`, `test_web_system_nav_row` and more). A new `rich-galaxy` job builds it once (up to 18,000 s) and saves it in the cache under a key of the source; `full-suite` and `browser-a11y` need it and load the dump, so their own warm-up steps are gone.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5313+db291.gen150.api15] - 2026-12-24
+
+**Headline:** Surface ice and the tidal lock estimate no longer take a made-up star age when a body has none.
+
+### Fixed
+- **`test_no_law_takes_the_rogue_reference_age_for_a_missing_one` was red on main** (CI 12-23): `hydrosphere._surface_ice_stands` (GEN.2029) and `runaway_history.is_locked` read `star.age or tuning.ROGUE_EARTH_REFERENCE_AGE_GY`, the silent 4.5 Gyr GEN.1956 removed from every other law. The ice law now reads `star_age.of_body` (a body with no age is refused, like the interior heat laws), and `is_locked` answers False for a star with no age, as its docstring already said for a body with no star, age or distance. The test's list of holders no longer demands that `rogue_surface` still holds the constant (GEN.1982 took it out); no other file may.
+
+**Generation affects:**
+- nothing for bodies that carry their star's age (all generated ones).
+
+## [8.0.5312+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The fudge matrix is measured again on the current generator, so the class edges are no longer widened by a 7-epoch-old sample.
+
+### Changed
+- **The fudge matrix and table were remeasured** (`scripts/stand_in_sensitivity.py screen --frozen`, three seeds of 40 systems each, the 34 stand-ins the old matrix measured, then `scripts/build_fudge_table.py --assemble`). The old matrix was measured at generator epoch 143; the new one carries the current epoch, so `update.sh` no longer prints the "measured at generator epoch 143; 7 epochs since" line. Most class-edge widths came out narrower (mean temperature 7.3 K to 3.9 K, hottest region 10.2 K to 4.8 K, coldest region 4.7 K to 2.3 K, night 4.5 K to 2.4 K, wet bulb 6.2 C to 2.9 C, ocean cover 0.026 to 0.015, pressure 0.46 to 0.31 in ln, CO2 2.7 Pa to 1.8 Pa); sulfur dioxide share widened (0.0019 to 0.0035); gravity and mass are unmeasured and keep their widths. A body near a class edge can take a different class.
+- **The stand-in fudge ranking page** (`docs/design/research/stand-in-fudge-ranking.md`) was rebuilt from the new table.
+- **`test_an_old_matrix_is_reported_with_the_epochs_that_change_the_fill_stage`** no longer ages with the matrix: it sets the matrix epoch five epochs back instead of reading it.
+- **The pinned civilization worlds were replaced** (`tests/data/civilized_pins.json`, 39 and 648 to 609 and 801): with the new class edges neither old world got a species, so `test_the_same_world_gets_the_same_species_whatever_its_row_ids` failed; found with `python -m tests.civilized_pins refresh --hunt`.
+
+generation-affects: fill
+
 ## [8.0.5311+db291.gen150.api15] - 2026-12-23
 
 **Headline:** The CI runner puts Inter first for `system-ui`, and the map fixture's class O world is now class M.
