@@ -74,8 +74,8 @@ def prune(folder, now=time.time):
                     os.remove(path)
 
 
-MACHINE_VARIABLES = ("MYSQL", "REDIS", "CACHE", "DATA_DIR", "TEST_")
-"""tuple: Parts of the names of `PLANETGEN_*` variables that say where a machine's servers and folders are and not what the generator makes; the others (settings the generator reads) are in the key."""
+MACHINE_VARIABLES = ("MYSQL", "REDIS", "CACHE", "DATA_DIR", "TEST_", "SCREENSHOTS")
+"""tuple: Parts of the names of `PLANETGEN_*` variables that say where a machine's servers and folders are, or where a test puts its screenshots (`PLANETGEN_A11Y_SCREENSHOTS`), and not what the generator makes; the others (settings the generator reads) are in the key."""
 
 PLACE_ENDINGS = ("_DIR", "_FILE", "_DATABASE")
 """tuple: How the names of the other variables that only say where something is end (`PLANETGEN_LOG_DIR`, `PLANETGEN_MAINTENANCE_FILE`, `PLANETGEN_CONTROL_DATABASE`). The test suite gives every pytest process folders and databases of its own, so with them in the key no two processes
