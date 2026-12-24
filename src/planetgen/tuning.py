@@ -402,9 +402,6 @@ ALBEDO_WET_MIN_WATER_FRACTION = 1.0e-4
 BELT_PLANETS_PER_BELT = 10
 """int: How many of a belt's round members become planets (GEN.1510, Boss 2026-11-10: the heaviest ten of each belt). The rest stay members, with the status `dwarf planet` or `minor body`. A planet
 costs about a tenth of a second to make, so the cap bounds the generation time of a system (about +30 percent at ten, `reports/belt-bodies-as-planets-2026-11-09.md` section 3)."""
-BELT_PLANETS_OVER_CAP_MAX = 30
-"""int: The most members of one belt that become planets for standing over the oligarch mass (GEN.1561), when more do. A metal-poor star's belt (a low-Z disk has a tiny isolation mass, while the belt was drawn heavy) had 78 to 194 members over it, so one system held 194 planets of a fifth of Ceres' mass.
-A cost and sanity bound, not a physical one: a stand-in, tier educated guess from needed output, tweak level L3 (hand-set, about one and a half times the most an ordinary belt promotes). Not below `BELT_PLANETS_PER_BELT`."""
 
 ASTEROID_BELT_MAX_DISTANCE_FACTOR_MIN = 1.1
 ASTEROID_BELT_MAX_DISTANCE_FACTOR_MAX = 2
