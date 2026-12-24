@@ -275,3 +275,15 @@ def test_a_promoted_planet_is_finished_as_every_planet_is_with_the_late_accretio
     for body in rocky:
         assert body.build.deferred_climate is None and body.belt_member is None
         assert body.build.late_accreted_percent is not None, body.name
+
+
+def test_members_over_the_oligarch_mass_stop_at_the_ceiling(promoted_system, monkeypatch):
+    """A belt with a tiny oligarch mass (a metal-poor star's) must not turn every member into a planet: the over-the-cap count stops at BELT_PLANETS_OVER_CAP_MAX."""
+    seed, _system_unused = promoted_system
+    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda star, belt: 0.0)
+    monkeypatch.setattr(tuning, "BELT_PLANETS_OVER_CAP_MAX", 12)
+    made = _promoted(_system(seed))
+    per_belt = {}
+    for planet in made:
+        per_belt[planet.belt_order] = per_belt.get(planet.belt_order, 0) + 1
+    assert made and max(per_belt.values()) <= 12

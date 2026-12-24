@@ -148,7 +148,9 @@ def promote(system, star, bodies):
         taken = 0
         cap = oligarch_cap_kg(star, belt)
         # the heaviest `BELT_PLANETS_PER_BELT` round members, and every round member over the oligarch mass, whatever their number (GEN.1561)
-        limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT, sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap))
+        # (bug: a metal-poor star's belt has a tiny cap and a heavy belt, so hundreds of members stood over it and 194 planets were made; the over-the-cap count stops at `tuning.BELT_PLANETS_OVER_CAP_MAX`, the heaviest first)
+        over = sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap)
+        limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT, min(over, tuning.BELT_PLANETS_OVER_CAP_MAX))
         for member in chosen(belt, limit * TRIES_PER_PLANET):
             if taken >= limit:
                 break
