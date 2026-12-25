@@ -1,4 +1,0 @@
-**Headline:** A belt's oligarch mass now comes from the same disk the belt was drawn from, so a heavy-disk belt no longer turns into hundreds of tiny planets.
-
-### Fixed
-- **The oligarch mass of a belt ignored the disk's own scatter and planet spacing.** The belt's mass is drawn from the star's disk (scattered by 10 to a normal, up to 64 times the median), but the mass above which a belt member is made a planet (GEN.1561, `belt_planets.oligarch_cap_kg`) was worked out for the median disk. An isolation mass goes as the solids' surface density to the power 3/2, so the limit was low by a factor of about 500 and hundreds of belt members stood over it (one system held 194 planets of about a fifth of Ceres' mass). The limit now reads the star's architecture (`disk_scatter`, `separation`). No count is capped.
