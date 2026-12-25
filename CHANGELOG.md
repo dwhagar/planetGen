@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5345+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A patch of a cluster around a star can be drawn from the cluster's profile and integrated, and it keeps its energy and size.
+
+### Added
+- `physics/cluster_patch.py` (GEN.2181, cluster item K5, pure part): `n` equal-mass stars drawn from the Plummer profile of the cluster at its age from a seeded stream, a softened direct-summation pair force, and a kick-drift-kick leapfrog on a fixed grid. A hundred stars keep their energy to under a thousandth and their half-mass radius to a quarter over ten crossing times (tests). Nothing reads it yet; the forward run of GEN.2169 and the group integration of GEN.2160 are the rest.
+
 ## [8.0.5344+db291.gen150.api15] - 2026-12-25
 
 **Headline:** One encounter of a cluster star's stream can now be applied to a planet: ejected, escalated, kicked or left alone, by the same law the cluster unbinding already uses.
