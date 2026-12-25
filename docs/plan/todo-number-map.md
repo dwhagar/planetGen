@@ -24,7 +24,7 @@ release is stamped.
 | SEC | SEC.76 |
 | TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.433 |
+| OPS | OPS.434 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3279,6 +3279,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.430 | (bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB | none | open (unassigned) |
 | OPS.431 | (bug) A Redis BusyLoadingError stops a run instead of being retried | none | open (unassigned) |
 | OPS.432 | (bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s | none | open (unassigned) |
+| OPS.433 | (bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for `finish-run`; the supervisor should carry it on by itself | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
