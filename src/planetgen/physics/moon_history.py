@@ -35,7 +35,7 @@ import math
 
 from planetgen.generation.build_record import HasBuildRecord
 
-from planetgen.physics import body_spin, constants, evection, hill_perturbers, moon_orbits, moon_resonances, orbit_elements, ring_origin, spin, spin_torques
+from planetgen.physics import body_spin, constants, evection, hill_perturbers, moon_orbits, moon_resonances, orbit_elements, ring_origin, spin, spin_torques, star_age
 from planetgen.physics.orbits import calculate_reflex_offset
 
 RESPIN_FRACTION = 1.0e-4
@@ -205,7 +205,7 @@ def apply(planet, primary_mass_kg):
     if birth is None:
         return None
     born = born_moons(planet)
-    age_s = planet.star.age * 1.0e9 * constants.SECONDS_PER_YEAR
+    age_s = star_age.of_body(planet, "the moons' tide history", zero_is_age=True) * 1.0e9 * constants.SECONDS_PER_YEAR
     semi_major_axis_m = planet.distance * constants.AU_TO_M
     body = body_spin.planet_of(planet)
     star = spin_torques.Raiser(primary_mass_kg, semi_major_axis_m, spin_torques.orbital_rate(primary_mass_kg, semi_major_axis_m))
@@ -270,7 +270,7 @@ def apply(planet, primary_mass_kg):
         if abs(moon.distance / entry[id(moon)] - 1.0) >= RESPIN_FRACTION and not planets.is_bare(moon):     # a moon built bare has no spin yet, it takes its first at its final orbit (GEN.1548)
             planets.generate_spin(moon, planet.mass, birth=moon.build.birth_spin)
     planet.moons[:] = survivors
-    age_yr = planet.star.age * 1.0e9
+    age_yr = star_age.of_body(planet, "the moons' tide history", zero_is_age=True) * 1.0e9
     planet.fallen_moons = tuple(
         [ring_origin.FallenMoon(fate.moon.mass_kg, fate.time_s / constants.SECONDS_PER_YEAR) for fate in result.moons if fate.fate == "fell"]
         + [ring_origin.FallenMoon(mass, age_yr) for mass in dragged + stayed])

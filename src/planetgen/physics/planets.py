@@ -31,7 +31,7 @@ from planetgen.physics import disk_truncation, eclipses, formation_snow_line, gr
 from planetgen import tuning
 from planetgen.util import draw
 from planetgen.util import log
-from planetgen.physics import orbits
+from planetgen.physics import orbits, star_age
 from planetgen.physics.orbits import calculate_hill_sphere, calculate_reflex_offset, minimum_update_interval_years
 from planetgen.physics.state_vectors import state_from_elements
 from planetgen.util.checks import finite_domain
@@ -343,7 +343,7 @@ def settle_orbit(planet):
     if birth is None:
         return False
     # never above what the planet has: the spacing of the orbits may have cut it (`validation`) and ages only rise
-    age_yr = _gyr_to_yr(planet.star.age)
+    age_yr = _gyr_to_yr(star_age.of_body(planet, "the settled eccentricity", zero_is_age=True))
     settled = orbit_elements.settled_eccentricity(planet, birth, age_yr, planet.primary_mass_kg, planet.distance)
     if getattr(planet, "_exchange_damped_yr", None) == age_yr:
         # GEN.1459: the secular exchange wore this planet's eccentricity with the cold tide all along, against the pumping of its neighbours; only the harder tide of a strong one
@@ -954,7 +954,7 @@ def generate_orbit_shape(planet, primary_mass_kg, planned_objects=None, parent_d
             birth = min(planned, e_max)       # GEN.1797: the orbit the architecture drew and held to its neighbours, cut only where the star's Roche limit asks
         else:
             birth = orbit_elements.draw_planet_eccentricity(None if planned_objects is None else planned_objects > 1, e_max, giant=planet.body_type == 'g')
-    planet.eccentricity = orbit_elements.settled_eccentricity(planet, birth, _gyr_to_yr(planet.star.age), primary_mass_kg, planet.distance)
+    planet.eccentricity = orbit_elements.settled_eccentricity(planet, birth, _gyr_to_yr(star_age.of_body(planet, "the settled eccentricity", zero_is_age=True)), primary_mass_kg, planet.distance)
     planet.build.orbit_birth = birth  # not stored: `settle_orbit` takes the tides again once the star's age is final (GEN.985)
 
 
@@ -1560,7 +1560,7 @@ def generate_spin(planet, primary_mass_kg, birth=None, found=None):
         if not planet.is_moon and (getattr(planet, "moons", None) or planet.build.born_moons):
             release_moons(planet)      # GEN.1352: the history moves them against the equator they were drawn in
             return moon_history.apply(planet, primary_mass_kg)
-        found = body_spin.evolve(planet, primary_mass_kg, _au_to_m(planet.distance), spin_rate, _yr_to_s(_gyr_to_yr(planet.star.age)),
+        found = body_spin.evolve(planet, primary_mass_kg, _au_to_m(planet.distance), spin_rate, _yr_to_s(_gyr_to_yr(star_age.of_body(planet, "the spin's evolution", zero_is_age=True))),
                                  getattr(planet, "eccentricity", 0.0) or 0.0, capture_units=capture_units)
     period_hours = planet.period * _yr_to_h(1.0)
     if found.ratio is not None:

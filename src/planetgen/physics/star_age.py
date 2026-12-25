@@ -51,7 +51,7 @@ def formation_delay_yr(body):
     return delay
 
 
-def of_body(body, needed_by):
+def of_body(body, needed_by, zero_is_age=False):
     """The age of `body` on its own clock, Gyr: the age of its star (`of_star`; the same refusal for a body with no star at all) less its `formation_delay_yr`, at least `MIN_BODY_AGE_GY`."""
-    age = of_star(getattr(body, "star", None), needed_by)
+    age = of_star(getattr(body, "star", None), needed_by, zero_is_age)
     return max(age - formation_delay_yr(body) / 1.0e9, min(age, MIN_BODY_AGE_GY))

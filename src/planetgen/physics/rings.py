@@ -42,7 +42,7 @@ Use:
 
 import math
 
-from planetgen.physics import constants as physical_constants, moon_composition, oddities, relations, unit_registry as units
+from planetgen.physics import constants as physical_constants, moon_composition, oddities, relations, star_age, unit_registry as units
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -210,7 +210,7 @@ def apply(planet, host=None):
         cold, distances = planet.distance >= planet.star.snow_line_au, [_au_to_km(moon.distance) for moon in planet.moons]
     around = host if planet.is_moon and host is not None else planet
     star_mass_kg = planet.star.mass
-    age_yr = planet.star.age * 1.0e9
+    age_yr = star_age.of_body(planet, "the ring's age", zero_is_age=True) * 1.0e9
     body = ring_origin.Planet(planet.mass, planet.radius, around.distance, star_mass_kg)
     with draw.bound(draw.body_stream_of("rings", planet, slot=str(int(bool(planet.is_moon))))):      # GEN.1965: the body's own stream (as GEN.1547), so one ring's draws never move another's, or any draw after the ring pass
         passages = ring_origin.draw_comet_passages(body, age_yr, cold)
