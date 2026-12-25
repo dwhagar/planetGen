@@ -421,10 +421,10 @@ def planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_li
 
 
 def _co_text(cause, fields):
-    """The sentence of a second cause: its own `co_text`, else that the belt joined the neighbouring stretch of that cause (GEN.2196)."""
+    """The sentence of a second cause: its own `co_text`, else that the belt joined the neighboring stretch of that cause (GEN.2196)."""
     if "co_text" in CAUSES[cause]:
         return CAUSES[cause]["co_text"].format(**{name: fields[name] for name in CAUSES[cause]["co_fields"]})
-    return f"It joined the neighbouring stretch of the {CAUSES[cause]['label'].lower()}."
+    return f"It joined the neighboring stretch of the {CAUSES[cause]['label'].lower()}."
 
 
 def _primordial_of(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
@@ -578,7 +578,7 @@ def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limi
 def _spaced(candidates):
     """
     `candidates` (nearest the star first) with each one's inner edge moved out to `tuning.MIN_ASTEROID_BELT_SEPARATION` past the outer edge of the one before it, (a candidate that begins at or just past it; one that overlaps is left to the spacing pass), and a candidate that no longer fits dropped
-    (GEN.1673): belts born from neighbouring stretches (the unfinished tail and the outer disk meet at the growth limit) start the distance apart the spacing pass keeps, so it has no belt left to push.
+    (GEN.1673): belts born from neighboring stretches (the unfinished tail and the outer disk meet at the growth limit) start the distance apart the spacing pass keeps, so it has no belt left to push.
     """
     kept, edge = [], None
     for candidate in candidates:

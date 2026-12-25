@@ -111,7 +111,7 @@ def test_the_tail_and_the_outer_disk_that_meet_at_the_growth_limit_are_one_belt(
     assert [b.origin for b in belts if b.origin in ("tail", "outer-disk")] == ["outer-disk"]
     (joined,) = [b for b in belts if b.origin == "outer-disk"]
     assert joined.inner_au == pytest.approx(tail.inner_au) and joined.outer_au == pytest.approx(100.0)
-    assert "tail" in joined.co_causes and "joined the neighbouring stretch" in joined.sentence
+    assert "tail" in joined.co_causes and "joined the neighboring stretch" in joined.sentence
     assert bo.conservation_error(joined) < 1e-9
     assert joined.primordial_mass_earth > tail.primordial_mass_earth
 
