@@ -26,6 +26,7 @@ import math
 import numpy as np
 
 from planetgen.physics import constants, perturbed_pass
+from planetgen.util import detmath
 
 HILL_HANDOFF = 3.0
 """float: Two bodies closer than this many mutual Hill radii of each other are an encounter for the map: hand the group to `perturbed_pass`. (stand-in, tier T6, tweak L1: the map's energy bound fails inside about this distance, and the generator's own spacing screen (`perturbed_pass.NEAR_HILL`) is wider.)"""
@@ -43,7 +44,7 @@ def default_step_s(host_mass_kg, bodies):
     shortest = math.inf
     for body in bodies:
         r = float(np.linalg.norm(body.position_m))
-        speed_sq = float(np.dot(body.velocity_m_s, body.velocity_m_s))
+        speed_sq = detmath.dot(body.velocity_m_s, body.velocity_m_s)
         energy = 0.5 * speed_sq - mu / r
         if energy >= 0.0:
             raise WisdomHolmanError("a body is not bound to the host: the map follows bound groups")

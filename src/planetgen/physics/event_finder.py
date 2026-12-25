@@ -20,6 +20,8 @@ The result is an `event_record.EventRecord` of kind `collision` (a fuse) or `Non
 import math
 
 from planetgen.physics import closest_approach, collision_screen, constants, event_record
+from planetgen.util import detmath
+from planetgen.util.format import format_duration_seconds
 
 TIME_TOLERANCE_S = 1.0
 """float: The time the first contact is refined to, seconds. (stand-in, tier T6, tweak L0: the numeric resolution of the stored positions is far coarser, so a second is exact enough.)"""
@@ -64,7 +66,7 @@ def find(first, second, start_s, end_s, radius_first_m, radius_second_m, ids=("f
     reach_end = min(end_s, horizon_end_s)
     relative = _relative_state(first, second, paths)
     chunk = chunk_s or max(period_s / 100.0, 1.0)
-    cap = closest_approach.window_cap(radii, max(math.hypot(*relative(start_s)[1]), 1.0), 2.0 * math.pi / period_s, max(first.apoapsis_m, 1.0)) if period_s else math.inf
+    cap = closest_approach.window_cap(radii, max(detmath.hypot(*relative(start_s)[1]), 1.0), 2.0 * math.pi / period_s, max(first.apoapsis_m, 1.0)) if period_s else math.inf
     approach = closest_approach.first_hit(relative, start_s, reach_end, radii, cap, chunk)
     if not approach.hit:
         return None
@@ -74,14 +76,14 @@ def find(first, second, start_s, end_s, radius_first_m, radius_second_m, ids=("f
             break
         middle = 0.5 * (low + high)
         dp, _dv = relative(middle)
-        if math.hypot(*dp) <= radii:
+        if detmath.hypot(*dp) <= radii:
             high = middle
         else:
             low = middle
     time_s = high
     bodies = [event_record.EventBody(ids[0], "participant", "destroyed"), event_record.EventBody(ids[1], "participant", "destroyed")]
-    forecast = event_record.Forecast("integrated", reach_end / SECONDS_PER_YEAR, "kepler", f"chunks of {chunk:g} s, contact to {TIME_TOLERANCE_S:g} s")
-    return event_record.make("collision", time_s / SECONDS_PER_YEAR, bodies, {"separation_m": math.hypot(*relative(time_s)[0])}, seed_string, forecast)
+    forecast = event_record.Forecast("integrated", reach_end / SECONDS_PER_YEAR, "kepler", f"chunks of {format_duration_seconds(chunk)}, contact to {format_duration_seconds(TIME_TOLERANCE_S)}")
+    return event_record.make("collision", time_s / SECONDS_PER_YEAR, bodies, {"separation_m": detmath.hypot(*relative(time_s)[0])}, seed_string, forecast)
 
 
 def law_time(seed_stream, mean_interval_yr, start_yr, horizon_yr):
