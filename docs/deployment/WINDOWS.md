@@ -49,3 +49,10 @@ There is no native Windows install. Anyone who wants one has to do the
 work themselves: obtaining Python, MySQL and Redis for Windows,
 running a WSGI server, and arranging services and scheduled maintenance.
 No installer, service files or scheduled-task scripts are provided.
+
+## The job engine
+
+The job engine (OPS.434) is not started by the web server or by a command: run `python -m planetgen.cli.engine run` from the virtual
+environment, as the web server's user, under something that starts it again when it ends (NSSM on Windows, or systemd inside WSL2 with
+`examples/systemd/planetgen-engine.service`). It never ends by itself for lack of work or for an error, and waits out MySQL or Redis being down.
+See the [deployment index](README.md#the-job-engine-service).

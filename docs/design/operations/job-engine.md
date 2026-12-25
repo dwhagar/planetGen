@@ -6,7 +6,7 @@ Where this note and a module's docstring disagree, the docstring of a file that 
 
 ## 1. What it is, in ten lines
 
-1. **One supervisor process per host decides** what runs, what waits and what stops (`queue/supervisor.py`). It is taken by a kernel file lock, started on demand by any submit or status poll, and exits after `IDLE_SECONDS` (300 s) with nothing to watch. The claim a caller writes while it starts one (`host:pid:identity:since`, OPS.251, OPS.319) is stale when its caller is gone, or is another process that was given the same id (`process.same_process`: the boot id and the process's start time), or was made on another host more than `FOREIGN_CLAIM_SECONDS` (15 minutes) ago.
+1. **One supervisor process per host decides** what runs, what waits and what stops (`queue/supervisor.py`). It is the job engine, a service of its own (OPS.434): `planetgen-engine.service` runs `python -m planetgen.cli.engine run`, restarts it within seconds of any exit, and pings it by watchdog once per completed turn. It is taken by a kernel file lock (a second engine waits for the lock), never starts on demand (a submit, a poll or a command that finds none says "the engine is not running" and leaves its request on the ledger or the Redis list), never ends for lack of work, and never ends for an error: MySQL and Redis that are down or loading are waited out with a back-off (`queue/waitfor.py`, 1s doubling to 1m). It waits while an update runs and starts again when it ends; the update starts its own engine for its warm-up. The fault-tolerance reasoning is in [engine-fault-tolerance.md](engine-fault-tolerance.md).
 2. **Every job of a run is a row** in the control database (`engine_runs`, `engine_jobs`, `engine_attempts`; `engine_items` is in each galaxy's own database). The plan is rows: a stage is cut into rows by an `open` job, and ended by `conclude`, `finish` and `release` jobs with edges between them.
 3. **A job's done mark commits with its data** and is fenced by an attempt number: a commit from an attempt that was replaced touches no row, and rolls back.
 4. **Each job is a fresh process forked from a warm template** (`queue/template.py`, `queue/jobhost.py`). The template is its parent, so the end of every job, and how it ended, is known at once.
@@ -56,7 +56,7 @@ A run with **no usable ledger** (no control database, or one with no tables yet:
 
 ## 4. The supervisor
 
-One process per host (`queue/supervisor.py`, `cli/supervisor.py`). Its loop takes a clock, a store, a process table and its duties as arguments, so the simulator drives the real loop with fakes. Each turn runs the duties in this order (`cli/supervisor.py`):
+One process per host (`queue/supervisor.py`, `cli/engine.py`). Its loop takes a clock, a store, a process table and its duties as arguments, so the simulator drives the real loop with fakes. Each turn runs the duties in this order (`cli/engine.py`):
 
 | Duty | What it does |
 |---|---|
@@ -136,7 +136,7 @@ Not yet built: the kill tests of the other families (scatter-backfill, clear-sca
 |---|---|
 | Ledger, plan, fence | `ledger.py`, `planrows.py`, `attempts.py`, `attemptlog.py`, `needs.py`, `resumed.py`, `held.py`, `failures.py`, `jobview.py`; migration 0261 |
 | The engine's loop and commands | `engine.py`, `commands.py` (`CommandSpec`: `pieces`, `do`, `resumes`), `longsql.py`, `unitbeat.py`, `beatjudge.py`, `unitwatch.py`, `unitstuck.py`, `jobbeat.py` |
-| Supervisor and its duties | `supervisor.py`, `cli/supervisor.py`, `launcher.py`, `controls.py`, `pressure.py`, `pressurelearn.py`, `dbsignal.py`, `lightjobs.py` |
+| Supervisor and its duties | `supervisor.py`, `waitfor.py`, `cli/engine.py`, `launcher.py`, `controls.py`, `pressure.py`, `pressurelearn.py`, `dbsignal.py`, `lightjobs.py` |
 | Templates and job processes | `template.py`, `jobhost.py`, `forkedjob.py`, `allowlist.py` |
 | Admission and order | `dispatch.py`, `memorygate.py`, `scheduler.py`, `claims.py`, `jobprofiles.py`, `profileclaim.py`, `profiletime.py`, `usage.py` |
 | Runs and their Redis record | `runrecord.py`, `runline.py` (the line of runs that wait for the machine), `wrapper.py`, `units.py`, `runcontrol.py`, `stopall.py`, `pause.py`, `runview.py`, `runeta.py`, `itemfile.py` (the sector windows of OPS.240) |

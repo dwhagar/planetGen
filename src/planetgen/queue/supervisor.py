@@ -3,14 +3,17 @@
 """
 The supervisor (OPS.207, S1 of the job engine's stage 2): one process per host that, in the stages that follow, makes every decision about the queue
 (`docs/design/operations/job-engine.md`, `/mnt/project-files/reports/job-engine-design-2026-11-13.md` section 3.2). Here it only lives: it takes the host's
-lock, publishes that it is alive and since when, logs its turns, and exits after an idle spell. Nothing it does changes a run.
+lock, publishes that it is alive and since when, logs its turns and runs its duties. It runs as a service (`planetgen engine run`, `planetgen-engine.service`, OPS.434): it never ends for lack of work and
+never ends for an error.
 
 * One per host, by a kernel file lock (`flock`) on `supervisor.lock` in the state folder (`maintenance.state_dir`). The kernel frees the lock the moment
   the process ends, however it ends, so a dead supervisor never blocks the next.
-* Started on demand and detached (`ensure_started`) by any submit (`workers.ensure_workers`), any status poll (the Queue page) and the maintenance
-  warm-up's start; a sign of life in Redis (`alive_key`) says it need not be, and a short claim (`starting_key`) keeps a burst of callers from starting two.
+* Started by systemd (or by hand, `planetgen engine run`), never by the web app or a command (OPS.434): a submit, a poll or a command that finds none alive says so and leaves its request on the ledger or the
+  Redis list, which the supervisor serves when it is back. A sign of life in Redis (`alive_key`) says it is up.
 * Its loop takes everything it touches as arguments (`Supervisor`: a clock, a store, a process table, the question "is there anything to watch?"), so the
   engine simulator (`/mnt/project-files/engine/stage0/enginesim.py`, OPS.212) can drive the real loop with a fake clock and fake store.
+* An error is waited out, never fatal (OPS.434): a duty whose turn fails does not stop the others (below), and an error in the turn itself (the sign of life cannot be written because Redis is loading) is said once, counted
+  and the loop goes on after a back-off (`waitfor`); only a stop request or an update ends it.
 * A duty whose turn fails does not stop the others and is tried again at the next turn. It is said once with its cause, counted, and carried in the sign of life (`failing`) until a turn of it
   works (`Supervisor._failed`, OPS.357): a supervisor that takes its turns while one of its duties does nothing is alive and not well.
 """
@@ -18,15 +21,13 @@ lock, publishes that it is alive and since when, logs its turns, and exits after
 import fcntl
 import json
 import os
-import socket
-import sys
 import time
 
 import redis
 
 from planetgen.admin import maintenance
-from planetgen.queue import lightjobs, planrows, redisqueue, runline, runrecord, warmsupersede
-from planetgen.util import log, logrecord, process
+from planetgen.queue import lightjobs, planrows, redisqueue, runline, runrecord, waitfor, warmsupersede
+from planetgen.util import log, logrecord
 from planetgen.util.format import format_duration_seconds
 
 LOCK_NAME = "supervisor.lock"
@@ -37,9 +38,6 @@ TURN_SECONDS = 2.0
 
 BUSY_TURN_SECONDS = 1.0
 """float: The wait between turns while a run is live, so a dead or quiet unit is judged as often as the starter used to (OPS.208)."""
-
-IDLE_SECONDS = 300.0
-"""float: How long the supervisor goes on with nothing to watch before it exits; the next submit, poll or timer starts it again."""
 
 ALIVE_SECONDS = 15
 """int: How long the sign of life lasts after a turn writes it: several turns, so one slow turn is not a death."""
@@ -98,11 +96,6 @@ def requests_key():
 def pages_key():
     """The hash of the Generate page jobs that have not ended (OPS.244): job id -> the time it began. A supervisor with one on it has something to watch (`busy`), so it does not end while a step of a job runs."""
     return runrecord._k("supervisor", "pages")
-
-
-def starting_key():
-    """The string a caller sets to say it is starting the supervisor, so the callers that follow do not."""
-    return runrecord.supervisor_starting_key()
 
 
 FAILING_FIELD = "failing"
@@ -660,17 +653,17 @@ class Supervisor:
     `lines` is called with each line the supervisor logs, in place of the log, for a test.
     """
 
-    def __init__(self, clock, store, table, pid=None, stop=lambda: False, idle_seconds=IDLE_SECONDS, turn_seconds=TURN_SECONDS, lines=None, duties=()):
+    def __init__(self, clock, store, table, pid=None, stop=lambda: False, turn_seconds=TURN_SECONDS, lines=None, duties=(), on_turn=None):
         """
-        `idle_seconds` is how long it goes on with nothing to watch and `turn_seconds` the wait between two turns that find nothing; `duties` are run in the order given, and each that has an `attach` is
-        given this supervisor. `since` is when the first turn began, `turns` their count and `idle_since` when it last began to find nothing to watch.
+        `turn_seconds` is the wait between two turns that find nothing; `duties` are run in the order given, and each that has an `attach` is given this supervisor; `on_turn` is called after every duty that
+        finished and every turn that completed (the service's watchdog ping, OPS.434). `since` is when the first turn began and `turns` their count.
         """
         self.clock = clock
         self.store = store
         self.table = table
         self.pid = os.getpid() if pid is None else pid
         self.stop = stop
-        self.idle_seconds = idle_seconds
+        self.on_turn = on_turn
         self.turn_seconds = turn_seconds
         self.lines = lines
         self.duties = tuple(duties)      # what it does each turn (OPS.208 to OPS.210): objects with `turn()`, `clear()` and, if they say what they did, `attach(supervisor)`
@@ -680,7 +673,7 @@ class Supervisor:
                 attach(self)
         self.since = None
         self.turns = 0
-        self.idle_since = None
+        self.failures = 0               # turns of the loop itself that failed in a row (`run`)
         self.failing = {}               # place in `duties` -> what is known of a duty whose last turn failed (`_failed`, OPS.357)
         self._faulted = False           # whether the store's sign of life says a duty is failing (`RedisStore.fault`)
 
@@ -719,6 +712,8 @@ class Supervisor:
                 log.swallowed("queue/supervisor", "Supervisor.turn", exc)
             else:
                 self._worked(place, now)
+            if self.on_turn is not None:
+                self.on_turn()          # a duty that finished is a sign of life (OPS.434): the watchdog's minute is for one duty's turn, not for the whole round of them
         self._publish_holders(now)
         failing = self.failing_now()
         fault = getattr(self.store, "fault", None)          # a store that keeps no faults (the simulator's) is not asked
@@ -769,33 +764,50 @@ class Supervisor:
 
     def run(self, max_turns=None):
         """
-        Runs turns until it is asked to stop, has been idle for `idle_seconds`, or has run `max_turns`.
+        Runs turns until it is asked to stop or has run `max_turns`. It never ends for want of work, and never for an error (OPS.434): a turn that raises (the sign of life cannot be written because Redis
+        is loading, the control database refuses connections) is said once, counted, and tried again after a back-off (`waitfor.wait_seconds`, 1s doubling to 1m), with `on_turn` not called, so a loop that
+        cannot complete a turn is seen by the watchdog while one that waits out a short outage is not.
 
         Returns:
-            str: Why it ended: `stopped`, `idle` or `turns`.
+            str: Why it ended: `stopped` or `turns`.
         """
         while True:
-            busy = self.turn()
-            now = self.clock.now()
-            if busy:
-                self.idle_since = None
-            elif self.idle_since is None:
-                self.idle_since = now
+            try:
+                busy = self.turn()
+            except Exception as exc:  # noqa: BLE001 -- the loop's own failure is waited out: nothing ends the supervisor but a request to stop
+                self.failures += 1
+                wait = waitfor.wait_seconds(self.failures)
+                if self.failures == 1 or self.failures % 10 == 0:
+                    self.say(f"The supervisor {self.pid}: a turn failed and is tried again in about {format_duration_seconds(wait)}: {type(exc).__name__}: {exc}.")
+                log.swallowed("queue/supervisor", "Supervisor.run", exc)
+                if self.stop():
+                    reason = "stopped"
+                    break
+                self.clock.sleep(wait)
+                continue
+            if self.failures:
+                self.act("works again", f"after {self.failures} failed turn(s) of its own")
+                self.failures = 0
+            if self.on_turn is not None:
+                self.on_turn()
             if self.stop():
                 reason = "stopped"
-            elif self.idle_since is not None and now - self.idle_since >= self.idle_seconds:
-                reason = "idle"
-            elif max_turns is not None and self.turns >= max_turns:
+                break
+            if max_turns is not None and self.turns >= max_turns:
                 reason = "turns"
-            else:
-                self.clock.sleep(BUSY_TURN_SECONDS if busy else self.turn_seconds)
-                continue
-            for duty in self.duties:
-                duty.clear()
+                break
+            self.clock.sleep(BUSY_TURN_SECONDS if busy else self.turn_seconds)
+        for duty in self.duties:
+            duty.clear()
+        try:
             self.store.retract()
-            self.act("ended", {"stopped": "it was asked to stop", "idle": f"nothing to watch for {format_duration_seconds(self.idle_seconds)}",
-                               "turns": "the turn limit"}[reason] + f", after {self.turns} turn(s)")
-            return reason
+        except Exception as exc:  # noqa: BLE001 -- the sign of life runs out by itself
+            log.swallowed("queue/supervisor", "Supervisor.run.retract", exc)
+        try:
+            self.act("ended", {"stopped": "it was asked to stop", "turns": "the turn limit"}[reason] + f", after {self.turns} turn(s)")
+        except Exception as exc:  # noqa: BLE001 -- the end is said in the log first; the list on the Queue page is a nicety
+            log.swallowed("queue/supervisor", "Supervisor.run.end", exc)
+        return reason
 
 
 def overview(connection):
@@ -829,103 +841,28 @@ def is_alive(connection):
     return bool(connection.exists(alive_key()))
 
 
-def supervisor_argv(url=None, python=None):
-    """The command line that starts a supervisor."""
-    return [python or sys.executable, "-m", "planetgen.cli.supervisor", *(["--url", url] if url else [])]
+ENGINE_DOWN_WORDS = "The engine is not running, so the request waits until it is (start it: sudo systemctl start planetgen-engine, or `python -m planetgen.cli.engine run` on a machine without systemd)."
+"""str: What a caller says when it left a request and no engine is alive (OPS.434: nothing a request does starts one)."""
+
+ENGINE_DOWN_SAY_SECONDS = 60.0
+"""float: The least time between two of those lines from one process, so a page that polls says it once a minute and not once a poll."""
+
+_down_said = [None]
 
 
-def _spawn(argv, on_exit=None):
-    """Starts the supervisor process, detached, in the repository's folder (the test suite replaces this: a test never starts a process of the engine)."""
-    from planetgen.queue import workers
-    redisqueue.start_detached(argv, workers.REPO_DIR, on_exit=on_exit)
-
-
-FOREIGN_CLAIM_SECONDS = 900
-"""int: How long a claim to be starting the supervisor, made by a caller on another host, is believed (OPS.319). Nothing here can tell whether that caller still runs, and one that started a supervisor has
-it say so in seconds (the sign of life), so a claim that old is a caller that died. Stand-in: a design edge, long enough for the slowest start."""
-
-
-def _claim_token():
+def engine_is_running(connection=None, url=None, clock=time.monotonic):
     """
-    What a caller writes to say it is starting the supervisor (OPS.319): `host:pid:identity:since`, its host, its process id, what tells it from a later process given the same id
-    (`process.start_identity`) and the Unix second it wrote it, so a claim whose caller is gone, or whose id another process now has, or that a caller on another host left, can be told from a live one.
+    Whether the engine is running (its sign of life is up), saying `ENGINE_DOWN_WORDS` as a warning when it is not, at most once an `ENGINE_DOWN_SAY_SECONDS` in this process. Starts nothing and never
+    raises: a caller that left its request has done what it can, and the engine serves the request when it is back (the ledger and the Redis lists keep it).
     """
-    return f"{socket.gethostname()}:{os.getpid()}:{process.start_identity(os.getpid())}:{int(time.time())}"
-
-
-def _claim_is_stale(connection, now=None):
-    """
-    Whether the claim to be starting the supervisor is one nobody can still be keeping (OPS.251: no time limit decides it for a caller on this host): its caller ran on this host and that process is gone or is
-    another process now (a reused id, `process.same_process`); or it was made by a caller on another host more than `FOREIGN_CLAIM_SECONDS` ago (the one time limit, for the one caller that cannot be asked); or it is
-    not a claim of this form at all.
-    """
-    held = connection.get(starting_key())
-    held = held.decode() if isinstance(held, bytes) else held
-    if held is None:
-        return True
-    parts = held.rsplit(":", 3)
-    if len(parts) != 4 or not parts[1].isdigit() or not parts[3].isdigit():
-        return True
-    host, pid, identity, since = parts
-    if host == socket.gethostname():
-        return not process.same_process(int(pid), identity)
-    return (time.time() if now is None else now) - int(since) > FOREIGN_CLAIM_SECONDS
-
-
-def _release_claim(connection, token):
-    """Ends the claim `token` made, when it is still the one held (the supervisor process it was made for has ended)."""
-    if connection.get(starting_key()) in (token, token.encode()):
-        connection.delete(starting_key())
-
-
-_last_failure = None
-"""str | None: Why the last `ensure_started` could not start a supervisor (OPS.293), `None` after one that did or found one alive."""
-
-
-def last_failure():
-    """Why the last attempt to start a supervisor failed in this process, or `None`."""
-    return _last_failure
-
-
-def ensure_started(connection=None, url=None, start=None):
-    """
-    Starts a supervisor, detached, unless one is alive or another caller is starting one now. Cheap for the caller that finds one alive (one Redis
-    read), so a submit, a status poll and a timer each call it. Never raises: a supervisor that could not be started is the next call's to start.
-
-    The claim to be starting one has no time limit (OPS.251): it ends when the process it was made for ends (the notice `redisqueue.start_detached` gives), and a claim whose
-    caller is gone is found stale at once.
-
-    Args:
-        start (callable, optional): What starts the process, given the command line; default `_spawn` in the repository's folder.
-
-    Returns:
-        bool: Whether this call started one.
-    """
-    global _last_failure
     try:
-        connection = connection or redisqueue.connect(url)
-        if is_alive(connection):
-            _last_failure = None
-            return False
-        token = _claim_token()
-        if not connection.set(starting_key(), token, nx=True):
-            if not _claim_is_stale(connection):
-                return False
-            connection.delete(starting_key())
-            if not connection.set(starting_key(), token, nx=True):
-                return False
-        argv = supervisor_argv(url)
-        try:
-            if start is None:
-                _spawn(argv, on_exit=lambda status: _release_claim(connection, token))
-            else:
-                start(argv)
-        except Exception:
-            _release_claim(connection, token)       # nothing started: the claim is not the next caller's to wait out
-            raise
-        _last_failure = None
-        return True
-    except Exception as exc:  # noqa: BLE001 -- the engine's own bookkeeping never fails the submit or the page that asked
-        _last_failure = f"{type(exc).__name__}: {exc}"
-        log.swallowed("queue/supervisor", "ensure_started", exc)
-        return False
+        running = is_alive(connection or redisqueue.connect(url))
+    except Exception as exc:  # noqa: BLE001 -- the answer is "not running" whatever stopped the question
+        log.swallowed("queue/supervisor", "engine_is_running", exc)
+        running = False
+    if not running:
+        now = clock()
+        if _down_said[0] is None or now - _down_said[0] >= ENGINE_DOWN_SAY_SECONDS:
+            _down_said[0] = now
+            log.warning(ENGINE_DOWN_WORDS)
+    return running
