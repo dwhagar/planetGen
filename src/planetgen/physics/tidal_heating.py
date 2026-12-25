@@ -37,6 +37,7 @@ there. The pipe takes over where the radiogenic heat plus the tide at that tempe
 import math
 from dataclasses import dataclass
 
+from planetgen import tuning
 from planetgen.physics import constants, hydrosphere, tidal_rheology, tide_sources
 
 ROCK_RIGIDITY_PA = 7.0e10
@@ -45,27 +46,29 @@ GIANT_TIDAL_Q = 1.0e5
 """float: A gas giant's tidal quality factor (Jupiter's 3e4 to 1e6, Saturn's 1.8e4 from the motions of their moons). Source tier T3, tweak L0."""
 GIANT_K2 = 0.3
 """float: And its Love number (Jupiter 0.49, Saturn 0.39, Neptune 0.13, Uranus 0.1). Source tier T3, tweak level L0."""
-SOLIDUS_SURFACE_K = 1393.0
-"""float: The peridotite solidus at the surface, K ([R1952], recalled). Source tier T2, tweak level L0."""
-SOLIDUS_PRESSURE_SCALE_GPA = 2.2
-"""float: The pressure scale of the Simon-Glatzel curve `T_s = T_0 (1 + p / a)^b` that carries the solidus up from the surface to the core-mantle
-boundary. Source tier T3, tweak level L2: fitted through two recalled points, 2,200 K at 10 GPa [R1952] and 4,180 K at 135 GPa (Fiquet et
-al. 2010), where it gives Hirschmann's 1,750 K at 3 GPa without being fitted to it."""
-SOLIDUS_EXPONENT = 0.267
-"""float: And its exponent (see `SOLIDUS_PRESSURE_SCALE_GPA`). Source tier T3, tweak level L2."""
 MELT_RANGE_K = 450.0
-"""float: How far a mantle's liquidus lies above its solidus, K (a peridotite liquidus 400 to 500 K over its solidus, [R1952], recalled).
+"""float: How far a mantle's liquidus lies above its solidus, K (a peridotite liquidus 400 to 500 K over its solidus, [R1952], recalled); the solidus is the liquidus of [R2857] less this (GEN.1937).
 Source tier T2, tweak level L0."""
 
 
-def solidus_k(pressure_gpa):
-    """The mantle's solidus at `pressure_gpa`, K: `SOLIDUS_SURFACE_K (1 + p / a)^b`, 1,750 K at 3 GPa, about 3,400 K at the middle of an Earth's mantle."""
-    return SOLIDUS_SURFACE_K * (1.0 + pressure_gpa / SOLIDUS_PRESSURE_SCALE_GPA) ** SOLIDUS_EXPONENT
-
-
 def liquidus_k(pressure_gpa):
-    """The melt's liquidus there: all melt (`MELT_RANGE_K` over the solidus)."""
-    return solidus_k(pressure_gpa) + MELT_RANGE_K
+    """
+    The mantle's liquidus at `pressure_gpa`, K: `a_l (p + p_l)^c_l` ([R2857: Table 1, Eq. 7], `tuning.INTERIOR_LIQUIDUS_*`; 1,875 K at the surface, 4,721 K at the core-mantle boundary). The one melting curve
+    of the generator (GEN.1937): the interior's ceiling (`interior_heat.mantle_ceiling_k`), the tide's melt fraction and the lava surface all read it.
+    """
+    return tuning.INTERIOR_LIQUIDUS_COEFFICIENT_K_GPA * (pressure_gpa + tuning.INTERIOR_LIQUIDUS_OFFSET_GPA) ** tuning.INTERIOR_LIQUIDUS_EXPONENT
+
+
+def solidus_k(pressure_gpa):
+    """The mantle's solidus at `pressure_gpa`, K: the liquidus less `MELT_RANGE_K` (1,425 K at the surface, about 4,270 K at the core-mantle boundary), so there is one curve and a fixed melt range (GEN.1937)."""
+    return liquidus_k(pressure_gpa) - MELT_RANGE_K
+
+
+def liquidus_pressure_gpa(temperature_k):
+    """The pressure, GPa, at which the liquidus has risen to `temperature_k`: `(T / a_l)^(1 / c_l) - p_l`; 0 at or under the surface liquidus."""
+    if temperature_k <= liquidus_k(0.0):
+        return 0.0
+    return (temperature_k / tuning.INTERIOR_LIQUIDUS_COEFFICIENT_K_GPA) ** (1.0 / tuning.INTERIOR_LIQUIDUS_EXPONENT) - tuning.INTERIOR_LIQUIDUS_OFFSET_GPA
 
 
 def heat_pipe_temperature_k(pressure_gpa):

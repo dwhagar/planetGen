@@ -66,10 +66,8 @@ def scss_mean_ppm(temperature_k, base_gpa):
 
 
 def solidus_depth_gpa(temperature_k):
-    """The pressure, GPa, at which the solidus of `tidal_heating.solidus_k` has risen to `temperature_k`: `a ((T / T0)^(1 / b) - 1)`; 0 at or under the surface solidus."""
-    if temperature_k <= tidal_heating.SOLIDUS_SURFACE_K:
-        return 0.0
-    return tidal_heating.SOLIDUS_PRESSURE_SCALE_GPA * ((temperature_k / tidal_heating.SOLIDUS_SURFACE_K) ** (1.0 / tidal_heating.SOLIDUS_EXPONENT) - 1.0)
+    """The pressure, GPa, at which the solidus of `tidal_heating.solidus_k` has risen to `temperature_k` (the liquidus of one melting-curve set, less its melt range, GEN.1937); 0 at or under the surface solidus."""
+    return tidal_heating.liquidus_pressure_gpa(temperature_k + tidal_heating.MELT_RANGE_K)
 
 
 def melt_base_gpa(temperature_k, mass_kg):
