@@ -1100,3 +1100,17 @@ def test_hydrogen_chloride_and_fluoride_follow_their_water_into_a_frozen_sea_as_
     assert _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["Cl"] == 0.0 and _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["F"] == 0.0
     assert _acid_shares(ocean=False, weathers=False, temperature_k=259.0)["Cl"] > 0.0        # no water at the surface: nothing takes them
     assert _acid_shares(ocean=False, weathers=True, temperature_k=500.0)["Cl"] > 0.0         # steam over the boiling point: the vapor holds them
+
+
+def test_a_sealed_ocean_under_a_closed_ice_lid_keeps_the_carbon_and_an_open_one_does_not():
+    """GEN.1994: only the open water trades carbon with the air; a covered ocean (ice fraction 1) keeps all the carbon in the air, a partly covered one keeps more there than an open sea."""
+    law = climate_branches.IceAlbedoLaw(ice_free=0.3, ice_covered=0.62)
+    held = _ocean_setting(1.0, 4.0e23)
+    iced = dataclasses.replace(held, albedo_law=law)
+    sealed = sa.WaterWorld(True, sa.waterworld_carbon.draw_waterworld({}), sa.waterworld_carbon.draw_seafloor_law({}))
+    cold = law.covered_below_k - 5.0
+    assert _carbon_share(iced, sealed, cold, 1.0) > _carbon_share(held, sealed, cold, 1.0) * 1.5      # all the carbon the volcanoes gave, not what an open sea would take
+    half = 0.5 * (law.free_above_k + law.covered_below_k)
+    assert 0.0 < law.ice_fraction(half) < 1.0
+    assert _carbon_share(iced, sealed, half, 1.0) > _carbon_share(held, sealed, half, 1.0)
+    assert _carbon_share(iced, sealed, law.free_above_k + 10.0, 1.0e-2) == pytest.approx(_carbon_share(held, sealed, law.free_above_k + 10.0, 1.0e-2))
