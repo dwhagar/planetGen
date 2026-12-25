@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5352+db291.gen150.api15] - 2026-12-25
+
+**Headline:** What pulls on a body comes from one rule at every level, from a moon to a star system.
+
+### Added
+- `physics/gravity_sources.py` (GEN.2210, the gravity library of GEN.2209): `sources(root, body)` lists the point masses that pull on a body of a tree of groups, from its own host's members up the chain to the top (a member with members of its own is one point, each mass is counted once, the body's own members move with it), with the cell summaries of `gravity_tree` as extra points; `pull` sums them exactly through `gravity_field`. The propagator and the cluster state read it when the engine is wired (GEN.2208, GEN.2160).
+
 ## [8.0.5351+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A test now compares the exact bits of the closed-form Kepler step, the compiled kernel and the Wisdom-Holman map against a stored reference, so a machine whose math library differs is caught by name.
