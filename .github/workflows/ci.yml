@@ -134,10 +134,21 @@ jobs:
           path: /tmp/planetgen-rich-galaxy
           key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
 
-      - name: Build the shared test galaxy
-        # Any test that reads it builds it when no dump is there and saves the dump; this one is the first of them, with a limit that lets it finish.
+      - name: Build the shared test galaxies
+        # Any test that reads one builds it when no dump is there and saves the dump; these are the first of them, with a limit that lets them finish. There are
+        # two galaxies: the one the browser job's tests build for themselves (tests/test_web_a11y.py) and the one every other test file takes through the
+        # `rich_galaxy` fixture (tests/rich_galaxy_support.py), which the shards read (12-25: the shards found no dump, because only the first had been warmed).
+        # They build side by side, each in its own scratch database and its own Redis database.
         if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}
-        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=18000 -p no:cacheprovider -rs
+        run: |
+          pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=18000 -p no:cacheprovider -rs &
+          browser=$!
+          PLANETGEN_TEST_REDIS_URL=redis://127.0.0.1:6379/1 pytest src/tests/test_rich_galaxy_warmup.py -o timeout=18000 -p no:cacheprovider -rs &
+          shards=$!
+          status=0
+          wait "$browser" || status=1
+          wait "$shards" || status=1
+          exit "$status"
 
       - name: Keep the shared test galaxy for the next run
         if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}
