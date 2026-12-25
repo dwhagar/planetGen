@@ -24,7 +24,7 @@ release is stamped.
 | SEC | SEC.76 |
 | TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.434 |
+| OPS | OPS.444 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3280,6 +3280,16 @@ Parents marked "new parent" had no old number of their own.
 | OPS.431 | (bug) A Redis BusyLoadingError stops a run instead of being retried | none | open (unassigned) |
 | OPS.432 | (bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s | none | open (unassigned) |
 | OPS.433 | (bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for `finish-run`; the supervisor should carry it on by itself | none | open (unassigned) |
+| OPS.434 | The job engine is a systemd service that never idle-exits (engine service, stage 0), and the web app and CLI no longer start it | none | open (unassigned) |
+| OPS.435 | Deploys drain and restart the engine, and a website-only change never touches it (engine service, stage 1) | OPS.434 | open (unassigned) |
+| OPS.436 | The engine writes a capped Redis event stream and a server-sent events endpoint reads it (engine service, stage 2) | OPS.434 | open (unassigned) |
+| OPS.437 | A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3) | OPS.436 | open (unassigned) |
+| OPS.438 | Prove the engine service: kill and restart matrix and soak (engine service, stage 4) | OPS.434, OPS.435 | open (unassigned) |
+| OPS.439 | Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5) | OPS.434, OPS.438 | open (unassigned) |
+| OPS.440 | The count cache refresh is an engine light job, not a thread in the web process | OPS.434, OPS.443 | open (unassigned) |
+| OPS.441 | Back up now runs as an engine job (a ledger run of kind backup), not inside the web request | OPS.434 | open (unassigned) |
+| OPS.442 | The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd | OPS.434, OPS.437 | open (unassigned) |
+| OPS.443 | Name the count kinds so a count refresh can run as a job (before OPS.440) | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
