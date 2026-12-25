@@ -294,11 +294,11 @@ LIMIT_DOMAINS = ("gravity", "air_amount")
 """tuple: The domains a hole body is judged without (GEN.1207, registry HC1): a body whose class is found only with its gravity and its air amount set aside is limited by
 another domain, digit 9 of the class code."""
 
-NEAREST_FAMILIES = ("M", "F", "G")
+NEAREST_FAMILIES = ("M", "R", "F", "G")
 """tuple: The classes a body that fits none takes its nearest from (registry HC2): the ordinary worlds with air. A class with a narrow window (Y, Z, U, X) or one defined by an edge
 (B, V, K, N, L, E) is never the nearest of a body that missed all of them."""
 
-LIMITED_FAMILIES = ("M", "F", "G", "Y", "U", "X")
+LIMITED_FAMILIES = ("M", "R", "F", "G", "Y", "U", "X")
 """tuple: The classes a body can be limited in (`class_code.LETTERS`, less Z): a class defined by its gravity or its air amount (B, V, K, N, Z, L, E) has those conditions as its
 own edges, so setting them aside would match it to everything."""
 

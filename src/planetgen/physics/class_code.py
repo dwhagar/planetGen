@@ -51,7 +51,8 @@ POSITION = {
 """dict: What each digit says about the body, on the one scale of every family."""
 
 LETTERS = {
-    "M": "temperate world, the oxygen-water family (cold, dry, wet and hot ends included)",
+    "M": "temperate world, the oxygen-water family (cold, dry and wet ends included, GEN.2084)",
+    "R": "hothouse world, M's too hot (GEN.2195)",
     "F": "anoxic water family",
     "G": "dense carbon dioxide family",
     "Y": "sulfuric acid family (Boss: a Demon world)",
@@ -62,7 +63,7 @@ LETTERS = {
 """dict: The letters of the families the best-fit classifier names, each with what it stands for (the stand-alone classes keep the letters of `planet_classes`)."""
 
 FAMILIES = {"F": "anoxic water", "G": "dense CO2", "Y": "sulfuric acid", "U": "methane-ethane", "X": "ammonia-water"}
-"""dict: The families whose digits 1 to 4 are in use; the oxygen-water family is the one letter M and so digit 0 (its cold, dry, wet and hot ends were classes P, H, O and R until GEN.2084)."""
+"""dict: The families whose digits 1 to 4 are in use; the oxygen-water family is the letters M and R and so digit 0 (its cold, dry and wet ends were classes P, H and O until GEN.2084; the hot end is class R again, GEN.2195)."""
 
 FIELDS = ("class_variant", "class_match", "runner_up_class", "runner_up_match", "class_fudge_values", "class_fudge_amount")
 """tuple: What a planet or a moon stores of this module, as `planets` and `moons` columns (GEN.1220, GEN.1207, GEN.1314): the digit, the match of the class, the runner-up and its match, the
