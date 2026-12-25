@@ -1,71 +1,162 @@
-"""The recursive gravity tree and the cell summaries (`physics/gravity_tree.py`)."""
+# tests/test_gravity_tree.py
+
+"""
+MAP.385: the gravity map's cell hierarchy and interaction lists (`galaxy.gravity_tree`): the hierarchy conserves mass and partitions the sources, a list
+conserves mass for any target, an angle small enough sums every source, the pull and tidal strength stay near the exact sum, and the angle choice follows the
+pair budget.
+"""
 
 import numpy as np
 import pytest
 
-from planetgen.physics import gravity_field, gravity_tree
+from planetgen.galaxy import gravity_field
+from planetgen.galaxy import gravity_kernel as kernel
+from planetgen.galaxy import gravity_tree as tree
 
 
-def _cloud(count, seed=3, scale=1.0e17):
+def _cluster(count=6000, scale=6.0, seed=5):
+    """A Plummer-like clump of `count` sources round the origin."""
     rng = np.random.default_rng(seed)
-    return rng.normal(size=(count, 3)) * scale, rng.uniform(1.0e9, 1.0e12, count)
+    radius = scale / np.sqrt(rng.random(count) ** (-2.0 / 3.0) - 1.0)
+    direction = rng.normal(size=(count, 3))
+    direction /= np.linalg.norm(direction, axis=1)[:, None]
+    return direction * np.minimum(radius, 60.0)[:, None], 0.08 + rng.random(count) * 3.0
 
 
-def test_a_tree_at_theta_zero_is_the_exact_sum():
-    positions, mus = _cloud(300)
-    point = np.array([2.0e17, -1.0e17, 5.0e16])
-    pull, potential, tensor = gravity_tree.field(point, gravity_tree.build(positions, mus), theta=0.0)
-    exact = gravity_field.point_mass_field(point, positions, mus)
-    assert np.allclose(pull, exact[0], rtol=1e-12) and potential == pytest.approx(exact[1], rel=1e-12) and np.allclose(tensor, exact[2], rtol=1e-10, atol=0.0)
+def _grid(center, edge=4.0, n=8):
+    c = (np.arange(n) + 0.5) / n * edge - edge / 2
+    x, y, z = np.meshgrid(c, c, c, indexing="ij")
+    return np.stack([x.ravel(), y.ravel(), z.ravel()], 1) + np.asarray(center)
 
 
-def test_the_opening_angle_holds_the_error_to_a_few_percent_and_opens_fewer_nodes_than_sources():
-    positions, mus = _cloud(2000)
-    tree = gravity_tree.build(positions, mus)
-    point = np.array([8.0e17, 0.0, 0.0])
-    exact = gravity_field.point_mass_field(point, positions, mus)[0]
-    approximate = gravity_tree.field(point, tree)[0]
-    assert np.linalg.norm(approximate - exact) / np.linalg.norm(exact) < 0.02
+def test_every_level_holds_the_whole_mass_and_the_top_cell_the_whole_center_of_mass():
+    positions, masses = _cluster()
+    h = tree.build(positions, masses)
+    for level in range(h.levels):
+        cells = slice(h.level_start[level], h.level_start[level + 1])
+        assert h.cell_mass[cells].sum() == pytest.approx(masses.sum(), rel=1e-12)
+    top = slice(h.level_start[-2], h.level_start[-1])
+    assert h.level_start[-1] - h.level_start[-2] == 1
+    np.testing.assert_allclose(h.cell_center[top][0], (positions * masses[:, None]).sum(0) / masses.sum(), rtol=1e-10)
 
 
-def test_the_same_masses_in_any_order_give_the_same_bits():
-    positions, mus = _cloud(500)
-    point = np.array([3.0e17, 1.0e17, -2.0e17])
-    first = gravity_tree.field(point, gravity_tree.build(positions, mus))
-    order = np.random.default_rng(9).permutation(len(mus))
-    second = gravity_tree.field(point, gravity_tree.build(positions[order], mus[order]))
-    assert first[0].tobytes() == second[0].tobytes() and first[1] == second[1]
+def test_the_children_of_a_level_tile_the_level_below_and_the_leaves_tile_the_sources():
+    positions, masses = _cluster(2000)
+    h = tree.build(positions, masses)
+    for level in range(1, h.levels):
+        cells = np.arange(h.level_start[level], h.level_start[level + 1])
+        lo, hi = h.child_lo[cells], h.child_hi[cells]
+        assert lo[0] == h.level_start[level - 1] and hi[-1] == h.level_start[level]
+        assert (lo[1:] == hi[:-1]).all() and (hi > lo).all()
+    leaves = np.arange(h.level_start[0], h.level_start[1])
+    assert h.child_lo[leaves][0] == 0 and h.child_hi[leaves][-1] == h.source_count
+    assert (h.child_lo[leaves][1:] == h.child_hi[leaves][:-1]).all()
 
 
-def test_a_merge_of_summaries_is_the_summary_of_the_union():
-    positions, mus = _cloud(40)
-    whole = gravity_tree.summarize(positions, mus)
-    parts = gravity_tree.merge([gravity_tree.summarize(positions[:15], mus[:15]), gravity_tree.summarize(positions[15:], mus[15:]), None])
-    assert parts.count == whole.count == 40 and parts.mu == pytest.approx(whole.mu, rel=1e-12)
-    assert np.allclose(parts.centre_m, whole.centre_m, rtol=1e-12)
+def test_every_source_sits_inside_its_leaf_cell():
+    positions, masses = _cluster(1500)
+    h = tree.build(positions, masses, leaf_pc=0.5)
+    leaf = np.floor((h.positions - h.origin) / 0.5).astype(np.int64)
+    code = tree._spread(leaf[:, 0]) | (tree._spread(leaf[:, 1]) << np.uint64(1)) | (tree._spread(leaf[:, 2]) << np.uint64(2))
+    owner = np.repeat(h.codes[h.level_start[0]:h.level_start[1]], h.child_hi[h.level_start[0]:h.level_start[1]] - h.child_lo[h.level_start[0]:h.level_start[1]])
+    assert (code == owner).all()
 
 
-def test_an_empty_cell_has_no_summary_and_a_single_cell_pulls_as_its_point_mass():
-    assert gravity_tree.summarize(np.zeros((0, 3)), np.zeros(0)) is None and gravity_tree.merge([None, None]) is None and gravity_tree.build(np.zeros((0, 3)), np.zeros(0)) is None
-    cell = gravity_tree.summarize([[1.0e16, 0.0, 0.0], [-1.0e16, 0.0, 0.0]], [1.0e12, 3.0e12])
-    point = np.array([1.0e18, 0.0, 0.0])
-    pull = gravity_tree.cells_field(point, [cell, None])[0]
-    expected = gravity_field.point_mass_field(point, [cell.centre_m], [cell.mu])[0]
-    assert np.allclose(pull, expected) and cell.mu == pytest.approx(4.0e12) and cell.centre_m[0] == pytest.approx(-0.5e16)
+def test_a_list_holds_the_whole_mass_for_any_target_and_angle():
+    positions, masses = _cluster()
+    h = tree.build(positions, masses)
+    for center, radius, theta in (((10.0, 0.0, 0.0), 3.0, 0.3), ((0.0, 0.0, 0.0), 2.0, 0.7), ((-30.0, 5.0, 2.0), 0.5, 1.0), ((100.0, 0.0, 0.0), 1.0, 0.5)):
+        chosen = tree.interaction_list(h, center, radius, theta)
+        assert chosen.masses.sum() == pytest.approx(masses.sum(), rel=1e-12)
+        assert chosen.size == len(chosen.masses) == chosen.exact + chosen.points
+        assert tree.count(h, center, radius, theta) == (chosen.exact, chosen.points)
 
 
-def test_stacked_sources_end_in_one_leaf_and_the_pull_is_finite():
-    positions = np.zeros((20, 3))
-    tree = gravity_tree.build(positions, np.full(20, 1.0e10), leaf_size=2)
-    pull = gravity_tree.field(np.array([1.0e10, 0.0, 0.0]), tree)[0]
-    assert np.all(np.isfinite(pull)) and pull[0] < 0.0
+def test_an_angle_small_enough_sums_every_source_exactly():
+    positions, masses = _cluster(800, scale=2.0)
+    h = tree.build(positions, masses)
+    chosen = tree.interaction_list(h, (3.0, 0.0, 0.0), 1.0, 1.0e-4)
+    assert chosen.points == 0 and chosen.exact == 800
 
 
-def test_the_tree_nests_the_same_rule_from_a_galaxy_to_a_moon_system():
-    # one call at two sizes: a system of planets at AU scale and a cloud at kiloparsec scale give the exact answer at theta 0 and the tree answer within the same few percent
-    for scale in (1.5e11, 3.0e19):
-        positions, mus = _cloud(400, seed=5, scale=scale)
-        point = np.array([6.0, 0.0, 0.0]) * scale
-        tree = gravity_tree.build(positions, mus)
-        exact = gravity_field.point_mass_field(point, positions, mus)[0]
-        assert np.linalg.norm(gravity_tree.field(point, tree)[0] - exact) / np.linalg.norm(exact) < 0.02
+def test_the_near_sources_are_exact_and_a_far_cell_is_a_point():
+    positions, masses = _cluster()
+    h = tree.build(positions, masses)
+    chosen = tree.interaction_list(h, (0.0, 0.0, 0.0), 2.0, 0.5)
+    assert chosen.exact > 0 and chosen.points > 0 and chosen.size < len(masses)
+
+
+def test_the_tree_sum_stays_near_the_exact_sum():
+    positions, masses = _cluster()
+    h = tree.build(positions, masses)
+    points = _grid((9.0, 3.0, -2.0))
+    exact = kernel.fields(points, positions, masses)
+    previous = None
+    for theta in (0.3, 0.5, 0.7):
+        got = tree.fields_at(h, points, theta=theta).values
+        pull = np.linalg.norm(got[:, 0:3] - exact[:, 0:3], axis=1) / gravity_field.pull_size(exact)
+        tidal = np.linalg.norm(gravity_field.tensors(got) - gravity_field.tensors(exact), axis=(1, 2)) / np.linalg.norm(gravity_field.tensors(exact), axis=(1, 2))
+        assert np.percentile(pull, 95) < 0.01 and np.percentile(tidal, 95) < (0.02 if theta <= 0.5 else 0.04), theta      # PERF.72: the tidal strength limits the cut
+        if previous is not None:
+            assert np.percentile(pull, 95) >= previous * 0.5      # a larger angle is not more exact (up to the scatter of a few cells)
+        previous = np.percentile(pull, 95)
+    assert np.allclose(tree.fields_at(h, points, theta=1.0e-4).values, exact, rtol=1e-9, atol=1e-12)
+
+
+def test_the_same_inputs_give_the_same_list_and_a_shuffled_input_the_same_field():
+    positions, masses = _cluster(3000)
+    h = tree.build(positions, masses)
+    a, b = tree.interaction_list(h, (5.0, 0.0, 0.0), 2.0, 0.5), tree.interaction_list(h, (5.0, 0.0, 0.0), 2.0, 0.5)
+    assert a.positions.tobytes() == b.positions.tobytes() and a.masses.tobytes() == b.masses.tobytes()
+    order = np.random.default_rng(1).permutation(len(masses))
+    points = _grid((5.0, 0.0, 0.0))
+    np.testing.assert_allclose(tree.fields_at(tree.build(positions[order], masses[order]), points, theta=0.5).values, tree.fields_at(h, points, theta=0.5).values,
+                               rtol=1e-9, atol=1e-12)
+
+
+def test_the_angle_follows_the_pair_budget():
+    positions, masses = _cluster(20000)
+    h = tree.build(positions, masses)
+    center, radius = (4.0, 0.0, 0.0), 2.0
+    assert tree.choose_theta(h, center, radius, 4096, budget=10 ** 15) == (tree.MIN_THETA, True)
+    assert tree.choose_theta(h, center, radius, 4096, budget=1) == (tree.MAX_THETA, False)
+    smallest = sum(tree.count(h, center, radius, tree.MIN_THETA)) * 4096
+    largest = sum(tree.count(h, center, radius, tree.MAX_THETA)) * 4096
+    assert largest < smallest
+    middle = (smallest + largest) // 2
+    theta, fits = tree.choose_theta(h, center, radius, 4096, budget=middle)
+    assert fits and tree.MIN_THETA < theta <= tree.MAX_THETA and sum(tree.count(h, center, radius, theta)) * 4096 <= middle
+    below = round(theta - tree.THETA_STEP, 10)
+    assert sum(tree.count(h, center, radius, below)) * 4096 > middle
+
+
+def test_empty_sources_and_bad_input():
+    h = tree.build(np.zeros((0, 3)), np.zeros(0))
+    assert tree.count(h, (0.0, 0.0, 0.0), 1.0, 0.5) == (0, 0)
+    assert tree.fields_at(h, _grid((0.0, 0.0, 0.0), n=2)).values.shape == (8, 10)
+    positions, masses = _cluster(50)
+    with pytest.raises(ValueError):
+        tree.build(positions, masses[:10])
+    with pytest.raises(ValueError):
+        tree.build(positions, -masses)
+    with pytest.raises(ValueError):
+        tree.build(positions, masses, leaf_pc=0.0)
+    h = tree.build(positions, masses)
+    with pytest.raises(ValueError):
+        tree.interaction_list(h, (0.0, 0.0, 0.0), 1.0, 1.5)
+    with pytest.raises(ValueError):
+        tree.interaction_list(h, (0.0, 0.0, 0.0), -1.0, 0.5)
+
+
+def test_one_source_is_a_hierarchy_of_one_cell_per_level_and_a_massless_cell_has_no_pull():
+    h = tree.build(np.array([[1.0, 2.0, 3.0]]), np.array([2.0]))
+    assert h.levels == 1 and h.cell_mass[0] == 2.0
+    h = tree.build(np.array([[1.0, 2.0, 3.0], [1.1, 2.0, 3.0]]), np.zeros(2))
+    assert np.isfinite(h.cell_center).all()
+    assert not tree.fields_at(h, np.array([[5.0, 5.0, 5.0]]), theta=0.5).values.any()
+
+
+def test_the_bounding_sphere_holds_its_points():
+    points = _grid((3.0, -2.0, 1.0))
+    center, radius = tree.bounding_sphere(points)
+    assert np.linalg.norm(points - center, axis=1).max() == pytest.approx(radius)
