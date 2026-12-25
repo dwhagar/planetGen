@@ -45,7 +45,7 @@ def layer_km(surface_temperature_k, surface_pressure_pa, gravity_m_s2, flux_w_m2
     """
     `(depth_km, thickness_km)` of the water-bearing layer of a world with a surface at `surface_temperature_k` and
     `surface_pressure_pa`, `gravity_m_s2`, a heat flow of `flux_w_m2` and a surface reservoir of water that is
-    `water_depth_m` deep over the whole surface; `(None, None)` for none. The layer ends at the body's `radius_km` at the deepest (GEN.1951: a layer has no depth below the centre); `None` leaves it unbounded.
+    `water_depth_m` deep over the whole surface; `(None, None)` for none. The layer ends at the body's `radius_km` at the deepest (GEN.1951: a layer has no depth below the center); `None` leaves it unbounded.
     """
     if not (surface_temperature_k and gravity_m_s2 > 0 and flux_w_m2 > 0 and water_depth_m > 0):
         return None, None
