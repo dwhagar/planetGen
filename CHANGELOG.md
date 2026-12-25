@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5350+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The slow drift of an orbit's elements from a flattened primary, general relativity and a distant perturber is now a library of rates.
+
+### Added
+- `physics/secular_rates.py` (GEN.2191, the J2 pure half of GEN.2185 included): `j2_rates` (node and periapsis from the flattening), `gr_rates` (the periapsis advance, 43 arcseconds a century for Mercury), the test-particle Kozai quadrupole (`kozai_time_s`, `kozai_rates`, `advance_kozai`, `KOZAI_CRITICAL_DEG` of 39.2 degrees), `total_rates` and `advance_elements`. Tests: Mercury's 43 arcseconds, a sun-synchronous node turn of 0.9856 degrees a day, no J2 periapsis drift at the critical inclination, both Kozai integrals conserved, the eccentricity peak `sqrt(1 - 5/3 cos^2 i)` above the critical angle and none below it, the cube law of the Kozai time. Laplace-Lagrange stays in `secular_chain` until `System` takes it over; the Kozai octupole, galactic tide and body tides are later. Nothing reads it yet (reader GEN.2161).
+
 ## [8.0.5349+db291.gen150.api15] - 2026-12-25
 
 **Headline:** Two bodies of one parent can now be asked when they touch: a screen, a closest-approach sweep, a bisection on dense output and a horizon, with the answer a fuse record.
