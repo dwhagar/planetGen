@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5333+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A collision's outcome can now be applied to the stored bodies in one pure function.
+
+### Added
+- **Apply a collision outcome to stored bodies (GEN.2136).** `physics/collision_apply.py`: `apply` takes a `collision_outcome.resolve` result and the two stored bodies and returns the survivors (mass, radius, density, core kept whole, spin by angular momentum capped at breakup, air and ocean stripped by the share lost), the freed moons, whether the impact melts the product and restarts its clock, the new orbit about a primary, the debris and the event row. The stellar branch leaves one rejuvenated star and `reresolve_planet` sends each planet of both stars to kept, ejected or swallowed. No draw, no stored value changes; the giant impact (GEN.2147), impacts from objects (GEN.2151) and the update (GEN.2162) read it.
+
 ## [8.0.5332+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The generator can now tell which bodies can reach which, how often and when, in one pure library.
