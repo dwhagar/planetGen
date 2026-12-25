@@ -31,12 +31,14 @@ on:
         description: "PLANETGEN_WORKERS for the full suite (1 runs every generation in-process; 2 and 4 are the worker legs of TEST.74)"
         default: "1"
 
-# One run per workflow and branch: a newer run on the same ref cancels the
-# older one that is still going. Cancelled runs stay in the Actions history;
-# GitHub has no setting to delete them.
+# One run per workflow and branch: a manual run cancels the older one that is
+# still going. The nightly run does not: it waits behind a run in progress (a
+# full suite takes about 5 hours, and the nightly run's start drifts by hours,
+# so on 12-24 it cancelled a full run 4 hours in). Cancelled runs stay in the
+# Actions history; GitHub has no setting to delete them.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 # Where jobs run: see docs/reference/ci-runners.md. Every job runs on GitHub's
 # machines (ubuntu-latest, macos-latest) unless the
