@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5361+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The CI jobs try the NLTK word list download again when its host answers 503, instead of failing the job.
+
+### Fixed
+- **Two shards of the full run (12-25) died at their first step**: the NLTK download answered 503 and the downloader's own "Retry?" question met an empty input. It is now tried up to 9 times with a longer wait each time.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5360+db291.gen150.api15] - 2026-12-25
 
 **Headline:** Every mass object answers where it will be, what it weighs, its Hill radius, its Roche limit and what point of mass it is.
