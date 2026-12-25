@@ -2533,30 +2533,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-19</td>
 </tr>
 <tr>
-<td>GEN.2090</td>
-<td>An oxygen-free route to complex cells (fiction F1, absurdity index 15)</td>
-<td>TEST.971</td>
-<td>TODO, 2026-12-19</td>
-</tr>
-<tr>
-<td>GEN.2091</td>
-<td>No class is barred from animals or sentience by type (fiction F<sub>2</sub>, index 25)</td>
-<td>TEST.971</td>
-<td>TODO, 2026-12-19</td>
-</tr>
-<tr>
-<td>GEN.2092</td>
-<td>Aerial habitat for hot wet worlds (fiction F3, index 42)</td>
-<td>TEST.971</td>
-<td>TODO, 2026-12-19</td>
-</tr>
-<tr>
-<td>GEN.2093</td>
-<td>Pressure-aware upper temperature limit for water classes (fiction F4, index 45)</td>
-<td>TEST.971</td>
-<td>TODO, 2026-12-19</td>
-</tr>
-<tr>
 <td>GEN.2094</td>
 <td>A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30)</td>
 <td>GEN.2028, GEN.2098, GEN.2099, GEN.2129, GEN.2130, GEN.2132</td>
@@ -3121,16 +3097,10 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10).</td>
 </tr>
 <tr>
-<td>OPS.423</td>
-<td>(bug) The pregate release-note step ignores the <code>no-release</code> label, so every <code>no-release</code> PR reads red in <code>pregate</code></td>
-<td>none</td>
-<td>TODO, 2026-12-22</td>
-</tr>
-<tr>
-<td>OPS.425</td>
-<td>Generate always supersedes and cancels a warm-up, so it never waits on one</td>
+<td>GEN.2211</td>
+<td>(bug) A low-metal disk draws a belt far heavier than its own isolation mass, so belt promotion floods the system with tiny planets (Idofupfis: 194 Class D planets of about 2e20 kg)</td>
 <td></td>
-<td>TODO, 2026-12-23</td>
+<td>TODO, 2026-12-24</td>
 </tr>
 <tr>
 <td>OPS.426</td>
@@ -3143,6 +3113,102 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>A warm-up retries when the /galaxy page answers 503 during a generation</td>
 <td>OPS.425</td>
 <td>TODO, 2026-12-23</td>
+</tr>
+<tr>
+<td>OPS.428</td>
+<td>(bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.429</td>
+<td>(bug) A claim's held figure is about half the worker's real size, and the unused part is counted twice against the host</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.430</td>
+<td>(bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.431</td>
+<td>(bug) A Redis BusyLoadingError stops a run instead of being retried</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.432</td>
+<td>(bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.433</td>
+<td>(bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for <code>finish-run</code>; the supervisor should carry it on by itself</td>
+<td>OPS.431</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.434</td>
+<td>The job engine is a systemd service that never idle-exits (engine service, stage 0), and the web app and CLI no longer start it</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.435</td>
+<td>Deploys drain and restart the engine, and a website-only change never touches it (engine service, stage 1)</td>
+<td>OPS.434</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.436</td>
+<td>The engine writes a capped Redis event stream and a server-sent events endpoint reads it (engine service, stage 2)</td>
+<td>OPS.434</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.437</td>
+<td>A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3)</td>
+<td>OPS.436</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.438</td>
+<td>Prove the engine service: kill and restart matrix and soak (engine service, stage 4)</td>
+<td>OPS.434, OPS.435</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.439</td>
+<td>Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5)</td>
+<td>OPS.434, OPS.438</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.443</td>
+<td>Name the count kinds so a count refresh can run as a job (before OPS.440)</td>
+<td></td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.440</td>
+<td>The count cache refresh is an engine light job, not a thread in the web process</td>
+<td>OPS.434, OPS.443</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.441</td>
+<td>Back up now runs as an engine job (a ledger run of kind backup), not inside the web request</td>
+<td>OPS.434</td>
+<td>TODO, 2026-12-24</td>
+</tr>
+<tr>
+<td>OPS.442</td>
+<td>The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd</td>
+<td>OPS.434, OPS.437</td>
+<td>TODO, 2026-12-24</td>
 </tr>
 <tr>
 <td>UX.371</td>
@@ -3685,12 +3751,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-10</td>
 </tr>
 <tr>
-<td>GEN.2044</td>
-<td>(bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column</td>
-<td>none</td>
-<td>TODO, 2026-12-10</td>
-</tr>
-<tr>
 <td>GEN.2045</td>
 <td>(bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules</td>
 <td>none</td>
@@ -3883,12 +3943,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-12-10</td>
 </tr>
 <tr>
-<td>GEN.2031</td>
-<td>(bug) Carbon burial compares the source after the rise with the sink at the old balance</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
 <td>GEN.2032</td>
 <td>(bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression</td>
 <td>none</td>
@@ -3897,12 +3951,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2033</td>
 <td>(bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2034</td>
-<td>(bug) A world can lose all its carbon as methane before photolysis keeps it</td>
 <td>none</td>
 <td>TODO, 2026-12-09</td>
 </tr>
@@ -3939,12 +3987,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>SEC.58</td>
 <td>(bug) The per-username sign-in lock counts each spelling of a name apart</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2026</td>
-<td>(bug) HCl and HF stay in the air over frozen seas, ice and brines</td>
 <td>none</td>
 <td>TODO, 2026-12-09</td>
 </tr>
@@ -4083,36 +4125,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>GEN.2011</td>
 <td>(bug) Carbon-rock planets get drawn FeO</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2012</td>
-<td>(bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2013</td>
-<td>(bug) Volcanic water return is not set against the remaining escape potential</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2014</td>
-<td>(bug) The air history holds the whole bulk water at the surface</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2015</td>
-<td>(bug) The W19 nightside collapse is asked at any pressure and drops the whole air</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2016</td>
-<td>(bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio</td>
 <td>none</td>
 <td>TODO, 2026-12-09</td>
 </tr>
@@ -4377,12 +4389,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <tr>
 <td>VIEW.49</td>
 <td>(bug) stars_in_sphere misses the built black holes, neutron stars and quasars of generated sectors</td>
-<td>none</td>
-<td>TODO, 2026-12-09</td>
-</tr>
-<tr>
-<td>GEN.2023</td>
-<td>(bug) Carbon dioxide never condenses in the air column</td>
 <td>none</td>
 <td>TODO, 2026-12-09</td>
 </tr>

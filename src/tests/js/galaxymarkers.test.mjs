@@ -201,14 +201,14 @@ test("each planet class is an optional marker kind of its own: a glyph with its 
   const registry = M.createMarkerKinds();
   M.INTEREST_KINDS.forEach((kind) => registry.register(kind));
   const systems = [
-    { id: 1, name: "Ocean", x: 0, y: 0, z: 0, reasons: { "class-O": { n: 2 }, "class-G": { n: 1 }, habitable: { n: 1, score: 0.8, tier: "Green" } } },
+    { id: 1, name: "Ocean", x: 0, y: 0, z: 0, reasons: { "class-M": { n: 2 }, "class-G": { n: 1 }, habitable: { n: 1, score: 0.8, tier: "Green" } } },
     { id: 2, name: "Rock", x: 1, y: 0, z: 0, reasons: { "class-G": { n: 3 } } },
   ];
   const small = [{ key: "1.0.0.0", node: { interests: systems } }];
   const big = [{ key: "9.0.0.0", node: { interests: systems } }];
   const only = (letter, nodes) => M.selectMarkers({ kinds: registry.kinds(), isOn: (id) => id === "marker-class-" + letter, nodes });
   assert.deepEqual(only("G", small).map((c) => [c.kind.id, c.item.name]).sort(), [["marker-class-G", "Ocean"], ["marker-class-G", "Rock"]]);
-  assert.deepEqual(only("O", small).map((c) => c.item.name), ["Ocean"]);
+  assert.deepEqual(only("M", small).map((c) => c.item.name), ["Ocean"]);
   assert.deepEqual(only("G", big), [], "a block bigger than the classes' limit does not list them, so no mark is drawn from it");
   const off = M.selectMarkers({ kinds: registry.kinds(), isOn: (id) => id === "marker-habitable", nodes: small });
   assert.deepEqual(off.map((c) => [c.kind.id, c.item.name]), [["marker-habitable", "Ocean"]], "classes that are off claim nothing");
