@@ -963,8 +963,8 @@ planetgen warm --follow
 <td>What <code>update.sh</code> runs to close the site and clear the machine before it changes anything (<code>begin --pid PID</code>, with <code>--yes</code> to cancel the running and queued work without asking), and to open the site again (<code>end --pid PID</code>, with <code>--failed</code> and <code>--step NAME</code> when the update failed); <code>status</code> says how the guard stands.</td>
 </tr>
 <tr>
-<td><code>python3 -m planetgen.cli.supervisor</code></td>
-<td>The job engine's supervisor process: one per host, started on demand by a submit, a status poll or the cache warm-up, and ending after an idle spell (<code>--idle-seconds</code>); <code>--url</code> names the Redis server.</td>
+<td><code>python3 -m planetgen.cli.engine run</code></td>
+<td>The job engine (OPS.434): the supervisor, run as a service (<code>planetgen-engine.service</code>, installed by <code>install.sh</code> and <code>update.sh</code>) or in a terminal on a machine without systemd. Nothing starts it on demand; it never ends for lack of work or for an error (MySQL or Redis down is waited out), waits while an update runs and while another engine holds the host's lock, tells systemd it is ready and pings its watchdog once per turn. <code>--url</code> names the Redis server.</td>
 </tr>
 </tbody>
 </table></div>

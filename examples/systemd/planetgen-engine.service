@@ -74,7 +74,6 @@ TasksMax=infinity
 # Counted, so `systemctl status` and `systemd-cgtop` show what the engine and its jobs use. No MemoryMax here: the memory gate
 # decides what runs, and a ceiling on the unit would kill the engine itself. (Per-job limits are stage 5, OPS.439: Delegate=yes.)
 MemoryAccounting=yes
-CPUAccounting=yes
 IOAccounting=yes
 TasksAccounting=yes
 # Behind the website for CPU and disk when the host is busy.

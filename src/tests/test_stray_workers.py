@@ -19,8 +19,8 @@ LISTING = """\
   500   500      700 python -m pytest tests/test_workers.py -k planetgen.cli.worker --url redis://127.0.0.1:6379/4
   600   600       30 /usr/bin/python3 -m planetgen.cli.worker --url redis://127.0.0.1:6379/15 planetgen-interactive
   700   700       30 /usr/bin/mysqld --basedir=/usr
-  800   800       20 /usr/bin/python3 -m planetgen.cli.supervisor --url redis://127.0.0.1:6379/5
-  900   900       20 /usr/bin/python3 -m planetgen.cli.supervisor --url redis://127.0.0.1:6379
+  800   800       20 /usr/bin/python3 -m planetgen.cli.engine --url redis://127.0.0.1:6379/5
+  900   900       20 /usr/bin/python3 -m planetgen.cli.engine --url redis://127.0.0.1:6379
 garbage line
 """
 
@@ -76,7 +76,7 @@ def test_a_real_worker_process_on_a_test_database_is_found_and_ended():
 def test_a_supervisor_a_test_left_on_a_test_database_is_found_and_ended():
     """A supervisor outlives the test that started it by up to its idle time and carries that test's environment; the next test on the database must not meet it."""
     code = "import time; time.sleep(60)"
-    process = subprocess.Popen([sys.executable, "-c", code, "-m", "planetgen.cli.supervisor", "--url",
+    process = subprocess.Popen([sys.executable, "-c", code, "-m", "planetgen.cli.engine", "--url",
                                 "redis://127.0.0.1:6379/13"], start_new_session=True,
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
