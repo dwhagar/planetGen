@@ -3271,7 +3271,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
 | OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
 | OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | done (retired in the TODO docs pass of 2026-12-23, PR 7937) |
-| OPS.425 | Generate always supersedes and cancels a warm-up, so it never waits on one | none | open (unassigned) |
+| OPS.425 | Generate always supersedes and cancels a warm-up, so it never waits on one | none | done (retired in the TODO docs pass of 2026-12-25, PR 7941) |
 | OPS.426 | Only one held warm-up can exist at a time | none | open (unassigned) |
 | OPS.427 | A warm-up retries when the /galaxy page answers 503 during a generation | none | open (unassigned) |
 | OPS.428 | (bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has | none | open (unassigned) |
