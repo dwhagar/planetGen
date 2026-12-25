@@ -13,19 +13,19 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.370 |
-| MAP | MAP.443 |
+| UX | UX.372 |
+| MAP | MAP.444 |
 | NAV | NAV.85 |
-| GEN | GEN.2197 |
-| PERF | PERF.306 |
-| DB | DB.153 |
+| GEN | GEN.2212 |
+| PERF | PERF.307 |
+| DB | DB.156 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.978 |
+| TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.424 |
-| DOC | DOC.132 |
+| OPS | OPS.444 |
+| DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
 
@@ -545,7 +545,7 @@ Parents marked "new parent" had no old number of their own.
 | API.14 | Upload routes, compressed, in batches | none | open |
 | API.15 | Log every API call with its user, how it came in, and its HTTP response code | none | done, PR #3136 |
 | API.16 | The API reports the galaxy's seed, version and run history | none | dropped (Boss, 2026-10-09 20:42Z) |
-| API.17 | Remote generation reproduces what the server would make | none | open |
+| API.17 | Remote generation reproduces what the server would make | none | open (8.9, restored to TODO.md 2026-12-23) |
 | API.18 | Generate by recipe: JSON for sectors, systems, planets, moons and phenomena | none | open |
 | API.19 | Galaxy-scale recipes: build a whole galaxy, piece by piece, from JSON | none | open |
 | API.20 | `require_json_body` returns 500 for a deeply nested JSON body (bug) | none | done, PR #865 |
@@ -905,7 +905,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.92 | Life and its highest stage follow the habitability score | none | done, PR #2833 |
 | GEN.93 | Nebula conditions in planet generation | none | dropped, folded into GEN.358 |
 | GEN.94 | Feasibility study: can planets form in each nebula class, and what changes | none | done, PR #823 |
-| GEN.95 | Nebula conditions applied when planets and surfaces are generated | none | open |
+| GEN.95 | Nebula conditions applied when planets and surfaces are generated | none | dropped, split into GEN.358 and the items after it (2026-12-23) |
 | GEN.96 | Generation directives for a sector (an override button) | none | done, PR #915 |
 | GEN.97 | Generate N random neighborhoods | none | done, PR #950 |
 | GEN.98 | Bright-star backfill from the farthest generated boundary outward | none | done, PR #795 |
@@ -1675,7 +1675,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.862 | Design: the life class system, merged as docs/design/habitability/life-classes.md (nine classes, the stage ladder, the ledger, scoring and storage) | none | done, PR #5373 |
 | GEN.863 | Life class scores: every world stores its habitability per life class, shown on the object page, the API and the map filters | none | done, PR #5373 |
 | GEN.864 | Sentient life per life class: sentient species and civilizations draw from the life class scores of a world | none | open |
-| GEN.865 | Headline of 9.5: sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it | none | open |
+| GEN.865 | Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it | none | open |
 | GEN.866 | A planet draw around an F5V star at an ecosphere orbit never returns when a large tidally forced moon is generated: the interior heat step size collapses (bug) | none | done, PR #3578 |
 | GEN.867 | The star lists and the chemistry weights agree, and a carbon and water chemistry is never drawn on a non-water solvent | none | done, PR #3702 |
 | GEN.868 | A world has a life chemistry only after abiogenesis has happened: the map icons, search facet and population code read life_stage, not life_chemical | none | done, PR #3702 |
@@ -2854,8 +2854,8 @@ Parents marked "new parent" had no old number of their own.
 | OPS.13 | Every update records the version key, keeping the last 10 | none | done, PR #810 |
 | OPS.14 | A warning when the running version key differs from the galaxy's | none | done, PR #876 |
 | OPS.15 | Each update says whether it changes generated output | none | done, PR #3015 |
-| OPS.16 | A daily maintenance script for Linux and macOS, with its lock helper | none | open (8.9, with the OPS.55 backup chain; TODO 11-19) |
-| OPS.17 | Install and update set up the daily maintenance schedule | none | open (8.9, with the OPS.55 backup chain; TODO 11-19) |
+| OPS.16 | A daily maintenance script for Linux and macOS, with its lock helper | none | open (8.9, with the OPS.55 backup chain; restored to TODO.md 2026-12-23) |
+| OPS.17 | Install and update set up the daily maintenance schedule | none | open (8.9, with the OPS.55 backup chain; restored to TODO.md 2026-12-23) |
 | OPS.18 | Settings JSON backups kept in 18 slots: 7 daily, 4 weekly, 6 monthly, 1 yearly | none | dropped (Boss, 2026-10-09 20:42Z) |
 | OPS.19 | The Generate jobs folder is /var/lib/planetgen while the checkout is /var/lib/planetGen (bug) | none | done, PR #525 |
 | OPS.20 | Move the code base from zero dependencies to third-party open-source libraries | none | done, PR #767 |
@@ -3270,6 +3270,26 @@ Parents marked "new parent" had no old number of their own.
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
 | OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
+| OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | done (retired in the TODO docs pass of 2026-12-23, PR 7937) |
+| OPS.425 | Generate always supersedes and cancels a warm-up, so it never waits on one | none | open (unassigned) |
+| OPS.426 | Only one held warm-up can exist at a time | none | open (unassigned) |
+| OPS.427 | A warm-up retries when the /galaxy page answers 503 during a generation | none | open (unassigned) |
+| OPS.428 | (bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has | none | open (unassigned) |
+| OPS.429 | (bug) A claim's held figure is about half the worker's real size, and the unused part is counted twice against the host | none | open (unassigned) |
+| OPS.430 | (bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB | none | open (unassigned) |
+| OPS.431 | (bug) A Redis BusyLoadingError stops a run instead of being retried | none | open (unassigned) |
+| OPS.432 | (bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s | none | open (unassigned) |
+| OPS.433 | (bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for `finish-run`; the supervisor should carry it on by itself | none | open (unassigned) |
+| OPS.434 | The job engine is a systemd service that never idle-exits (engine service, stage 0), and the web app and CLI no longer start it | none | open (unassigned) |
+| OPS.435 | Deploys drain and restart the engine, and a website-only change never touches it (engine service, stage 1) | OPS.434 | open (unassigned) |
+| OPS.436 | The engine writes a capped Redis event stream and a server-sent events endpoint reads it (engine service, stage 2) | OPS.434 | open (unassigned) |
+| OPS.437 | A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3) | OPS.436 | open (unassigned) |
+| OPS.438 | Prove the engine service: kill and restart matrix and soak (engine service, stage 4) | OPS.434, OPS.435 | open (unassigned) |
+| OPS.439 | Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5) | OPS.434, OPS.438 | open (unassigned) |
+| OPS.440 | The count cache refresh is an engine light job, not a thread in the web process | OPS.434, OPS.443 | open (unassigned) |
+| OPS.441 | Back up now runs as an engine job (a ledger run of kind backup), not inside the web request | OPS.434 | open (unassigned) |
+| OPS.442 | The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd | OPS.434, OPS.437 | open (unassigned) |
+| OPS.443 | Name the count kinds so a count refresh can run as a job (before OPS.440) | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -3922,9 +3942,9 @@ Parents marked "new parent" had no old number of their own.
 | UX.281 | View menu search box, Reset to default row and the common row: find a setting, a reset that shows only when something has changed, the few common switches always visible | none | open |
 | UX.282 | Named View presets (Simple, Habitable worlds, Civilizations) as a small drop-down at the top of the View menu | none | open |
 | VIEW.1 | View from a planet | none | dropped, folded into VIEW.18 |
-| VIEW.2 | A starmap seen from a planet. RESEARCH WITH BOSS FIRST | 83 (2026-10-01 02:55Z to 05:29Z) | open |
-| VIEW.3 | Render the view as a PNG, with constellations | 84 (2026-10-01 02:55Z to 05:29Z) | open |
-| VIEW.4 | Constellation names in the name generator | 85 (2026-10-01 02:55Z to 05:29Z) | open |
+| VIEW.2 | A starmap seen from a planet. RESEARCH WITH BOSS FIRST | 83 (2026-10-01 02:55Z to 05:29Z) | dropped, split into VIEW.6 to VIEW.17 (2026-12-23) |
+| VIEW.3 | Render the view as a PNG, with constellations | 84 (2026-10-01 02:55Z to 05:29Z) | dropped, split into VIEW.6 to VIEW.17 (2026-12-23) |
+| VIEW.4 | Constellation names in the name generator | 85 (2026-10-01 02:55Z to 05:29Z) | open (8.2, sky foundations; restored to TODO.md 2026-12-23) |
 | VIEW.5 | Light-travel positions: where an object appears to a distant observer | none | done, PR #719 |
 | VIEW.6 | Settle the handedness of the generated galaxy before mapping real sky coordinates | none | open |
 | VIEW.7 | Sky tiers and the backfill cost measurement | none | done, PR #5500 |
@@ -4593,7 +4613,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2068 | (bug) A body's spin passes what it can hold: a gas giant's day has no breakup check and the rocky cap is past a balanced body's limit | none | open (unassigned) |
 | GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | merged into GEN.2068 |
 | GEN.2070 | (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries | none | open (unassigned) |
-| GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | open (unassigned) |
+| GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | dropped, folded into GEN.2202 |
 | GEN.2072 | (bug) The class digit is not in the help | none | open (unassigned) |
 | GEN.2073 | The life section says why a world has no animal, plant or sentient life | none | open (unassigned) |
 | GEN.2074 | Life Abundance slider (energy scale on life) | none | done (PR 7856, 2026-12-18) |
@@ -4716,9 +4736,23 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2191 | The secular rates library (tier 1): Laplace-Lagrange, the Kozai quadrupole and octupole terms, general relativity, tides and the galactic tide as rates on orbital elements | none | open (unassigned) |
 | GEN.2192 | A same-bits check of the closed-form and Wisdom-Holman kernels across the build machines | none | open (unassigned) |
 | GEN.2193 | The Path record: the dense output of one Propagator step, read by the event finder, the diagram and the browser twin | none | open (unassigned) |
-| GEN.2194 | (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr" | none | open (unassigned) |
+| GEN.2194 | (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr" | none | dropped, folded into GEN.2201 |
 | GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | open (unassigned) |
 | GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | open (unassigned) |
+| GEN.2197 | Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast | none | open (unassigned) |
+| GEN.2198 | Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants | none | open (unassigned) |
+| GEN.2199 | Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean | none | open (unassigned) |
+| GEN.2200 | Crater painter reads the stored impact history instead of a display-only record | none | open (unassigned) |
+| GEN.2201 | Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194) | none | open (unassigned) |
+| GEN.2202 | Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071) | none | open (unassigned) |
+| GEN.2203 | The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label | none | open (unassigned) |
+| GEN.2204 | Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime | none | open (unassigned) |
+| GEN.2205 | Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map | none | open (unassigned) |
+| GEN.2206 | Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row | none | dropped (Boss, 9:09 PM EST 12-22: the scatter rows stay stored) |
+| GEN.2207 | Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice | none | open (unassigned) |
+| GEN.2208 | The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source | none | open (unassigned) |
+| GEN.2209 | One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object | none | open (unassigned) |
+| GEN.2210 | One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4788,6 +4822,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.303 | A full random system takes 20 to 554 s, 96 percent in the air solver | none | open (unassigned, was Lane 13, PR 7728) |
 | PERF.304 | (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core | none | open (unassigned) |
 | PERF.305 | (bug) Web workers rebuild the sampling tables after every update | none | done (PR 7810, 2026-12-10) |
+| PERF.306 | (bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours | none | done (retired in the TODO docs pass of 2026-12-23, PR 7935) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
 | SEC.2.3 | SEC.5 |
@@ -4832,6 +4867,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | DOC.129 | (bug) The docs site pages mark a star's type, a page number and a suspended hyphen as formulas | none | open (unassigned) |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | open (unassigned, after PR 7866) |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | none | open (unassigned) |
+| DOC.132 | Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land | none | open (unassigned) |
 | SEC.42 | Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml | none | done, PR #5457 |
 | SEC.45 | A worker-side allowlist of the functions a queue job may name, so a Redis user without the password cannot get a worker to run an arbitrary function | none | done, PR #5468 |
 | SEC.46 | Accept /home and /Users in the config.json folder check, for installs in a home folder on a shared machine (SEC.44 follow-up, Boss) | none | done, PR #5444 |
@@ -5830,6 +5866,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.975 | Life cycles C8: close, census and rebaseline once at the end | none | open (unassigned) |
 | TEST.976 | Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1) | none | open (unassigned) |
 | TEST.977 | Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4) | none | open (unassigned) |
+| TEST.978 | Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5939,6 +5976,9 @@ Each citation below resolves to one item by its date.
 | DB.150 | (bug) A count started in a job process leaves a 10-minute claim | none | open (unassigned, was bug hunt) |
 | DB.151 | Migration 0132 cannot be rerun after stopping mid-fill | none | open (unassigned, was bug hunt) |
 | DB.152 | (bug) Renaming a rogue planet's moon leaves its sector unmarked | none | done (PR 7813, 2026-12-10) |
+| DB.153 | Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only) | none | open (unassigned) |
+| DB.154 | Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split | none | open (unassigned) |
+| DB.155 | The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights | none | open (unassigned) |
 | items 64-69 (PR #154) | 2026-10-01 02:25Z | USR.2 to USR.7 |
 | TODO 64-73 (PR #155, commit a18bc46) | 2026-10-01 02:24Z to 02:26Z | drill-down: 64 MAP.28, 65 MAP.29, 66 MAP.16, 67 MAP.20, 68 MAP.21, 69 MAP.22, 70 MAP.23, 71 MAP.24, 72 MAP.25, 73 MAP.27 (note 6) |
 | "renumber the drill-down items to 70-79" (PR #156) | 2026-10-01 02:31Z | MAP.28, MAP.29, MAP.16 to MAP.27 |
@@ -6077,7 +6117,9 @@ Each citation below resolves to one item by its date.
 | UX.366 | (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt | none | open (unassigned) |
 | UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | open (unassigned) |
 | UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | none | open (unassigned) |
-| UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | open (unassigned) |
+| UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | done (retired in the TODO docs pass of 2026-12-22, PR 7917) |
+| UX.370 | (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K) | none | done (retired in the TODO docs pass of 2026-12-23, PR 7936) |
+| UX.371 | (bug) The stage number is shown differently in the header, the run list and the log | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 
@@ -6136,6 +6178,7 @@ commit that wrote them. Only the last row is still in the code.
 | MAP.440 | (bug) The 3D system view pans | none | open (unassigned, was bug hunt) |
 | MAP.441 | (bug) The 3D system view stops watching for resizes | none | open (unassigned, was bug hunt) |
 | MAP.442 | (bug) Two navy surfaces the black guard cannot read | none | done (PR 7732, 2026-12-09) |
+| MAP.443 | The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level | none | open (unassigned) |
 | Still in the code at 7.40.0 | facilities #36, galaxy-map #19, installers #50 (a test asserting it is gone), phenomena #25, phenomena #26, web-pages #56 | UX.5, MAP.1, OPS.3, UX.17, UX.18, UX.1 |
 | Still in the code at 7.58.2 | installers #50 only (the test asserting it is gone); the others left with their items | OPS.3 |
 

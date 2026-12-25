@@ -10,6 +10,8 @@ Status: paused until 8.1 is complete (Boss, 7:44 PM EDT 2026-10-22: the five cor
 
 ## Goal
 
+Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 4): this version is New worlds, then the whole settlements and population chain, 47 items. New worlds first (C11, C12), then the storage foundation moved up from 8.2 (C13), then the population simulation and resource scan moved up from 8.3 (C15a), then the settlements (C14) and their pages (C15b). Populations start only here, after 8.1 and the generator tail of 8.2 are final. GEN.95 was split into GEN.358 and the later items and retired. The bundles are C11 to C15 in [8-2-onward-bundles-2026-12-23.md](../8-2-onward-bundles-2026-12-23.md).
+
 The composition suite (the bulk composition of every body, surfaces and small bodies, the one atmosphere mixture, ozone, haze, dust and cloud, and the consistency proofs) moved into 8.1 phases 6 to 9 on Boss's word (5:48 PM EDT 2026-10-23: build it now, testing mode). The habitability pages moved into 8.1 phase 5 (5:38 PM EDT). What stays here: the planet class refactor around the habitability index (classes R to Z), nebula conditions on planets, asteroid fields as object systems and Proposed by the TODO thread; not yet approved by Boss.
 
 ## Phase 1: New worlds
@@ -18,17 +20,11 @@ Planet classes, nebula conditions and asteroid fields (the habitability pages mo
 
 Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stamped until SEC.33 (the full security code audit) and TEST.261 (the full bug hunt audit) each have a dated report for it and no finding they mark blocking is open. Both are standing items: they stay open and are re-run for every major or minor version change (required whenever the major or minor version changes (8.1, 8.2 and on to 9.0 and 10.0), never for build numbers).
 
-### Planet classes
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
-
 ### Nebula conditions on planets
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
 | GEN.358 | GEN.94's rules and the four exotic-environment additions reach planet formation |  | Split from GEN.95. |
-| GEN.95 | Nebula conditions applied when planets and surfaces are generated | GEN.358 |  |
 
 ### Asteroid fields
 
@@ -37,12 +33,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.360 | Asteroid fields and belts render from their uid: one seeded generator in a shared asteroidfield.js for dust, rocks and heroes |  | Split from GEN.112, plan approved by Boss 3:00 PM EDT. |
 | GEN.362 | Rocks are instanced meshes in chunks with three levels of detail, within a frame budget | GEN.361 | Split from GEN.112, plan approved by Boss 3:00 PM EDT. |
 | GEN.363 | Belt bodies move on the GPU: the vertex shader solves Kepler from per-instance elements | GEN.362 | Split from GEN.112, plan approved by Boss 3:00 PM EDT. |
-| GEN.1228 | Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug) |  |  |
-
-### Wiring stored outputs
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
 
 ### Edit everything foundations: change plans and regions (spread back from 8.6)
 
@@ -55,7 +45,52 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.302 | A region object: a sphere, box, shell, band, wedge or set of sectors, and the systems and phenomena inside it |  | Reads by the cell key built in 8.1 |
 | MAP.212 | A region selection tool on the Galaxy Map and the Sector Map, for admin actions | GEN.302 |  |
 
-## Phase 2: Settlements and nation-states
+## Phase 2: Storage foundation for settlements and resources
+
+Design, storage and draw streams for nation-states, cities, ports and resource locations (Boss, 9:27 PM EDT 2026-10-24; moved here from 8.2 on 2026-12-23, Boss 1:06 AM EST, replan card 4): they land after the generator is final and the new worlds are in, so the tables are filled by the code that reads them. Bundle C13.
+
+### Settlements and space-faring governments
+
+| ID | Item | Needs | Note |
+|---|---|---|---|
+| POP.16 | Design: settlements and nation-states on a planet with a technological civilization (the tech gate, nation count and dominance laws, the city size law, the city to nation draw, space ports), with the sources and stand-in tiers |  | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
+| DB.103 | Storage for nation-states and cities: tables, Object IDs, column units and the migration | POP.16 | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
+| GEN.774 | Settlement draw streams: the named draw.py streams for nation count, dominance, city sizes, city names, city positions and the city to nation assignment, and their stand-in registry rows | POP.16 | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
+| POP.25 | Option: how many space-faring governments the galaxy has (a number, or natural), on the Generate page, the CLI, the API and the stored plan | POP.16 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
+| DB.104 | Storage for a government's territory: homeworld system, growth state and a territory history, ready for 9.2 to make it dynamic | POP.16, DB.103 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
+| POP.26 | Generate toward the requested number of space-faring governments by tilting the odds that a species becomes space-faring (nothing forced, nothing cancelled), homeworlds spread apart, and report what came out | POP.25, DB.104, GEN.774 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
+| POP.27 | Territories of several worlds and sectors: every government's homeworld is inside its territory, a government that really reaches only its own system holds one system and the page says why, and the check is a test | POP.26 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
+| POP.28 | Show the governments: the option and result on the Generate page and galaxy page, a government page with its worlds, systems and sectors, and the territories overlay legend | POP.27 | Boss, 9:30 PM EDT 2026-10-24: space-faring governments, built back from 9.1, landing in 8.2. |
+| POP.29 | Design: the world population simulation and the trade routes between spaceports (partners, hop runs, the global list, map filters, nearest-route query), with sources and stand-in tiers | POP.16 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
+| DB.105 | Storage for world population and the global trade route list: tables, Object IDs, column units and the migration | POP.29, DB.103 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
+
+### Resource locations: design and storage
+
+| ID | Item | Needs | Note |
+|---|---|---|---|
+| GEN.798 | Design: resource locations (what counts as a valuable resource, how a belt, field, giant or icy body is scored, the sources and the stand-in tiers) |  | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
+| DB.106 | Storage for resource locations: grade, mass estimate and score per resource for belts, fields, giants and icy bodies, with column units and the migration | GEN.798 | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
+
+## Phase 3: World population and resource scan
+
+The population simulation from habitability scores and the resource scan (Boss, 9:38 PM EDT and 10:29 PM EDT 2026-10-24; moved here from 8.3 on 2026-12-23, replan card 4). Before the settlements: POP.17's tech gate reads the population (POP.30). Bundle C15a.
+
+### World population
+
+| ID | Item | Needs | Note |
+|---|---|---|---|
+| POP.30 | World population simulation from habitability scores: population, carrying capacity and growth state as its own command and galaxy stage | DB.105, POP.29, GEN.774 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
+| POP.31 | Population on the pages and API: world population, capacity and share of capacity on the planet, species and polity pages | POP.30 | Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1. |
+
+### Resource locations: the scan, the map and the API
+
+| ID | Item | Needs | Note |
+|---|---|---|---|
+| GEN.799 | Resource scan: compute the grade, mass and score of every resource for belts, fields, giants and icy bodies from their stored composition, as its own command and galaxy stage | DB.106, GEN.798 | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
+| MAP.312 | Resource locations become points of interest: interest reasons for valuable asteroid belts and fields, icy bodies and giants, each with its own row in the map menu filter | GEN.799 | Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0. |
+| API.50 | Default planet settings as a JSON file format: the inputs a user can set for the planets of a created system | API.49 | Boss, 2026-11-14 (placeholder). |
+
+## Phase 4: Settlements and nation-states
 
 Nation-states, the capital and ten largest cities, and the station and space port scatter for every planet with a technological civilization at a sufficient tech level, all fixed until 9.2 (Boss, 9:27 PM EDT 2026-10-24).
 

@@ -136,11 +136,13 @@ def test_a_changed_input_is_named(table):
     assert builder.input_hashes(matrix, unmeasured)["registry"] == table["inputs"]["registry"]
 
 
-def test_an_old_matrix_is_reported_with_the_epochs_that_change_the_fill_stage(table):
+def test_an_old_matrix_is_reported_with_the_epochs_that_change_the_fill_stage(table, monkeypatch):
     from planetgen.util import generator_epoch
 
-    measured = table["inputs"]["matrix_epoch"]
-    current = measured + 5
+    current = generator_epoch.generator_epoch()
+    measured = current - 5
+    real = builder.input_hashes
+    monkeypatch.setattr(builder, "input_hashes", lambda matrix, rows: dict(real(matrix, rows), matrix_epoch=measured))   # as if the matrix were measured five epochs ago: the test does not age with the matrix
     ok, lines = builder.check_inputs(table=table, current_epoch=current)
     fill = len(generator_epoch.epochs_changing("fill", measured, current))
     assert ok, "an old matrix is reported, never refused"

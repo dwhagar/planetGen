@@ -43,13 +43,14 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../../" data-here="plan/releases/version-8-3-moving-galaxy.html"><a href="../../index.html">Site index</a></nav>
 <main>
-<h1 id="version-83-the-moving-galaxy">Version 8.3: The moving galaxy</h1><p class="meta">docs/plan/releases/version-8-3-moving-galaxy.md</p><details class="toc"><summary>On this page (19 headings)</summary><ul><li style="margin-left:0px"><a href="#goal">Goal</a></li><li style="margin-left:0px"><a href="#phase-1-positions-and-the-nightly-run">Phase 1: Positions and the nightly run</a></li><li style="margin-left:14px"><a href="#positions-as-one-object">Positions as one object</a></li><li style="margin-left:14px"><a href="#unified-logging-boss-544-pm-est-on-2026-11-05-local-time-with-zone-everywhere">Unified logging (Boss, 5:44 PM EST on 2026-11-05: local time with zone everywhere)</a></li><li style="margin-left:14px"><a href="#nightly-maintenance">Nightly maintenance</a></li><li style="margin-left:14px"><a href="#movement-on-the-maps">Movement on the maps</a></li><li style="margin-left:14px"><a href="#console-look-buttons-form-fields-and-tables">Console look: buttons, form fields and tables</a></li><li style="margin-left:14px"><a href="#galactic-gravity">Galactic gravity</a></li><li style="margin-left:0px"><a href="#phase-2-the-update-itself">Phase 2: The update itself</a></li><li style="margin-left:14px"><a href="#orbital-update-core">Orbital update core</a></li><li style="margin-left:14px"><a href="#the-quantity-class">The Quantity class</a></li><li style="margin-left:0px"><a href="#phase-3-events-long-steps-and-the-evaluator">Phase 3: Events, long steps and the evaluator</a></li><li style="margin-left:14px"><a href="#events-and-ejections">Events and ejections</a></li><li style="margin-left:14px"><a href="#long-steps">Long steps</a></li><li style="margin-left:14px"><a href="#gravity-field-evaluator">Gravity field evaluator</a></li><li style="margin-left:14px"><a href="#what-moved-in-the-last-update">What moved in the last update</a></li><li style="margin-left:0px"><a href="#phase-4-world-population">Phase 4: World population</a></li><li style="margin-left:14px"><a href="#world-population">World population</a></li><li style="margin-left:14px"><a href="#resource-locations">Resource locations</a></li></ul></details>
+<h1 id="version-83-the-moving-galaxy">Version 8.3: The moving galaxy</h1><p class="meta">docs/plan/releases/version-8-3-moving-galaxy.md</p><details class="toc"><summary>On this page (9 headings)</summary><ul><li style="margin-left:0px"><a href="#goal">Goal</a></li><li style="margin-left:0px"><a href="#phase-1-positions-and-the-nightly-run">Phase 1: Positions and the nightly run</a></li><li style="margin-left:14px"><a href="#positions-as-one-object">Positions as one object</a></li><li style="margin-left:14px"><a href="#movement-on-the-maps">Movement on the maps</a></li><li style="margin-left:14px"><a href="#console-look-buttons-form-fields-and-tables">Console look: buttons, form fields and tables</a></li><li style="margin-left:0px"><a href="#phase-2-the-update-itself">Phase 2: The update itself</a></li><li style="margin-left:0px"><a href="#phase-3-events-long-steps-and-the-evaluator">Phase 3: Events, long steps and the evaluator</a></li><li style="margin-left:14px"><a href="#events-and-ejections">Events and ejections</a></li><li style="margin-left:14px"><a href="#what-moved-in-the-last-update">What moved in the last update</a></li></ul></details>
 <p>Rebuilt on 2026-10-16 as a version map (Boss, 1:07 PM EDT: one version per headline, phases inside a version, blockers one phase earlier).
 <a href="../../TODO.html">docs/TODO.md</a> is the master file: it holds each item's full text, and its &quot;Plan: versions&quot; section indexes every version.
 This file gives the version's goal, its phases and each phase's build threads with every item's prerequisites in order. A phase holds independent threads: an item's blockers sit in the same thread (earlier in the list) or in an earlier phase. Where the two disagree, TODO.md wins; when an item ships, it leaves TODO.md and its row here is deleted in the same PR (the progress ledger keeps its version). Research notes and judgment calls are in <a href="../notes.html">notes.md</a>; the headlines and the ideas not yet filed are in <a href="../release-roadmap.html">release-roadmap.md</a>.</p>
 <p>Version: 8.3</p>
 <p>Status: paused until 8.1 is complete (Boss, 7:44 PM EDT 2026-10-22: the five cores work 8.1 only; nothing in this version is started or owned until then, except the gates already running for UX.140, UX.128 and NAV.17).</p>
 <h2 id="goal">Goal</h2>
+<p>Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 6, keep it small): the engine itself is 8.1 (bundles B9 to B12), so this version is <strong>The moving galaxy, shown</strong>: the maps and admin pages that show what the update moved and recorded (DB.57, GEN.1293, MAP.216, MAP.193, MAP.235, MAP.307, UX.132). OPS.16 and OPS.17 moved to 8.9 beside the nightly backup, GEN.111 to 8.1, VIEW.46 to 8.2 beside GEN.1292, and the population and resource items (POP.30, POP.31, GEN.799, MAP.312, API.50) to 8.4. The bundles are C8 to C10 in <a href="../8-2-onward-bundles-2026-12-23.html">8-2-onward-bundles-2026-12-23.md</a>.</p>
 <p>The orbital update (GEN.105): every object moves on its orbit each day with n-body influence, collisions and ejections, built on one point-in-space object for every kind of object, with the gravity field evaluator, the Quantity class, long steps, events and the nightly run. The orbital motion update (four steps, forks F1 to F5) is approved to build (Boss, card taps of 2026-10-18, 5:30 to 5:33 PM EDT, as the coordinator reported them); the rest of the version is as proposed by the TODO thread.</p>
 <h2 id="phase-1-positions-and-the-nightly-run">Phase 1: Positions and the nightly run</h2>
 <p>Every object as one SpatialPosition3D, the nightly schedule and the movement layers on the maps.</p>
@@ -69,42 +70,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Stations and facilities become points of interest: interest reasons for the map mark and its menu filter</td>
 <td></td>
 <td></td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="unified-logging-boss-544-pm-est-on-2026-11-05-local-time-with-zone-everywhere">Unified logging (Boss, 5:44 PM EST on 2026-11-05: local time with zone everywhere)</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-</table></div>
-<h3 id="nightly-maintenance">Nightly maintenance</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OPS.16</td>
-<td>A daily maintenance script for Linux and macOS, with its lock helper</td>
-<td></td>
-<td>scripts/maintenance.sh and .ps1: positional update, delta merge, rotation; lock; optional OPS.15 check.</td>
-</tr>
-<tr>
-<td>OPS.17</td>
-<td>Install and update set up the daily maintenance schedule</td>
-<td>OPS.16</td>
-<td>Same scripts as OPS.7/OPS.8/OPS.13 (install/update, deploy-common), after them.</td>
 </tr>
 </tbody>
 </table></div>
@@ -152,49 +117,8 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </tr>
 </tbody>
 </table></div>
-<h3 id="galactic-gravity">Galactic gravity</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-</table></div>
 <h2 id="phase-2-the-update-itself">Phase 2: The update itself</h2>
 <p>N-body influence, collisions, encounters and the Quantity class.</p>
-<h3 id="orbital-update-core">Orbital update core</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>VIEW.46</td>
-<td>The dust layer's thickness comes from the galaxy potential's vertical force (GEN.115) and the 40 pc floor goes</td>
-<td>GEN.115</td>
-<td></td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="the-quantity-class">The Quantity class</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-</table></div>
 <h2 id="phase-3-events-long-steps-and-the-evaluator">Phase 3: Events, long steps and the evaluator</h2>
 <p>The event records, the long-step rules and the gravity field evaluator the courses reuse.</p>
 <p>Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stamped until SEC.33 (the full security code audit) and TEST.261 (the full bug hunt audit) each have a dated report for it and no finding they mark blocking is open. Both are standing items: they stay open and are re-run for every major or minor version change (required whenever the major or minor version changes (8.1, 8.2 and on to 9.0 and 10.0), never for build numbers).</p>
@@ -210,40 +134,12 @@ This file gives the version's goal, its phases and each phase's build threads wi
 </thead>
 <tbody>
 <tr>
-<td>GEN.111</td>
-<td>Email the admin when two objects are inside each other's Hill radius</td>
-<td>USR.3, GEN.2160</td>
-<td>Needs USR.3's SMTP settings.</td>
-</tr>
-<tr>
 <td>GEN.1293</td>
 <td>The orbital update runs registered steps: another domain (population, politics, trade) registers a step that receives the galaxy time step dt and a named draw stream, and the run calls them in a fixed order</td>
 <td>GEN.105</td>
 <td></td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="long-steps">Long steps</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-</table></div>
-<h3 id="gravity-field-evaluator">Gravity field evaluator</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
 </table></div>
 <h3 id="what-moved-in-the-last-update">What moved in the last update</h3>
 <div class="table"><table>
@@ -267,65 +163,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Admin page of the objects that moved in the last update, with the movement vector and a map ghost of the old position</td>
 <td>DB.57</td>
 <td>Split from MAP.192.</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="phase-4-world-population">Phase 4: World population</h2>
-<p>The population simulation from habitability scores (Boss, 9:38 PM EDT 2026-10-24).</p>
-<p>Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stamped until SEC.33 (the full security code audit) and TEST.261 (the full bug hunt audit) each have a dated report for it and no finding they mark blocking is open. Both are standing items: they stay open and are re-run for every major or minor version change (required whenever the major or minor version changes (8.1, 8.2 and on to 9.0 and 10.0), never for build numbers).</p>
-<h3 id="world-population">World population</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>POP.30</td>
-<td>World population simulation from habitability scores: population, carrying capacity and growth state as its own command and galaxy stage</td>
-<td>DB.105, POP.29, GEN.774</td>
-<td>Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1.</td>
-</tr>
-<tr>
-<td>POP.31</td>
-<td>Population on the pages and API: world population, capacity and share of capacity on the planet, species and polity pages</td>
-<td>POP.30</td>
-<td>Boss, 9:38 PM EDT 2026-10-24: trade routes and world populations, done by 8.9, dynamic in 9.1.</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="resource-locations">Resource locations</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>GEN.799</td>
-<td>Resource scan: compute the grade, mass and score of every resource for belts, fields, giants and icy bodies from their stored composition, as its own command and galaxy stage</td>
-<td>DB.106, GEN.798</td>
-<td>Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0.</td>
-</tr>
-<tr>
-<td>MAP.312</td>
-<td>Resource locations become points of interest: interest reasons for valuable asteroid belts and fields, icy bodies and giants, each with its own row in the map menu filter</td>
-<td>GEN.799</td>
-<td>Boss, 10:29 PM EDT 2026-10-24: resource locations (valuable belts and fields as points of interest), foundations 8.2 to 9.0.</td>
-</tr>
-<tr>
-<td>API.50</td>
-<td>Default planet settings as a JSON file format: the inputs a user can set for the planets of a created system</td>
-<td>API.49</td>
-<td>Boss, 2026-11-14 (placeholder).</td>
 </tr>
 </tbody>
 </table></div>

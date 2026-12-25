@@ -218,10 +218,10 @@ def test_a_member_over_the_oligarch_mass_is_promoted_whatever_the_limit(promoted
     """GEN.1561 (Boss, 10:06 PM EST 11-12): the ten is a cost limit; a round member heavier than the isolation mass of its stretch is a planet."""
     seed, system = promoted_system
     monkeypatch.setattr(tuning, "BELT_PLANETS_PER_BELT", 1)
-    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda star, belt: float("inf"))
+    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda system, star, belt: float("inf"))
     capped = _promoted(_system(seed))
     assert capped and max(sum(1 for b in capped if b.belt_order == order) for order in {b.belt_order for b in capped}) == 1
-    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda star, belt: 0.0)
+    monkeypatch.setattr(belt_planets, "oligarch_cap_kg", lambda system, star, belt: 0.0)
     over = _promoted(_system(seed))
     assert len(over) > len(capped) and {(b.belt_order, b.belt_rank) for b in capped} <= {(b.belt_order, b.belt_rank) for b in over}
     monkeypatch.setattr(tuning, "BELT_PLANETS_PER_BELT", 0)
@@ -232,9 +232,20 @@ def test_the_oligarch_mass_of_a_belt_is_the_isolation_mass_of_its_stretch(promot
     _seed, system = promoted_system
     belts = belt_planets.irregular_moons.belts_of(system.primary.orbiters)
     for belt in belts.values():
-        cap = belt_planets.oligarch_cap_kg(system.star, belt)
-        assert cap > 0.0 and cap == pytest.approx(belt_planets.oligarch_cap_kg(system.star, belt))
+        cap = belt_planets.oligarch_cap_kg(system, system.star, belt)
+        assert cap > 0.0 and cap == pytest.approx(belt_planets.oligarch_cap_kg(system, system.star, belt))
         assert all(member["mass_kg"] <= cap for member in belt.members if member["status"] != "moon")       # none is left over it
+
+
+def test_the_oligarch_mass_is_worked_out_in_the_disk_the_belt_was_drawn_from(promoted_system):
+    """A belt's mass is its disk's solids, scatter included, so its oligarch mass reads the same disk: the isolation mass goes as the surface density to the power 3/2 (a disk 64 times heavier, 512 times the mass)."""
+    _seed, system = promoted_system
+    star = system.star
+    belt = next(iter(belt_planets.irregular_moons.belts_of(system.primary.orbiters).values()))
+    architecture = types.SimpleNamespace(disk_scatter=1.0, separation=None)
+    plain = belt_planets.oligarch_cap_kg(types.SimpleNamespace(architectures=[(star, architecture)]), star, belt)
+    heavy = belt_planets.oligarch_cap_kg(types.SimpleNamespace(architectures=[(star, types.SimpleNamespace(disk_scatter=64.0, separation=None))]), star, belt)
+    assert heavy / plain == pytest.approx(64.0 ** 1.5, rel=1e-6)
 
 
 def _belt_with_light_members(promoted_system):

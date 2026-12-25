@@ -41,13 +41,17 @@ ROUND_STATUSES = (body_status.DWARF_PLANET, body_status.PLANET)
 """tuple: The statuses of a member that is round (`body_status`): the ones that can be promoted."""
 
 
-def oligarch_cap_kg(star, belt):
+def oligarch_cap_kg(system, star, belt):
     """
     The mass above which a member of `belt` is a planet and not a belt member (GEN.1561; Boss, 10:06 PM EST on 2026-11-12: "belt members above the oligarch mass go to the planet pass and the belt keeps
-    its mass"): the isolation mass of the stretch the belt lies in, the same figure the belt's origin gives the most solids a planetless stretch can hold (`belt_origin.isolation_cap_earth`, GEN.1261). A body
-    of that mass would have cleared the stretch and left no belt.
+    its mass"): the isolation mass of the stretch the belt lies in, the same figure the belt's origin gives the most solids a planetless stretch can hold (`belt_origin.isolation_cap_earth`, GEN.1261).
+    A body of that mass would have cleared the stretch and left no belt. It is worked out in the disk the belt was drawn from: the disk's scatter and the spacing of the star's planets (`planet_architecture.Architecture`),
+    since the belt's mass is that disk's solids (an isolation mass goes as the solids' surface density to the power 3/2, so a disk 64 times heavier than the median has an isolation mass 512 times larger; with the
+    median disk's, a heavy belt of a metal-poor star stood over it by two to three decades and made 194 planets).
     """
-    return units.convert(belt_origin.isolation_cap_earth(belt.lower_limit, belt.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star)), "Mearth", "kg")
+    architecture = next((architecture for planned, architecture in getattr(system, "architectures", ()) if planned is star), None)
+    scatter, separation = (1.0, None) if architecture is None else (architecture.disk_scatter, architecture.separation)
+    return units.convert(belt_origin.isolation_cap_earth(belt.lower_limit, belt.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star), scatter, separation), "Mearth", "kg")
 
 
 def in_ring(belt, member):
@@ -146,7 +150,7 @@ def promote(system, star, bodies):
     ceiling = system._orbit_ceiling_au(star)        # the star's own ceiling and the place's survival limit (GEN.325), the one the slots keep
     for order, belt in irregular_moons.belts_of(bodies).items():
         taken = 0
-        cap = oligarch_cap_kg(star, belt)
+        cap = oligarch_cap_kg(system, star, belt)
         # the heaviest `BELT_PLANETS_PER_BELT` round members, and every round member over the oligarch mass, whatever their number (GEN.1561)
         limit = 0 if tuning.BELT_PLANETS_PER_BELT <= 0 else max(tuning.BELT_PLANETS_PER_BELT, sum(1 for member in belt.members if member["status"] in ROUND_STATUSES and member["mass_kg"] > cap))
         for member in chosen(belt, limit * TRIES_PER_PLANET):

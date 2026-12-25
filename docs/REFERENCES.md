@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5282 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5283 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -934,6 +934,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r0849"></a>**R0849** Colin, J. & Athanassoula, E. 1983, Hydrodynamical Models of Offcentered Barred Spirals, Symp. - Int. Astron. Union, 100, 239, doi:10.1017/s0074180900032976. [paper](https://doi.org/10.1017/s0074180900032976) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1017/s0074180900032976/abstract)
 - <a id="paper-r0850"></a>**R0850** Collins, D. J., et al. 2018a, Self-Aligned Acoustofluidic Particle Focusing and Patterning in Microfluidic Channels from Channel-Based Acoustic Waveguides, PhRvL, 120, 074502, doi:10.1103/physrevlett.120.074502. [paper](https://doi.org/10.1103/physrevlett.120.074502) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1103/physrevlett.120.074502/abstract)
 - <a id="paper-r0851"></a>**R0851** Collins, G. S., Melosh, H. J., & Ivanov, B. A. 2004, Modeling damage and deformation in impact simulations, M&PS, 39, 217, doi:10.1111/j.1945-5100.2004.tb00337.x. [paper](https://doi.org/10.1111/j.1945-5100.2004.tb00337.x) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1111/j.1945-5100.2004.tb00337.x/abstract)
+- <a id="paper-r5426"></a>**R5426** COLLINS, G. S., MELOSH, H. J., & MARCUS, R. A. 2005, Earth Impact Effects Program: A Web-based computer program for calculating the regional environmental consequences of a meteoroid impact on Earth, M&PS, 40, 817, doi:10.1111/j.1945-5100.2005.tb00157.x. [paper](https://doi.org/10.1111/j.1945-5100.2005.tb00157.x) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1111/j.1945-5100.2005.tb00157.x/abstract)
 - <a id="paper-r0852"></a>**R0852** Collins, J., Howe, K., & Nachman, B. 2018b, Anomaly Detection for Resonant New Physics with Machine Learning, PhRvL, 121, 241803, doi:10.1103/physrevlett.121.241803. [paper](https://doi.org/10.1103/physrevlett.121.241803) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1103/physrevlett.121.241803/abstract)
 - <a id="paper-r0853"></a>**R0853** Collins, K. 2011, Definition of Scope, Scale, and Role of the Nonprofit Sector, in Leadership in Nonprofit Organizations: A Reference
                     Handbook, SAGE Publications, Inc., doi:10.4135/9781412979320.n3. [paper](https://doi.org/10.4135/9781412979320.n3) · [ADS](https://ui.adsabs.harvard.edu/abs/10.4135/9781412979320.n3/abstract)

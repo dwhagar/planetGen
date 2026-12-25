@@ -10,6 +10,8 @@ Status: paused until 8.1 is complete (its composition, radiation and colour work
 
 ## Goal
 
+Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 7): VIEW.2 and VIEW.3 were split into VIEW.6 to VIEW.17 and retire as split; the headline VIEW.18 needs the two ends of the split (VIEW.14, VIEW.17). The eight shipped cloud and haze rows (MAP.416, 418, 420 to 422 and the others named in the replan) leave the version files.
+
 Boss (5:31 PM EST on 2026-11-05): 9.1 is folded into 9.0, so this version holds three things: the composition and atmosphere colour, the view from a planet (phase 2, with its sky data, research and dust model built in 8.2 as foundations) and the gravity map (finished in phase 3 from its foundations in 8.2, 8.3 and 8.5). The dynamic population and trade moved to 9.2 (Boss, 6:00 PM EST on 2026-11-05). The numbers 9.2 onward stay as they are.
 
 What every body, star and atmosphere is made of, worked out from real science, and what follows from it: the colour of the air and the radiation in the air and on the ground. Boss (2026-10-16, 11:25 PM EDT and 11:58 PM EDT): atmosphere composition and the composition of planets, moons, stars and everything is the joint headline of 9.0 with the atmosphere colour; every body has figures on its composition based on actual science, not made up where it can be avoided, and drawing the density first and filling in a fitting composition is as acceptable as deriving it. The atmosphere colour (sky colour and atmosphere colour are the same thing) is the absolute colour, not adapted to the star, and covers gas giants; it shows in the descriptions and replaces the planet colour on the maps. The atmospheric radiation (band transmission and the greenhouse effect from the mixture) and the surface radiation (the dose from the air's shielding and the ground's own composition) are derived the same way. Everything else is built before: the research, the designs and the data tables (the elements, the gases, the materials, the stars) are in 8.1 phases 1 and 2, the star composition function in 8.1 phase 3, and the generation and storage in 8.4 phases 1 to 4, so 9.0 holds the colour, the radiation and what shows them. A major version needs Boss's word. The master note is [composition-model.md](../../design/composition/composition-model.md); the atmosphere plan is [atmosphere-colour.md](../../design/composition/atmosphere-colour.md), based on [sky-colour-analysis.md](../../design/composition/sky-colour-analysis.md). The view from a planet and the gravity map are 9.1, and the backups and repair chain is 8.9 (Boss, 11:26 PM EDT).
@@ -32,11 +34,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | MAP.282 | Life tint: the pigment colour of the life chemistry, faint, on worlds rated Yellow or better; life that is not green mixes in the colour of its own evolutionary chemistry | MAP.280 | Body rendering R14; Boss's plan of 10:26 PM EDT 2026-10-23. |
 | MAP.281 | Giant chemistry bands once the band strengths exist |  | Body rendering R6b; Boss's plan of 10:26 PM EDT 2026-10-23. |
 | MAP.280 | Cloud layer, terminator and cover on solid worlds; cloud-deck worlds paint the deck as the surface |  | Body rendering R4b; Boss's plan of 10:26 PM EDT 2026-10-23. |
-| MAP.416 | Census of cloud and haze data by class | none | Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1. |
-| MAP.418 | (bug) Cloud and haze colour come from the dominant condensate or haze material | MAP.416 | Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1. |
-| MAP.420 | Coloured haze shell and limb, sized from tau_haze | MAP.418 | Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1. |
-| MAP.421 | Giants get a haze and cloud-deck tint | MAP.418 | Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1. |
-| MAP.422 | The info panel line says which of cloud and haze were drawn, and from what | MAP.418 | Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1. |
 
 ### Resource layer
 
@@ -53,13 +50,11 @@ The view from a planet, moved here from 9.0 and back with it (Boss, 10:27 PM EDT
 | ID | Item | Needs | Note |
 |---|---|---|---|
 | VIEW.14 | Orientation and horizon: the planet's own sky, time of day and twilight | VIEW.12, VIEW.13, VIEW.6 | Split from VIEW.2. |
-| VIEW.2 | A starmap seen from a planet. RESEARCH WITH BOSS FIRST | VIEW.11, VIEW.12, VIEW.13, VIEW.14 |  |
 | VIEW.15 | Whole-sky PNG: Hammer-Aitoff projection, written with numpy and zlib, cached and served by the API | VIEW.11, VIEW.12, VIEW.13 | Split from VIEW.3. |
 | VIEW.16 | Constellations: the seeded partition over the brightest stars, stored per system, named by the codec, with Bayer labels | VIEW.4, VIEW.12 | Split from VIEW.3. |
 | VIEW.17 | Constellation overlay: SVG lines and names over the sky chart, and the planet-sky card | VIEW.15, VIEW.16 | Split from VIEW.3. |
 | MAP.285 | Close-up tier: fragment-shader detail over about 500 px, shared with the sky view | VIEW.14 | Body rendering R16; Boss's plan of 10:26 PM EDT 2026-10-23. |
-| VIEW.3 | Render the view as a PNG, with constellations | VIEW.15, VIEW.16, VIEW.17 |  |
-| VIEW.18 | Headline of 9.0: the view from a planet, with its starmap, its picture and its constellations | VIEW.2, VIEW.3 | Headline of 9.0 (Boss, 11:42 PM EDT). |
+| VIEW.18 | Headline of 9.0: the view from a planet, with its starmap, its picture and its constellations | VIEW.14, VIEW.17 | Headline of 9.0 (Boss, 11:42 PM EDT). |
 
 ## Phase 3: The gravity map closes
 

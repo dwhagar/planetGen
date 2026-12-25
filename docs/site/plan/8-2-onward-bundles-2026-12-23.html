@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The 8.2 onward bundles (2026-12-23) - planetGen docs</title>
+<meta name="description" content="Boss (1:06 AM EST 12-23) answered all seven cards of the replan (https://claude.ai/artifact/EaE5qpsMbeeSuZiXe9Y4Hw, &quot;Version plan 8.2 onward: scan and replan&quot;) with option 1.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/plan/8-2-onward-bundles-2026-12-23.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../" data-here="plan/8-2-onward-bundles-2026-12-23.html"><a href="../index.html">Site index</a></nav>
+<main>
+<h1 id="the-82-onward-bundles-2026-12-23">The 8.2 onward bundles (2026-12-23)</h1><p class="meta">docs/plan/8-2-onward-bundles-2026-12-23.md</p><details class="toc"><summary>On this page (21 headings)</summary><ul><li style="margin-left:0px"><a href="#what-the-seven-cards-decided">What the seven cards decided</a></li><li style="margin-left:0px"><a href="#the-bundles">The bundles</a></li><li style="margin-left:0px"><a href="#items-by-bundle">Items by bundle</a></li><li style="margin-left:14px"><a href="#c1-generator-tail-5-version-82">C1 Generator tail (5), version 8.2</a></li><li style="margin-left:14px"><a href="#c1b-derived-fields-and-flavor-5-version-82">C1b Derived fields and flavor (5), version 8.2</a></li><li style="margin-left:14px"><a href="#c2-fictional-materials-default-off-21-version-82">C2 Fictional materials, default off (21), version 8.2</a></li><li style="margin-left:14px"><a href="#c3-accounts-roles-invitations-the-headline-15-version-82">C3 Accounts, roles, invitations (the headline) (15), version 8.2</a></li><li style="margin-left:14px"><a href="#c4-bookmarks-and-the-signed-in-interface-10-version-82">C4 Bookmarks and the signed-in interface (10), version 8.2</a></li><li style="margin-left:14px"><a href="#c5-sensor-view-10-version-82">C5 Sensor view (10), version 8.2</a></li><li style="margin-left:14px"><a href="#c6-console-look-foundation-3-version-82">C6 Console look foundation (3), version 8.2</a></li><li style="margin-left:14px"><a href="#c7-sky-foundations-11-version-82">C7 Sky foundations (11), version 8.2</a></li><li style="margin-left:14px"><a href="#c8-update-records-and-pages-3-version-83">C8 Update records and pages (3), version 8.3</a></li><li style="margin-left:14px"><a href="#c9-map-layers-3-version-83">C9 Map layers (3), version 8.3</a></li><li style="margin-left:14px"><a href="#c10-console-look-tables-1-version-83">C10 Console look tables (1), version 8.3</a></li><li style="margin-left:14px"><a href="#c11-new-worlds-4-version-84">C11 New worlds (4), version 8.4</a></li><li style="margin-left:14px"><a href="#c12-regions-and-change-plans-6-version-84">C12 Regions and change plans (6), version 8.4</a></li><li style="margin-left:14px"><a href="#c13-storage-foundation-12-version-84">C13 Storage foundation (12), version 8.4</a></li><li style="margin-left:14px"><a href="#c15a-population-and-resource-scan-5-version-84">C15a Population and resource scan (5), version 8.4</a></li><li style="margin-left:14px"><a href="#c14-settlements-17-version-84">C14 Settlements (17), version 8.4</a></li><li style="margin-left:14px"><a href="#c15b-resource-pages-and-console-look-3-version-84">C15b Resource pages and console look (3), version 8.4</a></li><li style="margin-left:0px"><a href="#the-other-versions-unchanged-internally">The other versions, unchanged internally</a></li></ul></details>
+<p>Boss (1:06 AM EST 12-23) answered all seven cards of the replan (https://claude.ai/artifact/EaE5qpsMbeeSuZiXe9Y4Hw, &quot;Version plan 8.2 onward: scan and replan&quot;) with option 1. This page is the bundle layer of that plan for versions 8.2 to 8.4, in the way <a href="8-1-bundles-2026-12-22.html">8-1-bundles-2026-12-22.md</a> is for 8.1: bundles are labels, not items, so no new item ids were needed. Each bundle merges alone with its own paired census and, where stored output changes, one epoch; the golden and Earth analog baseline is renewed once per version that changes generated output, in that version's last generation bundle. A version bumps only on Boss's word and only after SEC.33 and TEST.261 report clean; physics and generator work come first inside a version and before every population item; no backward-compatibility shims.</p>
+<p>The bundles are named C1 onward to keep them apart from 8.1's B1 to B16. Item ids are the ones in <a href="../TODO.html">TODO.md</a>; the version files hold the rows.</p>
+<h2 id="what-the-seven-cards-decided">What the seven cards decided</h2>
+<ol>
+<li>GEN.1930 (separate star and planet streams) moved into 8.1 bundle B12, which already redraws the galaxy once.</li>
+<li>GEN.389 goes back to 9.4 with its chain (GEN.380 to 387); 8.1 keeps GEN.111, GEN.157 and GEN.209.</li>
+<li>GEN.1917 and GEN.1922 moved into 8.1 bundle B8b beside GEN.1916.</li>
+<li>The settlements and population chain moved into 8.4: POP.16, POP.29, GEN.798, DB.103 to DB.106, GEN.774 and POP.25 to POP.28 left 8.2; POP.30, POP.31, GEN.799, MAP.312 and API.50 left 8.3.</li>
+<li>GEN.864 and GEN.865 (sentient life per life class) moved into the 8.2 generator tail (C1); the 9.5 version retired.</li>
+<li>Version 8.3 stays as a small version, &quot;The moving galaxy, shown&quot;.</li>
+<li>VIEW.4, API.17, OPS.16 and OPS.17 were restored in TODO.md under the same ids; VIEW.2, VIEW.3, GEN.95 and GEN.537 retire as split (GEN.537 became GEN.538 to 540). The eight shipped rows (NAV.4, NAV.56, UX.144, MAP.416, 418, 420, 421, 422) left the version files. GEN.1292 moved from later to 8.2 C7.</li>
+</ol>
+<p>Two things the filing had to settle because the approved plan did not hold together at item level: VIEW.46 moved from 8.3 to 8.2 C7, because GEN.1292 needs it and no item may need a later version (8.3 is 7 items, not 8, and 8.2 is 80, not 81); and POP.17 (the first settlement item) needs POP.30 (the population simulation), so C15 is split in two: C15a, the population simulation and resource scan, builds before C14, and C15b, the resource pages and console look, after it.</p>
+<h2 id="the-bundles">The bundles</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Bundle</th>
+<th>Items</th>
+<th>Needs</th>
+<th>Output</th>
+<th>Census, epoch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 Generator tail (5)</td>
+<td>GEN.1927, GEN.1849, GEN.1466, GEN.864, GEN.865</td>
+<td>8.1 B16 (golden renewed once, there)</td>
+<td>Yes</td>
+<td>One paired census per slice, one epoch (GEN.864 and GEN.865 change sentient draws)</td>
+</tr>
+<tr>
+<td>C1b Derived fields and flavor (5)</td>
+<td>GEN.1434, GEN.1438, GEN.1435, GEN.1436, GEN.349</td>
+<td>8.1 B9 (GEN.570, 571 Quantity); the GEN.1430 data file is on main</td>
+<td>No (GEN.1435 off equals absent)</td>
+<td>Changed-file tests</td>
+</tr>
+<tr>
+<td>C2 Fictional materials, default off (21)</td>
+<td>GEN.1408, GEN.1409, GEN.1410, DB.116, ADM.143, API.42, API.49, GEN.1411, GEN.1412, GEN.1413, GEN.1414, GEN.1415, DB.117, UX.293, ADM.144, ADM.145, ADM.146, ADM.147, ADM.155, TEST.699, DOC.110</td>
+<td>C1</td>
+<td>Only for galaxies that turn it on</td>
+<td>TEST.699 proves off equals absent, so no epoch on default galaxies; one migration (DB.116, DB.117)</td>
+</tr>
+<tr>
+<td>C3 Accounts, roles, invitations (the headline) (15)</td>
+<td>USR.26, USR.28, USR.3, USR.5, USR.4, USR.6, USR.2, USR.1, USR.27, USR.12, USR.14, USR.8, USR.11, API.6, ADM.139</td>
+<td>SEC.32 (merged); the settings page and Owner tier from 8.1</td>
+<td>No</td>
+<td>Security audit first</td>
+</tr>
+<tr>
+<td>C4 Bookmarks and the signed-in interface (10)</td>
+<td>UX.45, UX.46, UX.47, UX.48, UX.92, USR.7, UX.179, UX.206, API.36, PERF.134</td>
+<td>C3</td>
+<td>No</td>
+<td>Browser tests</td>
+</tr>
+<tr>
+<td>C5 Sensor view (10)</td>
+<td>UX.273, MAP.394, MAP.395, MAP.396, UX.286, UX.287, TEST.629, DOC.107, MAP.141, MAP.156</td>
+<td>none</td>
+<td>No</td>
+<td>Browser tests</td>
+</tr>
+<tr>
+<td>C6 Console look foundation (3)</td>
+<td>UX.130, UX.131, UX.265</td>
+<td>none (UX.130 brief needs Boss approval)</td>
+<td>No</td>
+<td>Contrast tests</td>
+</tr>
+<tr>
+<td>C7 Sky foundations (11)</td>
+<td>VIEW.4, VIEW.6, VIEW.8, VIEW.11, VIEW.12, VIEW.13, VIEW.26, VIEW.39, VIEW.40, VIEW.46, GEN.1292</td>
+<td>8.1 B12 (GEN.115 for VIEW.46)</td>
+<td>No</td>
+<td>Unit tests; VIEW.46 and GEN.1292 move no stored value</td>
+</tr>
+<tr>
+<td>C8 Update records and pages (3)</td>
+<td>DB.57, GEN.1293, MAP.216</td>
+<td>8.1 B11, B12</td>
+<td>DB.57 migration</td>
+<td>Changed-file tests</td>
+</tr>
+<tr>
+<td>C9 Map layers (3)</td>
+<td>MAP.193, MAP.235, MAP.307</td>
+<td>8.1 B12</td>
+<td>No</td>
+<td>Browser tests</td>
+</tr>
+<tr>
+<td>C10 Console look tables (1)</td>
+<td>UX.132</td>
+<td>C6 (UX.131)</td>
+<td>No</td>
+<td>Contrast tests</td>
+</tr>
+<tr>
+<td>C11 New worlds (4)</td>
+<td>GEN.358, GEN.360, GEN.362, GEN.363</td>
+<td>8.1 final</td>
+<td>GEN.358 yes, the rest is drawing code</td>
+<td>Paired census and epoch for GEN.358</td>
+</tr>
+<tr>
+<td>C12 Regions and change plans (6)</td>
+<td>GEN.302, MAP.212, ADM.59, ADM.60, ADM.61, ADM.82</td>
+<td>none (foundations for 8.6)</td>
+<td>No</td>
+<td>Changed-file tests</td>
+</tr>
+<tr>
+<td>C13 Storage foundation (12)</td>
+<td>POP.16, POP.29, GEN.798, DB.103, DB.104, DB.105, DB.106, GEN.774, POP.25, POP.26, POP.27, POP.28</td>
+<td>C11</td>
+<td>New tables, no draws yet</td>
+<td>One migration set</td>
+</tr>
+<tr>
+<td>C15a Population and resource scan (5)</td>
+<td>POP.30, POP.31, GEN.799, MAP.312, API.50</td>
+<td>C13</td>
+<td>Yes (head counts, resource scores)</td>
+<td>One census</td>
+</tr>
+<tr>
+<td>C14 Settlements (17)</td>
+<td>POP.17, POP.18, POP.19, POP.20, POP.21, POP.47, POP.22, POP.23, POP.40, POP.41, POP.42, POP.43, POP.44, POP.45, POP.46, DB.110, TEST.381</td>
+<td>C13, C15a (POP.17 needs POP.30), GEN.864</td>
+<td>Yes, new rows fixed until 9.2</td>
+<td>One census, one epoch</td>
+</tr>
+<tr>
+<td>C15b Resource pages and console look (3)</td>
+<td>TEST.386, UX.223, UX.268</td>
+<td>C14, C15a</td>
+<td>No</td>
+<td>Browser tests</td>
+</tr>
+</tbody>
+</table></div>
+<p>Version of each bundle: C1 to C7 are 8.2 (80 items), C8 to C10 are 8.3 (7 items), C11 to C15b are 8.4 (47 items).</p>
+<h2 id="items-by-bundle">Items by bundle</h2>
+<h3 id="c1-generator-tail-5-version-82">C1 Generator tail (5), version 8.2</h3>
+<ul>
+<li>GEN.1927: Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now</li>
+<li>GEN.1849: Free brown dwarfs leave the rogue planet rows for a star-like table</li>
+<li>GEN.1466: Galactic tide and passing stars on the outer edge of a system: the local galactic field sets the Oort-type cloud, the outer limit and the stability of very wide companions</li>
+<li>GEN.864: Sentient life per life class: sentient species and civilizations draw from the life class scores of a world</li>
+<li>GEN.865: Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it</li>
+</ul>
+<h3 id="c1b-derived-fields-and-flavor-5-version-82">C1b Derived fields and flavor (5), version 8.2</h3>
+<ul>
+<li>GEN.1434: Derived sky and clock fields from physics: gravitational time dilation, the host's sky size, the eclipse calendar and the solar-lens focus distance</li>
+<li>GEN.1438: Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning</li>
+<li>GEN.1435: Ancient works setting: tag the derelict, wreck, megastructure and signal lines (57 of 82) and a per-galaxy on/off choice at galaxy planning, on the same screen and storage as the fictional materials setting</li>
+<li>GEN.1436: Natural signal resolution: sensor readings for unknown-origin signals that resolve to a cause (pulsars, giants with volcanic moons, masers)</li>
+<li>GEN.349: API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed</li>
+</ul>
+<h3 id="c2-fictional-materials-default-off-21-version-82">C2 Fictional materials, default off (21), version 8.2</h3>
+<ul>
+<li>GEN.1408: Fictional materials part 1: the fiction table (the four fictional materials only: Kyber crystal, Solar crystal, Aurora crystal and Tritanium; each with its kind, default inclusion and default name)</li>
+<li>GEN.1409: Fictional materials part 2: name rules (a custom name per material, allowed characters, length, uniqueness, and the fallback to the default name)</li>
+<li>GEN.1410: Fictional materials part 3: the settings object and its config default (per-material include flag and custom name)</li>
+<li>DB.116: Fictional materials part 4: the galaxy_fiction table and the plan write (the chosen settings are stored with the galaxy at generation time; migration)</li>
+<li>ADM.143: Fictional materials part 5: the Generate page fields, the CLI flags and the docs table for the per-material setting and custom names</li>
+<li>API.42: Fictional materials part 6: read routes for a galaxy's fiction settings and the galaxy page line</li>
+<li>API.49: Default system settings as a JSON file format: the inputs a user can set when a system is created (for example the kind of star to look for)</li>
+<li>GEN.1411: Fictional materials part 7: the biomass index (the gate for the three life-gated crystals)</li>
+<li>GEN.1412: Fictional materials part 8: the material label resolver (shows the custom name, or the default, or nothing when the material is off)</li>
+<li>GEN.1413: Fictional materials part 9: the crystal occurrence stage (draws where Kyber, Solar and Aurora crystal occur; takes the epoch)</li>
+<li>GEN.1414: Fictional materials part 11: the crystal rows and their GEN.725 registry rows</li>
+<li>GEN.1415: Fictional materials part 12: Tritanium rows and the reduced-body ore law</li>
+<li>DB.117: Fictional materials part 10: the per-body rare-material table (migration)</li>
+<li>UX.293: Fictional materials part 15: pages, body JSON and the search filter show the included materials with their chosen names</li>
+<li>ADM.144: Fictional materials part 17: edit custom names after generation</li>
+<li>ADM.145: Fictional materials admin page A: list the four materials with default state and name from config.json and the galaxy's stored state</li>
+<li>ADM.146: Fictional materials admin page B: set the config.json defaults (on or off and default name per material) through the settings writer, with backup and audit</li>
+<li>ADM.147: Fictional materials admin page C: show how many bodies hold each material</li>
+<li>ADM.155: Default recipe as a JSON file with a &quot;Set as default&quot; button, a reset-or-hot-update prompt when the shipped default changes, and every recipe stored as a named JSON file with its creator</li>
+<li>TEST.699: Fictional materials part 19: the toggle invariance and off-equals-absent suite (a galaxy with a material off is identical to one made without it)</li>
+<li>DOC.110: Fictional materials part 20: reference docs and help for the setting</li>
+</ul>
+<h3 id="c3-accounts-roles-invitations-the-headline-15-version-82">C3 Accounts, roles, invitations (the headline) (15), version 8.2</h3>
+<ul>
+<li>USR.26: Roles in sessions, API keys and route guards; the Owner rules; the accounts CLI</li>
+<li>USR.28: Account tokens: one issue-and-redeem library for invite, first-password, reset, email-change and owner-transfer links</li>
+<li>USR.3: SMTP settings in the admin config</li>
+<li>USR.5: Email loop for setting and resetting passwords</li>
+<li>USR.4: Invite-only sign-up by unique link</li>
+<li>USR.6: Owner transfer</li>
+<li>USR.2: Accounts with roles: user, moderator, admin and Owner</li>
+<li>USR.1: User accounts</li>
+<li>USR.27: Admin Users page: list accounts, promote, demote, disable and delete</li>
+<li>USR.12: Permission catalogue and one <code>can()</code> check: user, moderator, admin and Owner as data</li>
+<li>USR.14: Move every route, page and command from &quot;is admin&quot; checks to permission checks</li>
+<li>USR.8: Every signed-in user can generate a one-off system</li>
+<li>USR.11: A &quot;home&quot; field on user accounts: where the Galaxy Map zooms to when it opens</li>
+<li>API.6: User-level API keys, owned by the account that created them, that can read but not upload</li>
+<li>ADM.139: In the admin console, an option to look at and reset manually edited items that were generated (8.2)</li>
+</ul>
+<h3 id="c4-bookmarks-and-the-signed-in-interface-10-version-82">C4 Bookmarks and the signed-in interface (10), version 8.2</h3>
+<ul>
+<li>UX.45: Bookmark management</li>
+<li>UX.46: Wiping the galaxy wipes the bookmarks</li>
+<li>UX.47: A bookmark manager: list, rename, sort, group and delete</li>
+<li>UX.48: Charted regions as bookmarks that frame and outline the region</li>
+<li>UX.92: A Bookmark button for planets, moons and belts</li>
+<li>USR.7: A user-level interface with bookmarks</li>
+<li>UX.179: Sitemap entries and an Open Graph image for object pages (optional, can wait)</li>
+<li>UX.206: Link-preview (SEO and social) images for pages with a rendered image or map view are a cached snapshot of that view</li>
+<li>API.36: Optional: a region_names search table and a &quot;Go to&quot; box, refilled when the naming key changes (regions chain, step 6)</li>
+<li>PERF.134: The admin page shows the tile cache and can clear it: tiles per level, bytes, built and visited counts, the build queue, and clear and build-now actions</li>
+</ul>
+<h3 id="c5-sensor-view-10-version-82">C5 Sensor view (10), version 8.2</h3>
+<ul>
+<li>UX.273: Sensor (Rendered) view for every item: a rendered picture of the selected item, painted from its stored properties and Object ID seed</li>
+<li>MAP.394: Map info panel: selecting an object on the Galaxy, Sector or System Map opens its Sensor view in the info panel</li>
+<li>MAP.395: Sensor pictures for the kinds with none: belt as a grain field, comet nucleus with coma and tail, rogue planet as a cold world with internal heat</li>
+<li>MAP.396: Sensor pictures for systems and for sectors, regions, galaxies and clusters: a top-down orrery plate and a star-field and gas patch from stored counts</li>
+<li>UX.286: Sensor view: a dotted line through the middle of a planet, moon or star along its axis of rotation, read from the stored spin axis and axial tilt</li>
+<li>UX.287: Sensor view: magnetic field lines drawn for a planet, moon, star or neutron star from its stored field strength and dipole orientation, when it has a field</li>
+<li>TEST.629: Browser test: every kind in the property sheet shows a Sensor view on its page and in the map info panel, with the readout line and the estimate label where an input is not stored</li>
+<li>DOC.107: Docs: the Sensor view (what it shows for each kind, the estimate labels, the API route) in the help and the design notes</li>
+<li>MAP.141: Context around the selection: faint neighbours, and the sectors above and below</li>
+<li>MAP.156: View one layer or a range of layers top-down from the galaxy view, as a secondary option</li>
+</ul>
+<h3 id="c6-console-look-foundation-3-version-82">C6 Console look foundation (3), version 8.2</h3>
+<ul>
+<li>UX.130: Console design brief: colours, type, panel shapes and iconography, approved by Boss</li>
+<li>UX.131: Console tokens, type and base template in both themes</li>
+<li>UX.265: Look and theme preference: a look (cockpit, chart, phosphor) times a theme (system, light, dark), stored on the account and in the browser, chosen in Preferences and the gear menu</li>
+</ul>
+<h3 id="c7-sky-foundations-11-version-82">C7 Sky foundations (11), version 8.2</h3>
+<ul>
+<li>VIEW.4: Constellation names in the name generator</li>
+<li>VIEW.6: Settle the handedness of the generated galaxy before mapping real sky coordinates</li>
+<li>VIEW.8: A dust model for the sky: the galactic extinction law and <code>nebulae.extinction_av</code></li>
+<li>VIEW.11: Photometry library: apparent magnitude, bolometric correction, blackbody colour and the extinction law</li>
+<li>VIEW.12: Sky catalogue: the stars an observer sees, with direction, brightness and light-time</li>
+<li>VIEW.13: Galactic band: the glow of the unresolved stars and dust along each line of sight</li>
+<li>VIEW.26: System sky S7b: a one-off command for sectors charted earlier: build the sky tiers on demand (Generate console and CLI)</li>
+<li>VIEW.39: System sky S21 (optional): aberration of the observer's motion, default off</li>
+<li>VIEW.40: System sky S22 (optional): cross-fade between the Galaxy Map's stars and the sky at the system, after the continuous zoom</li>
+<li>VIEW.46: The dust layer's thickness comes from the galaxy potential's vertical force (GEN.115) and the 40 pc floor goes</li>
+<li>GEN.1292: The central molecular zone as a gas ring in the dust model: the ring of galaxy.core_gas (GEN.282) adds its extinction toward the galactic centre (later)</li>
+</ul>
+<h3 id="c8-update-records-and-pages-3-version-83">C8 Update records and pages (3), version 8.3</h3>
+<ul>
+<li>DB.57: The update records what it moved: a replace-each-run table of previous and new positions</li>
+<li>GEN.1293: The orbital update runs registered steps: another domain (population, politics, trade) registers a step that receives the galaxy time step dt and a named draw stream, and the run calls them in a fixed order</li>
+<li>MAP.216: Admin page of the objects that moved in the last update, with the movement vector and a map ghost of the old position</li>
+</ul>
+<h3 id="c9-map-layers-3-version-83">C9 Map layers (3), version 8.3</h3>
+<ul>
+<li>MAP.193: Show every object's axis of rotation, direction of rotation and axial tilt</li>
+<li>MAP.235: Superbubbles as a registered Galaxy Map layer: a toggle, a hover name and radius, and a key row</li>
+<li>MAP.307: Stations and facilities become points of interest: interest reasons for the map mark and its menu filter</li>
+</ul>
+<h3 id="c10-console-look-tables-1-version-83">C10 Console look tables (1), version 8.3</h3>
+<ul>
+<li>UX.132: Console look for buttons, form fields and tables, by tokens only</li>
+</ul>
+<h3 id="c11-new-worlds-4-version-84">C11 New worlds (4), version 8.4</h3>
+<ul>
+<li>GEN.358: GEN.94's rules and the four exotic-environment additions reach planet formation</li>
+<li>GEN.360: Asteroid fields and belts render from their uid: one seeded generator in a shared asteroidfield.js for dust, rocks and heroes</li>
+<li>GEN.362: Rocks are instanced meshes in chunks with three levels of detail, within a frame budget</li>
+<li>GEN.363: Belt bodies move on the GPU: the vertex shader solves Kepler from per-instance elements</li>
+</ul>
+<h3 id="c12-regions-and-change-plans-6-version-84">C12 Regions and change plans (6), version 8.4</h3>
+<ul>
+<li>GEN.302: A region object: a sphere, box, shell, band, wedge or set of sectors, and the systems and phenomena inside it</li>
+<li>MAP.212: A region selection tool on the Galaxy Map and the Sector Map, for admin actions</li>
+<li>ADM.59: Change plan store: save, load and list plans, and mark them stale</li>
+<li>ADM.60: Apply, undo and audit a plan: one job, one activity-log entry per operation</li>
+<li>ADM.61: Edits survive repair and regeneration: replay the journal after a sector is rebuilt from its seed or from parity</li>
+<li>ADM.82: Unit finalizer: validate a system or sector, write it in one transaction, correct only a clashing name and derived columns, or reject with reasons</li>
+</ul>
+<h3 id="c13-storage-foundation-12-version-84">C13 Storage foundation (12), version 8.4</h3>
+<ul>
+<li>POP.16: Design: settlements and nation-states on a planet with a technological civilization (the tech gate, nation count and dominance laws, the city size law, the city to nation draw, space ports), with the sources and stand-in tiers</li>
+<li>POP.29: Design: the world population simulation from habitability scores and the trade routes between spaceports (partner selection, hop runs, the global route list, the map filters, the nearest-route query)</li>
+<li>GEN.798: Design: resource locations (what counts as a valuable resource, how a belt, field, giant or icy body is scored, the sources and the stand-in tiers)</li>
+<li>DB.103: Storage for nation-states and cities: tables, Object IDs, column units and the migration</li>
+<li>DB.104: Storage for a government's territory: homeworld system, growth state and a territory history, ready for 9.2 to make it dynamic</li>
+<li>DB.105: Storage for world population and the global trade route list: tables, Object IDs, column units and the migration</li>
+<li>DB.106: Storage for resource locations: grade, mass estimate and score per resource for belts, fields, giants and icy bodies, with column units and the migration</li>
+<li>GEN.774: Settlement draw streams: the named draw.py streams for nation count, dominance, city sizes, city names, city positions and the city to nation assignment, and their stand-in registry rows</li>
+<li>POP.25: Option: how many space-faring governments the galaxy has (a number, or natural), on the Generate page, the CLI, the API and the stored plan</li>
+<li>POP.26: Generate toward the requested number of space-faring governments by tilting the odds that a species becomes space-faring (nothing forced, nothing cancelled), homeworlds spread apart, and report what came out</li>
+<li>POP.27: Territories of several worlds and sectors: every government's homeworld is inside its territory, a government that really reaches only its own system holds one system and the page says why, and the check is a test</li>
+<li>POP.28: Show the governments: the option and result on the Generate page and galaxy page, a government page with its worlds, systems and sectors, and the territories overlay legend</li>
+</ul>
+<h3 id="c15a-population-and-resource-scan-5-version-84">C15a Population and resource scan (5), version 8.4</h3>
+<ul>
+<li>POP.30: World population simulation from habitability scores: population, carrying capacity and growth state for every world with a civilization, as its own command and galaxy stage</li>
+<li>POP.31: Population on the pages and API: world population, capacity and share of capacity on the planet, species and polity pages</li>
+<li>GEN.799: Resource scan: compute the grade, mass and score of every resource for belts, fields, giants and icy bodies from their stored composition, as its own command and galaxy stage</li>
+<li>MAP.312: Resource locations become points of interest: interest reasons for valuable asteroid belts and fields, icy bodies and giants, each with its own row in the map menu filter</li>
+<li>API.50: Default planet settings as a JSON file format: the inputs a user can set for the planets of a created system</li>
+</ul>
+<h3 id="c14-settlements-17-version-84">C14 Settlements (17), version 8.4</h3>
+<ul>
+<li>POP.17: Which worlds get settlements: the tech gate and the planet inputs (habitable land area, carrying capacity) for a species whose civilization is dated</li>
+<li>POP.18: Nation-states on a planet: how many, their land shares, names, governments, power and which are dominant</li>
+<li>POP.19: Cities: the capital and the ten largest cities of a planet, their populations, names and positions on land</li>
+<li>POP.20: Cities belong to nation-states: a probability draw weighted by city size and nation dominance, with the capital in the dominant nation</li>
+<li>POP.21: Station and space port scatter: orbital stations, space ports and starbases placed for each nation and polity from the tech gate, as stored facilities</li>
+<li>POP.47: Station and vessel places are physics-checked: a station or ship is placed only in orbit inside the stable fraction of the body's Hill radius, at a Lagrange point, in a belt or at rest at a point in a frame, and an unstable orbit is refused</li>
+<li>POP.22: The settlements stage: its own command, its place in the galaxy run and the rescan rules</li>
+<li>POP.23: Pages and API for nations, cities and ports: the planet page sections, nation and city pages, species and polity links</li>
+<li>POP.40: Species traits take radiation tolerance, pressure and air tolerance, thermal range and day length from the homeworld (G1, step 1)</li>
+<li>POP.41: Facility ratings (health, housing, maintenance, resources) read the host's dose, pressure, air and temperature (G1, step 2)</li>
+<li>POP.42: Facility need and upkeep read the equipment kit the host requires (eq_body_<em>, eq_rad_suit</em>, eq_gas_filter, eq_co2_scrub, eq_dust, eq_supply*, eq_shelter*, outside_hours) (G1, step 3)</li>
+<li>POP.43: Settlement and facility pages say why: the species traits and the host's dose, air and kit behind each rating (G1, step 4)</li>
+<li>POP.44: Register the facility constants (<em>WEIGHTS, FACILITY_HOST_RICHNESS, FACILITY_KIND_SIZE, FACILITY_RATING</em>*) in the GEN.725 registry with tier and tweak level (G6, step 1)</li>
+<li>POP.45: A facility's richness reads the host's stored composition and resource scores instead of a per-type constant (G6, step 2)</li>
+<li>POP.46: Politics constants as settings and registry rows: the reach cap (100 ly), the hysteresis margin, the contested ratio, the cohesion gain and loss, the split threshold and the city growth spread, each with tier and tweak level in GEN.725</li>
+<li>DB.110: Storage for dynamic politics: the journal table (what, old value, new value, cause, step number), lock flags on polities, nations and cities, and a cohesion column on polities, with units</li>
+<li>TEST.381: First live test pass of nations, cities and ports on a generated galaxy, before the 8.4 stamp</li>
+</ul>
+<h3 id="c15b-resource-pages-and-console-look-3-version-84">C15b Resource pages and console look (3), version 8.4</h3>
+<ul>
+<li>TEST.386: First live test pass of the resource locations on a generated galaxy, before the 8.4 stamp</li>
+<li>UX.223: Resource pages: belts, fields, giants and icy bodies show their resources, and lists, search and the API filter and sort by resource and score</li>
+<li>UX.268: Console look on panels, dialogs and the one status chip (with its symbol or word), by tokens only</li>
+</ul>
+<h2 id="the-other-versions-unchanged-internally">The other versions, unchanged internally</h2>
+<ul>
+<li>8.5 Courses around gravity wells (29), 8.6 Edit everything (32), 8.7 Help and console look (17): dependency notes only. 8.5 phase 1 (saved courses) needs C4 (USR.7); phase 2 uses the evaluator GEN.198 (8.1 B4b) and the halo and satellite switches GEN.538 to 540 and 620; phase 4 (trade routes) needs C15a. 8.6 uses the change-plan library from C12 and the roles from C3; its 22 ADM items build as five bundles: approval and locks, specification forms, editors that make plans, regeneration, and civilization edits (ADM.130, 131 and 133 need C14). 8.7 is documentation and three look layers and can run beside 8.6.</li>
+<li>8.8 Deep sky (13): GEN.209 left for 8.1 B14. GEN.239, 246, 248, 249, 255 and 256 add stars or clouds, so they share one census and one epoch.</li>
+<li>8.9 Remote build (29): recipes and the upload chain (API.10 to 19, 29, 30, 34) first, then OPS.16 and OPS.17 (restored) with the backup, restore and repair chain (ADM.88 to 91, DB.42, OPS.55, TEST.180, DOC.56).</li>
+<li>9.0 (17): proofs and the headline first, then the view from a planet (needs C7), then the gravity map, which reads the 8.1 cell table (MAP.443).</li>
+<li>9.1 (12): waits on spakr's API; DOC.118 and DOC.119 cost nothing and can go out as soon as API.43 and 44 exist. 9.2 (12) needs C14, C15a and the 8.1 engine. 9.3 (6) needs 8.5's vessel storage (DB.111, NAV.77). 9.4 (15) is Galaxy types, with GEN.389 back in its chain; it has its own galaxy epoch and golden renewal. 10.0 (11) needs 8.6 and C3. Later (13): GEN.1292 left for C7 and GEN.157 left for 8.1.</li>
+<li>9.5 retired: GEN.864 and GEN.865 moved to C1.</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

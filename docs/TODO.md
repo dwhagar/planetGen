@@ -165,9 +165,9 @@ item has no row there.
 | Version | Plan | Headline |
 |---|---|---|
 | 8.1 | [version-8-1-zoom-and-scatters.md](plan/releases/version-8-1-zoom-and-scatters.md) | Infinite zoom and the new generate scatters |
-| 8.2 | [version-8-2-accounts-and-invitations.md](plan/releases/version-8-2-accounts-and-invitations.md) | User accounts, bookmarks and API keys, with the foundations for later versions |
-| 8.3 | [version-8-3-moving-galaxy.md](plan/releases/version-8-3-moving-galaxy.md) | The moving galaxy |
-| 8.4 | [version-8-4-new-worlds.md](plan/releases/version-8-4-new-worlds.md) | New worlds and the first settlements |
+| 8.2 | [version-8-2-accounts-and-invitations.md](plan/releases/version-8-2-accounts-and-invitations.md) | User accounts, bookmarks and API keys, with the generator tail and the foundations for later versions |
+| 8.3 | [version-8-3-moving-galaxy.md](plan/releases/version-8-3-moving-galaxy.md) | The moving galaxy, shown on the maps (the engine itself is 8.1) |
+| 8.4 | [version-8-4-new-worlds.md](plan/releases/version-8-4-new-worlds.md) | New worlds, then the whole settlements and population chain |
 | 8.5 | [version-8-5-courses-around-gravity-wells.md](plan/releases/version-8-5-courses-around-gravity-wells.md) | Courses that bend around gravity wells |
 | 8.6 | [version-8-6-edit-everything.md](plan/releases/version-8-6-edit-everything.md) | Edit everything |
 | 8.7 | [version-8-7-console-and-help.md](plan/releases/version-8-7-console-and-help.md) | Full help for all pages |
@@ -178,13 +178,14 @@ item has no row there.
 | 9.2 | [version-9-2-politics-and-territories.md](plan/releases/version-9-2-politics-and-territories.md) | Politics and territories |
 | 9.3 | [version-9-3-ships-and-stations.md](plan/releases/version-9-3-ships-and-stations.md) | Ships and stations |
 | 9.4 | [version-9-4-galaxy-types.md](plan/releases/version-9-4-galaxy-types.md) | Galaxy types |
-| 9.5 | [version-9-5-life-classes.md](plan/releases/version-9-5-life-classes.md) | Life classes and sentient life |
 | 10.0 | [version-10-0-roles-and-permissions.md](plan/releases/version-10-0-roles-and-permissions.md) | Roles and permissions |
 | later | [version-later-future-features.md](plan/releases/version-later-future-features.md) | Future features (not scheduled) |
 
 Version 8.0 is the finished Phase 0 and has no file. Version "later" holds
 possible future features that belong to no version yet (multiple
 galaxies).
+
+Replan of 2026-12-23 (Boss, 1:06 AM EST, option 1 on all seven cards): 8.1 took the engine of the old 8.3, the composition work of the old 9.0 and the gravity library, so the versions after it were re-cut. 8.2 is accounts, bookmarks and API keys behind a generator tail (80 items); 8.3 is the small "moving galaxy, shown" (7 items); 8.4 is new worlds and then the whole settlements and population chain (47 items); 9.5 retired. The bundle layer is [plan/8-2-onward-bundles-2026-12-23.md](plan/8-2-onward-bundles-2026-12-23.md).
 
 Version: the next revision is 8.1 (Boss, 2026-10-09 18:12Z: no 8.1 until
 Phase 1 is complete; Phase 1 is now version 8.1). Boss (23:07Z) put the
@@ -1099,11 +1100,6 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
 
-- [ ] **UX.369 (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view**
-  Boss's live observation (8:50 PM EST 12-21): "make more contrast between the dots of an asteroid belt and the galaxy background in the 3D system view." The belt points are drawn in `src/html/static/systemview3d.js`. Do: raise the contrast of the belt dots against the galaxy background. Done: the belt dots read clearly against the background in the 3D system view; no generation change, no stored value, no migration, no epoch; a release note only. Fixed in PR 7917 (https://github.com/dwhagar/planetGen/pull/7917), which retires this item when it merges.
-  Version 8.1. Owner (TODO, 2026-12-22): unassigned (fix in PR 7917). Plan order: any time, a bug found live. Prerequisites: none.
-  Filed by the coordinator (relayed by another thread, 8:51 PM EST 12-21, from Boss's live observation).
-
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -1709,7 +1705,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   body_resources through the (system, reason) side table of MAP.305, not
   by reading every belt. Done: a browser test on a fixture system with a
   metal-rich belt finds the mark, the reason with the resource in the
-  infobox and the menu row. Version 8.3, phase 4. Owner: Aux 10 style.
+  infobox and the menu row. Version 8.4, phase 4. Owner: Aux 10 style.
   Rules: draws through draw.py; stand-ins get GEN.725 registry rows with
   tier and tweak level; every number has a unit or scale (GEN.772) and a
   column_units entry; a change to drawn output carries
@@ -1723,6 +1719,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Owner (housekeeping) (2026-10-30 2:55 PM EDT): released to the pool:
   the owner named above (Aux 10) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **MAP.313 Galaxy Map resource richness layer: a heat map of the resource score by sector, by resource kind, with the richest sectors listed**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -2503,6 +2500,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   umbrella (2026-10-16 review).
   Prerequisites: GEN.2160.
   Design: [docs/design/orbits/orbital-updates.md](design/orbits/orbital-updates.md)
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md).
+  Mail goes out only where SMTP is set (the settings form of USR.3 is built in 8.2); until then the warning is logged and no mail is sent, so this item does not need USR.3 and sits in 8.1 with the Hill warnings of GEN.2160.
 
 - [ ] **GEN.157 The `neighbor_galaxies` table drawn from the seed (the real Local Group list is a test reference only, no shipped content)**
   One Alembic revision, no change to existing tables, and the data file
@@ -2528,6 +2528,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): rewrite as the seed-drawn neighbour table; the list of about 25 real galaxies lives only in a test file, never as shipped data. The data-file wording above is replaced.
   Prerequisites: none.
   Design: [docs/design/galaxy/multiple-galaxies.md](design/galaxy/multiple-galaxies.md)
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B12 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.198 The gravity field evaluator: pull, potential and tidal gradient at any point from the point masses and the galaxy potential**
   Boss (2026-10-10 20:57Z): the orbits come from point-mass vectors, so
@@ -2569,6 +2571,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   gives the same field twice.
   Moved to 8.1 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md; bundle B4 for the point-mass call, B12 for the galactic potential with GEN.115): it is the force function of the engine step (GEN.2159), so it comes with the engine. First check the shipped `galaxy/gravity_kernel`, `gravity_field`, `gravity_tree` and `gravity_cache`, which carry no GEN.198 tag; if they already do the work, this item retires as done. Version 8.1.
   Plan rewrite 12-22: split into the point-mass call (bundle B4) and the galactic potential term with GEN.115 (bundle B12); it is the one force function of the engine step.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): built on branch claude/project-thread-ekbfd8 as `physics/gravity_tree.py` (commit d27db5420: `summarize`, `merge`, `build`, `field`, over `gravity_field`; this item stays open until that merges). The distant aggregates are the cell summaries of DB.155 and GEN.2207 (a point mass at each unplanned cell's centre of mass) plus the smooth potential; planned sectors keep exact objects; GEN.2208 wires the result into the motion of stars; the function lives in the gravity library of GEN.2209.
 
 - [ ] **GEN.199 Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update**
   Done: for a sector, the field (GEN.198) is sampled at the centre of
@@ -2591,6 +2594,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the multiples.
   Prerequisites: GEN.198. Related: GEN.105, PERF.72, MAP.167.
   Moved to 8.1 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md; bundle B12). Version 8.1.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the zone grid is for planned sectors only; an unplanned cell holds a point-mass summary (DB.155), not a grid or a vector field; MAP.443 lets the map read those summaries.
 
 - [ ] **GEN.209 Globular clusters are parent objects for their stars and are named when their sector is filled**
   GitHub issue [#1204](https://github.com/dwhagar/planetGen/issues/1204)
@@ -2621,6 +2625,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   is building its setup entry); galaxy tables from Courteau, Comeron,
   Pizzella and Munoz are in the VizieR folder. Catalog sections 1 and 3.
   Related: GEN.160, GEN.164.
+  Version 8.1.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): stays in 8.1 (card 2); its row moves from the old version file into the 8.1 file to match its bundle. Plan order: bundle B14 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.212 Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update)**
   Math Research (2026-10-14;
@@ -3037,6 +3043,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the orbit engine items GEN.2159 to GEN.2170 extend it, so it comes with them in 8.1 (it was 8.3).
   Decided (Boss, 7:30 PM EST 12-21, relayed by the coordinator): the integrator is IAS15-class, written from the paper (not DOP853), and it replaces the DOP853 wording above, in GEN.105 and its research note, and in docs/design/orbits/orbital-solvers-and-integrators.md and orbital-updates.md (those two read as superseded on this point until a design pass rewrites them). Flagged groups use a symplectic Wisdom-Holman splitting with the stars as bodies; a close pair switches to the IAS15-class step at a Hill-radius threshold; REBOUND stays out (licence). Every stored fuse and every cached trajectory names its integrator and its step grid, so a later run reproduces it. The tests also cover the switch between the two, and TEST.977 checks the integrator against the iterated rule.
   Plan rewrite 12-22 (bundle B4b; Boss, 7:35 PM EST 12-21: IAS15 class, not DOP853): the tier 3 Propagator; pure, no caller until the engine (bundle B11) wires it in GEN.2160. Prerequisite GEN.2189 (the propagator interface) added.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.349 API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed**
   Split from GEN.300 (2026-10-16, Boss 1:07 PM EDT: look at each item
@@ -3471,6 +3478,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Prerequisites: GEN.384, GEN.386, GEN.387, GEN.385, GEN.382, GEN.383. Related: API.28, GEN.369, GEN.297, GEN.301.
   Design: [docs/design/galaxy/galaxy-types.md](design/galaxy/galaxy-types.md)
   Folded in (2026-11-07, Boss approved the TODO plan): DOC.59 Docs: the galaxy types note moves to built and the density, potential, schema, API and Generate page notes say the shape holds a family and components.
+  Version 9.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): goes back to 9.4 (card 2): its prerequisites GEN.380 to 387 are all 9.4 and it leaves 8.1 bundle B12.
 
 - [ ] **GEN.390 Headline of 9.4: generate a galaxy of any known type, with spiral, lenticular, elliptical, irregular and dwarf families from one set of rules**
   Boss (2026-10-16, 8:48 PM EDT, for 9.4): different galactic models for
@@ -4808,6 +4817,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Position query (Boss, 7:14 PM EST 12-21): anytime the product needs to know where an object is, it asks that object where it should be. The object answers taking into account the other objects in the system, each of which is asked the same at every iteration, so every answer always uses the correct gravitational attractions. This is one query contract for every mass object, from the smallest asteroid to the biggest black hole.
   Plan rewrite 12-22 (bundle B10): the System object: host and member ids, its barycentre as one MassObject for the level above, tier and flag state, the update epoch grid; `system(host)`, `reparent`, `primary_first`; the stability tests (`stability`, `hierarchy_stability`, `quadruple_stability`, `resonant_chains`, `moon_resonances` and the other modules the plan lists); the regime of every orbit; choosing a tier and flagging a group; `step(group)` through a Propagator, nested by parent or flat; `populate(host)`; `illumination(receiver, t)`. It retires `Host`, `StarSystem.hosts`, the `system_tree` tree, the `multistar` tree builder and the hand-written parent sums. `generation/system.py` already holds `StarSystem`, so the new System goes in another module.
   Plan rewrite 12-22 (OBJ5, bundle B10; Boss, 7:46 and 7:47 PM EST 12-21): `System` takes the 13 group modules whole (`stability`, `quadruple_stability`, `hierarchy_stability`, `secular_chain`, `resonant_chains`, `resonance_gaps`, `moon_resonances`, `evection`, `belt_forcing`, `hill_perturbers`, `system_tree`, `pair_orbit`, `nbody_check`) and splits the 4 mixed ones after a read (`hosting_gate`, `planet_architecture`, `clearance`, `clearance_ledger`); `nbody_check` becomes the Propagator test oracle; the barycentre is a derived `MassObject` (`Barycentre`) that System builds and never stores.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): gravity sources are read through the one accessor (GEN.2186) and `sources(host, scale)` (GEN.2210); the cell summary of an unplanned cell is one more source kind.
 
 - [ ] **GEN.577 Stored planet and moon states become the state of the barycentre of the body and its own members**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4850,6 +4860,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Design: [docs/design/architecture/unified-system-barycentre.md](design/architecture/unified-system-barycentre.md)
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): gravity sources are read through the one accessor (GEN.2186) and `sources(host, scale)` (GEN.2210); the cell summary of an unplanned cell is one more source kind.
 
 - [ ] **GEN.578 The point class gets the local frame and the barycentre system frame, and the system anchor is no longer the nearest star**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -4914,6 +4925,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
   Plan rewrite 12-22 (OBJ4, bundles B9 then B10; Boss, 7:46 and 7:47 PM EST 12-21): the point splits: the state half of `SpatialPosition3D` (about 110 of its 415 lines) goes into `MassObject`, and the galaxy half (about 305 lines: sector address, anchors, `carry_*`) becomes `Placement` in galaxy code; a live parent link replaces `carry_*`.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): gravity sources are read through the one accessor (GEN.2186) and `sources(host, scale)` (GEN.2210); the cell summary of an unplanned cell is one more source kind.
 
 - [ ] **GEN.581 primary_first(members): before a system is validated the heaviest branch becomes the primary and the others are recalculated, one function for the tree, the fill, moons and free pairs**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -5201,6 +5213,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Boss, 7:03 PM EST 12-21 (the goal of the chain, now 8.1): "all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." One rule set for every body with mass, no special case per body type. Special cases this item retires: derived columns held per kind (speed, axial tilt, rotation period, galactic orbit values): they are computed from the one kinematic record.
   Plan rewrite 12-22 (bundle B10): stored states become anchors (a state vector at an epoch of record), so the stored world no longer depends on how often the update ran.
   Plan rewrite 12-22 (OBJ4, bundles B9 then B10; Boss, 7:46 and 7:47 PM EST 12-21): the point splits: the state half of `SpatialPosition3D` (about 110 of its 415 lines) goes into `MassObject`, and the galaxy half (about 305 lines: sector address, anchors, `carry_*`) becomes `Placement` in galaxy code; a live parent link replaces `carry_*`.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): gravity sources are read through the one accessor (GEN.2186) and `sources(host, scale)` (GEN.2210); the cell summary of an unplanned cell is one more source kind.
 
 - [ ] **GEN.587 Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1**
   Part of the unified orbited-body plan (GEN.550;
@@ -5515,7 +5528,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   dominance spread, rank-size exponent, largest-city cap, assignment
   weighting) with their tier and tweak labels. Done: a test lists the
   streams and the registry rows and fails on a settlement draw outside
-  draw.py; no output changes yet (no epoch). Version 8.2, phase 3.
+  draw.py; no output changes yet (no epoch). Version 8.4, phase 3.
   Owner: Draws lane (Aux 13) or Aux 8 for the registry rows. Rules for
   every item of this tree: draws go through draw.py (one named stream
   per draw, order fixed); a PR that changes drawn output carries
@@ -5529,6 +5542,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 8) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16. Related: GEN.725, GEN.772.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.798 Design: resource locations (what counts as a valuable resource, how a belt, field, giant or icy body is scored, the sources and the stand-in tiers)**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -5557,7 +5571,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   (mining depletes). Sources: asteroid taxon composition literature and
   meteorite compositions, with GEN.725 tier labels for every invented
   number. Done: the design is in the docs with sources and stand-in
-  list, and every later item of the tree cites it. Version 8.2, phase 3.
+  list, and every later item of the tree cites it. Version 8.4, phase 3.
   Owner: a research thread with Aux 6 (bulk composition). Rules: draws
   through draw.py; stand-ins get GEN.725 registry rows with tier and
   tweak level; every number has a unit or scale (GEN.772) and a
@@ -5576,6 +5590,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   names the deposit fields 8.1 stores) and the host minerals of GEN.1355
   to GEN.1357. Still 8.2 for the build.
   Prerequisites: GEN.477. Related: GEN.477, GEN.473, GEN.725, MAP.305, GEN.1380.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.799 Resource scan: compute the grade, mass and score of every resource for belts, fields, giants and icy bodies from their stored composition, as its own command and galaxy stage**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -5594,7 +5609,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   `--affects fill` and the next epoch. Done: a sample galaxy has
   resource rows for belts, fields and giants, an M-type belt scores high
   on iron and metals, a C-type on carbon and water, and the same seed
-  gives the same rows. Version 8.3, phase 4. Owner: Aux 3 style. Rules:
+  gives the same rows. Version 8.4, phase 4. Owner: Aux 3 style. Rules:
   draws through draw.py; stand-ins get GEN.725 registry rows with tier
   and tweak level; every number has a unit or scale (GEN.772) and a
   column_units entry; a change to drawn output carries
@@ -5604,6 +5619,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   tree: GEN.798, DB.106, GEN.799, MAP.312, UX.223, TEST.386, NAV.64,
   ADM.133, DOC.81, API.34, MAP.313; nothing in 8.1.
   Prerequisites: DB.106, GEN.798. Related: GEN.477, PERF.125, PERF.120.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.805 The surface dose and the habitability radiation component read the stored flare irradiation index and magnetopause (G2, step 2)**
   Unused stored values audit chain
@@ -5649,14 +5665,15 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the registry holds the life-class stand-in rows (LF*). Catalog
   sections 3 and 4.
   Prerequisites: GEN.863.
+  Version 8.2.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 9.5 into 8.2 (card 5) so the tech gate of settlements (POP.17) has real sentient worlds; the 9.5 label retires. Plan order: bundle C1 (docs/plan/8-2-onward-bundles-2026-12-23.md), the generator tail.
 
-- [ ] **GEN.865 Headline of 9.5: sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it**
+- [ ] **GEN.865 Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it**
   Boss (2026-10-28, 7:41 PM EDT): the life class system and sentient
-  life. Done when every need has merged and Boss has said the version is
-  ready; the version number is stamped by the release process and never
-  by hand, and no `.major.md` note is written without Boss's word.
-  Headline: 9.5 (life classes and sentient life).
+  life. Done when GEN.864 has merged and the paired census shows every sentient world rated for the life class that built it. The 9.5 label retired with the replan (the stamp is the release process's, never by hand).
   Prerequisites: GEN.864.
+  Version 8.2.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 9.5 into 8.2 (card 5); no longer a version headline. Plan order: bundle C1 (docs/plan/8-2-onward-bundles-2026-12-23.md), the generator tail.
 
 - [ ] **GEN.1006 Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards**
   Boss (2026-10-30, 10:51 AM EDT): merge the quick fix for the missing
@@ -5911,6 +5928,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   body pages only; no stored generator value moves. Lock-free (the
   land colour, MAP.274, has merged).
   Prerequisites: none.
+  Version 8.1. Boss, 8:55 PM EST 12-22 (robust-scan card, small item 11): moved from 8.4 to 8.1, bundle B16: the hematite spectrum comes from the mineral table. Render only, no epoch.
 
 - [ ] **GEN.1292 The central molecular zone as a gas ring in the dust model: the ring of galaxy.core_gas (GEN.282) adds its extinction toward the galactic centre (later)**
   Boss (5:46 PM EST on 2026-11-05) approved the realistic-dust
@@ -5925,8 +5943,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   molecular zone, the gas ring of galaxy.core_gas (GEN.282), to the dust
   model so the centre's extinction is a feature and not a floor, and
   check the Galactic Center column against 31 to 59 mag. Lock-free.
-  Version: later. Owner: none yet. Filed by the TODO thread.
+  Version: 8.2. Owner: none yet. Filed by the TODO thread.
   Prerequisites: VIEW.46. Related: GEN.282, GEN.115.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from later into 8.2 C7 (the replan). Plan order: bundle C7 (docs/plan/8-2-onward-bundles-2026-12-23.md), after VIEW.46.
 
 - [ ] **GEN.1293 The orbital update runs registered steps: another domain (population, politics, trade) registers a step that receives the galaxy time step dt and a named draw stream, and the run calls them in a fixed order**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -5954,8 +5973,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1840 The smallest ice mass scales with the star's mass**
   Lane 04, 11-23: the minimum ice mass of a body does not follow the star's mass. Moved to 8.2 (no observable test yet).
-  Version 8.2. Owner (TODO, 2026-11-23): unassigned (was Lane 04, closed). Prerequisites: none.
+  Version 8.1. Owner (TODO, 2026-11-23): unassigned (was Lane 04, closed). Prerequisites: none.
   Filed by the TODO thread.
+  Boss, 8:55 PM EST 12-22 (robust-scan card, small item 8): moved from 8.2 to 8.1, bundle B2, pairing with GEN.2041 (pebble flux): the smallest ice mass scales with the star's mass or the snow-line physics.
 
 - [ ] **GEN.1849 Free brown dwarfs leave the rogue planet rows for a star-like table**
   Lane 05, 11-24: free brown dwarfs are stored as rogue_planets rows; give them their own star-like table (DB.73/DB.74 shape, migration).
@@ -5965,8 +5985,10 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1850 Bound bodies get peculiar velocities and non-circular galactic orbits**
   Lane 05 (GEN.554): galactic_orbit.py is circular only. Draw peculiar velocities and non-circular orbits for bound bodies from the disk's velocity dispersion.
-  Version 8.2. Owner (TODO, 2026-11-24): none yet. Related: GEN.554.
+  Version 8.1. Owner (TODO, 2026-11-24): none yet. Related: GEN.554.
   Filed by the TODO thread.
+  Prerequisites: GEN.339.
+  Boss, 8:55 PM EST 12-22 (robust-scan card, small item 10): moved from 8.2 to 8.1, bundle B12, in the same epoch as GEN.339, which already reseeds stored velocities: peculiar velocities are drawn from the disk dispersion in the same step.
 
 - [ ] **GEN.1871 Too few small planets at 256 to 500 days around FGK stars**
   0.14 +- 0.06 per star against [R2020]'s 0.52 +- 0.18; the cause is the seam where the inner planet chain stops near 400 days. Boss, 1:59 AM EST 11-29: study first. On a branch, measure a smooth outer chain to about 1 AU (feeding-zone continuity), with a census including giants and Class M, report before any PR. Study done (Lane 04, reports/gen1871-outer-chain-study-2026-11-29/): running the chain to 400 days lifts the 256 to 500 day bin to 0.28 but every bin from 16 days out rises 1.4 to 2 times, so no lock item now. The fix needs the inner chain's count law (INNER_INITIAL_COUNT_EXTRA) reworked together with the chain length.
@@ -5977,18 +5999,22 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1916 Life's light is the surface light through the air and clouds**
   The energy source per class (GEN.878) reads the star's spectrum at the top of the air. Use the light that reaches the ground or the water: the spectrum after the air's absorption and the cloud cover.
-  Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1917.
+  Version 8.1. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1917.
   Filed by the TODO thread.
+  Prerequisites: GEN.2111.
+  Boss, 8:55 PM EST 12-22 (robust-scan card "Yes, all six", item 6): moved from 8.2 to 8.1, bundle B8b, riding the photon budget of GEN.2111. GEN.1917 and GEN.1922 stay 8.2 (they need yields).
 
 - [ ] **GEN.1917 Pigment bands follow a measured absorption curve**
   The pigment band of each class is a flat window. Replace it by a measured absorption curve of each pigment.
-  Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1916.
+  Version 8.1. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1916.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 3), same Earth-assumption removal and the same meters as GEN.1916. Plan order: bundle B8b, after GEN.1916 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1922 Life's energy curve per metabolism and its energy by chemistry**
   Burn-down rows 6.18:LF18 and 6.19:LF34 to LF39 (moved from GEN.878, done): a curve per metabolism and energy by chemistry replace the one log scale and the placeholder supplies of the classes. Needs measured growth yields; no measured flux of these metabolisms on other worlds exists.
-  Version 8.2. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
+  Version 8.1. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 3), same Earth-assumption removal and the same meters as GEN.1916. Plan order: bundle B8b, after GEN.1916 (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1927 Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now**
   Design note docs/design/generation/sector-lite-probed-sectors.md (PR 7649). Boss, 2:37 PM EST 12-01: Charted is per sector (one chart ledger row per sector; charting one system is an admin tool and leaves the sector probed). Recommended order: measure, decouple the stage D stream (GEN.1930), store, jobs and API, map and pages.
@@ -6003,8 +6029,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1930 Stars and planets draw from separate streams in stage D**
   Planets share the stage D stream with stars, so any change in planet draw counts redraws every later star and position in every sector; and stage 0 resident_share lets a later rogue arrival change a sector's system count (GEN.1927 note, F2 and F3). Design the split (per-system seed, D1 stars and D2 bodies) as one fill epoch; report first.
-  Version 8.2. Owner (TODO, 2026-12-01): none yet. Related: GEN.1927, GEN.251, GEN.1124.
+  Version 8.1. Owner (TODO, 2026-12-01): none yet. Related: GEN.1927, GEN.251, GEN.1124.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.1 (card 1): bundle B12 already redraws the galaxy once, and a second galaxy-wide redraw in 8.2 would void the one golden renewed in B16. Plan order: bundle B12, beside GEN.339 and GEN.1129 so one epoch pays for all (docs/plan/8-1-bundles-2026-12-22.md).
 
 - [ ] **GEN.1937 One melting-curve set**
   Boss, 4:07 PM EST 12-01: one melt set, [R2857] liquidus and MELT_RANGE_K solidus. Sourced solidus follows as GEN.1960.
@@ -6067,8 +6094,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1994 Ice cover limits the air-ocean CO2 exchange of a sealed world**
   From GEN.1990: the cold floor bodies are the sealed ocean's carbonate capacity (waterworld_carbon.ocean_pco2); real ice limits that exchange. Related: GEN.1916.
-  Version 8.2. Owner (TODO, 2026-12-15): unassigned, report first (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, report first (was Lane 02).
   Filed by the TODO thread.
+  Boss, 8:55 PM EST 12-22 (robust-scan card, small item 7): moved from 8.2 to 8.1, bundle B2 (frozen seas, epoch 2): the exchange is gated by the ice cover of the stored state. One census inside epoch 2.
 
 - [ ] **GEN.2008 (bug) The air is made on the lid the body ends with**
   The air and its history are made on a stagnant lid (planets.py:782), then the body draws a mobile one; one consistent order, no remake pass. Census and the Earth analog paired against main.
@@ -6204,14 +6232,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
-- [ ] **GEN.2071 Reduce Tidally Locked Worlds: a generation setting, on by default**
-  Boss, 6:17 PM EST 12-16: too many planets come out tidally locked (see the closed thread Check too many tidally locked planets and GEN.2042). A setting in the generation settings section, default ON, with text that says plainly what it does: it artificially reduces how many worlds are tidally locked. Registered in GEN.725 as a stand-in with its tier and tweak level, since it is a tuning knob and not physics. Comes right after Train 75.
-  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
-  Filed by the coordinator.
-  Boss, 12-20 (sweep card): builds after GEN.2102 (card 2). Card 1 says GEN.2102 does not touch the locking law, Boss's check card (12-19, 11:19 PM EST): GEN.2102 builds F24 and F25, and this item follows it; F25 may change the locking law itself (Boss, 11:20 PM EST 12-19, see GEN.2102).
-  Prerequisites: GEN.2102.
-  Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.2102 added: the setting's default is decided after the F25 meter of GEN.2102, since the locking law stays (GEN.2042).
-
 - [ ] **GEN.2072 (bug) The class digit is not in the help**
   Boss, 6:23 PM EST 12-16: add a Class codes: the digit table to `classes.html`, pointers from `class.html` and `class_type.html`, an optional ? link beside the code in `planet_summary.py` (about lines 21 to 26), and name the limiting domain for the digit 9.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
@@ -6329,6 +6349,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2038.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
   Boss, 12-20 (sweep card): GEN.2071 builds after this item (card 2). Cards 1 and 2 pull against each other (if F25 is not built, this item has little to change for GEN.2071 to follow): recorded as given, Boss answered the check card (11:17 PM EST 12-19): only the zone edges (F24), then changed his mind at 11:19 PM EST: keep F25. So GEN.2102 builds F24 and F25 (rotation that is not assumed locked); GEN.2071 follows after it. Boss then answered (12-19, 11:20 PM EST): F25 may change the locking law itself (card option "Yes, change the law"), which overrides the earlier "keep the law" answer for F25.
+  Boss, 8:55 PM EST 12-22 (robust-scan card "Yes, all six", item 2): the rotation half (F25) is built as GEN.2202, lock state from physics for every body, which replaces GEN.2071 (dropped); this item keeps the zone edges (F24) and goes first.
 
 - [ ] **GEN.2103 Day length gates the oxygen a mat exports (fringe F30)**
   One mat study (hours of light per day set how much oxygen the mat sends out); matters mostly for slow rotators. Low gain (INFERRED). Last of the frozen-sea and water-cover group.
@@ -6533,6 +6554,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Merged item M7 (`reports/impact-orbit-merge-2026-12-21/merged-items.md`) and age fixes A and B (`reports/body-ages-2026-12-21/body-ages-report.md` sections 7 and 8). Every body runs its clock from the star's birth today (`generation/planet.py:582`, `physics/star_age.of_body` returns `body.star.age`, about 80 direct `star.age` reads). Add a per-body formation delay (planets: the star's `disk_time_yr`, `physics/disk_truncation.py:62`, plus a rocky assembly time; moons: the planet's plus their own) and have `of_body` return star age minus it, or age since the body's last molten restart; route the direct reads through it. Store a birth age on moons: born with the planet, giant-impact moon (tens of Myr, molten start), captured moon (its window time); the tide and heat clock (`physics/moon_history.py:208, 273`) starts there and the number is kept in `body_history`. Start with young systems as the test (planets of a star under 100 Myr, about 10 to 60 percent younger than the star). Not checked: whether stored galaxies need regeneration, and how the air history's 10 kyr start interacts. Changes heat, decay, air history and surface age: paired census and epoch. It cannot share a thread with the Class M chain or air history work, so it waits until thread 12 is done.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 2 body clock and event record, one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2141, GEN.565, GEN.584.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Scan 12-22 (Boss, 8:59 PM EST 12-22): the new age columns go in the DB.74 profile table, not on the 360-column planets row (DB.154).
 
 - [ ] **GEN.2143 Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C)**
   Age fix C (`reports/body-ages-2026-12-21/body-ages-report.md` section 8) with the event record GEN.2141. Late events are drawn as chances or windows with no stored time (`physics/belt_origin.py:310-317`, asteroid families, instabilities), so their aftermath cannot be aged from the event. Store an event time on each and age the belt's grinding (`belt_ledger.belt_state`) from it; not traced yet: whether a collisional belt's grinding clock starts at the collision or at the star's birth. Captured irregular moons also store their capture time. Paired census and epoch with GEN.2142.
@@ -6575,7 +6597,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2151 Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply**
   Boss, 6:18 PM EST 12-21 (card One linked rework, objects and fuses; it REPLACES the earlier fix G, an impact rate from each system's own small-body supply). An impact happens only when a generated actual object hits: an impactor chosen from the system's small-body supply, or made new from a reservoir (the comet cloud, an asteroid family), resolved by `collision_outcome.resolve`; the rate comes from the supply (the `irregular_population` law), not from `air_events.impact_rate_per_gyr`; the early flux follows the system's own disk and pairs with the body clock GEN.2142. Moon-moon impacts too. Uses the screen GEN.2135 and the event record GEN.2141; builds on GEN.2147. Census and epoch.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2135, GEN.2136, GEN.2141, GEN.2147.
+  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2135, GEN.2136, GEN.2141, GEN.2147, GEN.2197.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
 
 - [ ] **GEN.2152 Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in**
@@ -6609,10 +6631,98 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked; giant impact and impacts from objects with the planet-spacing fuses share one paired census and epoch (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2136, GEN.2147, GEN.2142.
   Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
 
+- [ ] **GEN.2197 Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast**
+  Boss, 8:45 PM EST 12-22: impact solving for all bodies, with the same rules as for terrestrial worlds, and objects must come from somewhere. Today only rocky planets have an impact story, and the rate is a law (`air_events.impact_rate_per_gyr`), not a count of objects. Write one pure module (`impactor_sources`), no draws and no stored value, that lists for each target body (rocky planet, moon, dwarf body, belt body, giant) the sources that can reach it: the system's asteroid belts and their families (belt rows; adjacent belts are one belt, GEN.2196), the comet reservoirs (a Kuiper-like belt, the scattered disk, an Oort-like cloud, from the stored disk and the planet architecture), the irregular and regular moons of each planet, the debris of earlier collisions (GEN.2143), and neighbouring planets whose orbits cross the target's (the screen of GEN.2135). Per source: the object count and size spectrum (reuse the `irregular_population` law), the impact speed from the two orbits and the target's escape speed with gravity focusing (GEN.2135), the composition class of the source (GEN.2149 mixes it into the target), and a rate on the body-age clock (GEN.2142): the early flux follows the system's own disk and decays with its lifetime. It keeps a supply ledger, so every object that hits is taken out of its source and nothing is created from nothing; a source that is empty cannot hit. The same rules run for a giant, a moon and a belt body as for a rocky planet; only the outcome branch differs (GEN.2136). Pure tests: the ledger conserves mass, an empty source gives rate zero, a target with no crossing source gets none, and the Earth analog's total matches the stored history of GEN.1746 to its stated tolerance. Stand-ins are registered (GEN.725) with tier and tweak level.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B6 (impacts and loss with a time), one paired census and epoch 6 with the other B6 items (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2135, GEN.2141, GEN.2142.
+  Filed by the coordinator (Boss, 8:45 PM EST 12-22, in the craters thread: "build it and ship it, add it to our generator plan, I want impact solving for all bodies, same rules as for terrestrial worlds, objects must come from somewhere").
+
+- [ ] **GEN.2198 Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants**
+  Boss, 8:45 PM EST 12-22. Draw each body's impacts on its own body-keyed stream (the stream of GEN.1746) from the sources of GEN.2197, and store them as event rows (GEN.2141): the time on the body-age clock (GEN.2142), the source and its object, size and mass, speed, angle, composition class, and the outcome from `collision_outcome.resolve` (GEN.2136). Hits above a size threshold are one row each; the many small hits are stored as counts per size bin so the record stays small. A giant takes the same rows with the giant branch of the outcome (the mass is absorbed and added, the heat is booked, there is no crater); a belt body takes them with the belt branch (it can be disrupted into a family, GEN.2143). This replaces the impact draws of `air_events`: GEN.1746 and the delivery items (GEN.2154 to GEN.2156) read these rows instead of drawing their own, so the air history and the crater record see the same impacts. Giant impacts stay as GEN.2147 and GEN.2157 and are the top of the same size ladder. Census and epoch 6 (new stored rows and a changed air history); the paired census reports the count of impacts per body class and the change in the air-history events.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B6 (impacts and loss with a time), one paired census and epoch 6 with the other B6 items (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2197, GEN.2151, GEN.2157, GEN.2141, GEN.2142.
+  Filed by the coordinator (Boss, 8:45 PM EST 12-22, in the craters thread: "build it and ship it, add it to our generator plan, I want impact solving for all bodies, same rules as for terrestrial worlds, objects must come from somewhere").
+
+- [ ] **GEN.2199 Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean**
+  Boss, 8:45 PM EST 12-22 (from the craters thread's question whether an impact can unseal an ice-covered ocean); decided by Boss at 8:50 PM EST 12-22 on a card: a breach CHANGES the stored state. For bodies whose hydrosphere is `ice-covered ocean`: for each stored impact (GEN.2198), compare the transient crater depth with the shell thickness, using the same size scaling as the crater painter (GEN.2200); a hit that digs through the shell is a breach. Record per body: the breach count and times, an estimated refreeze time from the shell thickness and the surface temperature (a modest hole closes in years to a few thousand years; a very large impact leaves a long-lived melt pool and can thin the shell for a long time), and the volatiles that reached the ocean (water, carbon, nitrogen, sulfur, oxidants and organics) from the retention rules of GEN.2154 and GEN.2155 applied to the ocean as well as the air. A world with thick high-pressure ice under its ocean (the ice-sealed case) cannot be reached to the rock, so its breach reaches the ocean only. Then the stored state follows the physics: where the ocean stays open (a thin shell near the melting edge, a tidally heated body, or a melt pool that outlasts the refreeze), `hydrosphere` is made again as a `surface ocean` with its new volatile inventory and the air, the ocean chemistry and the life supply are re-derived from it (GEN.2156 carries the delivery into the air and the volatile budget); where the hole refreezes, the state stays `ice-covered ocean` and keeps the delivered volatiles in the ocean. An old thick shell stays sealed: one hit does not change the shell, which is set by internal heat and the surface temperature. The scaling, the refreeze law and the open-ocean condition are recalled physics, unverified until read from the papers: register them as stand-ins (GEN.725) with tier and tweak level first. Changes stored hydrosphere, air and chemistry for the bodies that unseal: census (count of unsealed bodies and the change in ocean and air classes of ice-covered-ocean bodies) and epoch 6.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B6 (impacts and loss with a time), one paired census and epoch 6 with the other B6 items (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2198, GEN.2154, GEN.2155, GEN.2156.
+  Filed by the coordinator (Boss, 8:45 PM EST 12-22, in the craters thread: "build it and ship it, add it to our generator plan, I want impact solving for all bodies, same rules as for terrestrial worlds, objects must come from somewhere").
+
+- [ ] **GEN.2200 Crater painter reads the stored impact history instead of a display-only record**
+  Boss, 8:45 PM EST 12-22. The craters PR (7930, open when this was filed) draws craters on solid bodies from `crater_history.py`, a display-only record that makes its own impacts for the picture (ice-sealed ocean bodies keep craters for 0.06 Gyr, a stand-in for resurfacing). Once GEN.2198 stores the real history, the painter reads those rows: one crater per stored impact above the size where a crater shows, sized by the same scaling, aged by the event time, kept or erased by the same retention rule, with no draws in the painter. A body has no crater that has no event row, and a crater is the hit the air history and delivery items already saw. The display-only record retires when this merges. No generation change of its own (it rides the stored rows of GEN.2198); the page and picture tests change, so the bundle's paired census checks only the crater counts per body class.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B6 (impacts and loss with a time), one paired census and epoch 6 with the other B6 items (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2198.
+  Filed by the coordinator (Boss, 8:45 PM EST 12-22, in the craters thread: "build it and ship it, add it to our generator plan, I want impact solving for all bodies, same rules as for terrestrial worlds, objects must come from somewhere").
+
+
+- [ ] **GEN.2201 Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)**
+  Boss, 8:55 PM EST 12-22 (scan item 1). It replaces the narrow fix GEN.2194, which is dropped and folded here (its text is in docs/plan/folded-items-2026-12-22.md). `physics/life_readings.py` re-simulates the trend and the time left on every page read from the four 0 to 9 scores (star brightening by L^(1/4), greenhouse, albedo, ice, water frozen) and uses its own runaway limit (`orbits.runaway_greenhouse_flux`), while the generator uses `orbits.runaway_limit_flux`. So a locked cool-star world at 1.25 times Earth flux that generation keeps wet reads "Declining, Dying out, conditions last about 0.1 Gyr" (seen live on Eyegyumoja I, Object ID 000BAFFCF00044-0000018-003). Nothing is stored. Do: the generator's forward climate (the air history of GEN.2097, `runaway_history` and the light series of GEN.2172 to GEN.2174) writes for each body the horizon (years to ocean loss, to freeze, or until the class score reaches 0) and the trend, and stores them with the body; the page and the API read the stored values and no longer simulate; delete the page-side simulation (no second path, no shim). One limit for every body, the locked-world limit included. Done: the Eyegyumoja I case, and a locked cool-star world at 1.25 times Earth flux that keeps its sea, store a long horizon and the page does not read "Dying out"; a world that does lose its ocean stores a finite horizon; a test that the page reads exactly the stored value. New columns and one migration, no change to existing values. Paired census: counts of Declining and Dying out by class before and after. Until it merges the page keeps the wrong reading of GEN.2194, because the narrow fix is dropped.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B7 (docs/plan/8-1-bundles-2026-12-22.md), epoch 8. Prerequisites: GEN.2174, GEN.2097.
+  Filed by the coordinator (Boss, 8:55 PM EST 12-22, card "Yes, all six" on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).
+  Scan 12-22 (Boss, 8:59 PM EST 12-22): check the existing `life_age_*` and `life_*` columns (DB.50, DB.100) first and put any new columns in the DB.74 profile table, not on the wide row (DB.154).
+
+- [ ] **GEN.2202 Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)**
+  Boss, 8:55 PM EST 12-22 (scan item 2); it revisits his 12-19 sweep answer "setting only" and replaces GEN.2071, which is dropped and folded here (text in docs/plan/folded-items-2026-12-22.md). Today a knob lowers the share of locked worlds while the locking law (GEN.2038, GEN.2042) stays. Do: the rotation state of every body, planet and moon, follows from physics: its birth spin (the giant-impact spin of GEN.2147 when it has one), the tidal despin time from the host's tide with the body's own tidal Q and the thermal tide of a thick air (a Venus-like air can keep a world from locking), spin-orbit resonances for eccentric orbits (a Mercury-like 3:2 capture instead of a forced 1:1), and the time since formation on the body clock (GEN.2142). The result (locked, resonant, slow or free) is stored; the locked share is reported as an output and no setting for it exists. Read the current locking rule first and replace it, with no second path. The Q values and the air-tide law are sourced and registered (GEN.725) with tier and tweak level. Done: tests for a Mercury-like orbit (captured in 3:2 and not 1:1), a thick-air near-Venus body that is not locked, a small cold moon that locks fast, and no setting named for the locked share; the paired census reports the locked share and the Class M count before and after. Moves stored spin and lock for many close-in planets and the Class M count: epoch 1 of bundle B1, after GEN.2102 (which keeps the zone edges, F24).
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B1 (docs/plan/8-1-bundles-2026-12-22.md), epoch 1 with a paired census. Prerequisites: GEN.2102.
+  Filed by the coordinator (Boss, 8:55 PM EST 12-22, card "Yes, all six" on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).
+
+- [ ] **GEN.2203 The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label**
+  Boss, 8:55 PM EST 12-22 (scan item 3). Today a Class M passes through a stored fudge width (`class_fit` soft caps and `class_fudge_values`; read the code first, the scan read only the items) and the abundance dials (`--class-m`, `--life-energy`, `--disk-material`, the L4 tier values) steer counts. Do: finish GEN.684 (the class from the finished body only, the class ranges deleted) and GEN.688 (requests name conditions, not letters); remove the stored fudge width and the soft caps, so the label is a plain function of the finished body's stored values; keep the dials only as inputs to physics (a dial nudges the disk, the supply or the air draw, the body is made again and then judged), never as input to the label. This also answers Boss's 12-18 hold on fix layers: no layer sits between the physics and the label. Check it against the 11-13 design that a tier never names a letter. GEN.2195's hothouse class is a label of the same function; GEN.1706 (tier dial values) is calibrated once, on the new law, and GEN.2043 (the Abundant tier) is measured on it. Done: no stored fudge value and no soft cap remain; a test that the label is the same for the same stored body whatever the dials; one census of label changes by class. Every label can move, so it rides the one rebaseline of bundle B16.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B16 (docs/plan/8-1-bundles-2026-12-22.md), with the rebaseline. Prerequisites: GEN.684, GEN.688, GEN.2195, GEN.1706.
+  Filed by the coordinator (Boss, 8:55 PM EST 12-22, card "Yes, all six" on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).
+
+- [ ] **GEN.2204 Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime**
+  Boss, 8:55 PM EST 12-22 (scan item 5). The registry rows RD1, RD2, RD3 and RD5 (all L4, GEN.483) give a runaway planet a uniform random 0 to 1 share of its air and fitted depth windows below the cosmic shoreline. First read RD1, RD2, RD3 and RD5 in the code and the stand-in file, because the scan read only the registry rows, and list which of them still draw. Then: the loss is integrated over the body's stored flux history (`runaway_history.loss_kg` and the light series of GEN.2172 to GEN.2174) with energy-limited or diffusion-limited escape by regime and the sourced shoreline constants of GEN.483, and the share kept is what remains, with no draw. Done: no uniform random retention share; each of RD1, RD2, RD3 and RD5 is removed or replaced by a sourced law; a test that kept plus lost equals the starting inventory; the paired census reports the change of air-pressure class for rocky bodies near the limit. Moves most such airs: epoch 8 of bundle B7, with the light series.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B7 (docs/plan/8-1-bundles-2026-12-22.md), epoch 8. Prerequisites: GEN.483, GEN.2174.
+  Filed by the coordinator (Boss, 8:55 PM EST 12-22, card "Yes, all six" on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).
+
+- [ ] **GEN.2205 Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map**
+  Boss, 8:55 PM EST 12-22 (scan item 9, a small item folded into a bundle that pays an epoch). The trojan stand-ins TJ4 (eccentricity 0.2), TJ5 (inclination 35 degrees), TJ7 (ramp 1.0) and TJ8 (margin 2.0) are fitted L4 values. Extend the N-body sample of GEN.2139 to these limits, register the measured values with tier and tweak level (GEN.725), and make swarm survival read them. Changes trojans only. Done: the sample and its numbers saved, TJ4, TJ5, TJ7 and TJ8 replaced or confirmed with a source, the paired census reports the trojan counts before and after.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B3 (docs/plan/8-1-bundles-2026-12-22.md), with its epoch. Prerequisites: GEN.2139.
+  Filed by the coordinator (Boss, 8:55 PM EST 12-22, card "Yes, all six" on the robust-change scan, reports/robust-scan-2026-12-23/robust-generator-scan.md).
 - [ ] **GEN.2158 Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5)**
-  Merged item M5 and orbit item P7 (`reports/multistar-orbits-2026-12-21/plan.md`, sections 4.2, 4.7 and 6). `planets.orbit_regime` (enum, with `marginal` carrying a stored collision time from GEN.2152), page text, flavor gate, and the hopper era (a planet thrown out of one star of a close wide pair on its way out or into the other star; no steady two-star orbit is drawn). GEN.1437's chain items 3 to 5 (chaotic zone, era, flux swing over several stars) belong here or beside it. Shares the migration of GEN.2141. Census and epoch before the final census.
-  Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3b, with the wide-node history (docs/plan/unified-plan-2026-12-19.md, orbits section). Prerequisites: GEN.2138, GEN.2141, GEN.2152.
-  Filed by the coordinator (Boss, 12-21, 5:49 PM to 6:37 PM EST: age fixes, impact rework and delivery approved for 8.1; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+
+- [ ] **DB.155 The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights**
+  Boss, 9:09 PM EST 12-22: "since we're storing all that data, make sure like we do for light we also give gravitational vectors for each cell where at least 1 object with mass exists. Each unplanned cell (we do full tables for planned sectors so those are not included in this), but each cell contains gravitational information for its contents as a point mass function (similar to how we do gravity in a fully created sector without having a vector field). Then we want to include that gravitational information in our calculations of how stars and other objects move." Boss fixed the level at 0.25 pc cells and only cells that hold at least one massive object, so rows exist only for occupied cells; planned sectors keep their full tables and are excluded. The storage half (the writer is GEN.2207): a table keyed like `galaxy_block_lights` (`db/block_lights.py`, the pattern to reuse), one row per occupied cell with the record of `physics/gravity_tree.py` (`CellSummary`: count of sources, summed mu, centre of mass as three offsets, edge), the count per kind (neutron star, black hole, other) and the epoch the row holds at; a block's record is the `merge` of its cells' (mu summed, centre weighted by mu). Do: one migration with a fixture, the entries of the fingerprint and `storage_checksum`, a line in the repair and check-db report (rows against a recount), an admin count, and the column units in the storage and units table. No epoch: nothing the scatter draws or stores changes (the scatter rows stay as they are). The first job counts the occupied cells and the rows they make, against a per-sector summary beside the 16 by 16 by 16 zone grid, and the 0.25 pc level stands unless the count is unworkable.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.198.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **GEN.2207 Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice**
+  Boss, 9:09 PM EST 12-22: "since we're storing all that data, make sure like we do for light we also give gravitational vectors for each cell where at least 1 object with mass exists. Each unplanned cell (we do full tables for planned sectors so those are not included in this), but each cell contains gravitational information for its contents as a point mass function (similar to how we do gravity in a fully created sector without having a vector field). Then we want to include that gravitational information in our calculations of how stars and other objects move." The writer of DB.155. Same triggers as the stored block lights: written when the scatter draws the unbuilt massive objects of a cell (neutron stars, black holes and the other massive kinds), cleared and rewritten when a sector is generated (its objects are now planned and exact, so the cell leaves the table) or deleted (it returns), and when the scatter is cleared; the record is made by `gravity_tree.summarize` and `merge` of GEN.198, in one transaction with the save, so a cell's mass is never counted twice. A backfill makes the rows for scatter rows that exist, with real counts and HMS durations. The scatter rows are not changed. Done: a test that a cell's record equals the mass-weighted summary of its objects (mass exactly, centre to rounding), that a save and an erase move it, and that the table equals a recount after a mixed run; the check-db line of DB.155 reports zero differences.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: DB.155, GEN.198.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **GEN.2208 The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source**
+  Boss, 9:09 PM EST 12-22: "since we're storing all that data, make sure like we do for light we also give gravitational vectors for each cell where at least 1 object with mass exists. Each unplanned cell (we do full tables for planned sectors so those are not included in this), but each cell contains gravitational information for its contents as a point mass function (similar to how we do gravity in a fully created sector without having a vector field). Then we want to include that gravitational information in our calculations of how stars and other objects move." The field evaluator (GEN.198) already sums near sources exactly and distant ones as aggregates; the distant part is now the cell summaries (DB.155) plus the galaxy's smooth potential (GEN.115). Wire it into the motion in the engine wiring bundle (GEN.2160 to GEN.2163): the cell summaries are one more source of the propagator (GEN.2189, GEN.343) and of the cluster state and encounters (`physics/cluster_state.py`), taken through the one `sources(host, scale)` of GEN.2210, not a new engine, so the acceleration of a star, a system or any other object includes the cell point masses; cells enter as slowly varying point masses (tides and secular drift) and flag an encounter tier only when a cell mass is inside the screen. The mass is counted once: state which mass the smooth potential carries (the halo, the gas and the stars no cell holds) and which the cells carry (the stored objects), and a test sums the two against the model's total. Done: a star near a heavy cell is pulled toward its centre of mass, no double counting, the result matches the exact object sum within the stated opening angle, and the same code path serves a planned sector (exact objects) and an unplanned cell (the summary). Moves stored velocities and orbits of the stars it touches: one paired census, the engine bundle's epoch.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11, with GEN.2160 to GEN.2163 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2207, GEN.198, GEN.2159, GEN.2160, GEN.2210.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **GEN.2209 One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object**
+  Boss, 9:09 PM EST 12-22: "We should also move all our gravitational code that doesn't make sense to store in the object with mass object or the orbit object (or system object) into its own library so that we have a unified single way to calculate orbital changes if they are in a planet/moon orbit or a star system orbiting the galaxy, whatever orbit is necessary. Create a library with gravity functions that don't make sense to put in objects, put all other code in their objects." The placement rule: a function of one body goes on the mass object (GEN.565: Hill radius, Roche limit, escape speed, its own state), a function of one orbit on the Orbit (GEN.2187: elements, period, state at a time), a function of one system on the System (barycentre, members, a subsystem as one point of mass to the level above); only functions of many bodies or of a field go to the library: the field at a point from a set of sources (softening, potential, tidal tensor), the near-exact and far-aggregate sum, the pair force and the tide between bodies, the galactic potential (GEN.115), cell summaries, oblateness (GEN.2185), secular rates, event finding and the step choice, and the host description that lets one advance call take a point mass, a system or the galaxy as its host. The library is `physics/gravity_field.py` (the exact sum with softening, on main) and `physics/gravity_tree.py` (cell summaries and the recursive tree, GEN.198, commit d27db5420 on branch claude/project-thread-ekbfd8), next to `relations` and the propagator (GEN.2189). Known duplicates to settle first: `galaxy/gravity_tree.py` (the gravity map's Morton-cell hierarchy, leaf 0.5 pc, MAP.385) and `physics/gravity_tree.py` are two trees, and `galaxy/gravity_field.py` and `physics/gravity_field.py` share a name for two different things; `db/gravity_sources.py` (one point mass per system for generated sectors) is read through the accessor of GEN.2186. Do: list every gravity function in the code (the gravity robustness report, reports/gravity-robustness-2026-12-22/report.md, counts 15 Hill, 6 Roche limit, 3 Roche lobe, 8 period, 4 periapsis and 8 place-at-time definitions; GEN.2186 and GEN.2184 carry those moves), put each one by this rule, and delete the copies with no second path or shim. Done: one place per function, a test that fails on a second Hill, Roche, Kepler or tree copy, and a planet or moon about its parent and a star system about the galaxy advance through the same call with different hosts. Same bits: a fixture test against today's `system_point_masses` and `gravity_grid` outputs, no output change.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B9 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2186, GEN.2187, GEN.198, GEN.2185.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **GEN.2210 One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy**
+  Boss, 9:09 PM EST 12-22: "Also make it somewhat recursive so that we go from big to tiny with the same set of rules." `sources(host, scale)` returns, for a body at any level, the exact members of its own system, the parent's other members as one point each, neighbouring systems as points, the cell summaries as points, then the smooth galaxy. The same function serves a moon in a planet's system, a planet in a star's, a star in a cluster and a star in the galaxy; a subsystem is one point of mass to the level above (as GEN.2184 says), the near cells of a body are read exactly on demand when closer than the opening angle (the rule of `gravity_tree.field`, which already opens a tree from big to tiny), and a group that cannot be nested (a chaotic triple, an encounter) is flattened and integrated as N bodies (GEN.2159). The ladder is the System object's nesting plus the library of GEN.2209, with no per-level code. Done: one test advances a moon, a planet, a star in a system and a star about the galaxy by the one call, each with its own host and the levels above it, and checks the first and the last against the closed form; a test that a subsystem collapsed to a point mass gives the level above the same pull to the stated error; no function mentions a level by name.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2209, GEN.2207, GEN.2159, GEN.2184.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **GEN.2211 (bug) A low-metal disk draws a belt far heavier than its own isolation mass, so belt promotion floods the system with tiny planets (Idofupfis: 194 Class D planets of about 2e20 kg)**
+  Boss live observation (12-23, system Idofupfis). Cause: `generation/belt_planets.py` `promote()` makes every round belt member over the oligarch mass a planet (GEN.1561) with no upper bound; on a metal-poor star the isolation mass is tiny (1e20 to 1e21 kg) while the belt is drawn heavy, so most of its 300 members stand over it. Reproduced on main c2fb6ca (Fe/H -1.5, seed 2: 78 promoted). Boss, 12-23: no quick cap; fix the generator so the belt's mass and size spectrum follow the disk's solids and its isolation mass (find how both scale with Fe/H; a low-metal belt is light, or a sourced reason it is not). Any new constant is a registered stand-in (GEN.725). PR 7947 (a 30-per-belt ceiling, an unregistered L3 stand-in) is the quick fix Boss declined. Related: GEN.1561, GEN.2196.
+  Version 8.1. Owner (coordinator, 2026-12-24): Idofupfis thread.
+  Filed by the coordinator (Boss live observation).
+
+- [ ] **MAP.443 The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level**
+  Boss, 9:13 PM EST 12-22 (the gravity order, planned in reports/gravity-library-cells-2026-12-22/plan.md). `db/gravity_sources.py` gives the map one point mass per system for generated sectors only (MAP.386), and the design (docs/design/orbits/gravity-map.md) says a sector that is not generated adds nothing but the smooth galaxy. With the cell table of DB.155 the grid (`db/gravity_grid.py`) reads the cell summaries as sources, so an uncharted neighbour's neutron stars and black holes pull at their centre of mass at cell level, through the one `sources` rule of GEN.2210. This changes the map's local field outside generated sectors (the map shows the total field, the generated stars plus the smooth galaxy, Boss 2026-11-05): a paired look at a sector before and after. The tree's leaf there is 0.5 pc (PERF.72) and the stored cells are 0.25 pc, so a leaf is the merge of eight cells.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B12 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: DB.155, GEN.2207, GEN.199, GEN.2210.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **TEST.978 Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle**
+  Boss, 9:13 PM EST 12-22 (the gravity order). Tests that stay with the library: a cell summary equals the sum of its derived members' point masses (mass exactly, centre to rounding); the total force on a test body from the tree equals the full-member sum within the stated opening angle, and exactly at theta zero; a merge of summaries equals the summary of the union whatever the order; the pull of a planned sector (objects) and of an unplanned cell (summary) agree for the same masses; a derived and a stored object give the same bits. The tests are listed in the bundle and run in the changed-file set.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2207, GEN.2208, GEN.2209.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
+
+- [ ] **DOC.132 Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land**
+  Boss, 9:13 PM EST 12-22: update the documentation. The design note `docs/design/orbits/gravity-library.md` is filed with this plan; this item keeps it true as the items land, updates `docs/design/orbits/gravity-map.md` (cells outside generated sectors now add their mass, MAP.443), the help text of the gravity map, the architecture map, the docs index (`docs/design/README.md`) and the generated site pages.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B11 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: GEN.2210.
+  Filed by the coordinator (Boss, 9:09 PM EST 12-22 and 9:13 PM EST 12-22, in the database scan thread: scatter rows stay as stored; cell gravity summaries; one gravity library; recursive from big to tiny; plan reports/gravity-library-cells-2026-12-22/plan.md; design note docs/design/orbits/gravity-library.md).
 
 - [ ] **GEN.2168 Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event**
   Closes the plan of `reports/impact-orbit-merge-2026-12-21/merged-items.md`: bodies run on a formation-relative clock, late events and impacts are stored events with a time and an outcome, giant impacts and delivery of elements and organics change composition, and wide pairs have a history. Not a lock by itself.
@@ -6626,6 +6736,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Plan rewrite 12-22 (bundle B11): the tier rule is written as the position-query contract: tier 0 closed form (the default), tier 1 secular rates, tier 2 splitting or adaptive step, tier 3 a flat group for encounters; the cached answer is an Orbit value (GEN.2187) with `valid_until` and a perturbation flag; a subtree that cannot be nested (a young group, a chaotic band, a marginal or Kozai-flagged triple, an encounter) is flattened and integrated as N bodies. GEN.198 is the force function of the step.
   Decided (Boss, 7:30 PM EST 12-21): the perturbed pass is a symplectic Wisdom-Holman splitting for flagged groups with the stars as bodies, with a Hill-radius switch to the IAS15-class integrator of GEN.343 (written from the paper, not DOP853); every stored fuse names its integrator and grid.
   Retitled by the plan rewrite 12-22 (bundle B11; Boss, 7:35 PM EST 12-21): the tier rule is the contract: tier 0 anchored nested Kepler (`Orbit.state_at`), tier 1 secular (GEN.2191), tier 2 Wisdom-Holman (GEN.2189), tier 3 IAS15 class (GEN.343); a flag and `valid_until`; a flat group for subtrees that cannot be nested. The Orbit is GEN.2187.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.2160 Orbital update C2: encounter finding and resolution stages in the orbit job**
   Orbit item C2 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.5), extending GEN.290, GEN.344, GEN.291 and GEN.346. Two stages after the galactic one in `cli/orbits.py`: Finding encounters (segments swept pairwise against the neighbour list by `closest_approach.chunks`, pending rows) and Perturbed systems (tiers 1 to 3 on flagged systems, under the memory and load gate and the fair-share scheduler, with real counts on the bar: systems screened, flagged, integrated, events written). Tier 3 integrates both systems' stars and planets through a pass between unrelated systems as one group, classified hard or soft by binding energy against the pass energy, so a pass can ionise a wide pair, harden a close one, exchange a star or leave both untouched; the same group integration covers the planets of the two stars of a close wide pair meeting each other (the cross-system node screen of GEN.2135 flags them). Row ceiling PERF.103 applies by table.
@@ -6637,12 +6748,14 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.346 Applying a collision to the galaxy: new asteroid field, merged giant, merger-remnant star, retired bodies, events Its apply half is GEN.2136. Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
   Decided (Boss, 7:30 PM EST 12-21): encounters are resolved by the IAS15-class integrator of GEN.343 after the Hill-radius switch; the stored encounter result names the integrator and its step grid.
   Plan rewrite 12-22 (bundle B11): wires the event finder GEN.2190 and the IAS15-class step GEN.343 into the orbit job; the acceptance tests of GEN.290, 291 and 344 stay folded in.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.2161 Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates)**
   Orbit item C3a (`reports/multistar-orbits-2026-12-21/plan.md`, sections 4.5 and 11). Stored `arg_periapsis_rate` and `node_rate` for tree nodes (apsidal and nodal precession from the third body, relativity and tides: `star_pair_tides.py` holds the formulas), Kozai for flagged triples, and the tier-1 secular step for flagged bodies, advanced for every tree whose span is long enough. `advance_orbital_phases` keeps its mean-anomaly rule. The wide-node drift is GEN.2170.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2159, GEN.2141, GEN.2158, GEN.2191.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
   Plan rewrite 12-22 (bundle B11): stores the rates that the secular rates library GEN.2191 computes.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.2162 Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets**
   Orbit item C4 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.4), extending GEN.346 to stars: node pericentre contact, flyby collisions, the merged tree. Decided (Boss, card 6:37 PM EST 12-21): a stellar merger leaves a physics-led remnant (one rejuvenated star or a remnant by mass), and each planet of both stars is re-resolved by its orbit as kept, ejected or swallowed. Uses the star branch of GEN.2136, so it is not blocked.
@@ -6655,6 +6768,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, after the pure libraries, the event record and the generation steps. Prerequisites: GEN.2141, GEN.2160, GEN.2136.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
   Folded in (plan rewrite 12-22, 7:20 PM EST 12-21): GEN.347 The last-collisions admin view and the test that runs the whole collision path Its text, its decisions and its acceptance tests are kept in docs/plan/folded-items-2026-12-22.md and are part of this item's done.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.2164 Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser**
   Orbit item D1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 4.6). Replace "a scene body is a Kepler ellipse" with an `orbit_model` on each scene body: `kepler`, `node`, `trojan_arc` (as now) and `path` (precomputed samples of time, position and velocity from the same integration as the update, drawn as a polyline and interpolated by cubic Hermite). `body_positions.py` and `orbitpositions.js` stay twins, checked by `tests/test_js_unit.py`; `web/maps/systemmap.py` dispatches on the model. Needs the path samples of the engine, so it follows GEN.2159 (Boss moved the diagram into 8.1 at 6:56 PM EST 12-21).
@@ -6683,6 +6797,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Section 10 of `reports/multistar-orbits-2026-12-21/plan.md` (addendum, Boss 6:45 PM EST 12-21: a planet that gets close to another star or planet in a multi-star system is handled in the real-time orbital update and when time is run forward in the system view; stable orbits can still have a fluke close approach; the systems that travel with each star of a close wide pair are checked against each other). One `forward_run(system, from, to)` (the perturbed pass, tier 2 of GEN.2159) serves both the monthly update and the view's time control (`orbitclock.js`, up to 100 years per second, which only calls `positionsAt` today). For a flagged system the view asks a forecast endpoint for path samples and event markers over a window, prefetches ahead of the clock and can jump to the next event; unflagged systems stay on the cheap Kepler path. The close-approach classes (distance in Hill and Roche units) end in `collision_outcome.resolve` applied by GEN.2136; an unbound body becomes a rogue row, kept and never deleted; capture by the other star only where a disk or a three-body energy loss allows it. Determinism: the authority is the integration from the stored state (the compiled stepper, fixed arithmetic), and the stored time to the first event is a cache of it to a horizon, a seeded law time marked `law` beyond it that the integration replaces as the clock nears the horizon. Boss asked whether the computer can solve ahead for star-star and star-planet collisions and answered "A and B" (solve the stars' own orbits too, and predict collisions ahead; his first question was cut off): yes for regular orbits to any horizon, for chaotic orbits only to a few Lyapunov times. Decided (Boss, card 6:45 PM EST 12-21, "Preview only"): a collision seen when running time forward in the system view does NOT change the stored world; the view is a preview and stored bodies change only when the real update clock passes the event. Boss said "sensor view"; read as the system view's time control, since the Sensor record is a per-object picture.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine, with GEN.2159. Prerequisites: GEN.2159, GEN.2141, GEN.2152, GEN.2136, GEN.343.
   Filed by the coordinator (Boss, 6:33 PM EST 12-21, card option 1, then moved from 8.3 to 8.1 by Boss at 6:56 PM EST: "move both into 8.1", the engine and the diagram; the merged list is reports/impact-orbit-merge-2026-12-21/merged-items.md).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): perturbers come from `sources(host, scale)` (GEN.2210), cell summaries included (GEN.2208); no private perturber list.
 
 - [ ] **GEN.2170 Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars)**
   Orbit item C3b (`reports/multistar-orbits-2026-12-21/plan.md`, section 11, point 3). The wide node's own drift, the galactic tide plus passing stars, advanced forward in time for nodes wider than about 1,000 AU from the law of GEN.2140, so a pair's pericentre can fall and trigger the close-approach path of GEN.2169. Uses the classification of GEN.2135.
@@ -6694,6 +6809,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Orbit item C7 (`reports/multistar-orbits-2026-12-21/plan.md`, sections 11 and 13), moved into 8.1 as design and build by Boss (card 6:57 PM EST 12-21). The galactic stage treats a cluster's stars as separate points in the smooth potential, so a cluster does not hold itself together after generation and no star meets another. Solve a star that belongs to a bound cluster in three tiers by span against timescale: mean field (its path in the cluster's potential), an encounter stream drawn deterministically, and a local patch integrated for a star in view or sent close; plus collisions in dense cores and the cluster's own change with age. Not a full N-body of every cluster star. The design is section 13 of the plan; this item checks off when GEN.2177 to GEN.2183 are done.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 7, last among the orbit items, after the engine (GEN.2159 to GEN.2170). Prerequisites: GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2162, GEN.2183.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the cluster potential and neighbours are `sources(host, scale)` terms (GEN.2210), with the cell summaries of DB.155 beyond the cluster.
 
 - [ ] **GEN.2172 Light series library: minimum, mean and maximum flux per star, time over or under thresholds, and the shadow record (L1)**
   Orbit item L1 (`reports/multistar-orbits-2026-12-21/plan.md`, section 12; Boss, 6:48 PM EST 12-21: a planet that comes too close to another star can lose its life, melt its oceans or change its climate, and a moon in its planet's shadow gets no light). Pure and lock-free: `physics/light_series.py`, for a stage's elements or a sampled path from the forward run it returns the minimum, mean and maximum total flux, each star's share, the time above and below named thresholds (the runaway-greenhouse flux of `orbits.KOPPARAPU_*`, the freezing and life limits the habitability code already has) and the eclipse and shadow record by geometry (a moon's shadow share through the year, eclipse seasons where its orbit plane crosses the sun line, the longest dark span; this is the pure part of GEN.2176). Reuse `radiation_field` (GEN.1441), `eclipses` (GEN.1462) and `daylight` (`parent_shadow_share`, `shadow_share_at`, `longest_eclipse_hours`); `insolation.flux_variation` (GEN.148) becomes derived from the series. Tests: a lone star gives today's value, a companion at 50 AU reproduces `insolation.companion_swing`, a pass at 0.5 AU gives the closed-form flux. Built ahead of its readers: wiring-register entry.
@@ -6733,6 +6849,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 3 generation, locked, apart from the Class M chain. Prerequisites: GEN.2177, GEN.115.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
   Plan rewrite 12-22 (7:20 PM EST 12-21): prerequisite GEN.115 added: reads the galactic tide.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the cluster potential and neighbours are `sources(host, scale)` terms (GEN.2210), with the cell summaries of DB.155 beyond the cluster.
 
 - [ ] **GEN.2180 Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4)**
   Cluster item K4 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13, tier K-B). Apply a draw of GEN.2178 to a star's planets and companions through the flyby law and classifier (GEN.2140, GEN.2135), with events (GEN.2141) and the outcome function (GEN.2136) for losses and collisions; a close one escalates to GEN.2181. Locks stored output and events: paired census (surviving multi-planet systems of cluster stars, planets lost per Gyr against `cluster_unbinding` today) and the golden refit shared with GEN.2179. Tests: loss fractions reproduce `cluster_unbinding` and the field cross-sections at the field limit.
@@ -6743,6 +6860,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Cluster item K5 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13, tier K-C). The patch (several tens to a few hundred stars drawn from the cluster profile around the star, the rest as the smooth potential) is integrated with the group integration of GEN.2160 and feeds `forward_run` (GEN.2169), so the system view shows the cluster neighbours; preview rules apply (a collision seen here is preview only until the real clock passes it). Tests: a patch of 100 bodies in a Plummer sphere keeps its Lagrangian radii and energy (drift under 1e-3) over 10 crossing times against the N-body check of `nbody_check.py`.
   Version 8.1. Owner (TODO, 2026-12-21): unassigned. Plan order: step 5 engine. Prerequisites: GEN.2160, GEN.2169, GEN.2177.
   Filed by the coordinator (Boss, 6:57 PM EST 12-21, card: cluster dynamics is 8.1, design and build; the design is section 13 of reports/multistar-orbits-2026-12-21/plan.md).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the cluster potential and neighbours are `sources(host, scale)` terms (GEN.2210), with the cell summaries of DB.155 beyond the cluster.
 
 - [ ] **GEN.2183 The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7)**
   Cluster item K7 (`reports/multistar-orbits-2026-12-21/plan.md`, section 13). The cluster's own scene (profile, member positions, patch radius) and a stage marker when a member is escalated to GEN.2181; uses the orbit-model interface of GEN.2164. The multi-star thread wrote this item as 8.3; filed 8.1 with the other diagram items (Boss moved the diagram into 8.1 at 6:56 PM EST 12-21), which the coordinator can reverse. Tests: the js twin of `body_positions` for member paths.
@@ -6757,6 +6875,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Position query (Boss, 7:14 PM EST 12-21): anytime the product needs to know where an object is, it asks that object where it should be. The object answers taking into account the other objects in the system, each of which is asked the same at every iteration, so every answer always uses the correct gravitational attractions. This is one query contract for every mass object, from the smallest asteroid to the biggest black hole.
   Goal text (plan rewrite 12-22): Every mass object answers one question, where are you at time t, through its own `position_at(t)`. It answers from its last motion vector (its initial velocity at the start) and the pull of the other objects of its system, which the system supplies as their states for the same iteration. One iteration computes every object's acceleration from the same snapshot first and then moves every object. The rule is the same for a 10 m rock and a black hole; far and light bodies drop out by an influence set, not by type. Systems are nested by parent, so a subsystem is one point of mass to the level above, and a group that cannot be nested (a chaotic triple, an encounter) is integrated flat. Where an object's only significant pull is its host, its answer is the closed-form Kepler solution of the same rule, kept until a perturbation flag says it no longer holds.
   Plan rewrite 12-22 (OBJ7, bundle B10; Boss, 7:46 and 7:47 PM EST 12-21): one mover: `position_at(t)` sits over `Orbit.state_at`, and the update stores anchors, so the stored world no longer depends on how often the update ran. Eight places compute where a body is at a time today, and seven tables store elements under two column spellings; they retire by file group.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): gravity sources are read through the one accessor (GEN.2186) and `sources(host, scale)` (GEN.2210); the cell summary of an unplanned cell is one more source kind.
 
 - [ ] **GEN.2185 Oblateness (J2) as a pure function: J2 from radius, spin and density, the precession rates it gives moons and rings, and the Laplace plane (gravity item G2, pure half)**
   Gravity item G2 (`reports/gravity-robustness-2026-12-22/report.md`, weakness 3). Gravity inside a system is point masses only: no J2 or oblateness term in `moon_orbits`, `moon_resonances`, `orbit_elements` or `trojans` (`cassini_state`, `evection` and `obliquity_variation` mention it and were not opened). A giant's J2 sets a moon's apsidal and nodal precession, the Laplace plane, the stability of rings and inner moons, and it quenches Kozai on a moon. Pure first: J2 as a function of radius, spin and density (Hubbard-style), then the precession rates it gives moons and rings, the Laplace plane and its effect on the Kozai and Hill screens; then a generation read (locks stored output: paired census and epoch). Stand-in rows registered (T6, tweak L3 until sourced). Uses the one gravity-source accessor of GEN.2186.
@@ -6770,6 +6889,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the coordinator (Boss, card 7:05 PM EST 12-21: file the four gravity robustness items for 8.1; report reports/gravity-robustness-2026-12-22/report.md).
   Plan rewrite 12-22 (bundle B9): also gives `system_bodies.barycenter_au` its callers and folds the second Roche factor (2.44 in `collision_outcome`) into the one Roche function. GEN.2135, 2136, 2137 and 2140 were built on plain numbers; bundle B9 swaps their inputs for this accessor in one small edit.
   Plan rewrite 12-22 (bundle B9, revised): the Hill radius, Roche limit and gravity source become MassObject methods, and the measured copies (Hill radius 15, Roche limit 6, Roche lobe 3, period or mean motion 8, periapsis or apoapsis 4) are replaced by file group.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): this is the first move of the placement rule of GEN.2209 (a function of one body goes on the mass object, one orbit on the Orbit, one system on the System; only many-body and field functions go to the gravity library); the gravity sources the accessor lists include the cell summaries as one more source kind (`sources`, GEN.2210).
 
 - [ ] **GEN.2187 The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit**
   Boss, 7:20 PM EST 12-21 (card in the 8.1 plan thread) decided the Orbit as a new 8.1 item, built before GEN.2141; at 7:35 PM EST 12-21 Boss's rule that every kind of thing carries all of its own code and callers ask it widened it from a bare value type to the home of all orbit code. Plan: reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md parts 2.2 and 2.3. The object set is five objects, Orbit, MassObject, System, Event and Propagator, plus two frozen result records, Outcome and Illumination; this item is the first. Dependency direction: Orbit knows nothing above it (numbers and ids only); MassObject uses Orbit; System uses MassObject, Orbit and Propagator; Event uses System; Propagator uses Orbit and a force callback; only System draws random numbers.
@@ -6778,6 +6898,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Done: round-trip of state vector to elements and back for circular, equatorial, eccentric and hyperbolic cases; `state_at(t)` matches `kepler` for every case it covers and the browser twin to its stated tolerance; the crossing test agrees with the existing closest-approach screen; chunk invariance of tier 0 (a stored answer does not depend on how a span was cut); no stored column, no migration, no epoch and no output change.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B4a, a pure object built before GEN.2141 and before any item that stores orbit elements (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: none.
   Filed by the coordinator (Boss, 7:20 PM EST 12-21: the Orbit is a new 8.1 item built before GEN.2141; widened to the whole object at 7:35 PM EST 12-21).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the Orbit holds every function that needs only one orbit; the many-body and field functions go to the gravity library of GEN.2209, so a planet's orbit and a star's orbit in the galaxy advance through the same call.
 
 - [ ] **GEN.2189 The propagator interface and the Wisdom-Holman step (tier 2): one `advance(snapshot, t0, t1)` returning states and dense output, as a compiled kernel with a fixed operation order**
   New item N2 of the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md part 2.2; Boss, 7:35 PM EST 12-21). The Propagator holds only settings (grid, tolerance). Tier 0 is Orbit `state_at` (GEN.2187), tier 1 secular (GEN.2191), tier 2 the symplectic Wisdom-Holman splitting in Jacobi coordinates with the stars as bodies, written from the published method as a compiled kernel with a fixed operation order (tree order, no cross-thread reductions inside a group) and pinned build flags, tier 3 the IAS15-class step of GEN.343. A close pair switches to tier 3 at a Hill-radius threshold. The step grid is fixed and does not depend on how a span was cut (a group's stored state advances only on its own update epochs), and every result names its integrator and grid. `nbody_check`'s leapfrog is kept only as a test reference. Pure: no caller until the engine (GEN.2159) chooses it.
@@ -6813,12 +6934,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Split from GEN.2185 by the 8.1 plan rewrite (reports/plan-8-1-rewrite-2026-12-22/plan-8-1-generation-rewrite-2026-12-22.md, conflict 3): the pure function of radius, spin and density, the precession rates and the Laplace plane stay in GEN.2185 and move to bundle B4; this item is the generation read that changes stored output (paired census and epoch, bundle B15). It uses the one gravity-source accessor of GEN.2186 and the engine of GEN.2159.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B15, after the engine. Prerequisites: GEN.2185, GEN.2186, GEN.2159.
   Filed by the coordinator (the 8.1 plan rewrite, applied at the coordinator's request after Boss's 7:20 PM EST 12-21 decisions).
-
-- [ ] **GEN.2194 (bug) Life readings use the 1D runaway limit: every kind of a locked world at 1.25 times Earth flux reads "Declining, Dying out, conditions last about 0.1 Gyr"**
-  From Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), found by another thread reading the code and reproducing `class_fit` on the page values; nothing was changed. `physics/life_readings.py` `_ocean_lost` uses `orbits.runaway_greenhouse_flux` (the 1D limit), while the generator since GEN.2013 uses `orbits.runaway_limit_flux` (a locked world's limit is 1.5 to 2.0 times the 1D limit). A locked world at 1.25 times Earth flux keeps its sea in generation, but the life readings flag the ocean lost at the first 0.1 Gyr brightening step, so every kind reads "Declining, Dying out, conditions last about 0.1 Gyr" (and the 0.5 Gyr trend the same way).
-  Do: `_ocean_lost` uses `runaway_history.limit_flux_of` and `body_locked`, the same limit as generation. Done: a test on a locked cool-star world at 1.25 times Earth flux whose sea is kept in generation and whose readings do not flag the ocean lost; the page for Eyegyumoja I no longer reads "Dying out" for the sea. Page reading only: lock-free, no migration, no epoch.
-  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B3 (physics leftovers), a bug found live. Prerequisites: none.
-  Filed by the coordinator (relayed by another thread, 7:57 PM EST 12-21, from Boss's live observation; the thread reproduced it by reading code, no change made).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): J2 is a source term in the gravity library (GEN.2209), not a private module read.
 
 - [ ] **GEN.2195 (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot**
   Boss's live observation of Eyegyumoja I (Object ID 000BAFFCF00044-0000018-003: Class M, 335 K, 1.88 g, 216 kPa, locked, 0.12 AU), which reads "100 percent M" while the M page says 275 to 305 K. Boss's answer to the hot-end card: option 2, bring back a hothouse class. Scope: worlds that fit M only by the hot-end list in `planet_class_fit.json` (mean 312 to 345 K, hottest at least 315 K, coldest at least 295 K, wet bulb at least 31 C, any cover) get a class letter of their own again. The old letter R sits in the `reserve` list of `planet_classes.json` since GEN.2084 (PR 7867); the design of that class is in `reports/class-families-and-positions-design-2026-10-31.md` section 3 ("Hothouse world"). Without a hothouse letter these worlds fall to the hole fallback, so the list is restored as its own class, not as a tighter M. This reverses part of GEN.2084.
@@ -7140,6 +7256,9 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.
   Moved to 8.1 by Boss, card 7:01 PM EST 12-21: the whole mass object chain (GEN.550, 565, 555, 556, 576 to 578, 581, 584, DB.74) is 8.1 and goes first in the orbit work, before the engine GEN.2159; this replaces the move to 8.2 of 9:19 PM EST 11-11.
   Boss, 7:03 PM EST 12-21 (the goal of the chain, now 8.1): "all objects are points of mass, each object has the functions required to calculate everything it needs. I want to unify so all objects that have mass behave with the same set of rules. From a tiny tiny asteroid to the biggest black hole." One rule set for every body with mass, no special case per body type. Special cases this item retires: one table per kind with its own insert and load (a cross-cutting column change touched 8 to 13 kind tables per migration); the shared core table with three profile tables replaces them.
+  Scan 12-22 (Boss, 8:59 PM EST 12-22): DB.154 drops the derivable columns inside this split; new fields of later bundles (body clock, stored life readings) go in the profile table, not on the wide row; DB.153 trims indexes in the same migration bundle.
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the cell gravity table (DB.155) and its column units are registered with this storage work; the scan items DB.153 and DB.154 are in the same bundle's migration.
+  Decided (Boss, 9:21 PM EST 12-22): the derivable columns of planets, moons and rogue_planets are dropped or moved to the profile tables inside this split (DB.154 holds the list and the digest proof). Cache rule (Boss, 9:21 and 9:22 PM EST 12-22): a derived column dropped from the stored row is computed on read and held in the existing cache layer (the page cache `web/lib/pagecache.py` and Redis data cache; read it first and name the reuse in the PR) for at most 24 hours. The entry is filled only when the data is first accessed and derived and reused after that; it is NOT part of the cache warm-up. It is keyed by the row's id and `modified_at` and dropped on any edit or regeneration of that row, so a cached value is never older than its row. DB.140 and DB.149 show the count cache can serve a stale answer, so the invalidation has a test: an edit and a regeneration each drop the entry, and an entry older than 24 hours is not served. A page that sorts or searches on a column still reads it stored.
 
 - [ ] **DB.78 Central-object offsets replace the wobble: the reflex_offset columns, calculate_reflex_offset, the SQL mirror and the nine binary position columns go**
   Part of the unified orbited-body plan (GEN.550; design note
@@ -7189,7 +7308,20 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Owner (TODO sweep, 2026-11-12): unassigned (was Lane 15) (storage).
   Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).
   Moved to 8.1 by Boss, 7:09 PM EST 12-21: an orbit or chain dependency of the 8.1 mass object and orbit engine items, so it comes with them (it was 8.2).
+  Gravity order (Boss, 9:09 and 9:13 PM EST 12-22; reports/gravity-library-cells-2026-12-22/plan.md): the central-object offsets and the cell summaries are both read through `sources` (GEN.2210); no separate offset path.
 
+
+- [ ] **DB.153 Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)**
+  Boss, 8:59 PM EST 12-22 (database optimization scan, findings 2 and 3). `neutron_stars` and `black_holes` each carry 12 secondary indexes. `idx_*_star_id` is a strict prefix of both `placed_name` and `descriptor_name` (the star_id foreign key stays served by the leftmost prefix of `placed_name`); `idx_*_galactic_radius_pc` has no reader found in SQL (it is written, and a CHECK ties it to the centre); `idx_*_modified_at` is read only by MAX(modified_at) stamps. Elsewhere: `idx_nebulae_radius_ly` sits inside `idx_nebulae_radius_name`, supernova_remnants the same, `idx_sky_tier_draws_kind` sits inside `uq_sky_tier_draws_cell`, and a `galactic_radius_pc` index exists on 9 tables. The scan only searched the code for readers, so first take a live unused-index report on the server (`sys.schema_unused_indexes` and `SHOW TABLE STATUS`), run by a product feature or a lane box and not by Boss at a shell; a view, a generated column or the models in `db/models.py` (which mirror the indexes) could be readers. Read PERF.35 and PERF.211 (v186 added `placed_name`), which own some of these indexes, and any test that pins an EXPLAIN plan. Then one migration of DROP INDEX statements with `db/models.py` matched. No stored output changes. The scatter rows stay stored as they are (Boss, 9:09 PM EST 12-22: the derivation was dropped), so the trim also applies to `phenomenon_scatter`'s indexes only if the live report shows them unused.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B10 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: none.
+  Filed by the coordinator (Boss, 8:59 PM EST 12-22, the database optimization scan, reports/db-optimization-scan-2026-12-22/REPORT.md; card "Yes, derive them" for the scatter).
+  Decided (Boss, 9:21 PM EST 12-22, card "Yes, after a live index check"): after a live unused-index check on a lane box, one migration drops the `star_id` and `galactic_radius_pc` indexes on `neutron_stars` and `black_holes` and the prefix duplicates on nebulae, supernova_remnants and sky_tier_draws (REPORT.md findings 2 and 3 of reports/db-optimization-scan-2026-12-22/); an index the live check shows in use stays.
+
+- [ ] **DB.154 Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split**
+  Boss, 8:59 PM EST 12-22 (database optimization scan, finding 4). `planets`, `moons` and `rogue_planets` have 362, 361 and 370 columns, about 270 of them DOUBLE. A charted system is about 55 KB in the database, 55 percent of it moons (26 a system), 22 percent planets and 15 percent rogue planets (docs/design/generation/sector-lite-probed-sectors.md). Candidates that can be recomputed on read: volume_km3, density_g_cm3, gravity_g, hill_radius_km, min_orbit_distance_km, the habitable-zone inner and outer, the 7 by 7 band_N_* thermal columns (49) and the 7 band states, the `temp_*` summary columns (about 25), and the `ring_*`, `eq_*`, `phi4_*` and `tier_*` groups. Do this INSIDE DB.74, not beside it: the one `INSERT ... SELECT` pass into the core and profile tables, in chunked batches with real counts and HMS durations (on the test server a wipe and regenerate is the cheaper alternative). Each dropped column is recomputed on read and must equal the stored value bit for bit (golden digest proof). Keep a column when the Map or the search sorts or filters on it: Boss decides, group by group, which are sort keys, one card per group before any drop. Every new field of the plan goes in the profile table, never as a column on the wide row (the body clock of GEN.2142, the stored life readings of GEN.2201), and the impact events of GEN.2198 reuse `orbital_events` (GEN.2141), whose 15 DOUBLE diagnostic columns move to a side table. DB.78 already drops the reflex_offset and binary position columns in the same migration.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: bundle B10 (docs/plan/8-1-bundles-2026-12-22.md). Prerequisites: DB.74.
+  Filed by the coordinator (Boss, 8:59 PM EST 12-22, the database optimization scan, reports/db-optimization-scan-2026-12-22/REPORT.md; card "Yes, derive them" for the scatter).
+  Decided (Boss, 9:21 PM EST 12-22, card "Yes, drop derivable columns in DB.74"): the derivable columns of planets, moons and rogue_planets (volume, density, gravity, Hill radius, minimum orbit distance, the habitable-zone edges, the 49 band_N_* thermal columns, the temp_* summaries) become derived or move to the profile tables inside the DB.74 split; the columns pages sort or search on stay stored; every drop needs the digest proof; the body clock fields of GEN.2142 go in the profile table. The units table entries (DB.101, shipped) are updated for every column that moves. Cache rule (Boss, 9:21 and 9:22 PM EST 12-22): a derived column dropped from the stored row is computed on read and held in the existing cache layer (the page cache `web/lib/pagecache.py` and Redis data cache; read it first and name the reuse in the PR) for at most 24 hours. The entry is filled only when the data is first accessed and derived and reused after that; it is NOT part of the cache warm-up. It is keyed by the row's id and `modified_at` and dropped on any edit or regeneration of that row, so a cached value is never older than its row. DB.140 and DB.149 show the count cache can serve a stale answer, so the invalidation has a test: an edit and a regeneration each drop the entry, and an entry older than 24 hours is not served. A page that sorts or searches on a column still reads it stored.
 - [ ] **DB.103 Storage for nation-states and cities: tables, Object IDs, column units and the migration**
   Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): "I want to
   say somewhere in the 8.x chain I want to add editable civilizations,
@@ -7212,7 +7344,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   and the read functions. Nothing is drawn yet. Done: the migration
   round-trips, test_db_column_round_trip and the unit registry tests
   pass for the new columns, and the tables are in docs/reference.
-  Version 8.2, phase 3. Owner: Aux 12 style (database foundations).
+  Version 8.4, phase 3. Owner: Aux 12 style (database foundations).
   Rules for every item of this tree: draws go through draw.py (one named
   stream per draw, order fixed); a PR that changes drawn output carries
   `tests.golden_update --reason ... --affects population` and takes the
@@ -7225,6 +7357,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16. Related: DB.101, DB.102, POP.9, GEN.568.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.104 Storage for a government's territory: homeworld system, growth state and a territory history, ready for 9.2 to make it dynamic**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -7254,7 +7387,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   read functions. Nothing changes in the drawn territories. Done:
   migration round-trips, test_db_column_round_trip passes for the new
   columns, and the first history row exists for every polity after a
-  population run. Version 8.2, phase 3. Owner: Aux 12 style. Rules:
+  population run. Version 8.4, phase 3. Owner: Aux 12 style. Rules:
   draws through draw.py (GEN.774 streams); a PR that changes drawn
   output carries `tests.golden_update --reason ... --affects population`
   and the next epoch; every number has a unit or scale (GEN.772) and a
@@ -7265,6 +7398,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.16, DB.103. Related: DB.101, POP.9, GEN.568.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.105 Storage for world population and the global trade route list: tables, Object IDs, column units and the migration**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -7297,7 +7431,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   migration) with the old-schema fixture and the read functions. The
   list is global: no account column. Nothing is drawn yet. Done: the
   migration round-trips and test_db_column_round_trip passes for the new
-  columns. Version 8.2, phase 3. Owner: Aux 12 style. Rules: draws
+  columns. Version 8.4, phase 3. Owner: Aux 12 style. Rules: draws
   through draw.py (GEN.774 streams); a PR that changes drawn output
   carries `tests.golden_update --reason ... --affects population` and
   the next epoch; every number has a unit or scale (GEN.772) and a
@@ -7310,6 +7444,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.29, DB.103. Related: DB.101, POP.21.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.106 Storage for resource locations: grade, mass estimate and score per resource for belts, fields, giants and icy bodies, with column units and the migration**
   Boss, 10:29 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2,
@@ -7340,6 +7475,8 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   the owner named above (Aux 12) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: GEN.798. Related: DB.70, DB.101.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DB.110 Storage for dynamic politics: the journal table (what, old value, new value, cause, step number), lock flags on polities, nations and cities, and a cohesion column on polities, with units**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -7576,6 +7713,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
     run resumes and resends only what the server hasn't confirmed.
     Research (2026-10-09, api-design-standards.md): same unit as API.3:
     `StarSystem.to_dict()` objects in a versioned envelope.
+
+- [ ] **API.17 Remote generation reproduces what the server would make**
+  A galaxy part generated on a user's own machine and uploaded must be byte-for-byte what the server would have made for the same plan, seed and generator version; the upload check re-derives a sample of the part and refuses the upload when it differs. Part of the remote build chain of 8.9 (recipes API.10 to API.14, the upload chain API.12 and API.13).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: API.12, API.13, API.8. Related: API.10, API.18.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
 
   - [ ] **API.14 Upload routes, compressed, in batches**
     Done: upload routes for gzip batches, with their own body limit
@@ -9404,7 +9546,7 @@ clears each one.
 
 - [ ] **GEN.1493 The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed**
   Found by Lane 22 in GEN.1453 (2026-11-09). Today a planet's late accretion is one Solar-System number (0.7 percent of its mass times mass^-1/3, GEN.739) worked out inside the planet's atmosphere draw, which runs before the system adds its belts, so a belts-and-giants influx cannot feed the air. Slice A (the derived influx index of every planet, GEN.1440 with GEN.1453) comes first. Do: design first (a note under docs/design/), then the build: let the atmosphere draw read the influx from the system's belt and comet reservoirs, shielded or scattered by the giants and stirred by a companion, in place of the single late-accretion number, without a second path; a lone star with the Solar System's architecture must stay inside the published range. This reorders the planet and belt draws, so it is a lock item with a wide epoch (--affects plan, scatter, fill). Reuse the slice A influx function; stand-ins registered in GEN.725.
-  Version 8.2. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): unassigned (proposed Lane 06, closed), design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
+  Version 8.1. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): unassigned (proposed Lane 06, closed), design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
   Filed by the TODO thread.
   Design note for slices 2 and 3 (Lane 06, PR 7154, docs/design/composition/late-accretion-from-the-system.md): three questions sent to Boss 10:07 PM EST 2026-11-17 (two fitted L4 numbers for inward share by giant mass; comets as a source; keep floor and ceiling until the census). Slice 3 census may start.
   Slice 3 census (Lane 06, PR 7159, 10:35 PM EST 2026-11-17, reports/gen1493-veneer-by-architecture-2026-11-18.md): in 240 Sun-like systems 71 percent of rocky planets sit on the veneer floor (51 percent for default stars), every planet of giant systems is at the floor, median veneer 0.04 percent of mass against 0.2 to 0.7 published. Slice 2 must read the reservoir the system had (primordial disk, giant-scattered material, outer-disk comets), possibly a stored primordial disk mass. Slice 2 waits on Boss's three answers.
@@ -9412,6 +9554,7 @@ clears each one.
   TODO, 2026-11-22: Boss, 2:31 PM EST 2026-11-21: build slice 3 (the scattering step). PR 7379, census reports/gen1493-slice3-census-2026-11-22.md (median late material 2.47 to 0.137 percent of planet mass); Boss, 8:52 PM EST 2026-11-21: merge in the next train (Train 54). GEN.1828 answered why the giant groups stay at the floor; Boss closed it with no further research.
   TODO, 2026-11-22: slice 3 merged in Train 54, PR 7386.
   Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
+  Boss, 8:55 PM EST 12-22 (robust-scan card "Yes, all six", item 4): moved from 8.2 to 8.1, bundle B10 (epoch 4), because the populate order changes there (belts and giants are built before the air). The scan read only the title: slices A, 2 and 3 are merged (Trains 52 and 54), so the first job is to read the code and docs/design/composition/late-accretion-from-the-system.md and list what is still open (the air built after the belts and giants, the inward scattering row IF6), then build that; the two L4 numbers fitted at Boss's 11-20 answer are checked against the new census.
 
 - [ ] **GEN.1559 Rewire burn-down: every physics module, function, registry row, data file, dataset and column that the wiring guard lists as unread and not by design gets wired, retired or marked by design, class-moving ones first**
   Boss, 6:48 PM EST on 2026-11-11 ("Wait, why is that not wired in? Didn't we do a full rewire pass?"), after the census thread found atmosphere_retention.energy_limited_loss_fraction built and read by nothing. The wiring guard (GEN.754, scripts/wiring_guard.py) lists about 124 unread items not marked by design (modules, functions, registry rows, data files, datasets, columns), all with an open item named in docs/design/research/wiring-register.md but nobody assigned. Do: take the list by the item that names it, give each a lane, and for each decide wire, retire (it duplicates production code, as energy_limited_loss_fraction does) or mark by design with the reason. Class-moving ones first: GEN.1523 (four modules; not SH3 as a cap, see GEN.1558), GEN.1019 (co2_far_wing), GEN.684 (ground_albedo), GEN.994 (equilibrium_edges, hot_condensates); then the rest by count: GEN.1201, GEN.1092, GEN.105, GEN.1150, GEN.1110, GEN.1016, GEN.471, GEN.492, GEN.444, GEN.361, GEN.1022. Reuse rule: before wiring, check production code for the same physics. Done: wiring_guard prints zero unread not by design (TEST.718 makes it a release gate); a report of what was wired, retired or marked and which moved a class share.
@@ -9523,8 +9666,9 @@ clears each one.
 
 - [ ] **API.50 Default planet settings as a JSON file format: the inputs a user can set for the planets of a created system**
   Boss, 9:43 AM EST on 2026-11-14 (project chat): "Also for 8.2 create a sequence of JSON file formats. Specify the inputs for what a default system should look like so the user can specify that when a system is created. These are the system settings and it should contain things like what kind of star we're looking for. Leave the planning of that till 8.2 but I want it in there so that we can decide later what we want to have specified and whatnot, but not yet. Have to build that out but put all the to-do items for 8.2 and forward. Let's have this planetary default be 8.3". Placeholder for the planetary half (8.3): what the format specifies is planned later. Follows API.49.
-  Version 8.3. Owner (TODO, 2026-11-14): to be routed when 8.3 opens. Prerequisites: API.49. Related: ADM.155, API.28.
+  Version 8.4. Owner (TODO, 2026-11-14): to be routed when 8.3 opens. Prerequisites: API.49. Related: ADM.155, API.28.
   Filed by the TODO thread.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **GEN.1727 Check the lichen 256 K photosynthesis floor in the GEN.1724 report against its source paper before it is used as a refuge limit**
   From GEN.1724 (/mnt/project-files/reports/life-adaptations-climate-2026-11-14.md): the figure is quoted second-hand. Do: read it from the paper or a verified second-hand citation (reports/secondhand-citations-2026-10-24.md if the paper is out of reach) and correct the report and the registry row.
@@ -10638,6 +10782,16 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Prerequisites: ADM.88. Related: OPS.16, ADM.87,
   ADM.91.
 
+- [ ] **OPS.16 A daily maintenance script for Linux and macOS, with its lock helper**
+  The logic lives once, in a module run as the web user by a thin launcher, once a day: the positional update (`planetgen.cli.orbits`, for every galaxy database), then the nightly backup (OPS.55). A lock file stops two runs overlapping, and the run is skipped (exit 75) while a Generate job is running; each step logs and any failure exits non-zero. The delta merge and the 18-slot rotation of the first plan were dropped (design: docs/design/generation/reproducible-galaxies.md, status of 2026-11-19).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: none. Related: OPS.17, OPS.55.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
+- [ ] **OPS.17 Install and update set up the daily maintenance schedule**
+  Install and update call the installers that already exist in `examples/maintenance/`: a systemd timer (cron.d where there is no systemd) on Linux, launchd on macOS. The daily run replaces the monthly orbit timers, tasks and plists (`planetgen-orbits@`, `org.planetgen.orbits.*`), which are removed when it is installed. Update keeps an existing schedule and adds a missing one (design: docs/design/generation/reproducible-galaxies.md).
+  Version 8.9. Owner (TODO, 2026-12-23): unassigned. Prerequisites: OPS.16. Related: OPS.55.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
 - [ ] **OPS.299 (bug) After a reload the site health check reads HTTP 000 for about 60 s**
   Filed 6:15 PM EST 11-23 (log /mnt/project-files/bugs/update-2026-11-23/). Recording merged (PR 7427, masked by Boss's rule: first 4 and last 2 characters). Stays open until a slow update names the cause; a per-probe health log was added to the ask (11-24).
   Version 8.1. Owner (TODO, 2026-11-23): unassigned (was Lane 13), lock-free. Related: OPS.300, OPS.310.
@@ -10913,6 +11067,104 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Found on PR 7916 (docs only, labelled `no-release`): the `pregate` job fails on its own `release-note` line ("This PR adds no release note under changes/") while its test list is green and the separate `release-note` check passes, because `.github/workflows/release-note.yml` passes `--allow-no-fragment` when the PR carries the `no-release` label and `scripts/pregate.py` (line 241, `bump_version.py --check-pr`) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a `no-release` PR is green. Done: a docs-only PR with the `no-release` label passes `pregate`, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
   Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).
+
+- [ ] **OPS.425 Generate always supersedes and cancels a warm-up, so it never waits on one**
+  Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Rule: a generation activity (a run live, waiting or asked for) cancels every live or held cache warm-up, because the galaxy is about to change and the warm-up would warm the old one. PR 7941 builds it: `queue/warmsupersede.py` called from `supervisor.RunStarts` at most every 2 s, a warm-up canceled by generation ends as `Superseded` (not a failure) through the `warmphases.end` path, the automatic warm-up waits for a generation that only asked, a hand-started warm-up is refused while one runs, and changes a canceled automatic warm-up had taken are put back (`warmstart.put_back`) so the warm-up after the generation warms the new galaxy; the log says how many warm-up units were canceled, running and kept, with HMS times. Done: PR 7941 merged, a test with real Redis that Generate never waits on a warm-up (live, held and just-asked), and the log line. This item retires when PR 7941 merges. Job engine only: no generation change, no epoch.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 1:51 AM EST 12-23, from the build thread of PR 7941).
+
+- [ ] **OPS.426 Only one held warm-up can exist at a time**
+  Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Follow-up the build of PR 7941 did not do. A warm-up that is held (waiting for the memory gate, a generation or a lock) must not be started a second time: a second automatic or hand-started warm-up while one is held is refused or joins the held one, so the queue never carries two held warm-ups for the same galaxy, and a superseded warm-up (OPS.425) leaves none behind. Read `cli/warm.py`, `warmstart` (lock, wanted hash) and the held-run path of `runcontrol` first. Done: a test that two starts leave one held warm-up and that a cancel of it leaves none, and the run list shows at most one. Job engine only: no epoch.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.425.
+  Filed by the coordinator (Boss, 1:51 AM EST 12-23, from the build thread of PR 7941).
+
+- [ ] **OPS.427 A warm-up retries when the /galaxy page answers 503 during a generation**
+  Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Follow-up the build of PR 7941 did not do. While a generation runs, the `/galaxy` page can answer 503, and a warm-up that reads it today fails or marks a stale phase. With OPS.425 a warm-up is canceled when a generation starts, but a warm-up already past its check, or one started by hand between runs, still meets the 503. Do: treat 503 from /galaxy as busy, not failed: wait and retry with a back-off (HMS in the log, the count of retries and the time spent waiting), give up cleanly as `Superseded` when a generation has started, and never mark the phase done on a 503. Done: a test that a 503 is retried and then succeeds, that a 503 followed by a generation start ends as `Superseded`, and that no stale phase mark is written. Job engine only: no epoch.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.425.
+  Filed by the coordinator (Boss, 1:51 AM EST 12-23, from the build thread of PR 7941).
+
+- [ ] **UX.371 (bug) The stage number is shown differently in the header, the run list and the log**
+  Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Found by the build thread of PR 7941: the number of the current stage (for example stage 5 of 23) is worked out and worded in three places that do not agree, the Generate page header, the run list and the log line (`util/stagemark.py`, `generation/stages.py`, `web/generate_page.py`, `util/logrecord.py`). Do: one function gives the stage number and the stage count, and all three places read it, with one wording ("Stage 5 of 23") and the same count when a stage is skipped or a warm-up phase is shown. A fourth place, from Boss's job log of 12-23: the failure line said `stopped at Stage 3 of 20` while the log's own summary said `Stages 4 to 23 of 23` for the same run (`queue/failures.py` and `util/stagemark.py`); it must read the same function. Done: a test that the header, the run list, the failure line and the log line show the same number and count for a run with a skipped stage and for a run in its first and its last stage.
+  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 1:51 AM EST 12-23, from the build thread of PR 7941).
+
+- [ ] **OPS.428 (bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has**
+  Boss, 4:15 PM EST 12-24 (job log job-20261223-064622-683f, a Generate run of 12-23 6:46 AM UTC that stopped after 1d 11h 38m). In the Neighborhood stage the host had 7.8 GB available, kept 1.28 GB back and 1.4 GB for the short lanes, and the gate subtracted 3.98 GB "still to be taken by the claims held" (3 claims held 2.13 GB of 6.11 GB claimed), so it showed 1.14 GB free against 2.7 GB needed and held 3 units for the rest of the run (the log's gate lines from 3h on; about 31h in all) while only 2 of the 5 workers ran, 13 of 102 units done. Do: read `queue/memorygate.py` `decide` (the `unrealised` term) and stop reserving the whole unused part of a claim as if every worker will still grow to it: reserve against what a unit has been seen to need beyond what it holds now (the learned peak for its kind, OPS.429 and OPS.430 give the true figures), never the difference to a table claim that is known to be too large. Done: a test with the log's numbers (7.8 GB available, 3 claims holding 2.13 GB of 6.11 GB, a unit needing 2.7 GB) that the unit starts, and a test that a unit still waits when the learned peaks do not fit.
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 4:15 PM EST 12-24, from a diagnosis of the job log). No generator change: job engine only, no epoch.
+
+- [ ] **OPS.429 (bug) A claim's held figure is about half the worker's real size, and the unused part is counted twice against the host**
+  Boss, 4:15 PM EST 12-24 (job log job-20261223-064622-683f, a Generate run of 12-23 6:46 AM UTC that stopped after 1d 11h 38m). The log's gate line says a Neighborhood unit holds 0.9 to 1.1 GB while the python process running it is 1.6 to 1.8 GB (`unit:generate-neighborhood (job-29290) 898 MB` against `python (pid 1388467) holds 1.81 GB`). The host's available figure already has every worker's real use taken out of it (the 7.8 GB), so the gate then subtracts the unused part of the claim (OPS.428) on top: the same memory is counted twice. Do: read `held_mb`, `private_mb` and `refresh` in `queue/memorygate.py` and find why the held figure is half the process (shared pages, a private-only reading, or a reading from before the worker grew); give a held figure that matches the worker's real resident size, and take real use out of the available figure only once. Done: a test that a worker whose process holds 1.8 GB shows a held figure within 10 percent of it, and a test that the gate's free figure does not subtract the same bytes both from available and from the unused claim.
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 4:15 PM EST 12-24, from a diagnosis of the job log). No generator change: job engine only, no epoch.
+
+- [ ] **OPS.430 (bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB**
+  Boss, 4:15 PM EST 12-24 (job log job-20261223-064622-683f, a Generate run of 12-23 6:46 AM UTC that stopped after 1d 11h 38m). In the same run the Neighborhood unit claimed 2.7 GB and its process ended at 1.6 to 1.7 GB, and the starting-sector unit claimed 4 GB and ended at 2.73 GB, over 12 and 30 earlier samples of each kind, yet the claims stayed at the table figure. `claim_mb` takes the larger of the table figure and the learned peak, so a table figure that is too big can never come down. Do: read `claim_mb`, `learn` and `profileclaim.claim`; let the learned peak of a kind (with its margin) replace the table figure once a kind has enough samples on this machine, down as well as up, with the Self-tuning line saying the old and new claim in the same form it uses for seconds. Done: a test that a kind with 12 samples peaking at 1.7 GB claims about 1.7 GB times the margin, not 2.7 GB, and a test that a kill for memory still grows the claim (`grow`).
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 4:15 PM EST 12-24, from a diagnosis of the job log). No generator change: job engine only, no epoch.
+
+- [ ] **OPS.431 (bug) A Redis BusyLoadingError stops a run instead of being retried**
+  Boss, 4:15 PM EST 12-24 (job log job-20261223-064622-683f, a Generate run of 12-23 6:46 AM UTC that stopped after 1d 11h 38m). The log ends the run with `error: Run 20261223-065031-af0b0e65 stopped at Stage 3 of 20: BusyLoadingError: Redis is loading the dataset in memory.` and two `The page cache's data versions were not updated (Redis is loading the dataset in memory)` warnings, after Redis restarted. `BusyLoadingError` is already listed in `queue/failures.py` `PASSING_REDIS_ERRORS`, but the run still stopped, so some caller (the run's control path, `db/dataversion.py` or the supervisor) raises it outside the classifier or retries too few times. Do: find every Redis call a run makes that is not under the retry, and make a loading Redis wait and retry with a back-off (HMS in the log, the retry count and the time waited) up to a stated cap instead of ending the run; the stage and run state must not be marked failed while Redis is loading. Done: a test that a client answering BusyLoadingError twice and then OK lets a stage finish, and a test that the loading wait ends the run only after its cap with a message that says Redis was loading.
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none. Built inside OPS.434 (stage 0 of the engine service plan, Boss 8:34 PM EST 12-24): do not build it twice.
+  Filed by the coordinator (Boss, 4:15 PM EST 12-24, from a diagnosis of the job log). No generator change: job engine only, no epoch.
+
+- [ ] **OPS.432 (bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s**
+  Boss, 4:15 PM EST 12-24 (job log job-20261223-064622-683f, a Generate run of 12-23 6:46 AM UTC that stopped after 1d 11h 38m). The Self-tuning line said `unit:generate-start-sector was 7m 37s, now 8m (median of 12 samples (own))`, the stage then ran 3h 51m 31s, and the progress line said only that no unit had finished for every 30m. Like OPS.424 (the Neighborhood guess), the sample set does not match this run's settings (`--class-m abundant`, `--cell-star-ceiling 5000`, More Habitable Worlds on), or the profile is keyed by kind alone. Do: find what the 12 samples were (run settings, sector, host load) and key the estimate by what drives the time; when a unit runs past twice its estimate, say so in the log with the estimate and what it is now doing. Done: a test that samples taken with a different setting do not set the estimate, and a test that a unit past twice its estimate puts one line in the log.
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 4:15 PM EST 12-24, from a diagnosis of the job log). No generator change: job engine only, no epoch.
+- [ ] **OPS.433 (bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for `finish-run`; the supervisor should carry it on by itself**
+  Boss, 7:45 PM EST 12-24 (job log job-20261223-064622-683f: the log was cut off about 1:28 PM EST 12-24 while Redis was loading and MySQL refused connections; the run died at Stage 6 with 13 of 102 neighborhood units done and needed `planetgen finish-run`), asking why the supervisor and its workers cannot be re-captured. What the code does now (read 12-24): the run's state is already outside the supervisor (Redis run record, the ledger in the control database, a copy of each run's record in the control database), and a new supervisor starts on demand and reads it (`Reconciler`, `Launcher.recover`). Workers cannot be re-adopted by design: each is forked from the supervisor's template with a socket pair, and a worker whose pipe closes finishes its piece and exits (`template.EXIT_SUPERVISOR_GONE`); a reboot or service restart kills them with it, and a pipe cannot be handed to a new process. What goes wrong is the step after: when Redis lost the run's record (restart with the dataset not saved, or still loading), `LostRuns` / `runstore.settle_lost` ends the live run as `failed` ("the machine (or its Redis) restarted...") and cancels its ledger rows, and a person must run `finish-run`; units and the supervisor's own Redis and MySQL calls raise on a brief outage (OPS.431, OPS.357 only covers the launcher's connection). Do: (1) in `settle_lost`, a run whose copy and ledger rows are intact and whose failure is only the loss is not ended but put back in Redis as `running` (or `held` with the reason "the machine restarted; resuming") and carried on from its first unfinished stage with the units already done kept, by the same code `finish-run` uses (`finish-run` becomes the manual form of this), at most a stated number of automatic resumes per run (default 3) with each one said in the run log and the supervisor's acts, and the unit that was running when it died handed out again through the ledger's `lost` attempt (`RETRIES` counts); (2) every Redis and MySQL call of the supervisor's duties and of a unit's bookkeeping waits and retries while the server is starting (loading, connection refused, lost connection) with a back-off in HMS up to a stated cap, one line in the log with the wait so far, and does not mark a unit or run failed for it (shares OPS.431's retry; build one helper and reuse it); (3) THE SUPERVISOR NEVER EXITS ON AN ERROR (Boss, 8:22 PM EST 12-24: its job was still running when a crash left the site unable to reach it): `cli/supervisor.main` makes its connections (Redis, the control database, the prober, the templates) before the loop and outside any handler, and `Supervisor.run` has none around a turn, so an error there, such as MySQL refusing connections or Redis loading, ends the process. Make the start wait and retry with a back-off in HMS (it publishes that it is waiting), wrap every turn so that any exception is said once, counted and the loop goes on (only a signal, an update or the idle spell ends it), re-make a lost Redis or database connection in every duty (as `Launches._reconnect` does for the launcher), and keep the sign of life up, saying what is failing. A supervisor that must exit for a cause it cannot survive says why in the log and in the Queue page's acts, and is started again within a minute by the next poll or by a systemd unit with `Restart=on-failure` (an example under `examples/`); the run log says when the supervisor was away. A supervisor that starts must never end a live run only because Redis has lost its record while the ledger still shows jobs running with live processes: it waits for those (see (1)).  (4) THE SITE RECONNECTS (Boss, 8:26 PM EST 12-24: the job kept making sectors, but its page never picked up a new supervisor and he could not tell whether one ran). What the code does now: the job page's status comes from the ledger (`pagerun.read`) with a check that the process id of the step's runner is alive (`process.pid_alive`), its progress from `progress.json` in the job folder (written by the step's own process, `web/jobs.get_job`), and the Queue page's supervisor panel from Redis's sign of life (`supervisor.is_alive`, `web/queue_page._supervisor_view`); only `jobs.active_job`, a status poll and a submit start a supervisor (`lightjobs.ask_supervisor`), so a job page that is open but is not that poll never asks for one, and a runner process that died with the supervisor while its step went on shows the job `interrupted` while it is still working. Do: every poll of a job page and of the Queue page that finds a live run or a running ledger row and no sign of life asks for a supervisor (once a minute at most, said in the page), and the page says in plain words whether a supervisor is alive, since when, and whether the job's step process is still running (found from `step.pid`, not from the runner's pid); a step whose runner is gone but whose process group is alive is shown `running (runner lost, re-linking)`, and the new supervisor re-links it: it adopts the step by its `step.pid` and the ledger row (a small watcher that follows the group, writes the row's end when it exits and keeps `progress.json` and the log following going) instead of leaving it `interrupted`; the browser's job page re-polls on its own with a back-off after an error and shows `reconnecting` instead of stopping. Done: a test that kills the supervisor and its workers mid-stage (fake store, engine simulator) and shows the run finishing with no `finish-run`, the finished units kept and no unit run twice; a test that Redis answering `BusyLoadingError` or MySQL refusing connections for a stated time during a stage does not fail it; a test that an error in any duty's turn, in the start (MySQL refused, Redis loading) and in a lost connection leaves the supervisor running and its sign of life up; a test that a job whose runner died with its step still running is shown running and is picked up by the next supervisor, and that opening the job page starts a supervisor when none is alive; a test that a run lost more than the cap times is failed with a message that says so. Not done here: re-adopting live worker processes (their pipe cannot be inherited by a new supervisor; the only way would be a separate worker daemon that survives the supervisor and reports over a named socket, which is a rewrite of `jobhost` and not worth it while a restart takes the workers anyway).
+ Version 8.1. Owner (TODO, 2026-12-24): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.431 (shares the retry helper; build the helper in OPS.431 and use it here). Built inside OPS.434 (stage 0 of the engine service plan, Boss 8:34 PM EST 12-24): do not build it twice.
+  Filed by the coordinator (Boss, 7:45 PM EST 12-24, from reading the supervisor, launcher, runstore and job host code). No generator change: job engine only, no epoch.
+- [ ] **OPS.434 The job engine is a systemd service that never idle-exits (engine service, stage 0), and the web app and CLI no longer start it**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Why: the web app spawns the supervisor detached (`start_new_session`) but it stays in Apache's systemd cgroup, so `systemctl restart apache2` kills it and its jobs, and it idle-exits after `IDLE_SECONDS` = 300 s, so the next request pays a cold start (52 s measured for `generate system --output`). Do: (1) `planetgen engine run` runs the supervisor as a service: no idle exit, an outer loop that catches every error, says it once, waits with a back-off in HMS (1s, 2s, 4s up to 1m) and goes on, a systemd watchdog ping sent only when a full turn completes (`WatchdogSec=60`); (2) `planetgen-engine.service` (`Restart=always`, `RestartSec=5`, no start limit, `Wants=` and `After=` MySQL and Redis, never `Requires=`) installed by `install.sh` and `update.sh` the way the maintenance units are, a launchd plist for macOS, a documented service for Windows, and `planetgen engine run` in a terminal for a developer machine; templates are built on first use, not at boot; (3) DELETE the detached spawn (`ensure_started`, `lightjobs.ask_supervisor`'s start), the start claim (the OPS.251 and OPS.319 parts) and the idle exit; the web app and CLI, when the engine is down, say plainly "the engine is not running" and leave the request queued on the Redis controls list or the ledger, to be served when it returns. This item HOLDS OPS.433 (carry on a run a restart killed, the supervisor never exits on an error, the site reconnects) and the general form of OPS.431 (one wait-and-retry helper for Redis loading, connection refused and lost connection): build those inside this stage, reuse OPS.433's and OPS.431's text and tests, and retire both with it; do not build a second copy. The systemd `Restart=on-failure` example OPS.433 names is this unit. The engine runs as its own user (decided in OPS.442; recommended `www-data`); `update.sh` and `install.sh` stop rendering the orbits, tiles and smoke timer units in OPS.442, not here. Redis append-only persistence is turned on by the install (a setting plus a docs note). Done: tests that kill the supervisor mid-stage and see it come back and finish the run, that MySQL refusing and Redis loading for a stated time do not end it, that no code path starts a supervisor from the web app, and that the idle exit and spawn code are gone; the deployment guides (Apache, gunicorn, nginx, Caddy, macOS, Windows) name the unit.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.435 Deploys drain and restart the engine, and a website-only change never touches it (engine service, stage 1)**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Do: `planetgen engine drain` is the existing "stopped for update" hold (`held.drain_run`) as one command; `update.sh` asks the engine to drain, waits for the drain to report done or for a stated cap, runs `systemctl restart planetgen-engine`, and the engine comes back, reads the ledger and carries the runs on through `resume_after_update` when the generator epoch matches. A change that touches only the website (templates, pages, static files) reloads Apache and skips the engine entirely; the engine restarts only when queue or generator code changed (decide by the changed paths, one list in one place). The Update button and the monthly timer take the same path. Done: a test of `update.sh`'s decision for a website-only and an engine change, a test that a run drained by an update finishes after the restart with the finished units kept and none run twice, and the update page says whether the engine was restarted.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.436 The engine writes a capped Redis event stream and a server-sent events endpoint reads it (engine service, stage 2)**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Do: the engine appends small events (a unit finished, a stage moved, a gate decision, a failed duty, a hold and its reason) to a capped Redis stream; an SSE endpoint reads it with `Last-Event-ID` replay, so a page that reconnects gets what it missed and a fresh page starts from a snapshot read from MySQL and Redis; if Redis is down the endpoint says so and the page falls back to polling the ledger every few seconds. Server-sent events, not WebSockets (the traffic is one way, controls stay ordinary POSTs, `EventSource` reconnects by itself, and Apache needs no `mod_proxy_wstunnel`). Reuse the Generate page's reconnect note and the joblog code. The stream may close itself every minute or two and the browser reconnects, as the Generate stream does now. Done: tests of replay after a reconnect, of the Redis-down fallback and of the cap.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.437 A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3)**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Why: the page that shows why the engine is stuck must not die with the website, and long event streams must not tie up mod_wsgi's 5 threads and 60 s limit. Do: `planetgen-console.service`, a small web app (gunicorn on 127.0.0.1, `Restart=always`) that Apache proxies on one path (for example `/engine/`; `examples/apache` gets the proxy lines with `flushpackets=on` and a long timeout, nginx and Caddy get notes), reusing the site's session and admin login (no second password). It shows: engine health (running or down, uptime in HMS, code version and generator epoch, each duty's state, restarts in the last day); runs, stages and units with real counts and the fine-grained progress, held runs and why, the line of runs waiting; jobs (state, attempt, claim, `waited` reason, processor time, memory peak, error and stack); workers (pid, kind, memory, age) and the templates; the memory gate (host available, kept back, claims held against claims sized, pressure, disk, database latency); the engine's own log and any run's or job's log, live; and the controls (pause, resume, stop all, cancel, retry held, drain for update, clear), all live from the OPS.436 stream. Then DELETE the old Queue page code from the web app and move the Generate job panel onto the same stream. Done: page tests on a fake store and the engine simulator, the Queue page code gone, the console reachable only through the login, and it still loads when the website is stopped.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.436.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.438 Prove the engine service: kill and restart matrix and soak (engine service, stage 4)**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Do: add the engine restart to the kill matrix (OPS.246) and soak: kill the engine mid-run, restart MySQL, restart Redis, restart Apache, run `update.sh`, and check the finished galaxy matches an undisturbed run (cell for cell, the determinism rule). Sits next to the stage 4 and stage 5 proofs OPS.236 and OPS.245, which are still open; share their harness. Done: the matrix runs in the engine simulator, a written result lists each case and what the engine did, and any case that loses work or runs a unit twice is filed as its own bug.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434, OPS.435.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.439 Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5)**
+  Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: `/mnt/project-files/plans/engine-service-plan-2026-12-24.md` (stages 0 to 5). Do only if the drain of OPS.435 proves too costly. Each job in its own transient systemd scope with `MemoryMax` set from the gate's claim so the kernel enforces it, a separate cgroup for jobs with `KillMode=process` on the engine unit, and `Launcher.recover` adopting survivors (it already waits for processes that still exist). Note that OPS.433 records why worker pipes cannot be inherited by a new supervisor; this needs a design first (a worker daemon over a named socket), so the first deliverable is a short design note with a measured cost of the drain, not code. Done: the note, and a Boss card on whether to build it.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434, OPS.438.
+  Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.440 The count cache refresh is an engine light job, not a thread in the web process**
+  Boss, 8:38 PM EST 12-24 ("countcache.py becomes a job"). Found 12-24: `db/countcache.py` `_start` starts a `planetgen-count` daemon thread in the web process (Redis `SET NX EX` claim, one count at a time per answer and per database server, a connection with no time limit), so a long count lives and dies with the Apache daemon. Do: replace the thread with a light job (the site's existing Redis kind, the `LightJobs` duty and `api_jobs`), so the engine computes the count in a forked process under the memory gate and fair-share scheduler; the Redis claim stays as the dedupe key; DELETE `_start`'s thread, `_running` and the in-process lock. The request side does not change: stored value, else wait up to `WAIT_SECONDS`, else the older or approximate answer; when the engine is down the request returns the stored or approximate answer and the job request waits in Redis. Done: tests that no thread is started in the web process, that an old count asks for a job and a finished job updates the stored answer, and that a down engine leaves the older answer served.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434, OPS.443 (named count kinds first).
+  Filed by the coordinator (Boss, 8:38 PM EST 12-24, from the engine service plan, section 12). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.441 Back up now runs as an engine job (a ledger run of kind backup), not inside the web request**
+  Boss, 8:38 PM EST 12-24 ("take_backup should also run as a job"; no measure-first). Found 12-24: `api/backups.py` `take_backup` (`POST /api/admin/backups`) runs `backup.take(...)` inside the request: every part dumps into a work folder, each file is hashed and the archive is written, under a folder lock, against mod_wsgi's 60 s limit. Today the parts are small (settings, sector parity file), but the control database part (ADM.88) registers there when built. Do: the endpoint checks `write_problem()`, submits a ledger run of kind `backup` (one job, one piece per backup part so the console shows "part 3 of 7") and returns 202 with the run id; the Backups page follows it on the event stream (OPS.436, polling until then) and refreshes the list when it ends; the `backup.take` audit entry is written by the job when it ends, with who asked and which parts; a named resource token (OPS.232, done) makes it one backup at a time, the folder lock stays for correctness; `cli/backup.py` submits and follows the same run, so there is one path, and the scheduled backup uses it too. The other callers: `util/settings_writer.py` (about line 463) takes a settings-part backup before every settings change, and a restore takes a safety backup first: they submit the same run and WAIT for it (as `call_and_wait` does for the system page), and the change is refused with a clear message when the backup cannot be made (recommended; the alternative, a small inline settings-only backup so a settings change never needs the engine, is Boss's call, a card at build time). DELETE every direct `backup.take` call in a request. Done: tests that the POST returns 202 before the archive exists, that the job writes the archive and the audit line, that killing the engine mid-backup leaves no half-written archive (the code already writes under a temporary name), that a settings change waits for its backup and is refused when none can be made, and that no request path calls `backup.take`.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434.
+  Filed by the coordinator (Boss, 8:38 PM EST 12-24, from the engine service plan, section 12). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.442 The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd**
+  Boss, 8:38 PM EST 12-24 ("merge any and all job timers we can into the new service"). Inventory read 12-24 in `examples/maintenance/`: `planetgen-orbits@<db>` (1st of month 3:30 AM, `cli.orbits`), `planetgen-tiles@<db>` (nightly 5:00 AM, `cli.tiles` then `generate warm`), `planetgen-smoke` (nightly 4:30 AM, `cli.smoke`) MOVE; `planetgen-update.timer` (1st of month 3:00 AM) and the Update button's path unit (`planetgen-update.service`, request file) STAY in systemd. Why they stay: `update.sh` restarts the engine (OPS.435), a job cannot restart its own host and come back to finish, and the update must work when the engine is down or broken; the engine's schedule is told when an update runs (the unit's state or the request file) and starts nothing new until it ends, as the `After=planetgen-update.service` lines do now. In-process threads (`ledger-writer`, `dbsignal-probe`, `planetgen-memwatch`, `progress-pulse`, `planetgen-relay`, `overall-bar`) are parts of one process, not jobs, and stay (list them in the table with that reason). Do: (1) a `Schedule` duty in the supervisor and a table `engine_schedule` in the control database (name, database, calendar rule, last started, last result; migration), run each turn: it starts a run for each entry that is due and not already running; (2) catch-up (systemd's `Persistent=true`): the last start is stored, a run missed while the host or engine was down starts once when it returns, not once per missed tick; (3) order: tiles after orbits for the same database is an edge between runs, not a clock gap, and both wait for an update in progress; (4) one at a time: a scheduled run still going is not started twice, and the memory gate, the maintenance lane and the pressure controller decide when it runs; (5) each timer's work is a ledger run (orbits: one step; tiles: two steps, tiles then warm; smoke: one) so the Queue page and the console show real progress, held reasons and retries, and jobs get retry by kind where a systemd oneshot just fails until the next night; (6) the rules become an engine setting, shown and editable on the console (OPS.437: next due, last result, run now, pause); (7) settle in this item: which user the engine runs as (tiles runs as `www-data` for the cache folder, orbits and smoke as root today; recommended `www-data` with the credentials in the same maintenance env file, after checking orbits and smoke need nothing root-only), the `Nice=10` and idle I/O of smoke and tiles (a forked job sets its own at start, in the maintenance lane), and `TimeoutStartSec` (3 h smoke, 12 h tiles) becoming the jobs' learned time limits with these as starting values; (8) DELETE the orbits, tiles and smoke units and their lines in `install.sh`, `update.sh` and `install-maintenance-timer.sh` in the same change that the duty ships, and a host that has them has them removed at its next update (no shim that keeps both). Also record in the design doc `docs/design/operations/job-engine.md` the can-move or cannot table above. Done: tests of due, missed (one catch-up), double-submit, order (tiles waits for orbits) and wait-for-update in the engine simulator, the old units and install lines gone, a test that an update host removes the old units, and the console lists each schedule with last and next run.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434; the console part needs OPS.437.
+  Filed by the coordinator (Boss, 8:38 PM EST 12-24, from the engine service plan, section 12). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.
+
+- [ ] **OPS.443 Name the count kinds so a count refresh can run as a job (before OPS.440)**
+  Boss, 8:38 PM EST 12-24 (countcache becomes a job, OPS.440). `db/countcache.py` `cached(conn, key, compute, ...)` is handed `compute` as a Python function (a closure), and a job can only run a function the allow-list names (`queue/allowlist.py`). Do: count how many different `compute` functions pass through `db/query.py` (around line 593, one wrapper) and `db/galaxy_counts.py` and write the number here; turn each into a named count kind (a name plus the arguments already in the cache key), registered in `queue/allowlist.py`, and make `cached` take the kind and its arguments instead of a function; DELETE the closure form (no shim that takes both). Small or medium depending on the count, which decides whether this splits. Done: every caller passes a kind, a test that every registered kind runs from its key alone and returns what the closure returned, and a test that an unregistered kind is refused.
+ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none (can start at once; OPS.440 needs it).
+  Filed by the coordinator (Boss, 8:38 PM EST 12-24, from the engine service plan, section 12). No generator change: job engine only, no epoch.
 
 ## DOC: Documentation
 
@@ -11273,6 +11525,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Prerequisites: none.
   Design: [docs/design/orbits/sky-view.md](design/orbits/sky-view.md)
 
+- [ ] **VIEW.4 Constellation names in the name generator**
+  Constellation names come from the name codec under the naming key, not from sliced word lists. Floats: no blockers, can run any time. Used by the constellations of the planet sky (VIEW.16).
+  Version 8.2. Owner (TODO, 2026-12-23): unassigned. Prerequisites: none. Related: VIEW.16, VIEW.17.
+  Restored by the coordinator (Boss, 1:06 AM EST 12-23, replan card answers: the item had a row in its version file and the number map but no entry here; the text is rebuilt from the number map and the version row, original text could not be recovered).
+
 - [ ] **VIEW.8 A dust model for the sky: the galactic extinction law and `nebulae.extinction_av`**
   The galactic law of sky-view.md 2.5 plus the use of
   `nebulae.extinction_av`.
@@ -11427,8 +11684,9 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   2026-10-22 as the lane's clock reads): `physics/light_travel.py` is built and
   tested but no production Python imports it yet; this item is one of its planned callers. Boss (8:04 PM
   EDT): code built for a pending feature stays.
-  Prerequisites: none. Related: VIEW.1, MAP.167, GEN.421.
+  Prerequisites: VIEW.14, VIEW.17. Related: VIEW.1, MAP.167, GEN.421.
   Folded in (2026-11-07, Boss approved the TODO plan): VIEW.1 View from a planet. Its Done line: pick a planet (or moon), and get every star visible from it with its direction and brightness as seen there, placed where it was when the light now arriving left it (light-travel time back along its galactic orbit; the correlative update now moves everything along galactic orbits, GEN.6, PR #157).
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): VIEW.2 and VIEW.3 were split into VIEW.6 to VIEW.17 and retired as split; this headline needs the two ends of the split, VIEW.14 and VIEW.17.
 
 - [ ] **VIEW.26 System sky S7b: a one-off command for sectors charted earlier: build the sky tiers on demand (Generate console and CLI)**
   Plan: reports/system-sky-from-the-system-2026-11-04.md (research
@@ -11506,9 +11764,10 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   galaxy.potential.vertical_force (the bulge and the dark halo
   included), drop the 40 pc floor and its stand-in DU4 once the centre's
   extinction is checked on a lane machine with datasets. Lock-free, no
-  migration, no epoch. Version 8.3. Owner: none yet. Filed by the TODO
+  migration, no epoch. Version 8.2. Owner: none yet. Filed by the TODO
   thread.
   Prerequisites: GEN.115. Related: GEN.115, VIEW.8.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.2 C7 beside GEN.1292, which needs it (the plan put GEN.1292 in 8.2 and VIEW.46 in 8.3, and no item may need a later version). Plan order: bundle C7 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **DOC.105 Docs for politics: the help page for borders, contested systems, splits and the map time control, and the design note**
   Boss (cards answered 6:00 PM EST on 2026-11-05) approved the 9.2
@@ -11703,6 +11962,8 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   Owner (housekeeping) (2026-10-30 2:55 PM EDT): released to the pool:
   the owner named above (Aux 11) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.17 Which worlds get settlements: the tech gate and the planet inputs (habitable land area, carrying capacity) for a species whose civilization is dated**
   Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): "I want to
@@ -12026,7 +12287,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   check of GEN.180 does. Done: the option is accepted, stored and echoed
   on the plan and the galaxy page; a refused count says why; `natural`
   changes nothing. The effect arrives with POP.26 in the same version.
-  Version 8.2, phase 3. Owner: unassigned (was Lane 15) style (Generate and commands).
+  Version 8.4, phase 3. Owner: unassigned (was Lane 15) style (Generate and commands).
   Rules: draws through draw.py (GEN.774 streams); a PR that changes
   drawn output carries `tests.golden_update --reason ... --affects
   population` and the next epoch; every number has a unit or scale
@@ -12043,6 +12304,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   N, the dice gave M). Store the asked number and the result. The 9.2
   rule that nothing is created from nothing holds.
   Prerequisites: POP.16. Related: GEN.180, GEN.764, PERF.125.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.26 Generate toward the requested number of space-faring governments by tilting the odds that a species becomes space-faring (nothing forced, nothing cancelled), homeworlds spread apart, and report what came out**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12076,7 +12338,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   system. All draws reproducible from the galaxy seed. Done: a galaxy
   generated with N=5 has exactly 5 polities, each with a distinct
   separated homeworld, `met_forced` appears when chance would give
-  fewer, and the same seed gives the same five. Version 8.2, phase 3.
+  fewer, and the same seed gives the same five. Version 8.4, phase 3.
   Owner: unassigned (was Lane 15) style. Rules: draws through draw.py (GEN.774 streams); a
   PR that changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12096,6 +12358,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   with another seed. The held-back and met_forced states are dropped.
   Spacing ruling (2026-11-07, 1:58 PM EST, read from Boss's decision G1 of 5:44 PM EST on 2026-11-05 that no civilization physics allowed is cancelled, and from his rule that a civilization is never forced): the homeworld spacing only lowers the odds of a new space-faring homeworld near an existing one and never removes a natural civilization; a hard minimum distance is not used.
   Prerequisites: POP.25, DB.104, GEN.774. Related: GEN.180, POP.17.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.27 Territories of several worlds and sectors: every government's homeworld is inside its territory, a government that really reaches only its own system holds one system and the page says why, and the check is a test**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12141,6 +12404,8 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   holds one system and its page says why; the reach floor is not raised
   to meet a minimum. A lone-system polity is allowed.
   Prerequisites: POP.26. Related: PERF.125.
+  Version 8.4.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.28 Show the governments: the option and result on the Generate page and galaxy page, a government page with its worlds, systems and sectors, and the territories overlay legend**
   Boss, 9:30 PM EDT 2026-10-24 (relayed by the coordinator): "For 8.2 we
@@ -12165,7 +12430,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   and sizes (every number with its unit or noun, GEN.772); the API
   returns the same. Sections hidden when absent, collapsed at start.
   Done: pages and API for a galaxy with N=5, and a browser test of the
-  legend. Version 8.2, phase 3. Owner: Aux 6 and Lane 12 (the overlay
+  legend. Version 8.4, phase 3. Owner: Aux 6 and Lane 12 (the overlay
   legend). Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12177,6 +12442,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   natural, N met, or asked N and got M (G1 option 1); there is no
   met_forced.
   Prerequisites: POP.27. Related: UX.143, MAP.132, UX.211.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.29 Design: the world population simulation from habitability scores and the trade routes between spaceports (partner selection, hop runs, the global route list, the map filters, the nearest-route query)**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12220,7 +12486,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   path and the nearest point on a hop segment); (7) what is fixed until
   9.2 makes it dynamic. Done: the design is in the docs with its sources
   and its stand-in list, and every later item of the tree cites it.
-  Owner: a research thread with Lane 12 for the map parts. Version 8.2,
+  Owner: a research thread with Lane 12 for the map parts. Version 8.4,
   phase 3. Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
   --affects population` and the next epoch; every number has a unit or
@@ -12230,6 +12496,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   `scripts/test.py changed --resume`; no fixed content from the Milky
   Way or the Solar System. Part of the trade tree: POP.29 to POP.36, DB.105, MAP.309, MAP.310, NAV.63, TEST.382.
   Prerequisites: POP.16. Related: POP.16, POP.21, GEN.725, NAV.5.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.2 into 8.4 (card 4): the storage foundation lands after the generator is final and the new worlds are in. Plan order: bundle C13 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.30 World population simulation from habitability scores: population, carrying capacity and growth state for every world with a civilization, as its own command and galaxy stage**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12262,7 +12529,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   Epoch bump with `--affects population`. Done: a world with a higher
   habitability score and a longer-lived civilization holds more people
   in a sample of 1,000 worlds, populations never exceed capacity, and
-  the same seed gives the same populations. Version 8.3, phase 4. Owner:
+  the same seed gives the same populations. Version 8.4, phase 4. Owner:
   Lane 15 style (population commands) with Aux 3 for the habitability
   inputs. Rules: draws through draw.py (GEN.774 streams); a PR that
   changes drawn output carries `tests.golden_update --reason ...
@@ -12283,6 +12550,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   in galaxyregionlist.js stays hidden until a region has the field. When
   POP.30 stores head counts, feed them to population_slot and the client
   column shows with no further map work.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.31 Population on the pages and API: world population, capacity and share of capacity on the planet, species and polity pages**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you
@@ -12307,7 +12575,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   polity's total population, on the object pages and in the API; hidden
   when absent, in the Properties list, collapsed sections at start.
   Done: pages and API for a sample world and species, and a browser
-  test. Version 8.3, phase 4. Owner: Aux 6. Rules: draws through
+  test. Version 8.4, phase 4. Owner: Aux 6. Rules: draws through
   draw.py (GEN.774 streams); a PR that changes drawn output carries
   `tests.golden_update --reason ... --affects population` and the next
   epoch; every number has a unit or scale (GEN.772) and a column_units
@@ -12319,6 +12587,7 @@ Population, species and polities (POP.1 to POP.6) shipped in PRs #169 to
   the owner named above (Aux 6) is a retired lane. A waiting lane takes
   it, confirmed with TODO, one lock-free item at a time.
   Prerequisites: POP.30. Related: UX.211, GEN.772.
+  Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved from 8.3 into 8.4 (card 4). Plan order: bundle C15 (docs/plan/8-2-onward-bundles-2026-12-23.md).
 
 - [ ] **POP.33 Generate the trade routes: a hop-based run on the navigation graph between each pair of spaceports, saved in the one global route list**
   Boss, 9:38 PM EDT 2026-10-24 (relayed by the coordinator): "I want you

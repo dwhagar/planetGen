@@ -898,6 +898,7 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
                                                 or times.get(step.key, {}).get("seconds")),
                               worker_rate=times.get(step.key, {}).get("worker_rate"),
                               unit_seconds=profiletime.unit_seconds(conn, step.kind),        # OPS.159
+                              item_seconds=profiletime.item_seconds(conn, step.kind),        # OPS.424: the unit's time scales with its size
                               row=(rows or {}).get(step.key)) for step in steps]
     debug = (log.areas_spec() or "all") if log.console_debug() else ""     # a debug run: the workers relay their lines
     start = dict(           # OPS.211: what the supervisor starts the run with; this process follows the run it starts

@@ -45,6 +45,9 @@ RUNNER = "planetgen.queue.forkedjob.run"
 READY_WINDOW = 500
 """int: How many `ready` rows a turn reads (the oldest, and of more than this many the oldest of each stage in turn, `Launcher.ready_rows`; `dispatch` judges the top 64 of them)."""
 
+LIMIT_SECONDS = 120
+"""int: How long what holds a stage back (`Launcher._publish_limits`, written at every turn) stays in Redis, seconds: a supervisor that is gone leaves nothing in the line two minutes later."""
+
 READY_COLUMNS = "id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since"
 """str: What a turn reads of a `ready` row."""
 
@@ -149,6 +152,8 @@ class Launcher:
         self._tries = {}            # job id -> how many turns have failed to settle its end
         self.recovered_at = None
         self.spawned_at = None
+        self._said_limits = {}      # (Redis run id, stage index) -> the text `_publish_limits` last wrote, so a stage that holds nothing back any more is taken down
+        self._held_back = {}        # (ledger run, stage) -> (the stage's limit, units it held back at the last turn): `_within_caps`, said by `_publish_limits`
         self._stages = {}           # (ledger run, stage) -> its `open` row's arguments (`_stage_of`)
 
     # -- ends ------------------------------------------------------------------------------------------------------------------
@@ -378,18 +383,10 @@ class Launcher:
         return self._stages[key]
 
     def _cap_of(self, row):
-        """The most units of the stage of `row` that run at once: the run's own limit (`--workers`, the `cap` of the stage's `open` row) and, with the run's Redis in hand, what a share of the host's memory holds
-        of the stage's units (`workers.stage_worker_cap`, PERF.220), the lesser of the two; `None` when neither limits it."""
-        opened = self._stage_of(row)
-        asked = opened.get("cap")
-        if self.redis is None or row["command"] == planrows.OPENING or "run_id" not in opened:
-            return asked
-        try:
-            held = workers.stage_worker_cap(row["command"], self.redis, opened["run_id"])
-        except Exception as exc:  # noqa: BLE001 -- a figure that cannot be read leaves the memory gate to decide
-            log.swallowed("queue/launcher", "_cap_of", exc)
-            held = None
-        return min(asked, held) if asked and held else (asked or held)
+        """The most units of the stage of `row` that run at once: the run's own limit (`--workers`, the `cap` of the stage's `open` row), or `None` for no limit of the stage's own. What the host's memory
+        holds is the memory gate's to say, unit by unit, from what the claims held really take (`dispatch.dispatch`): a static share of the host divided by a worst-case figure (the rule that stood here, `workers.stage_worker_cap`)
+        held a stage of 3,050 MB claims to 2 units on a 16 GB host while 8 GB were free, 7 cores were idle and each worker held 1.8 GB (job-20261220-174625-033a, PERF.306)."""
+        return self._stage_of(row).get("cap")
 
     def claim(self, row):
         """The claim of the job row: what the gate has learned of its kind (`memorygate.claim_mb`, the job profile's figure once this machine has history) raised from the typed figure, the cores and named
@@ -428,6 +425,7 @@ class Launcher:
     def _within_caps(self, rows):
         """`rows` less the units the stage's limit holds back (OPS.228): of each stage, no more units run at once than `_cap_of` says; and, of the maintenance class, no more at once than `_upkeep_limit` (OPS.229)."""
         taken, upkeep = {}, 0
+        self._held_back = {}
         for started in self.running.values():
             if started.row["command"] != planrows.OPENING:
                 key = (started.row["run_id"], started.row["stage"])
@@ -447,6 +445,7 @@ class Launcher:
             if cap and taken.get(key, 0) >= cap:
                 if limit and row["job_class"] == "maintenance":
                     upkeep -= 1
+                self._held_back[key] = (cap, self._held_back.get(key, (cap, 0))[1] + 1)
                 continue
             taken[key] = taken.get(key, 0) + 1
             kept.append(row)
@@ -472,6 +471,38 @@ class Launcher:
                 continue
             self.control.execute("UPDATE engine_jobs SET waited = ? WHERE id = ? AND state = 'ready'", (reason[:ledger.WAITED_CHARS], row["id"]))
         self.control.commit()
+
+    def _publish_limits(self, rows, reasons):
+        """
+        Says what holds each stage's units back, where the log of the run that follows the stage can read it (`runrecord.limit_key`, `units._quiet_line`): the stage's own limit (`--workers`) when it kept units
+        from starting, and the reason the gate gave the units that waited (the first of them, with how many wait). A stage with nothing held back is written nothing, and what a stage said last is taken
+        down when it holds nothing any more. It is written at every turn and expires with the supervisor. Never raises: the line is an addition.
+        """
+        if self.redis is None:
+            return
+        said = {}
+        try:
+            for key, (cap, count) in self._held_back.items():
+                said.setdefault(key, []).append(f"the stage's limit of {cap:,} unit(s) at once (the run's workers setting) holds {count:,} unit(s) back")
+            waiting = {}
+            for name, reason in reasons.items():
+                row = rows.get(name)
+                if row is not None and row["command"] != planrows.OPENING:
+                    waiting.setdefault((row["run_id"], row["stage"]), []).append(reason)
+            for key, found in waiting.items():
+                said.setdefault(key, []).append(f"{len(found):,} unit(s) wait for the memory gate: {found[0]}")
+            now = {}
+            for key, parts in said.items():
+                opened = self._stage_of({"run_id": key[0], "stage": key[1]})
+                if "run_id" in opened and "index" in opened:
+                    now[(opened["run_id"], opened["index"])] = "; ".join(parts)
+            for key, text in now.items():
+                self.redis.set(runrecord.limit_key(*key), text, ex=LIMIT_SECONDS)
+            for key in set(self._said_limits) - set(now):
+                self.redis.delete(runrecord.limit_key(*key))
+            self._said_limits = now
+        except Exception as exc:  # noqa: BLE001 -- the stall line says it when it can; a failure is not a failed turn
+            log.swallowed("queue/launcher", "_publish_limits", exc)
 
     def _job_of(self, row):
         """What `forkedjob.run` takes for the unit `row`: the Redis run id and the stage's index (from the stage's `open` row, `planrows.record_cut`), the unit's number, command, arguments and cost, and its
@@ -595,14 +626,18 @@ class Launcher:
         self.spawn()
         waiting, rows = self.tickets()
         if not waiting:
+            self._publish_limits(rows, {})
             return []
         held = self.hold()
         if held:                    # OPS.231: the host is short of memory; the bulk and maintenance lanes wait, each row saying why
-            self._note(rows, types.SimpleNamespace(reasons={name: held for name in rows}))
+            reasons = {name: held for name in rows}
+            self._note(rows, types.SimpleNamespace(reasons=reasons))
+            self._publish_limits(rows, reasons)
             return []
         now = self.clock()
         decided = dispatch.dispatch(waiting, self.read_host(), [*self.holders(), *self.also_held()], now, self.used())
         self._note(rows, decided)
+        self._publish_limits(rows, decided.reasons)
         started = [self.start(rows[name]) for name in decided.admitted]
         return [item.row["id"] for item in started if item is not None]
 

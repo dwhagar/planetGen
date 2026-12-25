@@ -102,9 +102,26 @@ test("a cold world gets polar ice and a frozen one is all ice", () => {
   for (let i = 0; i < w * h; i++) assert.ok(frozen[i * 4] > 200 && frozen[i * 4 + 2] > 200);
 });
 
-test("a dry airless world shows craters; the same world with air does not", () => {
-  const dry = { ...EARTHLIKE, hydro: "dry", ocean: 0, atm: false, tempK: 300 };
-  assert.notEqual(P.solidFingerprint(dry, 128, 64), P.solidFingerprint({ ...dry, atm: true }, 128, 64));
+test("a look with craters shows them, the same at every seed and different with another seed or none listed", () => {
+  const dry = { ...EARTHLIKE, hydro: "dry", ocean: 0, atm: false, tempK: 300, radiusKm: 1737 };
+  const none = P.solidFingerprint(dry, 128, 64);
+  const scarred = { ...dry, craters: [[60, 40], [200, 12]] };
+  assert.notEqual(P.solidFingerprint(scarred, 128, 64), none);
+  assert.equal(P.solidFingerprint(scarred, 128, 64), P.solidFingerprint({ ...scarred }, 128, 64));
+  assert.notEqual(P.solidFingerprint(scarred, 128, 64), P.solidFingerprint({ ...scarred, seed: scarred.seed + 1 }, 128, 64));
+  assert.equal(P.solidFingerprint({ ...dry, craters: [[0.5, 900]] }, 128, 64), none, "a crater under two pixels is not drawn");
+});
+
+test("craters darken the floor, lighten the rim and skip the sea", () => {
+  const w = 128, h = 64;
+  const sea = { ...EARTHLIKE, hydro: "surface ocean", ocean: 1, atm: false, tempK: 300, radiusKm: 1737 };
+  assert.equal(P.solidFingerprint({ ...sea, craters: [[200, 50]] }, w, h), P.solidFingerprint(sea, w, h), "an all-sea world has none");
+  const dry = { ...EARTHLIKE, hydro: "dry", ocean: 0, atm: false, tempK: 300, radiusKm: 1737 };
+  const bare = P.paintSolid(dry, w, h);
+  const worn = P.paintSolid({ ...dry, craters: [[400, 30]] }, w, h);
+  let darker = 0, lighter = 0;
+  for (let i = 0; i < w * h; i++) { if (worn[i * 4] < bare[i * 4] - 1) darker++; if (worn[i * 4] > bare[i * 4] + 1) lighter++; }
+  assert.ok(darker > 0 && lighter > 0, "both a floor and a rim");
 });
 
 test("a look with no air fields paints as before, and a thick veil tints toward the sky colour and flattens the ground", () => {

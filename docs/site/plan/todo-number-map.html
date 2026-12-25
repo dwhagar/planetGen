@@ -63,11 +63,11 @@ release is stamped.</p>
 <tbody>
 <tr>
 <td>UX</td>
-<td>UX.370</td>
+<td>UX.372</td>
 </tr>
 <tr>
 <td>MAP</td>
-<td>MAP.443</td>
+<td>MAP.444</td>
 </tr>
 <tr>
 <td>NAV</td>
@@ -75,15 +75,15 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2197</td>
+<td>GEN.2212</td>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.306</td>
+<td>PERF.307</td>
 </tr>
 <tr>
 <td>DB</td>
-<td>DB.153</td>
+<td>DB.156</td>
 </tr>
 <tr>
 <td>API</td>
@@ -99,7 +99,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.978</td>
+<td>TEST.979</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -107,11 +107,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>OPS</td>
-<td>OPS.424</td>
+<td>OPS.444</td>
 </tr>
 <tr>
 <td>DOC</td>
-<td>DOC.132</td>
+<td>DOC.133</td>
 </tr>
 <tr>
 <td>VIEW</td>
@@ -3055,7 +3055,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>API.17</td>
 <td>Remote generation reproduces what the server would make</td>
 <td>none</td>
-<td>open</td>
+<td>open (8.9, restored to TODO.md 2026-12-23)</td>
 </tr>
 <tr>
 <td>API.18</td>
@@ -5215,7 +5215,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>GEN.95</td>
 <td>Nebula conditions applied when planets and surfaces are generated</td>
 <td>none</td>
-<td>open</td>
+<td>dropped, split into GEN.358 and the items after it (2026-12-23)</td>
 </tr>
 <tr>
 <td>GEN.96</td>
@@ -9833,7 +9833,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 </tr>
 <tr>
 <td>GEN.865</td>
-<td>Headline of 9.5: sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it</td>
+<td>Sentient life draws from the life classes, so every sentient world is rated for the kind of life that built it</td>
 <td>none</td>
 <td>open</td>
 </tr>
@@ -16909,13 +16909,13 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.16</td>
 <td>A daily maintenance script for Linux and macOS, with its lock helper</td>
 <td>none</td>
-<td>open (8.9, with the OPS.55 backup chain; TODO 11-19)</td>
+<td>open (8.9, with the OPS.55 backup chain; restored to TODO.md 2026-12-23)</td>
 </tr>
 <tr>
 <td>OPS.17</td>
 <td>Install and update set up the daily maintenance schedule</td>
 <td>none</td>
-<td>open (8.9, with the OPS.55 backup chain; TODO 11-19)</td>
+<td>open (8.9, with the OPS.55 backup chain; restored to TODO.md 2026-12-23)</td>
 </tr>
 <tr>
 <td>OPS.18</td>
@@ -19398,6 +19398,126 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <tr>
 <td>OPS.423</td>
 <td>(bug) The pregate release-note step ignores the <code>no-release</code> label, so every <code>no-release</code> PR reads red in <code>pregate</code></td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.424</td>
+<td>(bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s</td>
+<td>none</td>
+<td>done (retired in the TODO docs pass of 2026-12-23, PR 7937)</td>
+</tr>
+<tr>
+<td>OPS.425</td>
+<td>Generate always supersedes and cancels a warm-up, so it never waits on one</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.426</td>
+<td>Only one held warm-up can exist at a time</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.427</td>
+<td>A warm-up retries when the /galaxy page answers 503 during a generation</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.428</td>
+<td>(bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.429</td>
+<td>(bug) A claim's held figure is about half the worker's real size, and the unused part is counted twice against the host</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.430</td>
+<td>(bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.431</td>
+<td>(bug) A Redis BusyLoadingError stops a run instead of being retried</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.432</td>
+<td>(bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.433</td>
+<td>(bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for <code>finish-run</code>; the supervisor should carry it on by itself</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.434</td>
+<td>The job engine is a systemd service that never idle-exits (engine service, stage 0), and the web app and CLI no longer start it</td>
+<td>none</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.435</td>
+<td>Deploys drain and restart the engine, and a website-only change never touches it (engine service, stage 1)</td>
+<td>OPS.434</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.436</td>
+<td>The engine writes a capped Redis event stream and a server-sent events endpoint reads it (engine service, stage 2)</td>
+<td>OPS.434</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.437</td>
+<td>A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3)</td>
+<td>OPS.436</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.438</td>
+<td>Prove the engine service: kill and restart matrix and soak (engine service, stage 4)</td>
+<td>OPS.434, OPS.435</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.439</td>
+<td>Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5)</td>
+<td>OPS.434, OPS.438</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.440</td>
+<td>The count cache refresh is an engine light job, not a thread in the web process</td>
+<td>OPS.434, OPS.443</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.441</td>
+<td>Back up now runs as an engine job (a ledger run of kind backup), not inside the web request</td>
+<td>OPS.434</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.442</td>
+<td>The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd</td>
+<td>OPS.434, OPS.437</td>
+<td>open (unassigned)</td>
+</tr>
+<tr>
+<td>OPS.443</td>
+<td>Name the count kinds so a count refresh can run as a job (before OPS.440)</td>
 <td>none</td>
 <td>open (unassigned)</td>
 </tr>
@@ -23317,19 +23437,19 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>VIEW.2</td>
 <td>A starmap seen from a planet. RESEARCH WITH BOSS FIRST</td>
 <td>83 (2026-10-01 02:55Z to 05:29Z)</td>
-<td>open</td>
+<td>dropped, split into VIEW.6 to VIEW.17 (2026-12-23)</td>
 </tr>
 <tr>
 <td>VIEW.3</td>
 <td>Render the view as a PNG, with constellations</td>
 <td>84 (2026-10-01 02:55Z to 05:29Z)</td>
-<td>open</td>
+<td>dropped, split into VIEW.6 to VIEW.17 (2026-12-23)</td>
 </tr>
 <tr>
 <td>VIEW.4</td>
 <td>Constellation names in the name generator</td>
 <td>85 (2026-10-01 02:55Z to 05:29Z)</td>
-<td>open</td>
+<td>open (8.2, sky foundations; restored to TODO.md 2026-12-23)</td>
 </tr>
 <tr>
 <td>VIEW.5</td>
@@ -26570,6 +26690,62 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) Adjacent asteroid belts merge into one belt</td>
 </tr>
 <tr>
+<td>GEN.2197</td>
+<td>Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast</td>
+</tr>
+<tr>
+<td>GEN.2198</td>
+<td>Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants</td>
+</tr>
+<tr>
+<td>GEN.2199</td>
+<td>Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean</td>
+</tr>
+<tr>
+<td>GEN.2200</td>
+<td>Crater painter reads the stored impact history instead of a display-only record</td>
+</tr>
+<tr>
+<td>GEN.2201</td>
+<td>Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194)</td>
+</tr>
+<tr>
+<td>GEN.2202</td>
+<td>Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071)</td>
+</tr>
+<tr>
+<td>GEN.2203</td>
+<td>The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label</td>
+</tr>
+<tr>
+<td>GEN.2204</td>
+<td>Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime</td>
+</tr>
+<tr>
+<td>GEN.2205</td>
+<td>Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map</td>
+</tr>
+<tr>
+<td>GEN.2206</td>
+<td>Neutron stars and black holes of the scatter are derived per cell from the seeds, not stored, with the same position, mass and gravitational pull as a stored row</td>
+</tr>
+<tr>
+<td>GEN.2207</td>
+<td>Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice</td>
+</tr>
+<tr>
+<td>GEN.2208</td>
+<td>The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source</td>
+</tr>
+<tr>
+<td>GEN.2209</td>
+<td>One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object</td>
+</tr>
+<tr>
+<td>GEN.2210</td>
+<td>One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -26846,6 +27022,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) Web workers rebuild the sampling tables after every update</td>
 </tr>
 <tr>
+<td>PERF.306</td>
+<td>(bug) Only 2 of 15 Neighborhood units run at a time and the host sits at about 0.3 load per core for 13 hours</td>
+</tr>
+<tr>
 <td>SEC.2.1</td>
 <td>SEC.3</td>
 </tr>
@@ -27020,6 +27200,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DOC.131</td>
 <td>A tweak register page: every fiction and fringe value with its source rung, index and item</td>
+</tr>
+<tr>
+<td>DOC.132</td>
+<td>Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land</td>
 </tr>
 <tr>
 <td>SEC.42</td>
@@ -31014,6 +31198,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Integrator robustness tests: conservation, step-halving convergence and an eccentric close pass (gravity item G4)</td>
 </tr>
 <tr>
+<td>TEST.978</td>
+<td>Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle</td>
+</tr>
+<tr>
 <td>USR.1.1</td>
 <td>USR.2</td>
 </tr>
@@ -31499,6 +31687,21 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DB.152</td>
 <td>(bug) Renaming a rogue planet's moon leaves its sector unmarked</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.153</td>
+<td>Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.154</td>
+<td>Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.155</td>
+<td>The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights</td>
 <td>none</td>
 </tr>
 <tr>
@@ -32284,6 +32487,18 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>UX.369</td>
 <td>(bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view</td>
 <td>none</td>
+<td>done (retired in the TODO docs pass of 2026-12-22, PR 7917)</td>
+</tr>
+<tr>
+<td>UX.370</td>
+<td>(bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K)</td>
+<td>none</td>
+<td>done (retired in the TODO docs pass of 2026-12-23, PR 7936)</td>
+</tr>
+<tr>
+<td>UX.371</td>
+<td>(bug) The stage number is shown differently in the header, the run list and the log</td>
+<td>none</td>
 <td>open (unassigned)</td>
 </tr>
 </tbody>
@@ -32548,6 +32763,11 @@ commit that wrote them. Only the last row is still in the code.</p>
 <tr>
 <td>MAP.442</td>
 <td>(bug) Two navy surfaces the black guard cannot read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP.443</td>
+<td>The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level</td>
 <td>none</td>
 </tr>
 <tr>

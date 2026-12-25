@@ -11,57 +11,52 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 - **Share** is the share of the *variance* of a quantity that one stand-in makes (the movement of the quantity when the stand-in goes across its registered range, widened by the tier factor, clipped at half the gap between two class edges, squared). The shares of a quantity add to 100 percent.
 - **Width falls by** is `1 - sqrt(1 - share)`: how much the width of the quantity shrinks if that one stand-in were exact. It is the research payoff, and it is largest for the stand-in with the most share of the widest quantity.
 - **Score** is the unreliability score of the ranking report of 11-06: tier number minus one plus the tweak points (L0 0, L1 0.5, L2 1, L3 3, L4 4); 0 best, 12 worst. A stand-in with a high score and a high share is the one to research first; one with a high share and a low score has a source already, and the source's range is the thing to narrow.
-- The sample is 40 systems of seed 20261108, 40 systems of seed 20262108, 40 systems of seed 20263108 (471 body passes) with the end stages of rocky planets and moons made again.
+- The sample is 40 systems of seed 20261108, 40 systems of seed 20262108, 40 systems of seed 20263108 (2865 body passes) with the end stages of rocky planets and moons made again.
 
 ## The quantities and what makes their width
 
 | Quantity | Width | Unit | Basis | Stand-ins that move it | Share from tuned stand-ins (L3, L4) | Largest maker (share) |
 |---|---|---|---|---|---|---|
-| ammonia_water_mass_fraction | 0.01092 | plain | measured | 3 | 0% | OD1 (64%) |
-| co2_partial_pa | 2.749 | ln of a ratio | measured | 19 | 0% | OD1 (41%) |
-| coldest_region_k | 4.696 | plain | measured | 30 | 22% | SAB2 (27%) |
+| ammonia_water_mass_fraction | 0.004569 | plain | measured | 8 | 0% | PT1 (28%) |
+| co2_partial_pa | 1.843 | ln of a ratio | measured | 18 | 0% | PT1 (30%) |
+| coldest_region_k | 2.347 | plain | measured | 15 | 0% | AM22 (32%) |
 | gravity_g | 0.1343 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
-| hottest_region_k | 10.22 | plain | measured | 30 | 18% | SAB2 (40%) |
+| hottest_region_k | 4.839 | plain | measured | 15 | 0% | AM22 (28%) |
 | mass_earth | 0.7322 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
-| night_temperature_k | 4.497 | plain | measured | 31 | 23% | SS7 (23%) |
-| o2_partial_pa | 0.2024 | ln of a ratio | measured | 5 | 0% | OD1 (71%) |
-| ocean_fraction | 0.02593 | plain | measured | 7 | 0% | PT1 (85%) |
-| pressure_pa | 0.4633 | ln of a ratio | measured | 19 | 0% | PT1 (43%) |
-| reducing_share | 0.03823 | plain | measured | 22 | 0% | PT1 (60%) |
-| share_ch4 | 0.01114 | plain | measured | 22 | 0% | DSC9 (23%) |
-| share_co2 | 0.08434 | plain | measured | 15 | 0% | OD1 (43%) |
-| share_so2 | 0.001889 | plain | measured | 8 | 0% | MR1 (42%) |
-| temperature_k | 7.311 | plain | measured | 25 | 0% | SAB2 (27%) |
-| wet_bulb_c | 6.245 | plain | measured | 31 | 17% | SAB2 (41%) |
+| night_temperature_k | 2.366 | plain | measured | 15 | 0% | AM22 (31%) |
+| o2_partial_pa | 0.1394 | ln of a ratio | measured | 7 | 0% | AM23 (44%) |
+| ocean_fraction | 0.01491 | plain | measured | 4 | 0% | PT1 (78%) |
+| pressure_pa | 0.3139 | ln of a ratio | measured | 11 | 0% | AM22 (29%) |
+| reducing_share | 0.02679 | plain | measured | 19 | 0% | PT1 (35%) |
+| share_ch4 | 0.005325 | plain | measured | 16 | 0% | PT1 (27%) |
+| share_co2 | 0.06351 | plain | measured | 10 | 0% | PT1 (36%) |
+| share_so2 | 0.003526 | plain | measured | 7 | 0% | PT1 (29%) |
+| temperature_k | 3.864 | plain | measured | 21 | 6% | SAB2 (27%) |
+| wet_bulb_c | 2.89 | plain | measured | 15 | 0% | AM22 (28%) |
 
 ## The stand-ins, largest share of any quantity first
 
-Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 2013 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
+Every stand-in that makes at least 1 percent of the variance of a class quantity (20 of the 2023 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
 
 | Rank | Id | Section | Tier | Tweak | Score | Largest share | Width falls by | Shares of the quantities it moves | What it is |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | PT1 | 6.156 | T9 | L0 | 8 | ocean_fraction 85% | 62% of ocean_fraction | ocean_fraction 85%, reducing_share 60%, pressure_pa 43%, share_co2 29%, o2_partial_pa 26%, share_ch4 21%, co2_partial_pa 19%, temperature_k 14% | planet_type.TERRESTRIAL_MAX_ENVELOPE 0.002 (= `envelope_escape.BARE_BELOW`, row AM82; 0.005 until GEN.1710) ... |
-| 2 | OD1 | 6.72 | T6 | L0 | 5 | o2_partial_pa 71% | 47% of o2_partial_pa | o2_partial_pa 71%, ammonia_water_mass_fraction 64%, share_co2 43%, co2_partial_pa 41%, share_so2 35%, pressure_pa 23%, night_temperature_k 8%, coldest_region_k 7%, hottest_region_k 7%, wet_bulb_c 6%, reducing_share 3%, ocean_fraction 3%, temperature_k 3%, share_ch4 1% | tuning.WEIRDNESS_DIAL 1.0, the multiplier on every oddity rate (0 turns every oddity off) |
-| 3 | MR1 | 6.219 | T4 | L1 | 3.5 | share_so2 42% | 24% of share_so2 | share_so2 42%, co2_partial_pa 5%, share_co2 3%, hottest_region_k 3%, o2_partial_pa 2%, wet_bulb_c 2%, ocean_fraction 2%, coldest_region_k 2%, night_temperature_k 2% | mantle_reservoirs.CAPACITY_FRACTION upper mantle 0.02 wt% (200 ppm): the top of the 50 to 200 ppm the upper ... |
-| 4 | SAB2 | 6.122 | T6 | L1 | 5.5 | wet_bulb_c 41% | 23% of wet_bulb_c | wet_bulb_c 41%, hottest_region_k 40%, temperature_k 27%, coldest_region_k 27%, night_temperature_k 10%, pressure_pa 5%, ocean_fraction 3%, co2_partial_pa 3%, reducing_share 2%, share_so2 1% | albedo_color.WET_SHARE 0.5: the share of the ocean row's shift the wet range (ocean under cloud) takes |
-| 5 | SS7 | 6.91 | T7 | L3 | 9 | night_temperature_k 23% | 12% of night_temperature_k | night_temperature_k 23%, coldest_region_k 21%, hottest_region_k 18%, wet_bulb_c 17% | regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical ... |
-| 6 | DSC9 | 6.213 | T6 | L2 | 6 | share_ch4 23% | 12% of share_ch4 | share_ch4 23%, temperature_k 10%, co2_partial_pa 7%, reducing_share 3% | disk_condensation.ENVELOPE_METAL_SHARE 0.06: the share of a giant's bulk heavy-element enrichment (f5) that ... |
-| 7 | CC17 | 6.22 | T5 | L0 | 4 | share_so2 22% | 11% of share_so2 | share_so2 22%, share_co2 3%, ocean_fraction 2%, wet_bulb_c 1%, co2_partial_pa 1%, hottest_region_k 1% | tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed ... |
-| 8 | DSC8 | 6.213 | T6 | L2 | 6 | share_ch4 19% | 10% of share_ch4 | share_ch4 19%, temperature_k 7% | disk_condensation.RECIPE_C_OVER_O_SPREAD_EXPONENT 0.5: the power of the ratio of f7 to its median that ... |
-| 9 | AM70 | 6.7 | T3 | L0 | 2 | reducing_share 18% | 10% of reducing_share | reducing_share 18%, night_temperature_k 12%, coldest_region_k 11%, co2_partial_pa 10%, pressure_pa 9%, hottest_region_k 9%, wet_bulb_c 8%, temperature_k 4%, ocean_fraction 3%, share_co2 1% | thermosphere.COLLISION_CROSS_SECTION_M2 |
-| 10 | HZ2 | 6.33 | T3 | L1 | 2.5 | ammonia_water_mass_fraction 18% | 9% of ammonia_water_mass_fraction | ammonia_water_mass_fraction 18%, temperature_k 9%, share_co2 3%, night_temperature_k 2%, coldest_region_k 2%, co2_partial_pa 2%, pressure_pa 2%, wet_bulb_c 2%, hottest_region_k 2%, reducing_share 1% | aerosols.HAZE_FRACTAL_DIMENSION 2.0 (aggregates grown by cluster-cluster coagulation, 1.8 to 2.2; Titan's ... |
-| 11 | SL2 | 6.33 | T2 | L0 | 1 | ammonia_water_mass_fraction 18% | 9% of ammonia_water_mass_fraction | ammonia_water_mass_fraction 18%, temperature_k 3%, night_temperature_k 3%, coldest_region_k 2%, co2_partial_pa 2%, hottest_region_k 2%, wet_bulb_c 1%, share_co2 1%, pressure_pa 1%, reducing_share 1% | stellar_library.FUV_OVER_XUV 1.12 (the far-ultraviolet 912 to 1700 A power of a star's chromosphere over its ... |
-| 12 | DSC7 | 6.213 | T3 | L2 | 3 | share_ch4 16% | 8% of share_ch4 | share_ch4 16%, temperature_k 7%, reducing_share 2% | disk_condensation.RECIPE_C_OVER_O_MEDIAN 0.511 (worked out by `recipe_c_over_o_median` from the shape of f7) ... |
-| 13 | DSC3 | 6.213 | T2 | L1 | 1.5 | share_ch4 15% | 8% of share_ch4 | share_ch4 15%, temperature_k 5%, reducing_share 3% | disk_condensation.REFRACTORY_CARBON_SHARE 0.5, REFRACTORY_LINE_K 500 and CO_PER_CO2 5: about half the carbon ... |
-| 14 | IC1 | 6.23 | T6 | L1 | 5.5 | night_temperature_k 12% | 6% of night_temperature_k | night_temperature_k 12%, wet_bulb_c 8%, coldest_region_k 8%, hottest_region_k 7% | icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform ... |
-| 15 | AM44 | 6.7 | T4 | L0 | 3 | share_co2 9% | 4% of share_co2 | share_co2 9%, co2_partial_pa 4%, night_temperature_k 4%, coldest_region_k 4%, hottest_region_k 3%, pressure_pa 2%, wet_bulb_c 2%, temperature_k 1% | impact_history.IMPACTOR_ESCAPE_COEFFICIENT |
-| 16 | NEB6 | 6.75 | T9 | L0 | 8 | share_co2 5% | 2% of share_co2 | share_co2 5%, co2_partial_pa 5%, pressure_pa 4%, wet_bulb_c 4%, hottest_region_k 4%, night_temperature_k 3%, coldest_region_k 1%, temperature_k 1% | nightside_collapse.COLLAPSED_BELOW_RETAINED 0.5: a world keeping under half its gas is called collapsed |
-| 17 | CA5 | 6.199 | T6 | L0 | 5 | pressure_pa 5% | 2% of pressure_pa | pressure_pa 5%, night_temperature_k 3%, coldest_region_k 2%, hottest_region_k 1% | cloud_albedo.LOCK_Q_OVER_K2 333 (Q 100, k2 0.3), LOCK_BIRTH_SPIN_HOURS 10 and MOMENT_FACTOR 0.4 (the estimate ... |
-| 18 | SP6 | 6.14 | T2 | L0 | 1 | night_temperature_k 5% | 2% of night_temperature_k | night_temperature_k 5%, coldest_region_k 2%, wet_bulb_c 2%, hottest_region_k 1% | tidal_spin.ROCKY_MOMENT_FACTOR, GIANT_MOMENT_FACTOR |
-| 19 | DSC6 | 6.213 | T3 | L2 | 3 | temperature_k 5% | 2% of temperature_k | temperature_k 5% | disk_condensation.SULFUR_AS_H2S 0.3: the sulfur in H2S ice; the rest is troilite in the rock |
-| 20 | SS8 | 6.91 | T5 | L2 | 5 | night_temperature_k 4% | 2% of night_temperature_k | night_temperature_k 4%, coldest_region_k 3%, wet_bulb_c 1% | regional_temperature.TRANSPORT_X0 20, the air column in Earth's at which the air removes half of the pole to ... |
-| 21 | RV1 | 6.10 | T3 | L2 | 3 | reducing_share 3% | 2% of reducing_share | reducing_share 3%, share_ch4 3%, temperature_k 2% | radius_valley loss (GEN.822): the hydro-based mass-loss rate of [R2512] integrated over the star's XUV ... |
-| 22 | CA2 | 6.253 | T6 | L0 | 5 | ocean_fraction 3% | 1% of ocean_fraction | ocean_fraction 3%, night_temperature_k 2%, coldest_region_k 2%, wet_bulb_c 2%, reducing_share 1%, hottest_region_k 1% | a comet's perihelion is read as the distance from the Sun at which it would be lit as much: the lit distance ... |
-| 23 | CC16 | 6.22 | T6 | L2 | 6 | share_co2 3% | 1% of share_co2 | share_co2 3%, co2_partial_pa 1% | climate_branches.ICE_FREE_ABOVE_K 305, ICE_COVERED_BELOW_K 240 and ICE_FRACTION_EXPONENT 3 (the mean surface ... |
-| 24 | CA3 | 6.253 | T6 | L0 | 5 | night_temperature_k 1% | 1% of night_temperature_k | night_temperature_k 1%, coldest_region_k 1%, hottest_region_k 1%, wet_bulb_c 1% | a star's spectrum and the comet's size do not change the distance: only the luminosity does |
-| 25 | TM2 | 6.25 | T2 | L1 | 1.5 | night_temperature_k 1% | 1% of night_temperature_k | night_temperature_k 1% | moon_orbits.HILL_ESCAPE_FRACTION 0.4 (a moon pushed beyond this share of the planet's Hill radius is lost) |
+| 1 | PT1 | 6.156 | T9 | L0 | 8 | ocean_fraction 78% | 53% of ocean_fraction | ocean_fraction 78%, share_co2 36%, reducing_share 35%, co2_partial_pa 30%, share_so2 29%, ammonia_water_mass_fraction 28%, share_ch4 27%, pressure_pa 26%, temperature_k 16% | planet_type.TERRESTRIAL_MAX_ENVELOPE 0.002 (= `envelope_escape.BARE_BELOW`, row AM82; 0.005 until GEN.1710) ... |
+| 2 | AM23 | 6.7 | T7 | L0 | 6 | o2_partial_pa 44% | 25% of o2_partial_pa | o2_partial_pa 44%, coldest_region_k 32%, night_temperature_k 31%, co2_partial_pa 30%, pressure_pa 29%, share_so2 29%, hottest_region_k 28%, share_co2 28%, wet_bulb_c 28%, ammonia_water_mass_fraction 27%, reducing_share 22%, share_ch4 11%, ocean_fraction 11%, temperature_k 10% | mixture_escape.LOST_TOTAL |
+| 3 | AM22 | 6.7 | T7 | L0 | 6 | o2_partial_pa 41% | 23% of o2_partial_pa | o2_partial_pa 41%, coldest_region_k 32%, night_temperature_k 31%, co2_partial_pa 30%, pressure_pa 29%, share_so2 29%, hottest_region_k 28%, share_co2 28%, wet_bulb_c 28%, ammonia_water_mass_fraction 27%, reducing_share 22%, share_ch4 11%, ocean_fraction 11%, temperature_k 10% | mixture_escape.LOST_BELOW |
+| 4 | SAB2 | 6.122 | T6 | L1 | 5.5 | wet_bulb_c 28% | 15% of wet_bulb_c | wet_bulb_c 28%, hottest_region_k 28%, temperature_k 27%, coldest_region_k 13%, night_temperature_k 13%, o2_partial_pa 4%, share_co2 3%, pressure_pa 3%, reducing_share 2%, share_so2 2%, co2_partial_pa 1% | albedo_color.WET_SHARE 0.5: the share of the ocean row's shift the wet range (ocean under cloud) takes |
+| 5 | DSC7 | 6.213 | T3 | L2 | 3 | share_ch4 19% | 10% of share_ch4 | share_ch4 19%, temperature_k 5% | disk_condensation.RECIPE_C_OVER_O_MEDIAN 0.511 (worked out by `recipe_c_over_o_median` from the shape of f7) ... |
+| 6 | AM70 | 6.7 | T3 | L0 | 2 | ammonia_water_mass_fraction 17% | 9% of ammonia_water_mass_fraction | ammonia_water_mass_fraction 17%, reducing_share 11%, pressure_pa 9%, night_temperature_k 7%, coldest_region_k 7%, wet_bulb_c 5%, hottest_region_k 5%, co2_partial_pa 3%, o2_partial_pa 2%, temperature_k 2%, share_ch4 2%, ocean_fraction 1% | thermosphere.COLLISION_CROSS_SECTION_M2 |
+| 7 | DSC8 | 6.213 | T6 | L2 | 6 | share_ch4 10% | 5% of share_ch4 | share_ch4 10%, temperature_k 5% | disk_condensation.RECIPE_C_OVER_O_SPREAD_EXPONENT 0.5: the power of the ratio of f7 to its median that ... |
+| 8 | DSC9 | 6.213 | T6 | L2 | 6 | share_ch4 7% | 4% of share_ch4 | share_ch4 7%, temperature_k 5% | disk_condensation.ENVELOPE_METAL_SHARE 0.06: the share of a giant's bulk heavy-element enrichment (f5) that ... |
+| 9 | AM44 | 6.7 | T4 | L0 | 3 | coldest_region_k 7% | 3% of coldest_region_k | coldest_region_k 7%, night_temperature_k 6%, share_so2 6%, hottest_region_k 5%, o2_partial_pa 4%, wet_bulb_c 4%, share_ch4 3%, reducing_share 2%, pressure_pa 2%, temperature_k 2%, co2_partial_pa 2%, share_co2 1% | impact_history.IMPACTOR_ESCAPE_COEFFICIENT |
+| 10 | DSC3 | 6.213 | T2 | L1 | 1.5 | share_ch4 6% | 3% of share_ch4 | share_ch4 6%, temperature_k 4% | disk_condensation.REFRACTORY_CARBON_SHARE 0.5, REFRACTORY_LINE_K 500 and CO_PER_CO2 5: about half the carbon ... |
+| 11 | CC17 | 6.22 | T5 | L0 | 4 | share_so2 6% | 3% of share_so2 | share_so2 6%, o2_partial_pa 3% | tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed ... |
+| 12 | DSC5 | 6.213 | T3 | L3 | 5 | temperature_k 6% | 3% of temperature_k | temperature_k 6% | disk_condensation.NITROGEN_AS_N2 0.6 and NITROGEN_AS_SALTS 0.1; the rest ammonia hydrate |
+| 13 | SS3 | 6.246 | T6 | L0 | 5 | coldest_region_k 4% | 2% of coldest_region_k | coldest_region_k 4%, night_temperature_k 4%, wet_bulb_c 3%, hottest_region_k 2% | a source with a share under `sky_suns.MIN_SHARE` = 1e-4 of the light is left out; moons, rogue planets and ... |
+| 14 | SL2 | 6.33 | T2 | L0 | 1 | temperature_k 4% | 2% of temperature_k | temperature_k 4%, share_co2 2%, coldest_region_k 1%, night_temperature_k 1% | stellar_library.FUV_OVER_XUV 1.12 (the far-ultraviolet 912 to 1700 A power of a star's chromosphere over its ... |
+| 15 | MR1 | 6.219 | T4 | L1 | 3.5 | o2_partial_pa 2% | 1% of o2_partial_pa | o2_partial_pa 2% | mantle_reservoirs.CAPACITY_FRACTION upper mantle 0.02 wt% (200 ppm): the top of the 50 to 200 ppm the upper ... |
+| 16 | CA5 | 6.199 | T6 | L0 | 5 | pressure_pa 2% | 1% of pressure_pa | pressure_pa 2%, co2_partial_pa 1%, night_temperature_k 1%, share_ch4 1%, coldest_region_k 1% | cloud_albedo.LOCK_Q_OVER_K2 333 (Q 100, k2 0.3), LOCK_BIRTH_SPIN_HOURS 10 and MOMENT_FACTOR 0.4 (the estimate ... |
+| 17 | CA2 | 6.253 | T6 | L0 | 5 | co2_partial_pa 2% | 1% of co2_partial_pa | co2_partial_pa 2%, reducing_share 1%, coldest_region_k 1%, night_temperature_k 1%, hottest_region_k 1%, wet_bulb_c 1% | a comet's perihelion is read as the distance from the Sun at which it would be lit as much: the lit distance ... |
+| 18 | SS6 | 6.91 | T6 | L0 | 5 | night_temperature_k 1% | 1% of night_temperature_k | night_temperature_k 1% | surface_cycle.PERIODIC_TOLERANCE 0.02 and MAX_PERIODIC_ORBITS 12 (the solar day may be stretched by 2 ... |
+| 19 | DSC4 | 6.213 | T3 | L1 | 2.5 | temperature_k 1% | 1% of temperature_k | temperature_k 1% | disk_condensation.CH4_SHARE_OF_VOLATILE_CARBON 0.042: methane over methane plus CO plus CO2 of comet 67P |
+| 20 | SS8 | 6.91 | T5 | L2 | 5 | coldest_region_k 1% | 1% of coldest_region_k | coldest_region_k 1%, night_temperature_k 1% | regional_temperature.TRANSPORT_X0 20, the air column in Earth's at which the air removes half of the pole to ... |

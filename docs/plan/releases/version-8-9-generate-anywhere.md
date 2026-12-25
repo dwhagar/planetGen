@@ -10,6 +10,8 @@ Status: approved by Boss (5:44 PM EST on 2026-11-05); paused until 8.1 is comple
 
 ## Goal
 
+Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 7): OPS.16 and OPS.17 (the daily maintenance run and its schedule) are restored in TODO.md and sit in the server housekeeping thread before OPS.55, which needs OPS.16; API.17 is restored with the upload chain.
+
 Boss (5:40 PM EST on 2026-11-05): the headline is "Remote build". Remote generation: build a galaxy on a local machine, upload it through the API and have the server verify it, plus generate by recipe. Proposed by the TODO thread; not yet approved by Boss. Boss (2026-10-16, 11:26 PM EDT: "Everything for 9.0 before splits between 9.1 and 8.9") also put here the backups and repair chain (ADM.91, phases 3 and 4). The sky data and research of the view from a planet moved to 8.2 as foundations of the view in 9.0 (Boss (5:44 PM EST on 2026-11-05), with P3 of the version proposal).
 
 ## Phase 1: Upload groundwork and recipes
@@ -63,6 +65,8 @@ Generation without a database, uploads, verification and the incomplete uploads 
 |---|---|---|---|
 | PERF.204 | An admin setting (off by default, never automatic) lets an admin's visit to an uncharted cell queue a one-sector generation run, and the page says queued (the later option 2 of PERF.149 rule 2) |  |  |
 | PERF.197 | Carry out the object timing decision: show the records with a test, or delete the recording, the tables, the migration and the fingerprint entry (G5, step 2) |  | Unused stored values audit (report of 10:33 PM EDT 2026-10-24), Boss 10:16 PM EDT: file each; chain PERF.195, Boss 10:35 PM EDT. |
+| OPS.16 | A daily maintenance script for Linux and macOS, with its lock helper |  | scripts/maintenance.sh and .ps1: positional update, delta merge, rotation; lock; optional OPS.15 check. Restored to TODO.md with the replan (card 7); moved from 8.3 to sit before OPS.55. |
+| OPS.17 | Install and update set up the daily maintenance schedule | OPS.16 | Same scripts as OPS.7/OPS.8/OPS.13 (install/update, deploy-common), after them. Restored with the replan (card 7); moved from 8.3. |
 
 ## Phase 3: Backup parts and restore
 
@@ -74,11 +78,6 @@ Target 8.9 (moved from 9.0; Boss, 2:00 PM EDT): the control database and parity 
 |---|---|---|---|
 | ADM.88 | Control database backup part: a dump of the planetgen_control schema (admin logins, API keys, run records) in the backup archive |  | Boss 1:59 PM EDT; part of the ADM.87 archive. |
 | ADM.89 | Control database restore: load a backed-up planetgen_control into a scratch schema, check it, then replace the live schema, from the command and from the settings page | ADM.88, OPS.41 | Boss 2:00 PM EDT. |
-
-### Parity data
-
-| ID | Item | Needs | Note |
-|---|---|---|---|
 
 ## Phase 4: Repair from backups, the repair page and proof
 

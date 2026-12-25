@@ -1,0 +1,74 @@
+# examples/systemd/planetgen-console.service
+#
+# The engine's admin console (OPS.437, engine service plan stage 3): a small web app of its own that shows the job engine live (runs,
+# jobs, workers, the memory gate, the schedule, logs, controls) and streams the engine's events to the browser as server-sent events
+# (OPS.436). It is separate from the website on purpose: the page that explains why the engine is stuck must not die with the site,
+# and its long-lived streams must not use up Apache's five threads or its 60 second request limit. Apache only proxies /engine/ to it
+# (examples/apache/planetgen.conf.example); the app uses the site's own admin session and login, not a second password.
+#
+# It reads the ledger in MySQL and the event stream in Redis and never starts or stops the engine itself: controls are requests the
+# engine reads. If Redis is down it shows a banner and polls the ledger instead; if the engine is down it says so.
+#
+# Install (by hand until OPS.437 lands; then install.sh and update.sh render it like the engine unit):
+#     sudo cp examples/systemd/planetgen-console.service /etc/systemd/system/
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now planetgen-console
+#
+# One process with many threads: each open event stream holds one thread, so the thread count is the number of open console pages.
+
+[Unit]
+Description=planetGen engine console
+After=network-online.target mysql.service mariadb.service redis-server.service redis.service
+Wants=network-online.target mysql.service mariadb.service redis-server.service redis.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=www-data
+Group=www-data
+WorkingDirectory=/var/lib/planetGen
+EnvironmentFile=-/etc/planetgen/web.env
+# /run/planetgen-console/ holds the socket Apache proxies to (its own folder, so stopping the gunicorn unit does not remove it).
+RuntimeDirectory=planetgen-console
+RuntimeDirectoryMode=0750
+ExecStart=/usr/local/planetgen/venv/bin/gunicorn \
+    --pythonpath /var/lib/planetGen/src \
+    --no-control-socket \
+    --bind unix:/run/planetgen-console/console.sock \
+    --umask 0007 \
+    --workers 1 \
+    --worker-class gthread \
+    --threads 64 \
+    --timeout 120 \
+    --graceful-timeout 10 \
+    --access-logfile - \
+    --error-logfile - \
+    planetgen.console.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=30
+Restart=always
+RestartSec=3
+OOMScoreAdjust=100
+LimitNOFILE=8192
+MemoryMax=1G
+TasksMax=256
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

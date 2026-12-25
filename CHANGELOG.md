@@ -2,6 +2,233 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5317+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A belt's oligarch mass now comes from the same disk the belt was drawn from, so a heavy-disk belt no longer turns into hundreds of tiny planets.
+
+### Fixed
+- **The oligarch mass of a belt ignored the disk's own scatter and planet spacing.** The belt's mass is drawn from the star's disk (scattered by 10 to a normal, up to 64 times the median), but the mass above which a belt member is made a planet (GEN.1561, `belt_planets.oligarch_cap_kg`) was worked out for the median disk. An isolation mass goes as the solids' surface density to the power 3/2, so the limit was low by a factor of about 500 and hundreds of belt members stood over it (one system held 194 planets of about a fifth of Ceres' mass). The limit now reads the star's architecture (`disk_scatter`, `separation`). No count is capped.
+
+## [8.0.5316+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The browser job now loads the shared test galaxy instead of rebuilding it for 17 minutes and being killed.
+
+### Fixed
+- **browser-a11y (full run 12-24) restored the shared test galaxy and still did not find it**: the job sets `PLANETGEN_A11Y_SCREENSHOTS`, the one that builds it does not, and the dump's key counted that variable as a generator setting. A variable that only says where screenshots go is now left out of the key, like the other machine variables.
+
+**Generation affects:**
+- nothing (test support only).
+
+## [8.0.5315+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The CI jobs start from the newest kept copy of the datasets when the exact one is gone, so a down data host no longer fails the run.
+
+### Fixed
+- **Two full runs (12-24) were cancelled in their first job**: a change to the datasets code changed the cache key, the cold fetch asked warwick.ac.uk and mist.science, both timed out for six rounds, and the math check hit its 30 minute limit, which skipped every other job. The datasets cache now has `restore-keys: datasets-v1-`, so the newest earlier copy is restored and the fetch (which keeps every file it has) only asks for what is new.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5314+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The shared test galaxy is built once, in a job of its own, and the 32 shards and the browser job load it.
+
+### Fixed
+- **Each of the 32 full-suite shards spent 78 minutes building the shared galaxy, was killed at its 4,500 s limit, and then timed out every file that needed it** (run 51471078723, 12-23: `test_fingerprint`, `test_deferred_sectors`, `test_nebula_field_table`, `test_generation_mix`, `test_web_browser_crumbs`, `test_redraw_rates`, `test_cellkey_motion`, `test_web_system_nav_row` and more). A new `rich-galaxy` job builds it once (up to 18,000 s) and saves it in the cache under a key of the source; `full-suite` and `browser-a11y` need it and load the dump, so their own warm-up steps are gone.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5313+db291.gen150.api15] - 2026-12-24
+
+**Headline:** Surface ice and the tidal lock estimate no longer take a made-up star age when a body has none.
+
+### Fixed
+- **`test_no_law_takes_the_rogue_reference_age_for_a_missing_one` was red on main** (CI 12-23): `hydrosphere._surface_ice_stands` (GEN.2029) and `runaway_history.is_locked` read `star.age or tuning.ROGUE_EARTH_REFERENCE_AGE_GY`, the silent 4.5 Gyr GEN.1956 removed from every other law. The ice law now reads `star_age.of_body` (a body with no age is refused, like the interior heat laws), and `is_locked` answers False for a star with no age, as its docstring already said for a body with no star, age or distance. The test's list of holders no longer demands that `rogue_surface` still holds the constant (GEN.1982 took it out); no other file may.
+
+**Generation affects:**
+- nothing for bodies that carry their star's age (all generated ones).
+
+## [8.0.5312+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The fudge matrix is measured again on the current generator, so the class edges are no longer widened by a 7-epoch-old sample.
+
+### Changed
+- **The fudge matrix and table were remeasured** (`scripts/stand_in_sensitivity.py screen --frozen`, three seeds of 40 systems each, the 34 stand-ins the old matrix measured, then `scripts/build_fudge_table.py --assemble`). The old matrix was measured at generator epoch 143; the new one carries the current epoch, so `update.sh` no longer prints the "measured at generator epoch 143; 7 epochs since" line. Most class-edge widths came out narrower (mean temperature 7.3 K to 3.9 K, hottest region 10.2 K to 4.8 K, coldest region 4.7 K to 2.3 K, night 4.5 K to 2.4 K, wet bulb 6.2 C to 2.9 C, ocean cover 0.026 to 0.015, pressure 0.46 to 0.31 in ln, CO2 2.7 Pa to 1.8 Pa); sulfur dioxide share widened (0.0019 to 0.0035); gravity and mass are unmeasured and keep their widths. A body near a class edge can take a different class.
+- **The stand-in fudge ranking page** (`docs/design/research/stand-in-fudge-ranking.md`) was rebuilt from the new table.
+- **`test_an_old_matrix_is_reported_with_the_epochs_that_change_the_fill_stage`** no longer ages with the matrix: it sets the matrix epoch five epochs back instead of reading it.
+- **The pinned civilization worlds were replaced** (`tests/data/civilized_pins.json`, 39 and 648 to 609 and 801): with the new class edges neither old world got a species, so `test_the_same_world_gets_the_same_species_whatever_its_row_ids` failed; found with `python -m tests.civilized_pins refresh --hunt`.
+
+generation-affects: fill
+
+## [8.0.5311+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The CI runner puts Inter first for `system-ui`, and the map fixture's class O world is now class M.
+
+### Fixed
+- **Installing `fonts-inter` did not change the runner's font**: `system-ui` and `sans-serif` still answered DejaVu Sans (seen in the 12-23 log), so the layout tests still measured a wider font. The `test-env` action now writes a fontconfig file that puts Inter first and prints the answer.
+- **`test_galaxy_map_class_markers_are_off_until_chosen...` looked for class O**, which was folded into M (GEN.2084), so its button no longer exists. The fixture system Fixture Eden now holds a class M world in place of the class O one, and the test checks for M.
+
+**Generation affects:**
+- nothing (CI workflow and test fixture only).
+
+## [8.0.5310+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The CI browser jobs install the Inter font the layout tests were written against.
+
+### Fixed
+- **The browser layout tests failed on the hosted runner by a few pixels** (`/admin/stats` 405 px on a 390 px phone, the system map's Menu button over the 3D button, the map info card scrolling in a short window) while they pass on the machines they were written on. The pages use `system-ui`, which is Inter there and a wider font on the runner. The `test-env` action now installs `fonts-inter` with Chromium and prints which font `system-ui` resolves to. No test is loosened.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5309+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The accessibility test's overflow message now looks inside the page's components for what is too wide.
+
+### Changed
+- **The overflow message for `/admin/stats` on a phone listed only elements inside the page's scrolling tables** (all clipped, so not the cause of scrollWidth 405 > 390). When nothing unclipped sticks out, it now walks the components' shadow roots too, skips what a scrolling or hidden parent clips, and names the five elements reaching furthest right. No check is loosened.
+
+**Generation affects:**
+- nothing (test only).
+
+## [8.0.5308+db291.gen150.api15] - 2026-12-23
+
+**Headline:** Generate now always cancels a running cache warm-up instead of waiting on it (OPS.425).
+
+### Changed
+
+- A generation run now always cancels every cache warm-up: when a run is live or asking for the machine (a Generate job, an API job, a one-sector regenerate) the supervisor cancels each live or held warm-up through the normal cancel path (queued units end at once, running ones stop between two pieces and give their memory claim back) and says how many units it canceled and how many were done and kept. The warm-up does not start again while a generation run is live or waiting (one started by hand is refused), and the generation's own end warms the new galaxy; the changes a canceled automatic warm-up had taken are put back so none is forgotten.
+
+## [8.0.5307+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The accessibility test names the widest elements when a page is too wide but nothing visible sticks out.
+
+### Changed
+- **`test_web_a11y._overflow` returned an empty list for `/admin/stats` on a phone (scrollWidth 405 > 390).** When no unclipped element reaches past the screen, the message now lists the five elements reaching furthest right with their position and overflow, so the cause can be read from the log. No check is loosened.
+
+**Generation affects:**
+- nothing (test only).
+
+## [8.0.5306+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The time guess for a stage nothing has timed now scales with the size of its units.
+
+### Fixed
+- **The guess for an untimed stage took the median unit of earlier samples, whatever the size of this run's units** (OPS.424, job-20261220-174625-033a): it said 38m 6s for sector units that took 13h 6m 42s each. When the profile knows the seconds an item takes, the guess is that figure times the unit's predicted cost (`roughtime.stage_seconds`, `Stage.item_seconds`); the median unit stays where there is no item figure. Once a unit finishes, the run's own measured rate leads, as before. The guess only sets the stage's first ETA (`runeta`): it does not feed the memory gate or the fair-share scheduler, so it was not what held units back (PERF.306).
+- **The self-tuning line says durations as hours, minutes and seconds** (`expected unit seconds of unit:generate-neighborhood was 10m 2s, now 38m 6s`), not as bare numbers.
+
+generation-affects: none
+
+## [8.0.5305+db291.gen150.api15] - 2026-12-23
+
+**Headline:** A world with no solid surface now shows its envelope top in the sensor view, not a red rocky ground.
+
+### Fixed
+- **The sensor view painted a ground color and a rock-world limb glow on worlds under a deep envelope.** A sub-Neptune, gas dwarf or super-puff (stored `planet_type` with no ground) is now drawn like a giant: cloud-top color, gas bands and haze from its stored air, and the giant's limb glow. Drawing only; nothing stored changes.
+
+generation-affects: none
+
+## [8.0.5304+db291.gen150.api15] - 2026-12-23
+
+**Headline:** A generation stage runs as many units at once as the memory gate allows, not two.
+
+### Fixed
+- **The Neighborhood stage ran 2 of its 15 units at once for 13 hours** (PERF.306, job-20261220-174625-033a): the launcher held every stage to half the host's memory divided by the unit's worst-case figure (3,050 MB for a sector, so 2 on a 16 GB host) while 8 GB were free, 7 cores were idle and each worker held 1.8 GB. The launcher now holds a stage only to its run's own workers setting; what memory allows is the gate's to say, unit by unit, from the claims held.
+- **The stall line names what holds a stage back.** Its line now ends with `Held back: ...`: the stage's own limit, or the gate's reason for the units that wait (the supervisor writes it at every turn to Redis, `runrecord.limit_key`).
+
+generation-affects: none
+
+## [8.0.5303+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The stall line of a stage now counts the units that run, instead of reading 0 claims and 0 cores.
+
+### Fixed
+- **A stage's "no unit has finished" line and the Queue page's gate line counted the units the job engine runs as nothing.** The units are held by the supervisor, but the line read only the claims `memorygate.acquire` writes to Redis, so it said `0 claim(s) of the bulk lanes hold 0 B ... use 0 of 7 core(s)` and `no claim is held` while two or three workers held 1.8 GB each. The supervisor now publishes what its duties hold every turn (`memorygate.publish_engine`, expiring a minute after the last turn) and the line counts those claims too (`memorygate.all_holders`), so the memory, the cores and the biggest holders it names are the real ones. Generation-affects: none.
+generation-affects: none
+
+## [8.0.5302+db291.gen150.api15] - 2026-12-23
+
+**Headline:** Rocky and icy worlds now wear craters from their own impact history, fewer under thick air or on a resurfaced crust.
+
+### Added
+- **Craters on rendered bodies.** A solid world's look record carries `craters`, worked out from the Earth's own impact rules (the impact rate and size law of `air_events`, the lunar cratering chronology's flux over the body's age, scaled by its cross section) and turned into crater sizes by the the impact effects scaling [R5426] scaling (gravity, impact speed, ground density; simple and complex craters). The air stops small impactors (more the thicker it is), a plate tectonic crust keeps craters 0.3 Gyr, an ice-sealed ocean world 0.06 Gyr, a molten world none. `solidpaint.js` draws them from the body's own seed, so the same body shows the same scars at every picture size. Display only: nothing is stored and nothing generated changes.
+
+### Changed
+- **The old fixed crater speckle on airless worlds is gone**; a world's craters now come only from its impact history.
+
+generation-affects: none
+- **A body's craters follow where its impactors come from.** Each planet takes a source scale from its own system's belts and leftover planetesimals (the same late-supply rules the generator's late accretion uses: a giant between a belt and the body shields it, an outer belt with no giant feeds it), and a moon takes its planet's. Design: `docs/design/composition/impact-solving-all-bodies.md`, which also lays out the stored impact history and ice-shell breach for the 8.1 bundles B5 and B6.
+
+## [8.0.5301+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The linux-update job starts its migration test from the oldest schema that still exists, v130.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: it loaded `schema_v61.sql.gz`, which went when the migration history was re-baselined at v130 (DB.98), so the file was not there. Both steps that start from the oldest schema now use the v130 baseline and look for "is at schema v130".
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5300+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The 3D system map now draws every star and planet wobbling about the true barycenter.
+
+### Changed
+- **Stars, planets and close-pair centers move under the pull of what goes round them.** A star with planets, a planet with moons and a close pair with planets of its own are drawn displaced by `orbits.calculate_reflex_offset` (the function that stores each body's `reflex_offset_*`), so the star circles the barycenter and its planets and moons go with it, and separations stay the true ones. The browser (`orbitpositions.js` `reflexOffset`, `reflexShifts`; `systemscale.js` `layoutPositions`) and `body_positions.positions_at` (so course plans aim at the drawn place) are checked against each other. In the compressed view the pull is worked on the distances as drawn. A body with no stored mass pulls nothing. Generation-affects: none (no stored value changes).
+generation-affects: none
+
+## [8.0.5299+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The Galaxy Map's class marker list and the browser accessibility screenshots match the current classes and page lengths.
+
+### Fixed
+- **The Galaxy Map's World classes menu listed 26 class markers; there are 22 planet classes.** `PLANET_CLASS_LETTERS` in `galaxymarkers.js` now holds the letters of `tuning.PLANET_CLASSES` (H, O, P and R were folded into M, GEN.2084), so no marker offers a class that no planet has (`test_galaxy_map_class_markers_are_off_until_chosen...`).
+- **The accessibility test failed on the two longest reference pages** (`references_papers_page`, `references_stand_ins`): Chromium cannot take a page picture taller than 16,384 px. The picture is only kept for people to look at, so a page that long now gets its top screen; every check on the page still runs.
+
+**Generation affects:**
+- nothing (map page and test only).
+
+## [8.0.5298+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job keeps the checkout path when it runs its steps as root.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: the root step read the old schema file from `$GITHUB_WORKSPACE`, which `sudo` dropped (`/src/tests/...: No such file`). The path is now in the preserved list for every root step.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5297+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The browser accessibility job gives the shared test galaxy three hours to build.
+
+### Fixed
+- **browser-a11y built its shared galaxy for 77 minutes, hit the 4,500 s limit and left no dump**, so every test after it waited on a dead lock or failed (5 failed, 644 errors). The build step now has 10,800 s and the job its 345-minute cap, so the dump is saved and the later steps load it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5296+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The dependency audit ignores the one pillow advisory that has no fixed version yet.
+
+### Fixed
+- **The dependency-audit job failed on pillow 13.0.0 (CVE-2026-137940)**, which has no fixed release: 13.0.0 is the newest on PyPI. It is ignored by ID, as PYSEC-2026-3740 already is, on Boss's word (12-22, card); every other finding still fails the job. Revisit when pillow ships a fix.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5295+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job looks for the sentence the update really prints when nothing is new.
+
+### Fixed
+- **linux-update stopped at its last check of "update.sh with nothing new".** The update now runs through (the API address and the root environment are right), but the job looked for "Done. Nothing new was pulled."; the script says "Nothing new was pulled." (`update.sh`, a notice line). No change to the script.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5294+db291.gen150.api15] - 2026-12-22
 
 **Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.

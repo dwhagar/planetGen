@@ -12,7 +12,8 @@
 //     ragged edge from the same seeded noise;
 //   * land is one color, two tones by height: the lab color of the stored ground types (look.quality "composition",
 //     MAP.274), or a stand-in from temperature (look.quality "estimate") where no ground is stored;
-//   * a world with no air shows seeded craters;
+//   * `look.craters` (the impact history, planetgen/physics/crater_history.py: [diameter km, count over the whole body], smallest first) is drawn as
+//     seeded craters, a darker floor inside a lighter rim, each size from its own stream so a crater is the same at every picture size; a pixel of sea has none;
 //   * the air is seen through (MAP.350): `veil` (0 to 1, the air's optical depth) tints the ground toward the sky color `glow` and
 //     lowers its contrast, `haze` (haze and dust depth) lowers the contrast and softens it further, and `cloudCover` with `cloudTau`
 //     lay a seeded, whitish cloud layer over it. A look without those fields is painted exactly as it was.
@@ -168,10 +169,65 @@ function applyAir(look, rgb, w, h, seed) {
   return haze > 0.5 || veil > 0.8 ? 1 : 0;
 }
 
+// The most of the ground one size of crater covers on the picture, as a share of the sphere: however many the history lists, a size is drawn with no more craters than this (a picture has only so many pixels).
+var CRATER_COVER_MAX = 0.06;
+// How much a fresh crater darkens its floor and lightens its rim (a share of the ground's brightness).
+var CRATER_CONTRAST = 0.12;
+// The smallest crater drawn, pixels across; a smaller one is not a crater on this picture.
+var CRATER_MIN_PIXELS = 2;
+// How far a crater is stretched across longitude near a pole, at most (an equirectangular picture is wider than the ground there by 1 over cos(latitude)).
+var CRATER_POLE_STRETCH = 6;
+
+// Draws the craters of `look.craters` into `rgb` (w x h x 3): each [diameter km, count] is drawn from its own seeded stream, uniform on the sphere, with a darker floor and a lighter rim,
+// fainter the older (a random share). Craters smaller than `CRATER_MIN_PIXELS` on this picture are left out, and sea has none (the sea level is `tone` under 2) unless the whole world is `allIce`.
+function paintCraters(look, rgb, tone, w, h, seed, allIce) {
+  var list = look.craters;
+  if (!list || !list.length || !(look.radiusKm > 0)) return;
+  // Pixels a kilometre of the ground covers along a meridian: a half turn of the sphere is h rows.
+  var perKm = h / (Math.PI * look.radiusKm);
+  for (var i = 0; i < list.length; i++) {
+    var diameterKm = list[i][0];
+    var radiusKm = look.radiusKm;
+    var count = Math.min(list[i][1], Math.floor((CRATER_COVER_MAX * 16 * radiusKm * radiusKm) / (diameterKm * diameterKm)));
+    var size = diameterKm * perKm;
+    if (size < CRATER_MIN_PIXELS) continue;
+    var rnd = makeRandom((seed ^ 0x5bd1e995 ^ Math.imul(Math.round(diameterKm * 1000), 0x9e3779b1)) >>> 0);
+    for (var n = 0; n < count; n++) {
+      var lon = rnd();
+      var lat = Math.asin(2 * rnd() - 1);
+      var fresh = 0.3 + 0.7 * rnd();
+      var span = 0.8 + 0.4 * rnd();
+      var cx = lon * w;
+      var cy = (0.5 - lat / Math.PI) * h;
+      var ix = Math.min(w - 1, Math.floor(cx));
+      var iy = Math.min(h - 1, Math.floor(cy));
+      if (!allIce && tone[iy * w + ix] < 2) continue;
+      var ry = (size * span) / 2;
+      var stretch = Math.min(CRATER_POLE_STRETCH, 1 / Math.max(Math.cos(lat), 1e-6));
+      var rx = ry * stretch;
+      for (var dy = -Math.ceil(ry); dy <= Math.ceil(ry); dy++) {
+        var py = Math.floor(cy) + dy;
+        if (py < 0 || py >= h) continue;
+        for (var dx = -Math.ceil(rx); dx <= Math.ceil(rx); dx++) {
+          var d = Math.sqrt((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry));
+          if (d > 1) continue;
+          var px = (((Math.floor(cx) + dx) % w) + w) % w;
+          var at = (py * w + px) * 3;
+          // Floor: darker toward the middle edge; rim: a lighter ring at the edge.
+          var k = d < 0.78 ? 1 - CRATER_CONTRAST * fresh : 1 + CRATER_CONTRAST * fresh * (1 - Math.abs(d - 0.89) / 0.11);
+          rgb[at] = Math.min(255, rgb[at] * k);
+          rgb[at + 1] = Math.min(255, rgb[at + 1] * k);
+          rgb[at + 2] = Math.min(255, rgb[at + 2] * k);
+        }
+      }
+    }
+  }
+}
+
 // Paints `look` into a w x h RGBA array (Uint8ClampedArray).
 // Row 0 is the north pole and the picture wraps in longitude. The work, in order: the heights and the sea level, the four tones,
 // the color of each pixel (a haze deck, an ice sheet, or sea and land with a lighter coast and ice where it is cold), the air
-// over it, the craters, the blur.
+// the craters, the air over it, the blur.
 export function paintSolid(look, w, h) {
   var seed = look.seed >>> 0;
   var water = waterState(look);
@@ -180,7 +236,6 @@ export function paintSolid(look, w, h) {
   var ice = parseHex(ICE_COLOR);
   var seaIce = parseHex(SEA_ICE_COLOR);
   var temp = typeof look.tempK === "number" ? look.tempK : null;
-  var hasAir = !!look.atm;
 
   var elev = new Float32Array(w * h);
   var iceNoise = new Float32Array(w * h);
@@ -253,31 +308,10 @@ export function paintSolid(look, w, h) {
     }
   }
 
-  var extraBlur = look.atm ? applyAir(look, rgb, w, h, seed) : 0;
+  // The scars come first, so the air (its veil, haze and cloud) is seen over them as it is over the ground.
+  if (!water.haze) paintCraters(look, rgb, tone, w, h, seed, water.allIce);
 
-  // Craters on a world with no air (and no ice sheet over it): seeded darker disks.
-  if (!hasAir && !water.allIce && !water.haze) {
-    var rnd = makeRandom(seed ^ 0x5bd1e995);
-    var count = Math.round((w * h) / 160);
-    for (var n = 0; n < count; n++) {
-      var cx = Math.floor(rnd() * w);
-      var cy = Math.floor(rnd() * h);
-      var rad = 1 + Math.floor(rnd() * 3);
-      var dark = 0.78 + 0.12 * rnd();
-      for (var dy = -rad; dy <= rad; dy++) {
-        for (var dx = -rad; dx <= rad; dx++) {
-          if (dx * dx + dy * dy > rad * rad) continue;
-          var py = cy + dy;
-          if (py < 0 || py >= h) continue;
-          var px = (cx + dx + w) % w;
-          var idx = (py * w + px) * 3;
-          rgb[idx] *= dark;
-          rgb[idx + 1] *= dark;
-          rgb[idx + 2] *= dark;
-        }
-      }
-    }
-  }
+  var extraBlur = look.atm ? applyAir(look, rgb, w, h, seed) : 0;
 
   // Soft edges: one 3 x 3 weighted blur, wrapping in longitude (a second pass under a thick haze).
   var out = new Uint8ClampedArray(w * h * 4);
