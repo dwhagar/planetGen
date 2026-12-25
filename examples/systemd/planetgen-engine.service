@@ -1,0 +1,103 @@
+# examples/systemd/planetgen-engine.service
+#
+# The planetGen job engine (the supervisor and everything it forks) as a service of its own (OPS.434, engine service plan stage 0).
+# Apache and gunicorn only serve the website: they never start the engine, and `systemctl restart apache2` no longer touches a
+# running job. Every web request and command line call that needs the engine writes its request to the ledger or to Redis and
+# waits there if the engine is down; this unit starts it again within seconds.
+#
+# Built to never stay down:
+#   Restart=always, RestartSec=5   any exit, clean or not, starts it again five seconds later
+#   StartLimitIntervalSec=0        no "start request repeated too quickly": a MySQL or Redis outage of an hour is waited out
+#   Type=notify + WatchdogSec=60   the engine tells systemd when it is ready and pings it once per completed turn of its loop; a
+#                                  loop that hangs (not only one that crashes) is killed and started again
+#   Wants= and After=              starts after MySQL and Redis when they are on this host, but never Requires=: a restart of
+#                                  MySQL or Redis does not stop the engine, which waits and retries with a back-off
+#   OOMPolicy=continue             the kernel killing one job process for memory does not stop the engine (the memory gate and
+#                                  the ledger's retries deal with that job)
+#   TimeoutStopSec=15min           a stop (SIGTERM) is a drain: running units stop at their next safe point and keep what they
+#                                  committed; the engine exits when they have, or SIGKILL ends what is left after 15 minutes
+#
+# Install (install.sh and update.sh render and install it with the maintenance units once OPS.434 lands; by hand until then). Two
+# paths name where planetGen is installed on this host, and are changed for you by the installer:
+#     1. the checkout: /var/lib/planetGen
+#     2. the virtual environment: /usr/local/planetgen/venv
+#     sudo cp examples/systemd/planetgen-engine.service /etc/systemd/system/
+#     sudo systemctl daemon-reload
+#     sudo systemctl enable --now planetgen-engine
+#
+# After `sudo ./update.sh` changed queue or generator code: update.sh drains the engine and restarts it (OPS.435). A change to the
+# website alone leaves it running.
+#
+# Credentials: web.env (the web app's PLANETGEN_* settings) then engine.env (anything only the engine needs). Both optional. The
+# engine needs the same read-write MySQL account as the web app's write endpoints and the maintenance timers.
+#
+# Runs as the web user, the same as the gunicorn unit: the tile cache, the jobs folder and the logs belong to it, and the code tree
+# is read-only to it (set-permissions.sh).
+
+[Unit]
+Description=planetGen job engine
+Documentation=https://github.com/dwhagar/planetGen/blob/main/docs/design/operations/job-engine.md
+After=network-online.target mysql.service mariadb.service redis-server.service redis.service
+Wants=network-online.target mysql.service mariadb.service redis-server.service redis.service
+# An update that is running owns the checkout and the database; planetgen-update.service starts the engine again when it ends.
+After=planetgen-update.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=www-data
+Group=www-data
+WorkingDirectory=/var/lib/planetGen/src
+EnvironmentFile=-/etc/planetgen/web.env
+EnvironmentFile=-/etc/planetgen/engine.env
+# Where the runs' own scratch and the supervisor's lock live: /run/planetgen-engine, made by systemd, removed when it stops.
+RuntimeDirectory=planetgen-engine
+RuntimeDirectoryMode=0750
+# The engine never exits on an error and never idle-exits: only a stop request, an update or a cause it says in its log.
+ExecStart=/usr/local/planetgen/venv/bin/python -m planetgen.cli.engine run
+Restart=always
+RestartSec=5
+WatchdogSec=60
+TimeoutStartSec=5min
+TimeoutStopSec=15min
+# SIGTERM goes to the engine alone first (the drain); whatever is left in the unit when the stop times out gets SIGKILL.
+KillMode=mixed
+KillSignal=SIGTERM
+FinalKillSignal=SIGKILL
+OOMPolicy=continue
+# The engine is what keeps a galaxy run alive, so the kernel's out-of-memory killer picks a job process first.
+OOMScoreAdjust=-300
+# Generation jobs open many files and sockets (databases, caches, pipes to the template processes).
+LimitNOFILE=65536
+TasksMax=infinity
+# Counted, so `systemctl status` and `systemd-cgtop` show what the engine and its jobs use. No MemoryMax here: the memory gate
+# decides what runs, and a ceiling on the unit would kill the engine itself. (Per-job limits are stage 5, OPS.439: Delegate=yes.)
+MemoryAccounting=yes
+CPUAccounting=yes
+IOAccounting=yes
+TasksAccounting=yes
+# Behind the website for CPU and disk when the host is busy.
+CPUWeight=50
+IOWeight=50
+
+# Hardening, the same set as planetgen-gunicorn.service. Jobs write the tile cache, the jobs folder, the state folder and the logs,
+# which belong to the web user, so ProtectSystem=full (not strict) leaves /var to ordinary file permissions. No
+# MemoryDenyWriteExecute: numpy and the compiled libraries need it off.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
