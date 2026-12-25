@@ -779,7 +779,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1922 | Life's energy curve per metabolism and its energy by chemistry |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
 | GEN.1493 | The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed |  | Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10). |
 | GEN.2211 | (bug) A low-metal disk draws a belt far heavier than its own isolation mass, so belt promotion floods the system with tiny planets (Idofupfis: 194 Class D planets of about 2e20 kg) |  | TODO, 2026-12-24 |
-| OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | TODO, 2026-12-22 |
 | OPS.426 | Only one held warm-up can exist at a time | OPS.425 | TODO, 2026-12-23 |
 | OPS.427 | A warm-up retries when the /galaxy page answers 503 during a generation | OPS.425 | TODO, 2026-12-23 |
 | OPS.428 | (bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has |  | TODO, 2026-12-24 |
