@@ -256,3 +256,16 @@ def test_a_class_code_has_a_help_link_and_a_limited_body_names_its_limiting_doma
     assert 'href="/classes#class-codes"' in sentence and ">?</a>" in sentence
     assert "class-codes" not in planet_summary.summary_sentences("Kepler b", ROW, VALUES)[0]       # no link without the table's address
     assert planet_summary._limit_sentence({**ROW, "class_variant": 0}) == ""
+
+
+def test_the_life_summary_is_a_list_of_sentences_and_the_missing_kinds_say_why():
+    """UX.353: the lead of the life section is one sentence a line; GEN.2073: each absent kind says whether it is still on its way or why it does not follow."""
+    view = planet_layout.life_class_view({**LIVING, "life_microbial": 8, "life_flora": 3}, READINGS)
+    assert len(view["items"]) == 2 and view["items"][0].startswith("Life here is Class 1a") and " ".join(view["items"]) == view["paragraph"]
+    row = {**LIVING, "life_system_age_gyr": 4.0, "life_age_multicellularity_gyr": 3.0, "life_age_technological_civilization_gyr": 9.0}
+    sentences = planet_layout.why_absent(row, READINGS)
+    assert sentences[0].startswith("No animals: its many-celled life has not become animals")       # the stage is reached, no animal grade
+    assert sentences[1].startswith("No sentient life yet: the life is still evolving and reaches technological civilization in about 5.0 billion years")
+    never = planet_layout.why_absent({**row, "life_age_technological_civilization_gyr": None}, READINGS)
+    assert never[1] == "No sentient life: the life's schedule never reaches technological civilization."
+    assert planet_layout.why_absent({**row, "life_class_id": None}, READINGS) == []
