@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5319+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now load the shared test galaxy instead of timing out on a rebuild, and the class marker unit test uses class M.
+
+### Fixed
+- **test_js_unit (full run 12-24)**: the planet class marker test asked for the marker of class O, which has not existed since GEN.2084. It now uses class M.
+- **The 32 shards of the full run (12-24) did not find the shared test galaxy**: they set `PLANETGEN_WORKERS=1`, the job that builds the galaxy sets none, and the dump's key counted it as a generator setting, so about 60 galaxy tests each tried a 1h45m build under their 25 minute limit and timed out. The number of workers is now left out of the key.
+
+**Generation affects:**
+- nothing (test only).
+
 ## [8.0.5318+db291.gen150.api15] - 2026-12-25
 
 **Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.
