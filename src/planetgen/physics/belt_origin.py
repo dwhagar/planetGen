@@ -417,7 +417,7 @@ def _co_text(cause, fields):
     """The sentence of a second cause: its own `co_text`, else that the belt joined the neighbouring stretch of that cause (GEN.2196)."""
     if "co_text" in CAUSES[cause]:
         return CAUSES[cause]["co_text"].format(**{name: fields[name] for name in CAUSES[cause]["co_fields"]})
-    return f"It joined the neighbouring stretch of the {CAUSES[cause]['label'].lower()}."
+    return f"It joined the neighboring stretch of the {CAUSES[cause]['label'].lower()}."
 
 
 def _primordial_of(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
