@@ -31,6 +31,7 @@ from planetgen.generation import bright_stars as brightStars
 from planetgen.galaxy import remnant_density, ejecta_field, nebula_field
 from planetgen.galaxy.frame import galaxy_to_local_pc, local_to_galaxy_pc
 from planetgen.galaxy.system_position import random_unit_vector
+from planetgen.physics import lid_pass
 from planetgen.physics import constants as physical_constants
 from planetgen.physics import stellar_evolution
 from planetgen import tuning as program_constants
@@ -1010,12 +1011,16 @@ def generate_sector(args, galactic_center_dist_ly=None, cell=None, fill=None, cl
             args.num_systems = _sample_poisson_count(mean)
 
         total = args.num_systems
+        second_passes_shown = lid_pass.count()
         for i, cfg in enumerate(iter_sector_configs(args)):
             if fill is not None:
                 fill.apply(cfg)
             bodybeat.system(f"System {i + 1} of {total}: bodies made")      # OPS.266
             with log.timed_phase(f"generate system {i + 1}/{total}"):
                 system = StarSystem(system_config=cfg, galactic_center_dist_ly=galactic_center_dist_ly)
+            if lid_pass.count() != second_passes_shown:
+                second_passes_shown = lid_pass.count()
+                bodybeat.air_passes(second_passes_shown)      # GEN.2008: the real count of the airs made again, on the status line
 
             try:
                 with log.timed_phase(f"place system {i + 1}/{total}"):

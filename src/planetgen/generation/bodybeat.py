@@ -18,6 +18,11 @@ def made():
     unitbeat.advance()
 
 
+def air_passes(count):
+    """GEN.2008: how many airs the run has made again on a second lid (`physics.lid_pass.count`): the unit's phase says it with the real count, so the status line shows it (nothing happens outside a unit)."""
+    unitbeat.phase(f"Airs made again on a second lid: {count:,}")
+
+
 def settled():
     """A body's air, class or moons are done: the unit has moved on though no body was added."""
     unitbeat.moving()
