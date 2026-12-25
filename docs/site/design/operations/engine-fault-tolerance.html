@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job engine fault tolerance: research and recommendations - planetGen docs</title>
+<meta name="description" content="Written 12-25 EST for the engine service plan (/mnt/project-files/plans/engine-service-plan-2026-12-24.md; OPS.433 to OPS.443).">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/operations/engine-fault-tolerance.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/operations/engine-fault-tolerance.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="job-engine-fault-tolerance-research-and-recommendations">Job engine fault tolerance: research and recommendations</h1><p class="meta">docs/design/operations/engine-fault-tolerance.md</p><details class="toc"><summary>On this page (5 headings)</summary><ul><li style="margin-left:0px"><a href="#1-what-kind-of-system-this-is">1. What kind of system this is</a></li><li style="margin-left:0px"><a href="#2-the-patterns-and-the-verdict-for-each">2. The patterns, and the verdict for each</a></li><li style="margin-left:0px"><a href="#3-decisions-that-follow">3. Decisions that follow</a></li><li style="margin-left:0px"><a href="#4-fault-list-the-tests-must-cover-ops438-checks-each">4. Fault list the tests must cover (OPS.438 checks each)</a></li><li style="margin-left:0px"><a href="#5-what-this-note-does-not-do">5. What this note does not do</a></li></ul></details>
+<p>Written 12-25 EST for the engine service plan (<code>/mnt/project-files/plans/engine-service-plan-2026-12-24.md</code>; OPS.433 to OPS.443). Boss's order: the engine must be incredibly fault tolerant. This note says which well-known patterns fit what PlanetGen does, what the engine already has (read from <code>src/planetgen/queue/</code> on main 0137661), what is missing, and the stage that builds each missing piece. The patterns come from general knowledge of how Erlang/OTP, systemd, Kubernetes, Sidekiq, Temporal, Postgres and the &quot;crash-only software&quot; literature work; I did not benchmark them here.</p>
+<h2 id="1-what-kind-of-system-this-is">1. What kind of system this is</h2>
+<p>A few long-lived coordinating processes (the supervisor) and many forked worker processes that run for minutes to hours, hold gigabytes, and write into MySQL. The facts that matter are: failures are mostly the machine (memory kill, reboot, MySQL or Redis restarting), not bad input; work is expensive to repeat, so partial progress must survive; one host, so no consensus problem; correctness matters more than speed, because a galaxy must match an undisturbed run.</p>
+<h2 id="2-the-patterns-and-the-verdict-for-each">2. The patterns, and the verdict for each</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>Idea</th>
+<th>PlanetGen today</th>
+<th>Verdict and stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crash-only design (Candea and Fox)</td>
+<td>There is no clean-shutdown code path that differs from a crash. Stopping is killing; starting is recovering.</td>
+<td>Recovery from the ledger exists (<code>Reconciler</code>, <code>Launcher.recover</code>, <code>resume_after_update</code>). A graceful drain also exists.</td>
+<td>Keep both, but make recovery THE start path and test it by kill. The engine must be correct when SIGKILLed at any line. OPS.434, OPS.438.</td>
+</tr>
+<tr>
+<td>Supervision tree, &quot;let it crash&quot; (Erlang/OTP)</td>
+<td>A tiny supervisor that does nothing risky restarts workers that die. The supervisor itself is restarted by something above it.</td>
+<td>Supervisor forks jobs; nothing above it restarts it except a web request spawning it (to be deleted).</td>
+<td>systemd is the root supervisor: <code>Restart=always</code>. Inside, the loop catches everything so a bug in one duty does not take the others down. OPS.434.</td>
+</tr>
+<tr>
+<td>Outer retry loop with back-off and jitter</td>
+<td>A dependency that is down is waited out, not crashed on.</td>
+<td>Jobs retry &quot;passing&quot; failures (<code>failures.py</code>) with a doubling wait. The supervisor's own start and turn are not wrapped (OPS.431, OPS.433).</td>
+<td>One helper <code>waitfor.retrying(call, say)</code>: wait 1 s doubling to 60 s, with jitter, say the wait once per step in HMS, never give up for infrastructure errors (Redis loading, connection refused, lost connection, MySQL 2003/2006/2013/1040/1053/1213/1205). Used by every duty, every unit bookkeeping call, and the start. OPS.434 (absorbs OPS.431).</td>
+</tr>
+<tr>
+<td>Durable state, state machine in a database</td>
+<td>Every fact needed to continue is in the database before the action it describes.</td>
+<td>Yes: <code>engine_runs</code>, <code>engine_jobs</code>, <code>engine_attempts</code>, <code>engine_items</code>, run-record copy in MySQL; Redis only caches (R4).</td>
+<td>Keep. Add a check that nothing the supervisor holds in memory is needed after a restart (a &quot;recompute, do not remember&quot; test that restarts it every turn). OPS.438.</td>
+</tr>
+<tr>
+<td>Fencing token (Kleppmann)</td>
+<td>A late zombie worker must not overwrite a newer one's work.</td>
+<td>Yes: <code>commit_item ... WHERE attempt = mine</code>, done mark in the same transaction as the data.</td>
+<td>Keep. This is the most valuable property and is already the strongest part. Add it to the kill matrix as an explicit &quot;two attempts of one unit&quot; case. OPS.438.</td>
+</tr>
+<tr>
+<td>Idempotent, resumable units</td>
+<td>A unit re-run gives the same result, and a half-done unit resumes from its last commit.</td>
+<td>Units are seeded and keyed by item rows; pieces carry checkpoints (<code>engine_piece_results</code>).</td>
+<td>Keep. Add a property test: run unit, kill at a random point, re-run, compare to uninterrupted. OPS.438.</td>
+</tr>
+<tr>
+<td>Heartbeats and leases</td>
+<td>A claim expires unless renewed; an expired claim is reclaimed.</td>
+<td>Units have a sign of life (<code>unitbeat</code>, <code>jobbeat</code>, <code>unitstuck</code>) and the supervisor has <code>alive_key</code>. Claims are not time-bound leases: a dead supervisor's claims are read by the next one through <code>Launcher.recover</code>.</td>
+<td>Add a lease to the host lock (kernel <code>flock</code> is already released by the OS on death, which is the best lease there is) and keep the beat for the console. Lease for a unit stays heartbeat-based. No new mechanism needed beyond the console showing staleness. OPS.436, OPS.437.</td>
+</tr>
+<tr>
+<td>Adopting orphaned workers</td>
+<td>A restarted coordinator takes over still-running children.</td>
+<td>Not possible by design: workers are forked children on a socket pair and exit at the next safe point when it closes (<code>EXIT_SUPERVISOR_GONE</code>).</td>
+<td>Do NOT build first. Drain-and-resume loses at most one piece per unit. Revisit only if OPS.438's soak shows the loss matters: stage 5 (OPS.439) moves jobs to their own cgroup scopes (<code>systemd-run --scope</code>, <code>Delegate=yes</code>, <code>KillMode=process</code>) and has <code>Launcher.recover</code> re-attach by pid file and a re-opened unix socket instead of the inherited pipe.</td>
+</tr>
+<tr>
+<td>Graceful drain on deploy</td>
+<td>Stop taking new work, finish or checkpoint what runs, then restart.</td>
+<td><code>held.drain_run</code>, <code>resume_after_update</code>.</td>
+<td>Make it one command (<code>planetgen engine drain</code>), have update.sh call it, and bound it with <code>TimeoutStopSec=15min</code> so the unit file enforces it. Website-only changes skip it. OPS.435.</td>
+</tr>
+<tr>
+<td>Backpressure and admission control</td>
+<td>Do not start work the host cannot hold.</td>
+<td>The memory gate, pressure controller, disk and database-latency holds, fair-share scheduler.</td>
+<td>Keep. OPS.428 to OPS.430 fix the arithmetic that over-held.</td>
+</tr>
+<tr>
+<td>Poison-job quarantine</td>
+<td>A job that always fails stops being retried and is set aside, so it cannot loop the engine.</td>
+<td>Partly: <code>lasting</code> failures hold the unit for a person (<code>held.hold_unit</code>); <code>killed</code> retries are capped by <code>launcher.RETRIES</code>; <code>idle</code> twice fails the run.</td>
+<td>Add one rule: a unit killed or stuck N times in different engine lifetimes (a crash loop that survives restarts) is held with the reason and its attempt history, even if each single attempt is under the cap. Count attempts in <code>engine_attempts</code>, not in memory. OPS.434.</td>
+</tr>
+<tr>
+<td>Supervisor never exits on an error</td>
+<td>The loop catches everything.</td>
+<td>No outer handler in <code>Supervisor.run</code>; <code>cli/supervisor.main</code> connects before the loop (OPS.433 item 3).</td>
+<td>Wrap each duty's turn separately: one failing duty is said once, counted, and skipped that turn while the others run; the watchdog ping is sent only when a full turn finished, so a loop wedged inside one duty is still caught by systemd. OPS.434.</td>
+</tr>
+<tr>
+<td>systemd watchdog</td>
+<td>A hung (not crashed) process is killed.</td>
+<td>None.</td>
+<td><code>Type=notify</code>, <code>WatchdogSec=60</code>, <code>sd_notify(&quot;WATCHDOG=1&quot;)</code> once per completed turn, <code>READY=1</code> after the first one, <code>STATUS=</code> with the current duty failures so <code>systemctl status</code> explains a stall. Needs a duty turn budget below 60 s: long calls go into a worker, never the loop. OPS.434.</td>
+</tr>
+<tr>
+<td>Restart storms</td>
+<td>Many restarts in a row hide a real fault and hammer dependencies.</td>
+<td>n/a</td>
+<td><code>RestartSec=5</code> plus the in-process back-off; <code>StartLimitIntervalSec=0</code> so systemd never gives up; the console shows the restart count of the last day, and a restart in the first 10 s of life is counted as a crash loop and logged at error. OPS.434, OPS.437.</td>
+</tr>
+<tr>
+<td>Redis durability</td>
+<td>Redis is a cache and bus, but must not lose controls in a restart.</td>
+<td>Documented <code>appendonly yes</code>, <code>everysec</code> (<code>examples/redis/planetgen.conf</code>), <code>update.sh</code> warns when off.</td>
+<td>Keep, make the install turn it on. All Redis state must be rebuildable from MySQL: add a test that flushes Redis mid-run and checks the run carries on (that is <code>LostRuns</code>; OPS.433 changes it from &quot;end as failed&quot; to &quot;restore and resume&quot;).</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td>You cannot trust what you cannot see.</td>
+<td>The Queue page, acts, job logs, error log, <code>run None</code> traps.</td>
+<td>Engine events stream (OPS.436), console (OPS.437): per-duty last turn time and failure, restarts, resumes, gate decisions, why a unit waits. Every automatic recovery is logged as a sentence with a count.</td>
+</tr>
+<tr>
+<td>Chaos and kill testing</td>
+<td>Prove it by breaking it.</td>
+<td>OPS.236 real-process kill tests exist.</td>
+<td>OPS.438: a matrix of faults (SIGKILL engine, SIGKILL a job, restart MySQL, restart Redis, flush Redis, reboot-like kill of all, restart Apache, run update.sh, fill disk to the hold, hang a duty to trip the watchdog), each at several points of a small real galaxy run, and the outcome compared with an undisturbed run of the same seed. A nightly soak that does one random fault per hour.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-decisions-that-follow">3. Decisions that follow</h2>
+<ol>
+<li><strong>One supervisor, systemd above it, nothing in Apache.</strong> Chosen by Boss (plan section 3). Everything below hangs off it.</li>
+<li><strong>Crash-only recovery is the single start path.</strong> The engine does not know whether it was stopped or killed; it reads the ledger every start. The drain only reduces lost work.</li>
+<li><strong>Every infrastructure error is waited out; only a code error counts toward a unit's failure.</strong> One helper, reused (OPS.431 and OPS.433 are retired into OPS.434, not built twice).</li>
+<li><strong>The loop is made of isolated duties.</strong> A duty that raises is skipped for the turn and reported; the loop's liveness (the watchdog) is separate from any one duty's health (the console banner).</li>
+<li><strong>A run is never ended only because the infrastructure lost its record.</strong> <code>settle_lost</code> restores a run whose ledger rows are intact and resumes it, a bounded number of automatic times (default 3 per run) with each one stated in the run log (OPS.433 item 1).</li>
+<li><strong>Resource limits are advisory first.</strong> The memory gate decides what runs; the unit has <code>OOMPolicy=continue</code>, <code>OOMScoreAdjust</code> and accounting on, but no <code>MemoryMax</code> on the engine (a ceiling would kill the engine itself). Per-job <code>MemoryMax</code> is stage 5, enforced by the kernel as a second wall behind the gate.</li>
+<li><strong>Timers are runs.</strong> Orbits, tiles and smoke become scheduled ledger runs with a stored last-start (catch-up) and run order; the update stays in systemd because it restarts the engine (plan section 12).</li>
+</ol>
+<h2 id="4-fault-list-the-tests-must-cover-ops438-checks-each">4. Fault list the tests must cover (OPS.438 checks each)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIGKILL of the engine mid-stage</td>
+<td>systemd restarts it in about 5 s; the run carries on from rows; no unit done twice; same galaxy as undisturbed</td>
+</tr>
+<tr>
+<td>SIGKILL of one job</td>
+<td>that unit is handed out again with a larger claim; the run carries on</td>
+</tr>
+<tr>
+<td>MySQL stopped for 10 minutes</td>
+<td>the engine stays up, says the wait in HMS, jobs hold at their next commit, all resume; nothing marked failed</td>
+</tr>
+<tr>
+<td>Redis stopped, or loading, or flushed</td>
+<td>same; a flushed Redis loses no run (restored from the MySQL copy)</td>
+</tr>
+<tr>
+<td>Machine reboot (all processes killed)</td>
+<td>engine starts after MySQL and Redis (<code>After=</code>), runs resume, automatic resume count shown</td>
+</tr>
+<tr>
+<td><code>systemctl restart apache2</code>, reload, gunicorn restart</td>
+<td>no effect on the engine or any job</td>
+</tr>
+<tr>
+<td><code>update.sh</code> on code that changed the queue</td>
+<td>drain, restart, resume if the epoch matches; website-only change touches nothing</td>
+</tr>
+<tr>
+<td>A duty that hangs forever</td>
+<td>no ping for 60 s, systemd kills and restarts the engine, the hang is in the log</td>
+</tr>
+<tr>
+<td>A unit that kills its process every attempt</td>
+<td>held as poison with its history; the rest of the run finishes</td>
+</tr>
+<tr>
+<td>Disk full</td>
+<td>the disk hold stops admission, says why, and releases when space returns</td>
+</tr>
+<tr>
+<td>Two engines started by mistake</td>
+<td>the second exits at once on the host lock (kernel lock, no stale file)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-what-this-note-does-not-do">5. What this note does not do</h2>
+<p>It does not change code. The build is OPS.434 to OPS.443 in the stage order of the plan; each stage deletes what it replaces and cites this table for the pieces it implements.</p>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>
