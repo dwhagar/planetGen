@@ -96,9 +96,9 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     start_k = air_branches.formation_start_k(no_air_temperature_k, steam=steam, ice_law=setting.albedo_law is not None and not giant)
     air = surface_air.solve(setting, start_k)
     followed = None
-    if not giant and air is not None and (air.converged or air.jump) and air.pressure_pa >= air_record.MIN_AIR_PA:       # (an air the equilibrium failed on is kept as it is: no history follows a failure)
-        # GEN.1921: an air of 500 Pa and up has a history (`air_record`), and a body with more than one steady state takes the one its own history reaches (hot at its formation, cooling as the star brightens
-        # and the air evolves), not the one the solver's start number lands on; a lighter air is built as it was (GEN.1745)
+    if not giant and air is not None and (air.converged or air.jump) and air.pressure_pa > 0.0 and air_record.can_hold_air(planet, starlight_w_m2):       # (an air the equilibrium failed on is kept as it is: no history follows a failure)
+        # GEN.1921, GEN.2097: an air a body can hold (`air_record.can_hold_air`, whatever its pressure) has a history (`air_record`), and a body with more than one steady state takes the one its own history reaches (hot at its formation, cooling as the star brightens
+        # and the air evolves), not the one the solver's start number lands on; a body that cannot hold an air is airless at once and built as it was (GEN.1745)
         followed = air_history.follow(planet, setting, air.entry_state, lambda aged: past_runaway_with_water(planet, aged.starlight_w_m2, aged.water_kg / planet.mass))
         if followed is not None and followed.air.converged and followed.air.partials_pa:
             air = followed.air

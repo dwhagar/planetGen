@@ -16,20 +16,21 @@ the air as the life found it and the air its oxygen's rise left, which `life._bu
   the air `air_history.gas_trajectory` gives at each age (the life as the classes of `living` made it), from the air as the life found it (`found`) and, from the oxygen's rise, the air the rise leaves (`risen`).
 * *The temperature.* From `air_history.temperatures` over the inputs of the body's final air solve (`planet.build.air_input`): a full solve at the anchors and the line between them elsewhere. It is the
   temperature of the air as it was first solved, so a world whose life warmed or cooled it has the history's last temperature under its stored one until the life gases reach the path (slice 3 of GEN.1745).
-* *Who gets one.* A rocky body (not a giant) with a star that has an age and an air of `MIN_AIR_PA` or more (the Boss's rule of 11-16: under 500 Pa the air is kept as it is built today).
+* *Who gets one.* A rocky body (not a giant) with a star that has an age and an air that its physics can hold: the quick gate of `can_hold_air` (the cosmic shoreline, `atmosphere_retention`) first, then the full history for every body above it, whatever its pressure (GEN.2097, Boss 12-19: any planet can have an air, even a thin one, and a body that cannot hold one is airless at once; airless means 500 Pa or under, read off the air that comes out).
 """
 
 import json
 from dataclasses import dataclass
 
-from planetgen.physics import air_history, atmosphere, biogenic_oxygen, life_ages
+from planetgen.physics import air_history, atmosphere, atmosphere_retention, biogenic_oxygen, constants, life_ages, radiation_field
+from planetgen.physics import unit_registry as units
+
+_kg_to_mearth = units.converter("kg", "Mearth")
 
 MAX_STEPS = 60
 """int: The most steps a record keeps: a design size limit of GEN.1745 (the design of GEN.1739 section 5.9 keeps 20 to 60 recorded steps; the size of a packed column goes with it), not a physical constant."""
 PARTIAL_FLOOR_PA = 0.1
 """float: The partial pressure, Pa, under which a gas is left out of a step (the design of GEN.1739 section 5.9)."""
-MIN_AIR_PA = 500.0
-"""float: The surface pressure, Pa, from which a body gets a record: a decision of the Boss (GEN.1745, 5:14 PM EST 2026-11-16: under 500 Pa the air is built as today, with no full history), not a physical constant."""
 
 
 @dataclass(frozen=True)
@@ -62,11 +63,30 @@ class Record:
     ages: tuple
 
 
+def can_hold_air(body, starlight_w_m2=None):
+    """
+    The quick physical-possibility gate of the air history (GEN.2097): whether `body` can hold an air under any draw, from the cosmic shoreline (`atmosphere_retention.shoreline_ratio`: the starlight over the escape
+    velocity to the fourth power; a ratio past the last edge of `verdict_of` is "none", an air capped at no pressure). `starlight_w_m2` is the light at the body's orbit (left out, the light at the distance its air was
+    made for, `build.air_light_au`). A body with no star, no mass or no radius cannot be asked and is let through to the full history. No draws.
+    """
+    star = getattr(body, "star", None)
+    if not getattr(body, "mass", None) or not getattr(body, "radius", None) or star is None:
+        return True
+    if starlight_w_m2 is None:
+        distance = getattr(getattr(body, "build", None), "air_light_au", None) or getattr(body, "distance", None)
+        if not distance:
+            return True
+        starlight_w_m2 = radiation_field.starlight_w_m2(star, distance)
+    velocity = atmosphere_retention.escape_velocity_km_s(_kg_to_mearth(body.mass), body.radius / constants.EARTH_RADIUS_KM)
+    ratio = atmosphere_retention.shoreline_ratio(velocity, starlight_w_m2 / constants.SOLAR_CONSTANT_W_M2)
+    return atmosphere_retention.verdict_of(ratio) != "none"
+
+
 def eligible(body):
-    """Whether `body` gets a record: a rocky body with a star that has an age and an air of `MIN_AIR_PA` or more."""
+    """Whether `body` gets a record: a rocky body with a star that has an age and an air its physics can hold (`can_hold_air`), whatever its pressure (GEN.2097)."""
     star_age = getattr(getattr(body, "star", None), "age", None)
-    return (getattr(body, "body_type", "t") != "g" and bool(star_age) and (getattr(body, "atmospheric_pressure", None) or 0.0) >= MIN_AIR_PA
-            and bool(atmosphere.gas_partials_pa(body)))
+    return (getattr(body, "body_type", "t") != "g" and bool(star_age) and (getattr(body, "atmospheric_pressure", None) or 0.0) > 0.0
+            and bool(atmosphere.gas_partials_pa(body)) and can_hold_air(body))
 
 
 def record_of(body, living=(), found=None, risen=None, rise_gyr=None, life_begin_gyr=None, ages=None, progress=None):
