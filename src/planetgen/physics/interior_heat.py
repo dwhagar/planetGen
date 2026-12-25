@@ -257,8 +257,8 @@ def dry_radius_km(mass_kg, radius_km, rock):
 
 
 def liquidus_k(pressure_gpa):
-    """The mantle's liquidus at `pressure_gpa`, K: `a_l (p + p_l)^c_l` ([R2857], `tuning.INTERIOR_LIQUIDUS_*`)."""
-    return tuning.INTERIOR_LIQUIDUS_COEFFICIENT_K_GPA * (pressure_gpa + tuning.INTERIOR_LIQUIDUS_OFFSET_GPA) ** tuning.INTERIOR_LIQUIDUS_EXPONENT
+    """The mantle's liquidus at `pressure_gpa`, K: `a_l (p + p_l)^c_l` ([R2857], `tuning.INTERIOR_LIQUIDUS_*`), the one curve of `tidal_heating.liquidus_k` (GEN.1937)."""
+    return tidal_heating.liquidus_k(pressure_gpa)
 
 
 def mantle_ceiling_k(gravity, thickness_m):
