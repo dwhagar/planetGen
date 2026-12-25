@@ -1,4 +1,0 @@
-**Headline:** A group of bodies that pull on each other but never pass close can now be followed by a symplectic Wisdom-Holman map on a fixed grid, at a fraction of the cost of the encounter pass.
-
-### Added
-- `physics/wisdom_holman.py` (GEN.2189, tier 2): the democratic heliocentric split (a Kepler orbit of each body through `state_kernel.step_many`, the host's reflex drift, and the mutual kick), `advance(host_mass, bodies, step_s, steps)` in whole steps of the group's own grid with no step ever shortened, `default_step_s` (a twentieth of the shortest period), `encounter_flag` (a pair inside three mutual Hill radii goes to the IAS15-class pass of GEN.343) and `energy`. Tests: the energy error stays under 1e-6 over 4,000 steps, agreement with `perturbed_pass` over sixty years, chunk invariance, the flag, and refusals. The interface that chooses a tier (`Propagator`) and the Path record come with GEN.2193 and the engine; nothing reads this yet (reader GEN.2159).
