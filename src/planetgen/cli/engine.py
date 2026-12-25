@@ -37,9 +37,8 @@ WAIT_SECONDS = 2.0
 
 
 def say(text):
-    """One line of the engine's own: to the log (area `queue`) and to standard output, which systemd's journal keeps."""
-    log.debug(text, area="queue")
-    print(text, flush=True)
+    """One line of the engine's own, through the logging layer (`log.normal`), which writes to the console and so to systemd's journal as well as the activity log."""
+    log.normal(text)
 
 
 def should_stop(stopping):
