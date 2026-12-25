@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5326+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test that went red after the engine became a service is fixed.
+
+### Fixed
+- **A run started in a test was taken over mid-stage.** The suite's stand-in for asking a supervisor now leaves the engine's sign of life, as the claim to start one did before OPS.434.
+
 ## [8.0.5325+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A test process that finds no shared test galaxy now says which part of its key differs from the dump that was built.
