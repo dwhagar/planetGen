@@ -23,6 +23,7 @@ phenomenon and other pages use to link a class label here.
 from flask import abort, redirect
 from markupsafe import Markup
 
+from planetgen.physics import class_code
 from planetgen.web.lib import habitability_ref, help_registry, life_help, sky_help  # noqa: F401  (each registers its help page)
 from planetgen.web.lib.classref import alphabetical, catalog, class_entry, class_type, class_url_parts
 
@@ -47,6 +48,20 @@ def _plain(summary):
     return summary.striptags() if isinstance(summary, Markup) else summary
 
 
+CODE_TYPES = ("planet", "rogue-planet")
+"""tuple: The class types whose codes are a letter and a digit (GEN.2072: their pages point to the class-code table of `/classes`)."""
+
+
+def codes_url():
+    """The URL of the class-code table (the digit help), an anchor of the `/classes` page. Needs a request or app context."""
+    return page_url("classes") + "#class-codes"
+
+
+def _code_rows():
+    """The rows of the class-code table (`physics/class_code.py` `DIGIT_HELP`): `{digit, position, differs}`."""
+    return [{"digit": digit, "position": position, "differs": differs} for digit, position, differs in class_code.DIGIT_HELP]
+
+
 @bp.route("/classes")
 def classes():
     """Every class type."""
@@ -64,6 +79,7 @@ def classes():
         breadcrumbs=[crumb("Classes")],
         description="Every class of star, planet, nebula, and other object this galaxy survey assigns.",
         rows=rows,
+        code_rows=_code_rows(),
         population=_population_links(),
     )
 
@@ -194,6 +210,7 @@ def class_type_page(type_slug):
         description=_plain(entry["summary"]),
         class_type=entry,
         rows=rows,
+        codes_url=codes_url() if type_slug in CODE_TYPES else None,
     )
 
 
@@ -220,4 +237,5 @@ def class_page(type_slug, code):
         class_type=entry,
         type_url=page_url("class_type_page", type_slug=type_slug),
         item=item,
+        codes_url=codes_url() if type_slug in CODE_TYPES else None,
     )

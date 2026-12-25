@@ -41,7 +41,7 @@ from planetgen.web.lib.systempage import facilities_by_host, facilities_html
 from planetgen.web.lib.objecttree import CHILD_NOUNS, TreeContext, has_poi_mark, nodes_html, tree_html
 
 from . import edit_actions, static_url
-from .class_pages import class_url
+from .class_pages import class_url, codes_url
 from .helpers import bookmark, crumb, current_admin, db_name, page_url, population_status, render_page, trusted_html
 from .nav_page import endpoint, nav_url
 from .nearby_page import nearby_url
@@ -418,7 +418,7 @@ def planet_sections(name, row, sheet, species, piece, readings=()):
     composition = without("composition", lambda key: key in planet_layout.MASS_SHARED_KEYS)
     phi6 = without("habitability", lambda key: False)
     return {
-        "summary": [trusted_html(sentence) for sentence in planet_summary.summary_sentences(name, row or {}, values, raw)],
+        "summary": [trusted_html(sentence) for sentence in planet_summary.summary_sentences(name, row or {}, values, raw, codes_url())],
         "life": trusted_html(blocks_html(parts["life"], _ref_link)),
         "life_class": life_class_with_links(row, readings),
         "civilization": [trusted_html(sentence) for sentence in planet_layout.civilization_sentences(row, species)],

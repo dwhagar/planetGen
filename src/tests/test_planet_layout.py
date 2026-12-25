@@ -248,3 +248,11 @@ def test_a_body_with_no_ground_says_its_numbers_are_at_the_reference_level():
     text = " ".join(planet_summary.summary_sentences("Puff", {**ROW, "planet_type": "transitional"}, VALUES))
     assert "its temperature at the 1 bar reference level is 288 K, the air at its reference level is 101 kPa, and gravity is 1 g." in text.replace("Its", "its")
     assert "at the surface" not in text
+
+
+def test_a_class_code_has_a_help_link_and_a_limited_body_names_its_limiting_domain():
+    """GEN.2072: the `?` beside the class code points to the code table, and a digit-9 body says which domain the class code sets aside."""
+    sentence = planet_summary.summary_sentences("Kepler b", ROW, VALUES, None, "/classes#class-codes")[0]
+    assert 'href="/classes#class-codes"' in sentence and ">?</a>" in sentence
+    assert "class-codes" not in planet_summary.summary_sentences("Kepler b", ROW, VALUES)[0]       # no link without the table's address
+    assert planet_summary._limit_sentence({**ROW, "class_variant": 0}) == ""
