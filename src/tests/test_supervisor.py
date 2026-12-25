@@ -76,7 +76,7 @@ def test_a_turn_that_fails_is_waited_out_and_tried_again_and_the_watchdog_is_pin
 
     store = Flaky(clock=clock)
     loop, lines = _supervisor(clock, store, turn_seconds=2, on_turn=lambda: pings.append(clock.t))
-    assert loop.run(max_turns=2) == "turns"
+    assert loop.run(max_turns=5) == "turns"        # turns 1 to 3 fail, 4 and 5 complete
     assert loop.failures == 0 and len(store.published) == 2
     assert len(pings) == 2, "a failed turn pings nothing"
     assert clock.t - 1000.0 >= 3 * 0.5, "each failure waited (a back-off), it did not spin"
@@ -152,7 +152,7 @@ def test_a_process_is_the_same_one_only_when_it_started_when_it_did(tmp_path):
 def test_no_caller_starts_a_supervisor_and_one_that_finds_none_says_so_once_a_minute(conn, monkeypatch, caplog):
     """OPS.434: a request leaves its row or list entry and says, in words, that no engine runs; nothing starts one."""
     started = []
-    monkeypatch.setattr(supervisor.redisqueue, "start_detached", lambda *args, **kwargs: started.append(args))
+    monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: started.append(args))
     now = [100.0]
     clock = lambda: now[0]  # noqa: E731
     monkeypatch.setattr(supervisor, "_down_said", [None])

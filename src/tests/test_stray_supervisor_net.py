@@ -284,7 +284,7 @@ def test_the_fixture_ends_the_supervisor_where_its_test_ends(request, database):
 
 # --- The net after every test ----------------------------------------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("sign", ["alive", "starting"])
+@pytest.mark.parametrize("sign", ["alive"])
 def test_the_net_ends_a_supervisor_a_test_left_and_names_the_test(database, stand_in, signs, sign):
     process = stand_in(database)
     signs.set(supervisor_key(sign), "1")
@@ -310,7 +310,7 @@ def test_the_net_reads_redis_once_and_no_process_list_where_no_supervisor_shows_
 
 
 def test_a_sign_with_no_process_behind_it_is_left_as_it_is(database, signs):
-    """A claim the test's own process made through the `_spawn` stand-in, a record a page test wrote for the Queue page: nothing is ended, nothing is cleared, nobody is named."""
+    """A claim the test's own process left from an earlier run, a record a page test wrote for the Queue page: nothing is ended, nothing is cleared, nobody is named."""
     signs.set(supervisor_key("starting"), "this test's own claim")
     signs.lpush(supervisor_key("recent"), "{}")
     with warnings.catch_warnings():

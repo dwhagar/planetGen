@@ -655,8 +655,8 @@ class Supervisor:
 
     def __init__(self, clock, store, table, pid=None, stop=lambda: False, turn_seconds=TURN_SECONDS, lines=None, duties=(), on_turn=None):
         """
-        `turn_seconds` is the wait between two turns that find nothing; `duties` are run in the order given, and each that has an `attach` is given this supervisor; `on_turn` is called after every turn
-        that completed (the service's watchdog ping, OPS.434). `since` is when the first turn began and `turns` their count.
+        `turn_seconds` is the wait between two turns that find nothing; `duties` are run in the order given, and each that has an `attach` is given this supervisor; `on_turn` is called after every duty that
+        finished and every turn that completed (the service's watchdog ping, OPS.434). `since` is when the first turn began and `turns` their count.
         """
         self.clock = clock
         self.store = store
@@ -712,6 +712,8 @@ class Supervisor:
                 log.swallowed("queue/supervisor", "Supervisor.turn", exc)
             else:
                 self._worked(place, now)
+            if self.on_turn is not None:
+                self.on_turn()          # a duty that finished is a sign of life (OPS.434): the watchdog's minute is for one duty's turn, not for the whole round of them
         self._publish_holders(now)
         failing = self.failing_now()
         fault = getattr(self.store, "fault", None)          # a store that keeps no faults (the simulator's) is not asked

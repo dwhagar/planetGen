@@ -15,7 +15,7 @@ It never ends for lack of work and never for an error:
   began ends its turn and waits the same way. A supervisor the update's own command started (`inside_update`: `check-math`, `warm`) is let through, as it always was.
 * Another engine on the host (a terminal beside the service) holds the host's lock; this one waits for it and takes over when it ends.
 * MySQL and Redis that are down, still loading or refusing connections are waited out with a back-off in HMS (`planetgen.queue.waitfor`): before the loop starts, and in the loop (`Supervisor.run`).
-* Under systemd it sends `READY=1` when its first turn has completed, `WATCHDOG=1` after every turn that completed (a loop that hangs, not only one that crashes, is restarted by `WatchdogSec=`) and
+* Under systemd it sends `READY=1` as soon as it is up (waiting for an update or the lock is a ready state), `WATCHDOG=1` after every duty that finished (a loop that hangs, not only one that crashes, is restarted by `WatchdogSec=`, so one duty may take under a minute) and
   `STATUS=` with the duties that are failing, which `systemctl status` shows.
 
 It ends only on SIGTERM or SIGINT (a stop, which is a drain of what it started) and, to wait for an update, by returning to the wait above.
@@ -113,7 +113,7 @@ def build(args, stopping, watchdog):
         control = store.get_control_connection()
         control.close()
 
-    waitfor.retrying(reachable, "reaching Redis and the control database", stop=stop, tick=watchdog.ping)
+    waitfor.retrying(reachable, "reaching Redis and the control database", stop=stop, tick=watchdog.ping, also=waitfor.SETUP_ERRORS)
     templates = jobhost.TemplateSet(background=True)        # one set of warm templates for both hand-outs, built on first use
     lights = lightjobs.LightJobs(connection, forker=templates)
     recorder = pressurelearn.Recorder(store.get_control_connection)
