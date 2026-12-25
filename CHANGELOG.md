@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5360+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every mass object answers where it will be, what it weighs, its Hill radius, its Roche limit and what point of mass it is.
+
+### Added
+- `MassObject.position_at(seconds)`, `mass_at`, `hill_radius_m` (at the axis or the pericentre), `roche_limit_m`, `gravity_source` (GEN.2186, GEN.2184): the questions every body answers the same way, from the smallest asteroid to the biggest black hole. They read the body's own state vector and its primary's pull (`kepler.universal_step`, `relations.hill_radius`, `relations.roche_limit`); nothing is drawn, nothing is stored and nothing in generation calls them yet. The three live Hill sites (`scatter`, `body_status`, `orbits`) move onto the one formula in the physics PR, which needs the paired census.
+
 ## [8.0.5359+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A `planetgen sector` run with a huge `--num-sectors` shows its estimate at once, worked out from a sample, instead of running out of memory before it.
