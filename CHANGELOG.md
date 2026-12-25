@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5327+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The gravity field at any point can now be evaluated from the point masses: the pull, the potential and the tidal tensor with its largest eigenvalue.
+
+### Added
+- `physics/gravity_field.py` (GEN.198, with TEST.131): `evaluate(point, positions, mus, softening, scale, cell_m, theta, smooth)` returns the acceleration, potential, tidal tensor, its largest eigenvalue and the change of pull across the scale's movement threshold (read from `position.THRESHOLDS_M`). Plummer softening, near sources exact and distant cells aggregated by opening angle (`theta = 0` is exact), and a hook for the galaxy's smooth term (GEN.115). Tests: Newton to 1e-9, the tidal tensor of one mass, the Sun-Earth L1 and L2 near 1.5 million km as saddles, finite inside a softened source, the split against the exact sum, order independence. The galaxy rotation curve check waits for GEN.115. Nothing reads it yet (reader GEN.105).
+
 ## [8.0.5326+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A test that went red after the engine became a service is fixed.
