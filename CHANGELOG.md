@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5334+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A pure library now holds the restricted three-body problem: the Jacobi constant, the zero-velocity curve and the L1 gate.
+
+### Added
+- **A restricted three-body library (GEN.2137).** `physics/restricted_three_body.py`: the five Lagrange points (held to `static/systemgravity.js`'s convention), the effective potential and Jacobi constant, the forbidden region and its zero-velocity curve by ray walk, the L1 gate (`C < C_L1`, open when a thrown planet can cross to the other star's space) and the rotating-frame transform and its inverse. Pure, no stored value changes; the pair-frame diagram scene (GEN.2165) and the forecast overlay (GEN.2166) read it.
+
 ## [8.0.5333+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A collision's outcome can now be applied to the stored bodies in one pure function.
