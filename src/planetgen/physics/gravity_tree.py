@@ -79,7 +79,7 @@ def _build(positions, mus, center, edge, depth, leaf_size, max_depth):
     summary = summarize(positions, mus, edge)
     if len(mus) <= leaf_size or depth >= max_depth:
         return Node(summary, positions=positions, mus=mus)
-    octant = (positions >= center).astype(int) @ np.array([1, 2, 4])
+    octant = ((positions >= center).astype(int) * np.array([1, 2, 4])).sum(axis=1)
     children = []
     for index in range(8):
         chosen = octant == index

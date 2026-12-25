@@ -19,12 +19,14 @@ Nothing here draws a random number: the same stored cluster, star state and span
 
 import math
 
-from planetgen.physics import cluster_state, constants
+from planetgen.physics import cluster_state, constants, unit_registry
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 PLUMMER_HALF_MASS_RATIO = 1.3048
 """float: The half-mass radius of a Plummer sphere over its scale length, `1 / sqrt(2^(2/3) - 1)` (derived: the radius inside which the sphere holds half its mass)."""
 
-G_PC3_MSUN_YR2 = constants.G * constants.SOLAR_MASS_TO_KG * constants.SECONDS_PER_YEAR ** 2 / constants.PARSEC_M ** 3
+G_PC3_MSUN_YR2 = constants.G * _msun_to_kg(1.0) * constants.SECONDS_PER_YEAR ** 2 / constants.PARSEC_M ** 3
 """float: The gravitational constant in pc^3 per solar mass per year^2 (derived: `G` converted)."""
 
 PC_PER_YR_PER_KM_S = constants.SECONDS_PER_YEAR * 1000.0 / constants.PARSEC_M

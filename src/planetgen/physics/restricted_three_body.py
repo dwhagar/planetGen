@@ -27,6 +27,8 @@ A non-finite number, `mu` outside `(0, 0.5]` or a body on a mass raises `ThreeBo
 
 import math
 
+from planetgen.util import detmath
+
 
 class ThreeBodyError(ValueError):
     """An input the restricted problem cannot take."""
@@ -38,8 +40,8 @@ def _check_mu(mu):
 
 
 def _distances(x, y, mu):
-    r1 = math.hypot(x + mu, y)
-    r2 = math.hypot(x - 1.0 + mu, y)
+    r1 = detmath.hypot(x + mu, y)
+    r2 = detmath.hypot(x - 1.0 + mu, y)
     if r1 == 0.0 or r2 == 0.0:
         raise ThreeBodyError("the point is on one of the two masses")
     return r1, r2

@@ -38,7 +38,9 @@ import itertools
 import math
 
 from planetgen.physics import closest_approach
-from planetgen.physics import constants
+from planetgen.physics import constants, unit_registry
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 SCATTERING_HILL_RADII = 3.0
 """float: A pass farther than this many mutual Hill radii is nothing, inside it a scattering encounter. (stand-in, tier T5, tweak L0: the three-Hill-radius rule of the clearance ledger and the encounter screen (GEN.109).)"""
@@ -239,7 +241,7 @@ def field_collision_rate_per_star_yr(radius_sol=FIELD_STAR_RADIUS_SOL, density_p
     `radius_sol` and `mass_sol`. For 2 solar radii, 0.1 per cubic parsec and 40 km/s it is about 6e-18 per star per year.
     """
     radius = radius_sol * constants.SOLAR_RADIUS_M
-    mass = mass_sol * constants.SOLAR_MASS_TO_KG
+    mass = _msun_to_kg(mass_sol)
     sigma = focused_cross_section_m2(radius, radius, mass, mass, speed_kms * 1000.0)
     return collision_rate_per_s(density_pc3 / constants.PARSEC_M ** 3, sigma, speed_kms * 1000.0) * constants.SECONDS_PER_YEAR
 
