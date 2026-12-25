@@ -57,14 +57,14 @@ def test_the_mass_and_the_primarys_mass_come_from_the_body_and_its_pull():
     assert body._primary_mass_kg() == pytest.approx(HOST_KG, rel=1e-9)
 
 
-def test_the_hill_radius_is_the_one_formula_at_the_axis_or_the_pericentre():
+def test_the_hill_radius_is_the_one_formula_at_the_axis_or_the_pericenter():
     body = _on_circle(au=1.0)
     expected = relations.hill_radius(constants.AU_M, 5.97e24, HOST_KG)
     assert body.hill_radius_m() == pytest.approx(expected, rel=1e-9)
-    assert body.hill_radius_m(pericentre=True) == pytest.approx(expected, rel=1e-9)       # a circle: the two agree
+    assert body.hill_radius_m(pericenter=True) == pytest.approx(expected, rel=1e-9)       # a circle: the two agree
     eccentric = _on_circle(au=1.0)
     eccentric.set_velocity_kms(0.0, 0.8 * math.sqrt(MU) / (constants.SECONDS_PER_YEAR / constants.AU_M) / 1000.0, 0.0)
-    assert eccentric.hill_radius_m(pericentre=True) < eccentric.hill_radius_m()
+    assert eccentric.hill_radius_m(pericenter=True) < eccentric.hill_radius_m()
 
 
 def test_a_body_on_an_open_orbit_has_no_hill_radius():

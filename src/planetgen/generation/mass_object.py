@@ -274,11 +274,11 @@ class MassObject:
         mu_m3_s2 = self.orbit_mu_au3_per_year2() * physical_constants.AU_M ** 3 / physical_constants.SECONDS_PER_YEAR ** 2
         return mu_m3_s2 / physical_constants.G
 
-    def hill_radius_m(self, pericentre=False):
+    def hill_radius_m(self, pericenter=False):
         """
         The Hill radius of the body about its primary, m, the one formula (`relations.hill_radius`, the body's own mass
-        in the denominator) of the orbit it is on now (`orbit_from_vector`): at its semi-major axis, or at its pericentre
-        distance when `pericentre` (the convention `hosting_gate` keeps for a body on a shape that brings it close).
+        in the denominator) of the orbit it is on now (`orbit_from_vector`): at its semi-major axis, or at its pericenter
+        distance when `pericenter` (the convention `hosting_gate` keeps for a body on a shape that brings it close).
 
         Raises:
             ValueError: For a body with no state yet or an orbit that does not close.
@@ -286,7 +286,7 @@ class MassObject:
         orbit = self.orbit_from_vector()
         if orbit["kind"] != "elliptical":
             raise ValueError(f"a {orbit['kind']} orbit has no Hill radius")
-        distance_au = orbit["periapsis_distance"] if pericentre else orbit["semi_major_axis"]
+        distance_au = orbit["periapsis_distance"] if pericenter else orbit["semi_major_axis"]
         return relations.hill_radius(distance_au * physical_constants.AU_M, self.mass_at(), self._primary_mass_kg())
 
     def roche_limit_m(self, satellite_density_kg_m3):
