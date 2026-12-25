@@ -4753,6 +4753,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2208 | The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source | none | open (unassigned) |
 | GEN.2209 | One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object | none | open (unassigned) |
 | GEN.2210 | One recursive rule at every scale: sources(host, scale) gives a body its exact members, its parent's other members as points, neighbour systems as points, cell summaries as points and the smooth galaxy | none | open (unassigned) |
+| GEN.2211 | (bug) A low-metal disk draws a belt far heavier than its own isolation mass, so belt promotion floods the system with tiny planets (Idofupfis: 194 Class D planets of about 2e20 kg) | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
