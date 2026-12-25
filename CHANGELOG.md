@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5339+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One forward run for the orbit update and the time-forward view, built as a pure library.
+
+### Added
+- `physics/forward_run.py` (GEN.2169): moves a group of bodies forward through the tier rule (closed form, Wisdom-Holman, IAS15), returns one path per body and the first contact or Roche event marked as a preview.
+- `propagator.Answer` now carries the event that ended an IAS15 span.
+
+### Fixed
+- The IAS15 step no longer stalls when two close planets far from the origin hit the rounding floor of their positions: a shortened step that does not cut the error is not shortened again.
+
 ## [8.0.5338+db291.gen150.api15] - 2026-12-25
 
 **Headline:** One rule now decides how far and by what a group of bodies is moved: closed form, secular rates, the Wisdom-Holman map, or the IAS15-class pass, and the answer names which.
