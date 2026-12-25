@@ -321,7 +321,7 @@ def quantity_entry(name):
     if name.startswith("phase_"):
         from planetgen.physics import phase_gate      # here, not at the top: the phase gate reads the liquid tables, which read this module (a cycle at import)
         if name[len("phase_"):] not in phase_gate.FAMILIES:
-            raise KeyError(f"{name!r}: a phase quantity names one of the families {phase_gate.FAMILIES} (GEN.2057)")
+            raise KeyError(f"{name!r}: a phase quantity names one of the families {phase_gate.FAMILIES}")
         entry = DOCUMENT["quantities"]["phase_<family>"]
         return entry["label"].replace("<family>", name[len("phase_"):].replace("_", "-")), "", False
     entry = DOCUMENT["quantities"][name]
