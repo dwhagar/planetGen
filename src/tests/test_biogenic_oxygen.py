@@ -474,3 +474,13 @@ def test_a_heavy_world_with_earths_balance_holds_the_same_oxygen_pressure_and_no
         pressures.append(bo.profile_of(body).steady_pa)
     assert pressures[1] == pytest.approx(bo.EARTH_O2_PA * 0.8 ** (1.0 / bo.OXIDATIVE_WEATHERING_EXPONENT), rel=0.05)
     assert all(pressure == pytest.approx(pressures[1], rel=0.06) for pressure in pressures), pressures
+
+
+def test_a_mat_exports_nothing_in_a_day_under_twelve_hours_and_earths_share_at_twenty_four():
+    """GEN.2103: the study's points (no net oxygen under 12 h, 2 and 3 times the 16 h export at 21 and 24 h), linear between, capped at Earth's 24 h; no solar day means the cap."""
+    assert bo.day_export_factor(8.0) == 0.0 and bo.day_export_factor(12.0) == 0.0
+    assert bo.day_export_factor(16.0) == pytest.approx(1.0 / 3.0)
+    assert bo.day_export_factor(21.0) == pytest.approx(2.0 / 3.0)
+    assert bo.day_export_factor(24.0) == 1.0 and bo.day_export_factor(40.0) == 1.0 and bo.day_export_factor(None) == 1.0
+    assert bo.day_export_factor(14.0) == pytest.approx(1.0 / 6.0)
+    assert 0.0 < bo.day_export_factor(18.5) < bo.day_export_factor(22.5) < 1.0
