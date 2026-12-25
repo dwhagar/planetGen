@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5332+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The generator can now tell which bodies can reach which, how often and when, in one pure library.
+
+### Added
+- **The collision and crossing screen (GEN.2135).** `physics/collision_screen.py`: the orbit-crossing test by periapsis and apoapsis with the Hill extents, the close-approach classes by Hill and Roche units, intrinsic and gravity-focused cross-sections and the rate they give, the flyby cross-section fit for clusters scaled to field speeds, the hard or soft binary test, the cross-system node screen with a predictability horizon, and the field star-star collision rate. No draw, no stored value; the impactor choice (GEN.2151) and the orbital update (GEN.2160) read it. Reuses `closest_approach.sweep`.
+
 ## [8.0.5331+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The ledger's feeding loops can be read: which close, their gain and sign, who competes for a species.
