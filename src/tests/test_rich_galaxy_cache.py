@@ -84,7 +84,7 @@ def test_the_first_process_builds_and_keeps_and_the_next_loads_without_building(
         assert built == ["first"] and _checksums(first) == _checksums(second)
         assert cache.build_or_load(third, lambda: (built.append("third"), _fill(third)), str(tmp_path), "key2") == "built and kept"          # another key is another galaxy
         assert built == ["first", "third"]
-    assert sorted(name for name in os.listdir(tmp_path)) == ["rich-key1.sql.gz", "rich-key2.sql.gz"]            # no lock or temporary file is left
+    assert sorted(name for name in os.listdir(tmp_path)) == ["rich-key1.parts.json", "rich-key1.sql.gz", "rich-key2.parts.json", "rich-key2.sql.gz"]            # no lock or temporary file is left; the parts of each key are kept beside its dump
 
 
 def test_a_process_that_finds_the_build_taken_waits_for_its_dump_and_loads_it(tmp_path, _mysql_server_available):
