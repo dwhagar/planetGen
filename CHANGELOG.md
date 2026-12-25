@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5338+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One rule now decides how far and by what a group of bodies is moved: closed form, secular rates, the Wisdom-Holman map, or the IAS15-class pass, and the answer names which.
+
+### Added
+- `physics/propagator.py` (GEN.2159, tier rule of the position query): `choose_tier` and `advance` over the Kepler step, `secular_rates` (carried from a hundredth of the secular time, stand-in T5), `wisdom_holman` for a flagged group on a grid of equal steps, and `perturbed_pass` for an encounter or an outside perturber. A group the map is stepping that comes inside three mutual Hill radii is handed the rest of its span, and the answer says `wisdom-holman+ias15` with its grid and steps, as every stored fuse must (Boss, 7:30 PM EST 12-21). Pure and deterministic; the orbit job that calls it is GEN.2160.
+
 ## [8.0.5337+db291.gen150.api15] - 2026-12-25
 
 **Headline:** Every event the generator makes or predicts now has one record type: a kind, a time on the body-age clock, the bodies, the outcome numbers and, for a predicted event, how its time was found.
