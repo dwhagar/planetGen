@@ -1,0 +1,5 @@
+**Headline:** A planet or moon can now be labeled by the kind of orbit it holds, from S-type and P-type to chaotic band, marginal, hopper and unstable.
+
+### Added
+- `physics/orbit_regime.py` (GEN.2138): `classify(OrbitContext)` returns a `Regime(label, x, era_orbits)`. It reads the Holman and Wiegert S-type and circumbinary limits, the trojan stability test and the restricted three-body L1 gate, splits tadpole from horseshoe, and gives the chaotic band `X_LOW` to 1 of the limit an era length falling from 100 to 3 orbits. `X_LOW` (0.8) and `RETROGRADE_EDGE_FACTOR` (1.5) are fitted to the GEN.2139 N-body sample (`scripts/calibrate_binary_edges.py`, `docs/design/research/binary-edges-calibration.md`: retrograde edges 1.4 to 1.8 over the grid). Nothing reads it yet (reader GEN.2158).
+- `scripts/calibrate_binary_edges.py` (GEN.2139): the N-body sample (IAS15 through REBOUND, MEGNO) behind those two numbers. Its first run only reached 1.10 of the prograde limit and found every retrograde start stable, which is a lower bound, so the retrograde grid now runs to 2.8.

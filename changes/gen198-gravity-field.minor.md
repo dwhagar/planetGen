@@ -1,0 +1,4 @@
+**Headline:** The gravity field at any point can now be evaluated from the point masses: the pull, the potential and the tidal tensor with its largest eigenvalue.
+
+### Added
+- `physics/gravity_field.py` (GEN.198, with TEST.131): `evaluate(point, positions, mus, softening, scale, cell_m, theta, smooth)` returns the acceleration, potential, tidal tensor, its largest eigenvalue and the change of pull across the scale's movement threshold (read from `position.THRESHOLDS_M`). Plummer softening, near sources exact and distant cells aggregated by opening angle (`theta = 0` is exact), and a hook for the galaxy's smooth term (GEN.115). Tests: Newton to 1e-9, the tidal tensor of one mass, the Sun-Earth L1 and L2 near 1.5 million km as saddles, finite inside a softened source, the split against the exact sum, order independence. The galaxy rotation curve check waits for GEN.115. Nothing reads it yet (reader GEN.105).

@@ -685,6 +685,133 @@
    "tier": "T7",
    "tweak": "L0",
    "basis": "Anammox; the nitrite of a cold ammonia-water world is a guess (lightning and photochemistry), so the air history takes no flux from it until the ammonia cap of GEN.1732 is decided; stoichiometry: the balanced equation fixes every ratio"
+  },
+  "fermentation_to_acetate": {
+   "name": "Fermentation to acetate",
+   "classes": ["1a", "1b", "1c", "2", "3a", "3b"],
+   "takes": {"CH2O": 2},
+   "gives": {"CH3COOH": 1},
+   "energy": "chemical",
+   "flux": "food",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "2 CH2O -> CH3COOH: the fermenters of the food web turn organic carbon with no oxidant left into acetate, which the acetoclastic methanogens, the sulfate reducers and the aerobic eaters live on (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "fermentation_to_hydrogen": {
+   "name": "Fermentation to hydrogen",
+   "classes": ["1a", "1b", "1c", "2", "3a", "3b"],
+   "takes": {"CH2O": 1, "H2O": 1},
+   "gives": {"CO2": 1, "H2": 2},
+   "energy": "chemical",
+   "flux": "food",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "CH2O + H2O -> CO2 + 2 H2: the fermenters that give off hydrogen, which the hydrogen eaters (methanogens, acetogens, sulfate reducers) take, so the hydrogen of the food web does not wait for the rock (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "acetate_sulfate_reduction": {
+   "name": "Acetate eaten with sulfate",
+   "classes": ["3b"],
+   "takes": {"CH3COOH": 1, "SO4^2-": 1},
+   "gives": {"HCO3^-": 2, "HS^-": 1, "H^+": 1},
+   "energy": "chemical",
+   "flux": "sea_sulfate",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "CH3COOH + SO4^2- -> 2 HCO3^- + HS^- + H^+: the sulfate reducers that eat the acetate of the fermenters, which closes the acetate loop of Class 3b (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "aerobic_acetate_oxidation": {
+   "name": "Acetate burned with oxygen",
+   "classes": ["4a"],
+   "takes": {"CH3COOH": 1, "O2": 2},
+   "gives": {"CO2": 2, "H2O": 2},
+   "energy": "chemical",
+   "flux": "air_stock",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "CH3COOH + 2 O2 -> 2 CO2 + 2 H2O: the aerobic eaters of the fermenters' acetate (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "ammonium_oxidation_to_nitrite": {
+   "name": "Ammonium oxidized to nitrite",
+   "classes": ["4a"],
+   "takes": {"NH4^+": 2, "O2": 3},
+   "gives": {"NO2^-": 2, "H^+": 4, "H2O": 2},
+   "energy": "chemical",
+   "flux": "oxidant_supply",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "2 NH4+ + 3 O2 -> 2 NO2- + 4 H+ + 2 H2O: the first step of nitrification, which makes the nitrite that the anammox eaters take (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "aerobic_sulfur_oxidation": {
+   "name": "Elemental sulfur burned with oxygen",
+   "classes": ["4a"],
+   "takes": {"S": 2, "O2": 3, "H2O": 2},
+   "gives": {"SO4^2-": 2, "H^+": 4},
+   "energy": "chemical",
+   "flux": "air_stock",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "2 S + 3 O2 + 2 H2O -> 2 SO4^2- + 4 H+: the sulfur eaters of Class 4a take the sulfur the photosynthetic sulfur bacteria leave (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "perchlorate_reduction_to_chlorite": {
+   "name": "Perchlorate reduced to chlorite",
+   "classes": ["4c"],
+   "takes": {"ClO4^-": 1, "CH2O": 1},
+   "gives": {"ClO2^-": 1, "CO2": 1, "H2O": 1},
+   "energy": "chemical",
+   "flux": "oxidant_supply",
+   "air": false,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "ClO4- + CH2O -> ClO2- + CO2 + H2O: the perchlorate reductase step whose chlorite the chlorite dismutase of `chlorite_dismutation` splits into chloride and oxygen, so chlorite has a maker (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
   }
+ },
+ "aliases": {
+  "NH3": {"with": "NH4^+", "basis": "ammonia and ammonium are one pool, set by pH (the pKa of ammonium is 9.25); the ledger counts them as one species when it asks who makes and who eats (GEN.2128)", "tier": "T1", "tweak": "L0"},
+  "H2S": {"with": "HS^-", "basis": "hydrogen sulfide and bisulfide are one pool, set by pH (pKa 7.0); one species when the ledger asks who makes and who eats (GEN.2128)", "tier": "T1", "tweak": "L0"},
+  "CO2": {"with": "HCO3^-", "basis": "carbon dioxide and bicarbonate are one pool, set by pH (pKa 6.35); one species when the ledger asks who makes and who eats (GEN.2128)", "tier": "T1", "tweak": "L0"}
+ },
+ "abiotic_supplies": {
+  "H2": {"supply": "h2_supply", "basis": "serpentinization and the radiolysis of water in rock, `physics/life_supply.py` (GEN.887)", "tier": "T3", "tweak": "L2"},
+  "Fe^2+": {"supply": "donor_supply", "basis": "the reduced iron of volcanism and hydrothermal water, `physics/life_supply.py` (GEN.887)", "tier": "T3", "tweak": "L2"},
+  "C2H2": {"supply": "hydrogen_acetylene_supply", "basis": "the haze organics of a methane sea's air, `physics/life_supply.py` (GEN.887)", "tier": "T4", "tweak": "L2"},
+  "ClO4^-": {"supply": "perchlorate_supply", "basis": "the perchlorate of the radiolysis of surface chloride, `physics/life_supply.py` (GEN.887, GEN.1823)", "tier": "T4", "tweak": "L2"},
+  "H2SO4": {"supply": "sulfur_supply", "basis": "the acid itself is the medium of Classes 5 and 9 (`physics/acid_medium.py`), made in the air and clouds from sulfur dioxide (GEN.894)", "tier": "T8", "tweak": "L1"},
+  "CO": {"supply": "co_deposition_life_cm_s", "basis": "the carbon monoxide of volcanic gas and the photolysis of carbon dioxide that deposits into the sea at `co_deposition_life_cm_s` or `co_deposition_abiotic_cm_s`, the numbers of this file (GEN.1743)", "tier": "T4", "tweak": "L2"}
+ },
+ "abiotic_reactions": {
+  "nitrous_oxide_photolysis": {
+   "name": "Nitrous oxide lost to ultraviolet",
+   "takes": {"N2O": 2},
+   "gives": {"N2": 2, "O2": 1},
+   "lifetime": "n2o_lifetime_yr",
+   "tier": "T2",
+   "tweak": "L0",
+   "basis": "2 N2O -> 2 N2 + O2: the sink of the nitrous oxide the nitrifiers and denitrifiers leak, on the life of `n2o_lifetime_yr` (IPCC, recalled), so the loop of the nitrogen closes (GEN.2128); stoichiometry: the balanced equation fixes every ratio"
+  },
+  "sulfur_dioxide_disproportionation": {
+   "name": "Sulfur dioxide in water to acid and sulfur",
+   "takes": {"SO2": 3, "H2O": 2},
+   "gives": {"H2SO4": 2, "S": 1},
+   "tier": "T8",
+   "tweak": "L1",
+   "basis": "3 SO2 + 2 H2O -> 2 H2SO4 + S: the loss of the sulfur dioxide the acid classes give off, in a cloud with no oxygen; it makes the acid that Classes 5 and 9 eat and the sulfur that Class 4a eats, so the sulfur loop of the acid world closes (GEN.2128); the acid-world rows are T8 like the classes; stoichiometry: the balanced equation fixes every ratio"
+  },
+  "chloride_to_perchlorate_supply": {
+   "name": "Chloride made into perchlorate",
+   "takes": {"Cl^-": 1, "H2O": 4},
+   "gives": {"ClO4^-": 1, "H2": 4},
+   "tier": "T4",
+   "tweak": "L2",
+   "basis": "Cl- + 4 H2O -> ClO4- + 4 H2: the radiolytic and photochemical making of perchlorate on a surface of chloride, driven by radiation and so not a free reaction; it is the source of `perchlorate_supply` (physics/life_supply.py, GEN.1823) and gives hydrogen back; the loop of chlorine closes through it (GEN.2128)"
+  }
+ },
+ "open_by_design": {
+  "Fe(OH)3": {"basis": "ferric iron settles as rock: the loop of iron is left open until an iron-reducing class is built (GEN.2128); the sink is the banded iron of the seafloor", "tier": "T3", "tweak": "L0"}
  }
 }

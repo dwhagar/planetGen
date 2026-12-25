@@ -1,0 +1,4 @@
+**Headline:** A test now compares the exact bits of the closed-form Kepler step, the compiled kernel and the Wisdom-Holman map against a stored reference, so a machine whose math library differs is caught by name.
+
+### Added
+- `scripts/same_bits_probe.py` and `tests/test_same_bits.py` (GEN.2192): six closed-form cases (circular, Earth-like, a comet, near-parabolic, hyperbolic, many orbits) through `kepler.universal_step` and `state_kernel.step_many`, and 200 Wisdom-Holman steps of two giants, written as hexadecimal floats to `tests/data/same_bits_reference.json`. The test fails on the first differing case, holds the compiled kernel to the Python step at 1e-12 and checks a fresh interpreter gives the same bits. The reference was made on the build box; the other machines the project builds on (the GitHub runners) are what this is for, and a mismatch there is the finding, not a flaky test.

@@ -1,0 +1,4 @@
+**Headline:** A wide binary's pericentre now has a history law: a seeded walk driven by passing stars and the galactic tide.
+
+### Added
+- **A wide-node history law (GEN.2140).** `physics/wide_node_history.py`: for a node wider than 1,000 AU the scaled angular momentum random-walks over the system's age, with the passing-star time taken from the encounter-limit law the generator already carries and the galactic tide's time from the tidal stretch and the pair's mean motion; it returns the smallest pericentre reached and when. Seeded by the system seed and node id, pure, no stored value changes. A calibration test holds 30 to 60 percent of Sun-like systems with a companion at 1,000 to 30,000 AU to unseat an outer giant in 10 Gyr (the wide-binary planet-loss study); the step size (L2) is registered in the module's docstring. The generator wiring is GEN.2153.
