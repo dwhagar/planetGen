@@ -1,6 +1,6 @@
 # tests/test_system_chain.py
 
-"""GEN.581, GEN.583, GEN.576 (pure half): the heaviest first, the barycentre sums and the state-preserving change of parent."""
+"""GEN.581, GEN.583, GEN.576 (pure half): the heaviest first, the barycenter sums and the state-preserving change of parent."""
 
 import itertools
 import math
@@ -39,11 +39,11 @@ def test_a_group_with_a_repeated_identifier_or_a_massless_body_is_refused():
         sc.Body("a", 0.0, (0.0,) * 3, (0.0,) * 3)
 
 
-def test_the_barycentre_is_the_same_bits_in_any_order_and_the_offsets_sum_to_zero():
+def test_the_barycenter_is_the_same_bits_in_any_order_and_the_offsets_sum_to_zero():
     group = _group()
-    first = sc.barycentre(group)
+    first = sc.barycenter(group)
     for permutation in itertools.permutations(group):
-        assert sc.barycentre(permutation) == first
+        assert sc.barycenter(permutation) == first
     shifted = sc.offsets(group)
     for axis in range(3):
         assert math.fsum(body.mass_kg * body.position_m[axis] for body in shifted) == pytest.approx(0.0, abs=1.0e-6 * SUN)
@@ -52,7 +52,7 @@ def test_the_barycentre_is_the_same_bits_in_any_order_and_the_offsets_sum_to_zer
     assert sc.check(group) == []
 
 
-def test_the_central_object_sits_the_mass_weighted_offset_from_the_barycentre():
+def test_the_central_object_sits_the_mass_weighted_offset_from_the_barycenter():
     star = sc.Body("s", 1.0, (0.0, 0.0, 0.0), (0.0, 0.0, 0.0))
     planet = sc.Body("p", 1.0e-3, (5.0, 0.0, 0.0), (0.0, 0.0, 0.0))
     shifted = sc.offsets([planet, star])

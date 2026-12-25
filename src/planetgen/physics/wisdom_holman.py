@@ -6,7 +6,7 @@ A Wisdom-Holman map on a fixed grid: the symplectic tier of the propagator (N2 o
 
 For a group of bodies that pull on each other too much for the nested closed form (tier 0) and the secular rates (tier 1) but never pass close (a planetary system for gigayears, the stars of a flagged tree), the
 cheap way to follow them is a symplectic map: the Hamiltonian is split into the parts that can be solved exactly and the small interaction between the bodies, and the map alternates them. This is the *democratic
-heliocentric* split: coordinates `q_i` of each body from the host and the momenta `p_i = m_i (v_i - V)` taken against the barycentre, so
+heliocentric* split: coordinates `q_i` of each body from the host and the momenta `p_i = m_i (v_i - V)` taken against the barycenter, so
 
     H = sum_i [ p_i^2 / 2 m_i - G m_0 m_i / |q_i| ]  +  |sum_i p_i|^2 / (2 m_0)  -  sum_(i<j) G m_i m_j / |q_i - q_j|
           (a Kepler orbit of each body)                (the host's reflex motion)    (the interaction, a kick)

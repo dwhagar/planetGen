@@ -1,7 +1,7 @@
 # planetgen/physics/system_chain.py
 
 """
-The pure core of the mass chain's system step: the heaviest first, the barycentre sums, and the state-preserving change of a body's parent (GEN.581, GEN.583, GEN.576 pure half)
+The pure core of the mass chain's system step: the heaviest first, the barycenter sums, and the state-preserving change of a body's parent (GEN.581, GEN.583, GEN.576 pure half)
 ==========================================================================================================================================================================
 
 Every body with mass is a point (GEN.565) whose state is held relative to its parent (`docs/design/architecture/unified-system-barycentre.md` sections 10 and 11). Three operations on those points
@@ -10,7 +10,7 @@ the ejection of GEN.291, a capture and a merger):
 
 * **`primary_first(bodies)`** (GEN.581): the heaviest branch is the primary and the others follow it, by mass and then by identifier, so the answer does not depend on the order the bodies are listed in
   and a second call on its own answer changes nothing. Four copies of the swap (the tree's `place`, `system.py`, `wide_binary.py`, `binary.py`) retire to it.
-* **`barycentre(bodies)` and `offsets(bodies)`** (GEN.576, the pure half of `system(host)`): the mass-weighted centre of a group, and each body's state about it; the central object's offset is
+* **`barycenter(bodies)` and `offsets(bodies)`** (GEN.576, the pure half of `system(host)`): the mass-weighted center of a group, and each body's state about it; the central object's offset is
   `-sum(m_i rel_i) / M` and the mass-weighted offsets of a group sum to zero. The sums are exact (`math.fsum`) and taken in identifier order, so the same bodies in any order give the same bits.
 * **`reparent(body, old_parent, new_parent)`** (GEN.583): the state-preserving change of a body's parent. No body moves: the body's state relative to the new parent is its state relative to the old one less
   the new parent's, so its absolute position and velocity are the same before and after. `orbits_about` hands the result to `orbit_value.Orbit` (the central parameter G (M + m) of the pair) for each body.
@@ -60,8 +60,8 @@ def _weighted(bodies, pick):
     return tuple(math.fsum(body.mass_kg * pick(body)[axis] for body in ordered) / total for axis in range(3)), total
 
 
-def barycentre(bodies):
-    """`(position_m, velocity_m_s, mass_kg)` of the centre of mass of `bodies` (GEN.576)."""
+def barycenter(bodies):
+    """`(position_m, velocity_m_s, mass_kg)` of the center of mass of `bodies` (GEN.576)."""
     if not bodies:
         raise ChainError("a group has at least one body")
     position, mass = _weighted(bodies, lambda body: body.position_m)
@@ -70,9 +70,9 @@ def barycentre(bodies):
 
 
 def offsets(bodies):
-    """Each body's state about the group's barycentre, heaviest first: a tuple of `Body` with the position and velocity less the barycentre's (GEN.576). The first is the central object, whose
+    """Each body's state about the group's barycenter, heaviest first: a tuple of `Body` with the position and velocity less the barycenter's (GEN.576). The first is the central object, whose
     offset is `-sum(m_i rel_i) / M`; the mass-weighted offsets of the whole sum to zero."""
-    position, velocity, _ = barycentre(bodies)
+    position, velocity, _ = barycenter(bodies)
     return tuple(dataclasses.replace(body, position_m=tuple(a - b for a, b in zip(body.position_m, position)),
                                      velocity_m_s=tuple(a - b for a, b in zip(body.velocity_m_s, velocity))) for body in primary_first(bodies))
 

@@ -210,7 +210,7 @@ def binding_energy_j(mass_a_kg, mass_b_kg, a_m):
 
 
 def is_hard_binary(mass_a_kg, mass_b_kg, a_m, field_mass_kg, dispersion_ms):
-    """Whether a binary is hard against neighbours of mass `field_mass_kg` and one-dimensional dispersion `dispersion_ms`: its binding energy exceeds `m sigma^2` (a hard binary hardens on encounters, a soft one is ionised)."""
+    """Whether a binary is hard against neighbours of mass `field_mass_kg` and one-dimensional dispersion `dispersion_ms`: its binding energy exceeds `m sigma^2` (a hard binary hardens on encounters, a soft one is ionized)."""
     _positive(field_mass_kg=field_mass_kg, dispersion_ms=dispersion_ms)
     return binding_energy_j(mass_a_kg, mass_b_kg, a_m) > field_mass_kg * dispersion_ms ** 2
 

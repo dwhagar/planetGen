@@ -2,8 +2,8 @@
 The gravity of many masses by one rule at every scale: cell summaries and the recursive tree (GEN.198, the gravity library of the 8.1 plan)
 ==========================================================================================================================================
 
-A cell of space that holds any mass is a **point mass**: its summed `mu = G M`, its centre of mass and its edge (`summarize`). That is the record an unplanned cell stores for the pull of its contents, in the way a planned
-sector's bodies are each a point; a parent cell is the same record made from its children (`merge`, `mu` summed and the centre of mass weighted by `mu`, so a merge of summaries is the summary of the union). A **tree** is those records nested
+A cell of space that holds any mass is a **point mass**: its summed `mu = G M`, its center of mass and its edge (`summarize`). That is the record an unplanned cell stores for the pull of its contents, in the way a planned
+sector's bodies are each a point; a parent cell is the same record made from its children (`merge`, `mu` summed and the center of mass weighted by `mu`, so a merge of summaries is the summary of the union). A **tree** is those records nested
 (`build`: an octree halved from the whole set's cube down to `leaf_size` sources or `MAX_DEPTH`), and `field` reads it from big to tiny with one rule at every level: a node whose edge subtends less than `theta` from the point is one
 point mass; any other is opened, down to the sources of a leaf, summed exactly. The galaxy's cells, a system's planets and a planet's moons are the same call with different sizes.
 
@@ -28,11 +28,11 @@ MAX_DEPTH = 48
 
 @dataclasses.dataclass(frozen=True)
 class CellSummary:
-    """A cell as one point mass: its `count` of sources, summed `mu` (m^3/s^2), centre of mass `centre_m` (3 numbers, m) and `edge_m` (m; the cell's cube, or the extent of the sources)."""
+    """A cell as one point mass: its `count` of sources, summed `mu` (m^3/s^2), center of mass `center_m` (3 numbers, m) and `edge_m` (m; the cell's cube, or the extent of the sources)."""
 
     count: int
     mu: float
-    centre_m: tuple
+    center_m: tuple
     edge_m: float
 
 
@@ -46,7 +46,7 @@ class Node:
     mus: object = None
 
 
-def _centre(positions, mus):
+def _center(positions, mus):
     total = float(mus.sum())
     if total > 0.0:
         return (mus[:, None] * positions).sum(axis=0) / total
@@ -59,33 +59,33 @@ def summarize(positions, mus, edge_m=None):
     if len(mus) == 0:
         return None
     extent = float((positions.max(axis=0) - positions.min(axis=0)).max()) if edge_m is None else float(edge_m)
-    return CellSummary(len(mus), float(mus.sum()), tuple(float(c) for c in _centre(positions, mus)), extent)
+    return CellSummary(len(mus), float(mus.sum()), tuple(float(c) for c in _center(positions, mus)), extent)
 
 
 def merge(summaries, edge_m=None):
-    """The summary of the union of `summaries` (cells that are not `None`), or `None`: the sum of their `mu` at their centres of mass. Its edge is `edge_m`, else the box that holds the children's cubes."""
+    """The summary of the union of `summaries` (cells that are not `None`), or `None`: the sum of their `mu` at their centers of mass. Its edge is `edge_m`, else the box that holds the children's cubes."""
     found = [s for s in summaries if s is not None]
     if not found:
         return None
-    centres = np.array([s.centre_m for s in found], dtype=float)
+    centers = np.array([s.center_m for s in found], dtype=float)
     mus = np.array([s.mu for s in found], dtype=float)
     if edge_m is None:
         half = np.array([0.5 * s.edge_m for s in found])[:, None]
-        edge_m = float((np.max(centres + half, axis=0) - np.min(centres - half, axis=0)).max())
-    return CellSummary(sum(s.count for s in found), float(mus.sum()), tuple(float(c) for c in _centre(centres, mus)), float(edge_m))
+        edge_m = float((np.max(centers + half, axis=0) - np.min(centers - half, axis=0)).max())
+    return CellSummary(sum(s.count for s in found), float(mus.sum()), tuple(float(c) for c in _center(centers, mus)), float(edge_m))
 
 
-def _build(positions, mus, centre, edge, depth, leaf_size, max_depth):
+def _build(positions, mus, center, edge, depth, leaf_size, max_depth):
     summary = summarize(positions, mus, edge)
     if len(mus) <= leaf_size or depth >= max_depth:
         return Node(summary, positions=positions, mus=mus)
-    octant = (positions >= centre).astype(int) @ np.array([1, 2, 4])
+    octant = (positions >= center).astype(int) @ np.array([1, 2, 4])
     children = []
     for index in range(8):
         chosen = octant == index
         if chosen.any():
             offset = np.array([(index & 1), ((index >> 1) & 1), ((index >> 2) & 1)]) * 2.0 - 1.0
-            children.append(_build(positions[chosen], mus[chosen], centre + offset * 0.25 * edge, 0.5 * edge, depth + 1, leaf_size, max_depth))
+            children.append(_build(positions[chosen], mus[chosen], center + offset * 0.25 * edge, 0.5 * edge, depth + 1, leaf_size, max_depth))
     return Node(summary, children=tuple(children))
 
 
@@ -116,10 +116,10 @@ def field(point, tree, softening_m=0.0, theta=gravity_field.THETA):
     while stack:
         node = stack.pop()
         summary = node.summary
-        centre = np.array(summary.centre_m)
-        distance = float(np.linalg.norm(centre - point))
+        center = np.array(summary.center_m)
+        distance = float(np.linalg.norm(center - point))
         if theta > 0.0 and node.children and distance > 0.0 and summary.edge_m / distance < theta:
-            p, u, t = gravity_field._sum(point, centre.reshape(1, 3), np.array([summary.mu]), soft_sq)
+            p, u, t = gravity_field._sum(point, center.reshape(1, 3), np.array([summary.mu]), soft_sq)
         elif not node.children:
             p, u, t = gravity_field._sum(point, node.positions, node.mus, soft_sq)
         else:
@@ -130,8 +130,8 @@ def field(point, tree, softening_m=0.0, theta=gravity_field.THETA):
 
 
 def cells_field(point, summaries, softening_m=0.0):
-    """The field at `point` of cells stored as point masses (`summarize`, `None` skipped): each is one source at its centre of mass."""
+    """The field at `point` of cells stored as point masses (`summarize`, `None` skipped): each is one source at its center of mass."""
     found = [s for s in summaries if s is not None]
     if not found:
         return np.zeros(3), 0.0, np.zeros((3, 3))
-    return gravity_field.point_mass_field(point, [s.centre_m for s in found], [s.mu for s in found], softening_m)
+    return gravity_field.point_mass_field(point, [s.center_m for s in found], [s.mu for s in found], softening_m)
