@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2145 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2146 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2118 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2119 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 146 | 83 | 13 | 10 | 0 | 252 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 124 | 30 | 7 | 1 | 2 | 164 |
-| T6 | 265 | 150 | 47 | 89 | 8 | 559 |
+| T6 | 265 | 150 | 47 | 90 | 8 | 560 |
 | T7 | 79 | 50 | 12 | 36 | 0 | 177 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1205 | 459 | 115 | 295 | 71 | 2145 |
+| All | 1205 | 459 | 115 | 296 | 71 | 2146 |
 
 ## How the labels were given
 
@@ -3805,3 +3805,9 @@ The tier says how good the source of a number is; the **evidence status** says w
 | F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 | predicted only | - | no data |
 | F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 | predicted only | - | no data |
 | F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 | predicted only | - | no data |
+
+## 6.351 Stand-ins of the lid a body's air is made on (GEN.2008)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| LP1 | P | T6 | L3 | `lid_pass.LID_CHANCE_TOLERANCE` 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass) | 0 to 0.6 | rocky planets with a surface | a census in which the second pass changes the stored class, temperature or pressure of under 1 percent of the bodies it is made for | the air and the lid solved together | design; the rate of second passes and the bodies they change is measured on the Earth analog and a census before the constant is raised | predicted only | - | - |

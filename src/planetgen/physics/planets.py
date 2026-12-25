@@ -24,7 +24,7 @@ import dataclasses
 import math
 
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
-from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
+from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, air_branches, lid_pass, venus_spin
 from planetgen.physics import bulk_structure, cassini_state, vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
 from planetgen.physics import impact_satellites, large_tno_moons
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
@@ -710,7 +710,7 @@ def calculate_atmospheric_conditions(planet, distance_override=None, host_eccent
         _calculate_atmospheric_conditions(planet, distance_override, host_eccentricity)
 
 
-def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccentricity=None):
+def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccentricity=None, lid_regime=None):
     """
     Makes the air of the planet or moon and the surface temperature it gives (GEN.411, GEN.422; `surface_air`).
 
@@ -728,8 +728,9 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
         host_eccentricity (float, optional): For a moon, its parent planet's eccentricity, which the light it gets goes by (GEN.727);
                                              kept on the moon (`Planet.host_eccentricity`) and left as it was when not given.
     """
+    start_state = draw.getstate()      # GEN.2008: where this air's draws began, for the second pass
     if not planet.is_moon:
-        planet.build.air_replay = (draw.getstate(), distance_override, host_eccentricity, None)    # GEN.1493: kept, not stored; where this air's draws began, for `remake_air` once the system's belts are known
+        planet.build.air_replay = (start_state, distance_override, host_eccentricity, None)    # GEN.1493: kept, not stored; where this air's draws began, for `remake_air` once the system's belts are known
     envelope_share.restore(planet)      # GEN.1226: the drawn fractions, before the air is solved again (the air share is put in again at the end)
     if host_eccentricity is not None:
         planet.host_eccentricity = host_eccentricity
@@ -756,19 +757,28 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     # GEN.699: the heat the interior has carried out (no draws), which the degassing of the air follows; GEN.88: the surface water, drawn
     # before the air because the ocean is the reservoir the air's water vapor and its carbonate cycle stand in contact with.
     magnetism.update_exposure(planet, distance)     # GEN.86: the star's XUV and flares at this distance (no draws); the water loss reads it
-    planet.lid_regime = None                        # GEN.1591: the first build solves under a stagnant lid and the default surface (`interior_heat.lid_of`, `surface_of`), and so does a remake, not under
-    planet.surface_temperature = None               # the regime and the temperature the pass before it left (the regime is drawn after the hydrosphere, below)
-    heat = interior_heat.update_heat(planet)
+    planet.lid_regime = None                        # GEN.1591: a build starts from no regime and the default surface (`interior_heat.lid_of`, `surface_of`), not from the regime and the temperature the pass before it left
+    planet.surface_temperature = None
     giant = not planet_type.has_ground(planet)      # GEN.1334: a giant, or a rocky planet under a deep envelope, has no surface; the air is solved at its 1 bar level
     # GEN.1111, GEN.1932: the body's own heat (interior and tides) is a flux through its surface and is added to the starlight it absorbs, the same law with a star
     # as without one. It is a part in a few thousand of the balance of an Earth, and most of the balance of a small or far body under a dim star and of every body
     # with no star (a giant's is added by its setting, at its 1 bar level, and stays inside its greenhouse quantity: GEN.1030)
-    no_air_internal_w_m2 = 0.0 if giant else surface_air.own_heat_w_m2(planet)
-    if no_air_internal_w_m2 > 0.0:
-        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=no_air_internal_w_m2)
     surface_w = None if giant else hydrosphere.draw_surface_water(planet)
     planet.build.surface_w = surface_w                   # GEN.839: kept for `refresh_at_final_age`, not stored
     water_lost = (not giant) and hydrosphere.water_loss_kg(planet) > 0.0
+    # GEN.2008: the lid the air is made on. The first pass predicts the ocean the air will leave (`lid_pass`) and draws the regime on it; the second pass, made when the real ocean gives another regime, is given that one.
+    predicted_ocean = None
+    if lid_regime is not None:
+        planet.lid_regime = lid_regime
+    elif not giant:
+        predicted_ocean = lid_pass.predicted_surface_ocean(planet, surface_w, air_branches.formation_start_k(
+            surface_temperature_no_atmosphere, steam=air_final.past_runaway_with_water(planet, solar_output_at_orbit, surface_w), ice_law=bool(surface_w)))
+        interior_heat.generate_lid(planet, surface_ocean=predicted_ocean)
+    used_regime = planet.lid_regime
+    heat = interior_heat.update_heat(planet)
+    no_air_internal_w_m2 = 0.0 if giant else surface_air.own_heat_w_m2(planet)
+    if no_air_internal_w_m2 > 0.0:
+        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=no_air_internal_w_m2)
 
     planet.surface_temperature = surface_temperature_no_atmosphere
     planet.atmospheric_pressure = 0.0
@@ -789,6 +799,11 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     # GEN.721: stagnant or mobile lid, which the magnetic field, the heat and the ground below all read (the hydrosphere above
     # read the heat of a stagnant lid, the regime not being drawn yet; it needs the hydrosphere). The heat is made again with it.
     interior_heat.generate_lid(planet)
+    if lid_regime is None and not giant and lid_pass.needs_second_pass(planet, used_regime, predicted_ocean):
+        # GEN.2008: the real ocean gives another regime than the one the air was made on: the air is made again once, from the same draws, on the regime the real ocean gives
+        lid_pass.log_second_pass(planet, predicted_ocean, planet.hydrosphere == "surface ocean", used_regime, planet.lid_regime)
+        draw.setstate(start_state)
+        return _calculate_atmospheric_conditions(planet, distance_override, host_eccentricity, lid_regime=planet.lid_regime)
     interior_heat.update_heat(planet)
     # GEN.441: the minerals, ices and ocean on the ground, from the bulk fractions, the temperature, the air and the water.
     surface_composition.generate_surface(planet)

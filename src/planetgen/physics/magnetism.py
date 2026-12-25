@@ -150,11 +150,14 @@ def core_mass_fraction(mass_earth, density_g_cm3):
     return min(1.0, raw(mass_earth, density_g_cm3) * EARTH_CORE_FRACTION / raw(1.0, EARTH_DENSITY))
 
 
-def mobile_lid_chance(body, mass_earth):
+def mobile_lid_chance(body, mass_earth, surface_ocean=None):
     """The chance that a rocky planet has plate tectonics (a mobile lid): only
     a body with a liquid surface ocean can, and only from `MOBILE_LID_MIN_MASS_EARTH`
-    (smaller worlds lose their heat too fast)."""
-    if getattr(body, "hydrosphere", None) != "surface ocean" or mass_earth < MOBILE_LID_MIN_MASS_EARTH:
+    (smaller worlds lose their heat too fast). `surface_ocean` says whether it has one (GEN.2008: the ocean the air is predicted to leave before the air
+    is solved); left out, it is the ocean the body's stored hydrosphere holds."""
+    if surface_ocean is None:
+        surface_ocean = getattr(body, "hydrosphere", None) == "surface ocean"
+    if not surface_ocean or mass_earth < MOBILE_LID_MIN_MASS_EARTH:
         return 0.0
     return MOBILE_LID_CHANCE if mass_earth <= MOBILE_LID_MAX_MASS_EARTH else MOBILE_LID_HEAVY_CHANCE
 

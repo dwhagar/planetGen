@@ -875,11 +875,12 @@ def surface_of(body):
     return surface_k if surface_k and surface_k > 0.0 else SURFACE_TEMPERATURE_K
 
 
-def generate_lid(body):
+def generate_lid(body, surface_ocean=None):
     """
     Sets `lid_regime` on a rocky planet or moon: one throw from a stream of the body's own (GEN.1591: no draw of the run's stream, the same throw every time it is made again), `MOBILE` when it falls under `magnetism.mobile_lid_chance` (a liquid surface
     ocean to lubricate the plates, and a mass between 0.5 and 5 Earth masses at 0.6, heavier at 0.3: the literature is unsettled), else
-    `STAGNANT`. Call after the hydrosphere. A body with no stored content (a gas giant) has `None` and draws nothing. The magnetic field
+    `STAGNANT`. Called before the air with the ocean the air is predicted to leave (`surface_ocean`, GEN.2008; `lid_pass`) and after the hydrosphere with the ocean it left (`surface_ocean` left out
+    reads the stored hydrosphere). A body with no stored content (a gas giant) has `None` and draws nothing. The magnetic field
     and the ground dose read the stored regime, so the three agree (they each drew their own coin before GEN.721).
     """
     if radiogenic.content_of(body) is None:
@@ -888,7 +889,7 @@ def generate_lid(body):
     mass_earth = _kg_to_mearth(body.mass)
     formed = getattr(body, "formation_distance_au", None) or getattr(body, "distance", None)
     coin = draw.Stream(f"lid-regime:{float(body.mass)!r}:{float(formed or 0.0)!r}:{float(getattr(getattr(body, 'star', None), 'mass', 0.0) or 0.0)!r}").random()      # GEN.1591: the body's own coin, so a body made again keeps the throw it had and only the chance (its ocean) can change its regime
-    body.lid_regime = MOBILE if coin < magnetism.mobile_lid_chance(body, mass_earth) else STAGNANT
+    body.lid_regime = MOBILE if coin < magnetism.mobile_lid_chance(body, mass_earth, surface_ocean) else STAGNANT
 
 
 def heat_of(body):
