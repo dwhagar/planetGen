@@ -175,7 +175,7 @@ def request(database, kind):
         if updateguard.is_updating():
             return "update"
         client = _client()
-        supervisor.ensure_started(client)           # OPS.207: a change that starts the warm-up wakes the supervisor too
+        supervisor.engine_is_running(client)        # OPS.434: starts nothing; says so when no engine runs, and the warm-up waits for it
         pipe = client.pipeline(transaction=True)
         pipe.hset(wanted_key(database), kind, int(time.time()))
         pipe.expire(wanted_key(database), WANTED_SECONDS)

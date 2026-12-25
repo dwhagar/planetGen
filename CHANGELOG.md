@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5321+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The update's Apache hint no longer spells out a copy command into the admin's site folder, which two guard tests forbid.
+
+### Fixed
+- **test_deploy_scripts and test_update_guard (red on main since PR 7894)**: the health check's hint for a site that Apache does not mount printed `sudo cp ... sites-available/planetgen.conf`, which the tests that keep the scripts from writing the admin's Apache config read as a write. The hint now says in words which file goes to which folder.
+
+**Generation affects:**
+- nothing (deploy script message only).
+
 ## [8.0.5320+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A `no-release` pull request no longer shows a red `release-note` line in the pre-gate check, because the note is checked once, by the check that reads the label.

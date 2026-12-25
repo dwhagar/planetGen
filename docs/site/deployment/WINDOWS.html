@@ -43,7 +43,7 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../" data-here="deployment/WINDOWS.html"><a href="../index.html">Site index</a></nav>
 <main>
-<h1 id="windows">Windows</h1><p class="meta">docs/deployment/WINDOWS.md</p>
+<h1 id="windows">Windows</h1><p class="meta">docs/deployment/WINDOWS.md</p><details class="toc"><summary>On this page (4 headings)</summary><ul><li style="margin-left:0px"><a href="#the-simplest-setup-wsl2-with-ubuntu">The simplest setup: WSL2 with Ubuntu</a></li><li style="margin-left:0px"><a href="#running-from-the-checkout">Running from the checkout</a></li><li style="margin-left:0px"><a href="#native-windows">Native Windows</a></li><li style="margin-left:0px"><a href="#the-job-engine">The job engine</a></li></ul></details>
 <p>planetGen is not supported or tested on Windows. It targets Linux and
 macOS, and nothing in the repository (installers, update scripts, service
 files, scheduled-task scripts) is written for Windows. This page only
@@ -81,6 +81,11 @@ not for serving a site.</p>
 work themselves: obtaining Python, MySQL and Redis for Windows,
 running a WSGI server, and arranging services and scheduled maintenance.
 No installer, service files or scheduled-task scripts are provided.</p>
+<h2 id="the-job-engine">The job engine</h2>
+<p>The job engine (OPS.434) is not started by the web server or by a command: run <code>python -m planetgen.cli.engine run</code> from the virtual
+environment, as the web server's user, under something that starts it again when it ends (NSSM on Windows, or systemd inside WSL2 with
+<code>examples/systemd/planetgen-engine.service</code>). It never ends by itself for lack of work or for an error, and waits out MySQL or Redis being down.
+See the <a href="README.html#the-job-engine-service">deployment index</a>.</p>
 
 </main>
 </div>

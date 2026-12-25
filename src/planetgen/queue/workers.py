@@ -70,10 +70,6 @@ command is one unit by nature (`CommandSpec.one_unit`) or inline, so one worker 
 from the unit-length ceiling: a one-unit command that is cut into several units has a figure too (the block lights: the run of
 2026-11-08 held 15 workers at 15,128 MB of 15,992 MB with no figure and no cap)."""
 
-REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-"""str: The planetGen checkout, where the supervisor process is started (`supervisor._spawn`)."""
-
-
 def _physical_memory_bytes():
     """The host's memory in bytes, or `None` where the OS does not say."""
     try:

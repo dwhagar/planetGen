@@ -43,7 +43,7 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../" data-here="deployment/README.html"><a href="../index.html">Site index</a></nav>
 <main>
-<h1 id="deploying-planetgen">Deploying planetGen</h1><p class="meta">docs/deployment/README.md</p><details class="toc"><summary>On this page (7 headings)</summary><ul><li style="margin-left:0px"><a href="#choose-a-platform">Choose a platform</a></li><li style="margin-left:0px"><a href="#what-every-setup-has-in-common">What every setup has in common</a></li><li style="margin-left:0px"><a href="#behind-a-reverse-proxy-proxy_fix">Behind a reverse proxy: proxy_fix</a></li><li style="margin-left:0px"><a href="#mysql-accounts">MySQL accounts</a></li><li style="margin-left:0px"><a href="#the-first-admin-login">The first admin login</a></li><li style="margin-left:0px"><a href="#updating-a-running-site">Updating a running site</a></li><li style="margin-left:0px"><a href="#after-deploying">After deploying</a></li></ul></details>
+<h1 id="deploying-planetgen">Deploying planetGen</h1><p class="meta">docs/deployment/README.md</p><details class="toc"><summary>On this page (8 headings)</summary><ul><li style="margin-left:0px"><a href="#choose-a-platform">Choose a platform</a></li><li style="margin-left:0px"><a href="#what-every-setup-has-in-common">What every setup has in common</a></li><li style="margin-left:0px"><a href="#the-job-engine-service">The job engine service</a></li><li style="margin-left:0px"><a href="#behind-a-reverse-proxy-proxy_fix">Behind a reverse proxy: proxy_fix</a></li><li style="margin-left:0px"><a href="#mysql-accounts">MySQL accounts</a></li><li style="margin-left:0px"><a href="#the-first-admin-login">The first admin login</a></li><li style="margin-left:0px"><a href="#updating-a-running-site">Updating a running site</a></li><li style="margin-left:0px"><a href="#after-deploying">After deploying</a></li></ul></details>
 <p>planetGen's web interface is one Flask app: every page and the JSON API
 (<code>/api</code>). It runs from a git checkout, reads <code>config.json</code> at the repo
 root, and talks to one MySQL server and one Redis server
@@ -255,6 +255,47 @@ seconds, and skipped when there is no terminal or console to ask on.
 can be run by hand any time.</p>
 </li>
 </ul>
+<h2 id="the-job-engine-service">The job engine service</h2>
+<p>Generation, the cache warm-up and the site's slow jobs run in the <strong>job engine</strong>, a service of its own, not inside the web server (OPS.434).
+Restarting Apache, gunicorn, nginx or Caddy does not touch a running job. The web app and the command line never start the engine: when it
+is not running they say &quot;the engine is not running&quot; and leave their request, which the engine serves when it is back.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>The engine</th>
+<th>Start, stop, look</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux with systemd (Apache, nginx or Caddy)</td>
+<td><a href="https://github.com/dwhagar/planetGen/blob/main/examples/systemd/planetgen-engine.service"><code>planetgen-engine.service</code></a>; <code>install.sh</code> and <code>update.sh</code> install it with the maintenance units and start it the first time</td>
+<td><code>sudo systemctl status planetgen-engine</code>, <code>journalctl -u planetgen-engine</code>, <code>sudo systemctl restart planetgen-engine</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><a href="https://github.com/dwhagar/planetGen/blob/main/examples/macos/org.planetgen.engine.plist"><code>org.planetgen.engine.plist</code></a>, copied to <code>/Library/LaunchDaemons/</code> like the gunicorn one (<a href="macos.html">macOS guide</a>)</td>
+<td><code>sudo launchctl kickstart -k system/org.planetgen.engine</code>, log <code>/usr/local/planetgen/log/engine.log</code></td>
+</tr>
+<tr>
+<td>Windows (WSL2 or a native service)</td>
+<td>run <code>python -m planetgen.cli.engine run</code> under a service wrapper such as NSSM (restart on exit), as the web server's user (<a href="WINDOWS.html">Windows guide</a>)</td>
+<td>the wrapper's own tools</td>
+</tr>
+<tr>
+<td>A developer machine</td>
+<td><code>python -m planetgen.cli.engine run</code> in a terminal</td>
+<td>Ctrl+C stops it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The unit restarts the engine five seconds after any exit and has no start limit; it starts after MySQL and Redis but never requires them, so
+a restart of either leaves the engine running and waiting with a back-off (1s doubling to 1m) until the server answers. A systemd watchdog
+(<code>WatchdogSec=60</code>) restarts an engine whose loop hangs. During an update the engine waits and starts again when the update ends; <code>update.sh</code>
+runs its own engine for the cache warm-up. Turn on Redis's append-only file (<a href="https://github.com/dwhagar/planetGen/blob/main/examples/redis/planetgen.conf"><code>examples/redis/planetgen.conf</code></a>)
+so a Redis restart loses at most a second of requests. The reasoning is in
+<a href="../design/operations/engine-fault-tolerance.html"><code>docs/design/operations/engine-fault-tolerance.md</code></a>.</p>
 <h2 id="behind-a-reverse-proxy-proxy_fix">Behind a reverse proxy: <code>proxy_fix</code></h2>
 <p>With Apache and mod_wsgi, Apache owns the client's connection, so the app
 sees the client's real address and whether the request came over HTTPS.
