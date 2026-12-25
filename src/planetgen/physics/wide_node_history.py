@@ -1,13 +1,13 @@
 # planetgen/physics/wide_node_history.py
 
 """
-A wide-node history law: a seeded pericentre random walk over an age (GEN.2140; orbit item P4 of the multi-star plan)
+A wide-node history law: a seeded pericenter random walk over an age (GEN.2140; orbit item P4 of the multi-star plan)
 ==================================================================================================================
 
 A node (a binary or a star with a distant companion) wider than `WIDE_AXIS_AU` is no longer a fixed ellipse over the system's
-age. Passing stars and the galactic tide change the pair's angular momentum, so its pericentre random-walks, and when the
+age. Passing stars and the galactic tide change the pair's angular momentum, so its pericenter random-walks, and when the
 walk dips the companion destabilises the planets: ejections, orbits driven into the star, planets stripped. This module returns
-the smallest pericentre the walk reached and when, from the stored axis and eccentricity, with no other input than the seed.
+the smallest pericenter the walk reached and when, from the stored axis and eccentricity, with no other input than the seed.
 
 The walk is in the scaled angular momentum `j = sqrt(1 - e^2)`, steps `sqrt(dt / tau)` of order one with `tau` the time in which
 the pair's orbit changes by order unity: `1 / tau^2 = 1 / tau_stars^2 + 1 / tau_tide^2` for the two independent drivers (the
@@ -22,11 +22,11 @@ variances of a random walk and of a coherent drive add as squares of rates).
   and returns `Walk(q_min_au, t_min_yr, e_end)`. The same seed and node give the same walk; nothing else is drawn.
 - `thermal_eccentricity(u)` is the draw of a wide binary's starting eccentricity from `f(e) = 2e` (the thermal distribution), inverse
   transform `e = sqrt(u)`; the caller supplies the uniform number.
-- `lost_planet_pericentre_au(planet_axis_au)` is the pericentre below which a companion unseats a planet of that axis (about
-  `PERICENTRE_RATIO` times the planet's axis), the threshold the generator reads the walk against.
+- `lost_planet_pericenter_au(planet_axis_au)` is the pericenter below which a companion unseats a planet of that axis (about
+  `PERICENTER_RATIO` times the planet's axis), the threshold the generator reads the walk against.
 
 Pure and seeded by the system seed and the node's id; calibrated so a Sun-like system with a companion log-uniform from 1,000 to 30,000
-AU puts the pericentre inside the threshold for an outer giant in the share of 10 Gyr runs the wide-binary planet-loss study gives
+AU puts the pericenter inside the threshold for an outer giant in the share of 10 Gyr runs the wide-binary planet-loss study gives
 (30 to 60 percent lose a planet, about a quarter see one driven into the star).
 """
 
@@ -44,8 +44,8 @@ STEPS = 400
 """int: Equal time steps of one walk. (stand-in, tier T6, tweak L0: enough that a walk of order-one steps resolves a dip, few enough to be cheap.)"""
 STEP_SIZE = 0.3
 """float: A step in `j` is `STEP_SIZE sqrt(dt / tau)`. (stand-in, tier T6, tweak L2: order one by the definition of `tau`, tuned to 0.3 so the planet-loss share of the calibration test, 44 percent of Sun-like systems losing an outer giant, lies in the study's 30 to 60 percent.)"""
-PERICENTRE_RATIO = 5.0
-"""float: A companion at pericentre `q` unseats a planet of axis `a` when `q < PERICENTRE_RATIO a`. (stand-in, tier T6, tweak L0: the stability limit of an S-type planet for an eccentric companion is a few times its axis.)"""
+PERICENTER_RATIO = 5.0
+"""float: A companion at pericenter `q` unseats a planet of axis `a` when `q < PERICENTER_RATIO a`. (stand-in, tier T6, tweak L0: the stability limit of an S-type planet for an eccentric companion is a few times its axis.)"""
 
 
 class WideNodeError(ValueError):
@@ -54,7 +54,7 @@ class WideNodeError(ValueError):
 
 @dataclasses.dataclass(frozen=True)
 class Walk:
-    """The result: the smallest pericentre reached (AU), the time it was first reached (years) and the eccentricity at the end."""
+    """The result: the smallest pericenter reached (AU), the time it was first reached (years) and the eccentricity at the end."""
 
     q_min_au: float
     t_min_yr: float
@@ -96,16 +96,16 @@ def thermal_eccentricity(u):
     return math.sqrt(u)
 
 
-def lost_planet_pericentre_au(planet_axis_au):
-    """The pericentre under which a companion unseats a planet of axis `planet_axis_au`: `PERICENTRE_RATIO` times it."""
+def lost_planet_pericenter_au(planet_axis_au):
+    """The pericenter under which a companion unseats a planet of axis `planet_axis_au`: `PERICENTER_RATIO` times it."""
     if not planet_axis_au > 0.0:
         raise WideNodeError("the planet's axis must be positive")
-    return PERICENTRE_RATIO * planet_axis_au
+    return PERICENTER_RATIO * planet_axis_au
 
 
 def walk(a_au, e0, tau_yr, age_yr, seed, node_id):
     """
-    The pericentre walk of a node of axis `a_au` and starting eccentricity `e0` over `age_yr` with the order-one time `tau_yr`,
+    The pericenter walk of a node of axis `a_au` and starting eccentricity `e0` over `age_yr` with the order-one time `tau_yr`,
     seeded by `seed` and `node_id`. A node at or under `WIDE_AXIS_AU`, or one with infinite `tau`, keeps its ellipse.
     """
     if not a_au > 0.0 or not 0.0 <= e0 < 1.0 or age_yr < 0.0 or not tau_yr > 0.0:

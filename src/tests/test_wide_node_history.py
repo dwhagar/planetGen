@@ -1,6 +1,6 @@
 # tests/test_wide_node_history.py
 
-"""GEN.2140: the wide-node pericentre walk (`physics/wide_node_history.py`): determinism, its drivers and the planet-loss calibration."""
+"""GEN.2140: the wide-node pericenter walk (`physics/wide_node_history.py`): determinism, its drivers and the planet-loss calibration."""
 
 import math
 import random
@@ -32,7 +32,7 @@ def test_no_age_or_no_disturbance_keeps_the_ellipse():
     assert w.walk(10000.0, 0.4, math.inf, 1.0e10, "s", 1).q_min_au == pytest.approx(6000.0)
 
 
-def test_the_smallest_pericentre_never_exceeds_the_start_and_the_time_lies_in_the_age():
+def test_the_smallest_pericenter_never_exceeds_the_start_and_the_time_lies_in_the_age():
     for node in range(20):
         r = w.walk(8000.0, 0.3, tau_of(8000.0), 5.0e9, "s", node)
         assert r.q_min_au <= 8000.0 * 0.7 + 1e-9 and 0.0 <= r.t_min_yr <= 5.0e9 and 0.0 <= r.e_end < 1.0
@@ -56,15 +56,15 @@ def test_the_thermal_eccentricity_is_the_square_root_of_the_uniform_number():
 
 
 def test_the_planet_loss_share_of_sun_like_systems_with_a_wide_companion_matches_the_study():
-    """Companions log-uniform from 1,000 to 30,000 AU, thermal eccentricity, 10 Gyr: 30 to 60 percent unseat an outer giant at 30 AU; 15 to 35 percent reach a pericentre that strips planets to 5 AU."""
+    """Companions log-uniform from 1,000 to 30,000 AU, thermal eccentricity, 10 Gyr: 30 to 60 percent unseat an outer giant at 30 AU; 15 to 35 percent reach a pericenter that strips planets to 5 AU."""
     rng = random.Random(1)
     n, giants, inner = 600, 0, 0
     for node in range(n):
         a = 10 ** rng.uniform(3.0, math.log10(30000.0))
         e0 = w.thermal_eccentricity(rng.random())
         r = w.walk(a, e0, tau_of(a), 1.0e10, "calibration", node)
-        giants += r.q_min_au < w.lost_planet_pericentre_au(30.0)
-        inner += r.q_min_au < w.lost_planet_pericentre_au(5.0)
+        giants += r.q_min_au < w.lost_planet_pericenter_au(30.0)
+        inner += r.q_min_au < w.lost_planet_pericenter_au(5.0)
     assert 0.30 <= giants / n <= 0.60
     assert 0.15 <= inner / n <= 0.35
 

@@ -42,15 +42,15 @@ def test_the_sun_earth_l1_and_l2_lie_near_one_and_a_half_million_km_with_a_saddl
     masses = [SUN, EARTH]
     mus = np.array([G * m for m in masses])
     omega2 = G * (SUN + EARTH) / AU ** 3
-    centre_of_mass = EARTH * AU / (SUN + EARTH)
-    positions = np.array([[-centre_of_mass, 0.0, 0.0], [AU - centre_of_mass, 0.0, 0.0]])
+    center_of_mass = EARTH * AU / (SUN + EARTH)
+    positions = np.array([[-center_of_mass, 0.0, 0.0], [AU - center_of_mass, 0.0, 0.0]])
 
     def effective(x):
         sample = gf.evaluate((x, 0.0, 0.0), positions, mus)
         return sample.acceleration[0] + omega2 * x, sample
 
     for sign in (-1.0, 1.0):
-        low, high = AU - centre_of_mass + sign * 1.0e9, AU - centre_of_mass + sign * 3.0e9
+        low, high = AU - center_of_mass + sign * 1.0e9, AU - center_of_mass + sign * 3.0e9
         lo, hi = sorted((low, high))
         for _ in range(100):
             mid = 0.5 * (lo + hi)
@@ -59,7 +59,7 @@ def test_the_sun_earth_l1_and_l2_lie_near_one_and_a_half_million_km_with_a_saddl
             else:
                 lo = mid
         root = 0.5 * (lo + hi)
-        assert abs(root - (AU - centre_of_mass)) == pytest.approx(1.5e9, rel=0.05)
+        assert abs(root - (AU - center_of_mass)) == pytest.approx(1.5e9, rel=0.05)
         tensor = np.array(effective(root)[1].tidal) + omega2 * np.diag([1.0, 1.0, 0.0])
         eigenvalues = np.linalg.eigvalsh(tensor)
         assert eigenvalues[0] < 0.0 < eigenvalues[-1]  # a saddle: stretching along the line, squeezing across it

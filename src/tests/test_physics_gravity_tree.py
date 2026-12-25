@@ -42,7 +42,7 @@ def test_a_merge_of_summaries_is_the_summary_of_the_union():
     whole = gravity_tree.summarize(positions, mus)
     parts = gravity_tree.merge([gravity_tree.summarize(positions[:15], mus[:15]), gravity_tree.summarize(positions[15:], mus[15:]), None])
     assert parts.count == whole.count == 40 and parts.mu == pytest.approx(whole.mu, rel=1e-12)
-    assert np.allclose(parts.centre_m, whole.centre_m, rtol=1e-12)
+    assert np.allclose(parts.center_m, whole.center_m, rtol=1e-12)
 
 
 def test_an_empty_cell_has_no_summary_and_a_single_cell_pulls_as_its_point_mass():
@@ -50,8 +50,8 @@ def test_an_empty_cell_has_no_summary_and_a_single_cell_pulls_as_its_point_mass(
     cell = gravity_tree.summarize([[1.0e16, 0.0, 0.0], [-1.0e16, 0.0, 0.0]], [1.0e12, 3.0e12])
     point = np.array([1.0e18, 0.0, 0.0])
     pull = gravity_tree.cells_field(point, [cell, None])[0]
-    expected = gravity_field.point_mass_field(point, [cell.centre_m], [cell.mu])[0]
-    assert np.allclose(pull, expected) and cell.mu == pytest.approx(4.0e12) and cell.centre_m[0] == pytest.approx(-0.5e16)
+    expected = gravity_field.point_mass_field(point, [cell.center_m], [cell.mu])[0]
+    assert np.allclose(pull, expected) and cell.mu == pytest.approx(4.0e12) and cell.center_m[0] == pytest.approx(-0.5e16)
 
 
 def test_stacked_sources_end_in_one_leaf_and_the_pull_is_finite():
