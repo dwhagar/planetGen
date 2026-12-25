@@ -6115,11 +6115,18 @@ CREATE TABLE IF NOT EXISTS orbital_events (
     numeric_warning             TINYINT NOT NULL DEFAULT 0,
     flags                       VARCHAR(255) NOT NULL DEFAULT '',
     recorded_at                 TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    event_age_yr                DOUBLE NULL,  -- v292 (GEN.2141): the event's time on the body-age clock, years since the system formed (GEN.2142); NULL for a row made before v292
+    forecast_basis              VARCHAR(12) NULL,  -- v292: `integrated` or `law` for a fuse (an event stored before it happens, GEN.2152), NULL for an event that has happened
+    forecast_horizon_yr         DOUBLE NULL,  -- v292: the age to which the forecast holds
+    forecast_integrator         VARCHAR(16) NULL,  -- v292: the integrator an integrated forecast ran with
+    forecast_grid               VARCHAR(48) NULL,  -- v292: the tolerance or step it ran at, as text
     KEY idx_orbital_events_time (event_time_unix, id),
+    KEY idx_orbital_events_age (event_age_yr, id),
     KEY idx_orbital_events_kind (kind, event_time_unix, id),
     KEY idx_orbital_events_run (run_id, id),
     CONSTRAINT chk_orbital_events_kind CHECK (kind IN
-        ('collision', 'merger', 'split', 'ejection', 'capture', 'unbind', 'warning')),
+        ('collision', 'merger', 'split', 'ejection', 'capture', 'unbind', 'warning', 'impact', 'instability', 'flyby', 'hop', 'secular_peak')),
+    CONSTRAINT chk_orbital_events_forecast_basis CHECK (forecast_basis IS NULL OR forecast_basis IN ('integrated', 'law')),
     CONSTRAINT chk_orbital_events_window_capped CHECK (window_capped IN (0, 1)),
     CONSTRAINT chk_orbital_events_focusing CHECK (focusing_radius_used IN (0, 1)),
     CONSTRAINT chk_orbital_events_borderline CHECK (borderline IN (0, 1)),
@@ -6157,7 +6164,7 @@ CREATE TABLE IF NOT EXISTS orbital_event_bodies (
     KEY idx_orbital_event_bodies_uid (uid, event_id),
     CONSTRAINT fk_orbital_event_bodies_event FOREIGN KEY (event_id) REFERENCES orbital_events(id) ON DELETE CASCADE,
     CONSTRAINT chk_orbital_event_bodies_role CHECK (role IN ('participant', 'product')),
-    CONSTRAINT chk_orbital_event_bodies_fate CHECK (fate IS NULL OR fate IN ('destroyed', 'survived', 'absorbed', 'created')),
+    CONSTRAINT chk_orbital_event_bodies_fate CHECK (fate IS NULL OR fate IN ('destroyed', 'survived', 'absorbed', 'created', 'ejected')),
     CONSTRAINT chk_orbital_event_bodies_edited CHECK (admin_edited IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
