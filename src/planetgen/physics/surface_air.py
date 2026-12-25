@@ -542,6 +542,11 @@ one the whole of its column, with no step between them for the temperature solve
 gases (GEN.757) keep the whole column at every temperature."""
 
 
+def _open_water_share(setting, temperature_k):
+    """The share of the ocean the ice has not covered at `temperature_k` (`climate_branches.IceAlbedoLaw.ice_fraction`, the law of the albedo and of `ICE_CUT_GASES`); 1 for a body with no ice law."""
+    return 1.0 if setting.albedo_law is None else 1.0 - setting.albedo_law.ice_fraction(temperature_k)
+
+
 def _stand(moles, setting, temperature_k, reservoirs, ocean):
     """`(left, condensed, remaining)`: the gases of a column that stand once they have frozen out (`freeze_out`) and, over an ocean, once it has dissolved its share (`_dissolve`);
     `condensed` holds what froze or dissolved, `remaining` the moles left in the reservoirs."""
@@ -558,7 +563,7 @@ def _dissolve(moles, temperature_k, setting):
     `mixture_sinks.remaining_fraction`: the sulfur gases, GEN.757, and the nitrogen, GEN.1834), and the moles each lost. The nitrogen is taken by the open water only
     (`ICE_CUT_GASES`); a body with no ice law (`setting.albedo_law` None) has an open sea."""
     column_kg_m2 = setting.water_kg / setting.area_m2
-    open_share = 1.0 if setting.albedo_law is None else 1.0 - setting.albedo_law.ice_fraction(temperature_k)
+    open_share = _open_water_share(setting, temperature_k)
     left, dissolved = dict(moles), {}
     for formula in mixture_sinks.DISSOLVED_GASES:
         if left.get(formula, 0.0) > 0.0:
@@ -786,8 +791,11 @@ def _shares(setting, efficiencies, cycle, sulfur, ocean, weathers, temperature_k
                 if kind == waterworld_carbon.SEAFLOOR_WEATHERING:
                     return waterworld_carbon.seafloor_pco2_bar(supply_bar, setting.heat_flux_w_m2, lambda p_bar: ts_k, water_world.law, cycle[1], burial)
                 sodium, calcium = waterworld_carbon.leached_cations_mol_m2(water_world.draws.altered_km)
-                return waterworld_carbon.ocean_pco2(carbon / setting.area_m2, ts_k, setting.water_kg / setting.area_m2, setting.gravity_m_s2,
-                                                    sodium_mol_m2=sodium, calcium_mol_m2=calcium, anion_charge_mol_m2=anion_charge).pco2_bar
+                open_share = _open_water_share(setting, ts_k)       # GEN.1994: only the open water trades carbon with the air, with its share of the leached cations
+                if open_share <= 0.0:
+                    return supply_bar                                  # a closed ice lid: the air keeps all the carbon the volcanoes gave
+                return waterworld_carbon.ocean_pco2(carbon / setting.area_m2, ts_k, open_share * setting.water_kg / setting.area_m2, setting.gravity_m_s2,
+                                                    sodium_mol_m2=open_share * sodium, calcium_mol_m2=open_share * calcium, anion_charge_mol_m2=open_share * anion_charge).pco2_bar
 
             kept_bar = kept_at(temperature_k)
             if record is not None:
