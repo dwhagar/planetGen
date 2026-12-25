@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2144 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2145 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2117 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2118 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -55,10 +55,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 124 | 30 | 7 | 1 | 2 | 164 |
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
-| T7 | 79 | 49 | 12 | 36 | 0 | 176 |
+| T7 | 79 | 50 | 12 | 36 | 0 | 177 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1205 | 458 | 115 | 295 | 71 | 2144 |
+| All | 1205 | 459 | 115 | 295 | 71 | 2145 |
 
 ## How the labels were given
 
@@ -3359,6 +3359,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | SA1 | P | T7 | L0 | `starlight_aloft.SLANT` 2.0: the beam crosses the air at a cosine of one half, the global mean of the flux a sphere absorbs | 1.5 to 2.5 moves the share taken aloft by under 0.03 | every air of a body with no ground | a 3D or a two-stream shortwave calculation of a metal-rich envelope taking a share more than 0.1 different | a shortwave two-stream solution with the star's own spectrum | none: a one-dimensional model's usual fixed angle | predicted only | - | - |
 | SA2 | P | T7 | L0 | `starlight_aloft.COVERED_BELOW_CM1` 12,000: the starlight shortward of 0.83 micron (the visible and the ultraviolet, about 60 percent of a Sun's) reaches the reference level; the tables stop there | the share taken aloft is then at most the star's share in the bands (about 0.39 for a Sun, 0.8 for an M dwarf) | air with the visible bands of methane and ammonia and the Rayleigh scattering of hydrogen not taking the light (a thin hydrogen air) | a measured sub-Neptune or giant spectrum showing the visible light taken above 1 bar | k-tables of the visible and Rayleigh scattering | the 1 bar level of the giants of the Solar System (Jupiter 165 K observed, the table 150 K) is not moved by it (Lane 02's check, GEN.1716) | predicted only | by design | - |
 | SA3 | P | T7 | L0 | `starlight_aloft.MAX_SHARE` 0.9: the most the gases take aloft; the model needs a share under 1 and the table was fitted up to 0.9 | none inside the range the air reaches (0.39 for a Sun's near infrared) | stars cooler than about 3,000 K whose near infrared is over 0.9 of their light | a body whose share would pass it | a table fitted to a higher share | none | predicted only | - | - |
+| SA4 | P | T7 | L1 | `starlight_aloft.THICK_AIR_PA` 10 bar: the surface pressure from which a body with ground has its starlight taken aloft by the air (GEN.1964); under it the greenhouse table holds the air's near-infrared absorption | the Earth analog and every air under 10 bar stay as they were; a Venus-like air puts 0.32 of its starlight aloft | a thick air whose table value already holds the absorption (double counting) | a measured Venus-like air whose 1 bar level takes the full absorbed flux | a table refitted with the starlight aloft for ground | none | predicted only | - | - |
 
 ## 6.124a Stand-ins of the disk infall of the thin disk (GEN.1230, GEN.1242)
 

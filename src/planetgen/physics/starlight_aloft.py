@@ -48,6 +48,10 @@ COVERED_BELOW_CM1 = float(line_opacity.EDGES_CM1[-1])
 MAX_SHARE = 0.9
 """float: STAND-IN (SA3, tier T7, L0): The most the gases take aloft, as a share of the absorbed starlight: the model needs a share under 1, and the
 table that stands for it was fitted up to 0.9 (`greenhouse_table`)."""
+THICK_AIR_PA = 1.0e7
+"""float: STAND-IN (SA4, tier T7, L1): the surface pressure from which a body with ground has its starlight taken aloft by its air (10 bar, GEN.1964). Under it the
+greenhouse table already holds the near-infrared absorption of the air (it is fitted to airs up to about this thick), over it the table's single reference level
+for the starlight is too deep and the gases take part of it high up, as for a giant."""
 MIN_SHARE = 1.0e-3
 """float: A share under this is no sunlight aloft at all (the bands the air has no gas for, or too little of)."""
 LAYERS = 40

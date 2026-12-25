@@ -66,3 +66,11 @@ def test_the_deposit_cools_the_one_bar_level_of_the_model_a_little_as_a_deposit_
     without = radiative_convective.solve(ENVELOPE, ENVELOPE_G, 997.0).surface_temperature_k
     with_it = radiative_convective.solve(ENVELOPE, ENVELOPE_G, 997.0, deposit.share, deposit.pressure_pa).surface_temperature_k
     assert 0.9 * without < with_it < without
+
+
+@needs_data
+def test_a_ground_planets_thick_air_takes_starlight_aloft_and_an_earth_like_air_is_under_the_gate():
+    """GEN.1964: surface_air asks for this deposit when the air is at THICK_AIR_PA or more; a Venus-like air has a real share and Earth's air is under the gate."""
+    venus = starlight_aloft.of_air({"CO2": 9.2e6, "N2": 3.5e5, "H2O": 2.0e2}, 8.87, 5772.0, 735.0)
+    assert venus.share > 0.1 and venus.pressure_pa < 9.5e6
+    assert 1.0e5 < starlight_aloft.THICK_AIR_PA

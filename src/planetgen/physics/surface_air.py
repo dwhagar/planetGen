@@ -1049,8 +1049,8 @@ def _solve(setting, start_temperature_k):
         albedo_of_step = setting.albedo_at(temperature, ocean)
         radiated_w_m2 = absorbed_w_m2 + setting.internal_flux_w_m2
         aloft_share, aloft_pressure_pa = haze.absorbed_share, haze.pressure_pa
-        if setting.giant and absorbed_w_m2 > 0.0:
-            # GEN.1717: a body with no ground has no surface to take the starlight the air's own gases took on the way down (the near-infrared bands of its water, methane and
+        if (setting.giant or new_pressure >= starlight_aloft.THICK_AIR_PA) and absorbed_w_m2 > 0.0:
+            # GEN.1964: a body with ground under a thick air (starlight_aloft.THICK_AIR_PA) takes the same share aloft, GEN.1717: a body with no ground has no surface to take the starlight the air's own gases took on the way down (the near-infrared bands of its water, methane and
             # ammonia), so that share is deposited where it was taken, with the haze's
             taken = starlight_aloft.combine(aloft_share, aloft_pressure_pa, starlight_aloft.of_air(partials, setting.gravity_m_s2, setting.star_temperature_k, temperature))
             aloft_share, aloft_pressure_pa = taken.share, taken.pressure_pa or aloft_pressure_pa
