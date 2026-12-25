@@ -829,13 +829,27 @@ def _run_queue_inline(monkeypatch, request):
         yield
 
 
+def answer_the_ask(conn, url=None):
+    """
+    The suite's stand-in for `wrapper.ask_supervisor` (OPS.211): one turn of `supervisor.RunStarts`, here, at once. The ask also leaves the engine's sign of life for a minute, as the engine does at each turn: with
+    none, `runrecord.holder_is_dead` does not believe the run is watched (`supervised_key` counts only while a supervisor is up) and the next run takes the live one over; that ended the run of
+    `test_a_streamed_shell_run_estimates_from_a_sample_and_generates_every_sector` in the middle of its stage ("the run None before the stage was done"; before OPS.434 the claim to start one stood for it).
+    A sign with no process behind it is left as it is by `end_stray_supervisors`.
+    """
+    from planetgen.queue import runrecord, supervisor
+    key = runrecord.supervisor_alive_key()
+    conn.hset(key, mapping={"pid": os.getpid(), "stand_in": 1})
+    conn.expire(key, 60)
+    return supervisor.RunStarts(conn).turn()
+
+
 @pytest.fixture(autouse=True)
 def _no_test_starts_a_supervisor(monkeypatch):
     """OPS.207: a submit, a status poll and the warm-up's start each call `supervisor.engine_is_running`, which starts nothing (OPS.434); in a test no supervisor process runs unless the test starts one.
     A test of the supervisor passes its own `start`. OPS.211: a run that asks to be started is started by one turn of `supervisor.RunStarts`, run in the test's own process."""
-    from planetgen.queue import supervisor, wrapper
+    from planetgen.queue import wrapper
     # OPS.211: a run asks the supervisor to start it; with none running, the ask is answered by one turn of the supervisor's duty, here, at once
-    monkeypatch.setattr(wrapper, "ask_supervisor", lambda conn, url: supervisor.RunStarts(conn).turn())
+    monkeypatch.setattr(wrapper, "ask_supervisor", answer_the_ask)
     monkeypatch.setattr(wrapper, "SUPERVISOR_WAIT_SECONDS", float("inf"))        # OPS.293: no supervisor is alive in a test, and a follower does not stop for that
     yield
 
@@ -844,9 +858,9 @@ def _no_test_starts_a_supervisor(monkeypatch):
 def _no_module_fixture_starts_a_supervisor():
     """The same, for the fixtures a module or the session makes (they set up before a test's own `monkeypatch`): a database a module generates with the CLI starts its run
     through the same turn of `supervisor.RunStarts`, and starts no supervisor process."""
-    from planetgen.queue import supervisor, wrapper
+    from planetgen.queue import wrapper
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(wrapper, "ask_supervisor", lambda conn, url: supervisor.RunStarts(conn).turn())
+        patch.setattr(wrapper, "ask_supervisor", answer_the_ask)
         patch.setattr(wrapper, "SUPERVISOR_WAIT_SECONDS", float("inf"))
         yield
 
