@@ -45,7 +45,8 @@ jobs:
         # The pre-gate's tests start with the math check, which reads the stellar data.
 
       - name: Pre-gate (static checks and the pre-gate test set)
-        run: python scripts/pregate.py --base origin/main
+        # The release note is checked by release-note.yml, which reads the `no-release` label and re-runs when it changes (OPS.423).
+        run: python scripts/pregate.py --base origin/main --skip-release-note
 
   select:
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
