@@ -64,9 +64,14 @@ def _wait_gone(pid, seconds=10):
     return _gone(pid)
 
 
+def _engine_argv(url=None):
+    """The command line that runs the engine (OPS.434: `python -m planetgen.cli.engine run`), naming the Redis url or not."""
+    return [sys.executable, "-m", "planetgen.cli.engine", "run", *(["--url", url] if url else [])]
+
+
 def _start(url, named=True, detached=True, script=SLEEP):
     """A stand-in supervisor on `url`: a sleeping process whose command line is the product's own for a supervisor that names the url (`named`) or reads it from its environment."""
-    words = supervisor.supervisor_argv(url if named else None)[1:]
+    words = _engine_argv(url if named else None)[1:]
     assert words[:2] == ["-m", stray_workers.SUPERVISOR_COMMAND], "the stand-in carries the words a real supervisor's command line has"
     process = subprocess.Popen([sys.executable, "-c", script, *words], env={**os.environ, "PLANETGEN_REDIS_URL": url}, start_new_session=detached,
                                stdout=subprocess.PIPE if script is PARENT else subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
@@ -135,7 +140,7 @@ def test_the_signs_the_net_reads_are_the_keys_the_supervisor_writes(monkeypatch)
     import inspect
     assert f'\nPREFIX = "{conftest.REAL_KEY_PREFIX}"\n' in inspect.getsource(runrecord), "the prefix the product has when no test has patched it"
     monkeypatch.setattr(runrecord, "PREFIX", conftest.REAL_KEY_PREFIX)
-    assert conftest.SUPERVISOR_SIGNS == (supervisor.alive_key(), supervisor.starting_key())
+    assert conftest.SUPERVISOR_SIGNS == (supervisor.alive_key(),)
 
 
 @pytest.mark.parametrize("named", [True, False], ids=["named on the command line", "named in the environment only"])
@@ -154,7 +159,7 @@ def _listed(pid, line, environment=None):
 def test_a_supervisor_of_another_database_is_not_this_ones(database, monkeypatch):
     """Each test worker ends its own: the one beside it has a database of its own and supervisors of its own."""
     other = _other(database)
-    words = ["python", *supervisor.supervisor_argv(None)[1:]]
+    words = ["python", *_engine_argv(None)[1:]]
     monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: [
         _listed(2 ** 22 + 1, [*words, "--url", other]),
         _listed(2 ** 22 + 2, words, {"PLANETGEN_REDIS_URL": other}),
@@ -188,7 +193,7 @@ def test_a_process_that_only_mentions_the_supervisor_is_not_one(database):
 
 def test_the_test_process_itself_is_never_one(database, monkeypatch):
     """Whatever the test run's own command line says."""
-    monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: [_listed(os.getpid(), ["python", *supervisor.supervisor_argv(database)[1:]])])
+    monkeypatch.setattr(psutil, "process_iter", lambda attrs=None: [_listed(os.getpid(), ["python", *_engine_argv(database)[1:]])])
     assert conftest.real_supervisors(database) == []
 
 

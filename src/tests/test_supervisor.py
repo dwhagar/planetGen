@@ -6,7 +6,6 @@ import os
 import socket
 import subprocess
 import sys
-import time
 
 import pytest
 
@@ -49,22 +48,40 @@ def _supervisor(clock, store, **kwargs):
     return supervisor.Supervisor(clock, store, supervisor.ProcessTable(), pid=77, lines=lines.append, **kwargs), lines
 
 
-def test_an_idle_supervisor_publishes_each_turn_and_ends_after_its_idle_spell():
+def test_a_supervisor_with_nothing_to_watch_publishes_each_turn_and_never_ends_by_itself():
+    """OPS.434: it is a service; no idle spell ends it, only a stop request or the turn limit of a test."""
     clock = FakeClock()
     store = FakeStore(clock=clock)
-    loop, lines = _supervisor(clock, store, idle_seconds=10, turn_seconds=2)
-    assert loop.run() == "idle"
-    assert [turn[3] for turn in store.published] == [1, 2, 3, 4, 5, 6], "a turn every 2 s, the sixth at 10 s idle"
+    loop, lines = _supervisor(clock, store, turn_seconds=2)
+    assert loop.run(max_turns=6) == "turns"
+    assert [turn[3] for turn in store.published] == [1, 2, 3, 4, 5, 6], "a turn every 2 s, however long it has had nothing to watch"
     assert {turn[1] for turn in store.published} == {1000.0}, "`since` stays the time of the first turn"
-    assert store.retracted == 1 and "ended (nothing to watch for 10s, after 6 turn(s))" in lines[-1]
+    assert store.retracted == 1 and "ended (the turn limit, after 6 turn(s))" in lines[-1]
+    assert not hasattr(supervisor, "IDLE_SECONDS") and not hasattr(supervisor, "ensure_started"), "the idle exit and the start on demand are gone"
 
 
-def test_something_to_watch_keeps_it_alive_and_the_idle_spell_counts_from_when_it_stopped():
+def test_a_turn_that_fails_is_waited_out_and_tried_again_and_the_watchdog_is_pinged_only_by_a_turn_that_completed():
+    """OPS.434: Redis loading or the control database refusing connections fails the sign of life itself; that ends nothing."""
     clock = FakeClock()
-    store = FakeStore(busy=lambda now: now < 1040, clock=clock)
-    loop, _ = _supervisor(clock, store, idle_seconds=10, turn_seconds=2)
-    assert loop.run() == "idle"
-    assert clock.t >= 1050 and clock.t < 1054, "it ended about 10 s after the work ended at 1040"
+    pings = []
+
+    class Flaky(FakeStore):
+        failures = 3
+
+        def publish(self, pid, since, now, turns):
+            if self.failures:
+                self.failures -= 1
+                raise ConnectionError("Redis is loading the dataset in memory")
+            super().publish(pid, since, now, turns)
+
+    store = Flaky(clock=clock)
+    loop, lines = _supervisor(clock, store, turn_seconds=2, on_turn=lambda: pings.append(clock.t))
+    assert loop.run(max_turns=2) == "turns"
+    assert loop.failures == 0 and len(store.published) == 2
+    assert len(pings) == 2, "a failed turn pings nothing"
+    assert clock.t - 1000.0 >= 3 * 0.5, "each failure waited (a back-off), it did not spin"
+    assert any("a turn failed and is tried again" in line for line in lines) and sum("a turn failed" in line for line in lines) == 1, "said once, not at every failed turn"
+    assert any("works again" in line for line in lines)
 
 
 def test_a_stop_request_ends_it_at_once_and_max_turns_bounds_a_test():
@@ -123,64 +140,6 @@ def test_the_redis_store_sees_a_waiting_run_as_something_to_watch(conn):
     assert not store.busy()
 
 
-def test_a_caller_starts_one_supervisor_and_the_callers_after_it_do_not(conn):
-    started = []
-    assert supervisor.ensure_started(conn, start=started.append) is True
-    assert supervisor.ensure_started(conn, start=started.append) is False, "the first caller's claim holds off the second"
-    assert len(started) == 1 and started[0][1:3] == ["-m", "planetgen.cli.supervisor"]
-    assert conn.ttl(supervisor.starting_key()) == -1, "the claim has no time limit: the exit of the process it was made for ends it"
-    conn.delete(supervisor.starting_key())
-    supervisor.RedisStore(conn).publish(77, 1.0, 2.0, 1)
-    assert supervisor.ensure_started(conn, start=started.append) is False, "one is alive: nothing to start"
-    assert len(started) == 1
-
-
-def test_a_supervisor_that_could_not_be_started_never_fails_the_caller(conn):
-    def refuse(argv):
-        raise OSError("no fork")
-    assert supervisor.ensure_started(conn, start=refuse) is False
-    assert not conn.exists(supervisor.starting_key()), "nothing started, so no claim is left for the next caller to wait out"
-
-
-def test_the_claim_ends_with_the_process_it_was_made_for_and_a_claim_of_a_gone_caller_is_taken_at_once(conn, monkeypatch):
-    claims = []
-    monkeypatch.setattr(supervisor, "_spawn", lambda argv, on_exit=None: claims.append(on_exit))
-    assert supervisor.ensure_started(conn) is True and supervisor.ensure_started(conn) is False
-    claims[0](1)                                     # the exit notice of the process
-    assert not conn.exists(supervisor.starting_key())
-    assert supervisor.ensure_started(conn) is True, "the next caller starts one"
-    host = supervisor.socket.gethostname()
-    conn.set(supervisor.starting_key(), f"{host}:{2 ** 22 + 12345}::{int(time.time())}")
-    assert supervisor.ensure_started(conn) is True, "a caller that is no longer running holds nobody off"
-    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{process.start_identity(os.getpid())}:{int(time.time())}")
-    assert supervisor.ensure_started(conn) is False, "a caller that still runs, as the same process, holds the next one off"
-
-
-def test_a_claim_whose_process_id_another_process_now_has_is_taken_at_once(conn):
-    """OPS.319: after a reboot or a busy day the id of a gone caller is another process's; the id alone says it runs, the start time says it is not the caller."""
-    host = supervisor.socket.gethostname()
-    mine = process.start_identity(os.getpid())
-    assert mine, "this machine has /proc: the identity is the boot id and the start time"
-    boot, started = mine.rsplit(".", 1)
-    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{boot}.{int(started) + 1}:{int(time.time())}")      # the same id, started one tick later
-    assert supervisor._claim_is_stale(conn) is True
-    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{mine}:{int(time.time())}")
-    assert supervisor._claim_is_stale(conn) is False
-    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}::{int(time.time())}")      # no identity was taken: only the id can be judged
-    assert supervisor._claim_is_stale(conn) is False
-
-
-def test_a_claim_of_a_caller_on_another_host_is_believed_for_a_while_and_then_taken(conn):
-    now = 1_000_000
-    conn.set(supervisor.starting_key(), f"another-host:1:boot.5:{now}")
-    assert supervisor._claim_is_stale(conn, now=now + supervisor.FOREIGN_CLAIM_SECONDS - 1) is False, "a caller on another host cannot be asked, so it is believed"
-    assert supervisor._claim_is_stale(conn, now=now + supervisor.FOREIGN_CLAIM_SECONDS + 1) is True, "but not for ever"
-    conn.set(supervisor.starting_key(), "another-host:1")
-    assert supervisor._claim_is_stale(conn, now=now) is True, "a claim that is not of this form is nobody's"
-    conn.delete(supervisor.starting_key())
-    assert supervisor._claim_is_stale(conn) is True
-
-
 def test_a_process_is_the_same_one_only_when_it_started_when_it_did(tmp_path):
     here = os.getpid()
     identity = process.start_identity(here)
@@ -190,18 +149,28 @@ def test_a_process_is_the_same_one_only_when_it_started_when_it_did(tmp_path):
     assert process.start_identity(2 ** 22 + 12345) == ""
 
 
-def test_an_exit_notice_of_an_old_claim_leaves_a_newer_one(conn):
-    conn.set(supervisor.starting_key(), "h:1")
-    supervisor._release_claim(conn, "h:2")
-    assert conn.exists(supervisor.starting_key())
-    supervisor._release_claim(conn, "h:1")
-    assert not conn.exists(supervisor.starting_key())
+def test_no_caller_starts_a_supervisor_and_one_that_finds_none_says_so_once_a_minute(conn, monkeypatch, caplog):
+    """OPS.434: a request leaves its row or list entry and says, in words, that no engine runs; nothing starts one."""
+    started = []
+    monkeypatch.setattr(supervisor.redisqueue, "start_detached", lambda *args, **kwargs: started.append(args))
+    now = [100.0]
+    clock = lambda: now[0]  # noqa: E731
+    monkeypatch.setattr(supervisor, "_down_said", [None])
+    with caplog.at_level("WARNING"):
+        assert supervisor.engine_is_running(conn, clock=clock) is False
+        assert supervisor.engine_is_running(conn, clock=clock) is False
+        now[0] += supervisor.ENGINE_DOWN_SAY_SECONDS
+        assert supervisor.engine_is_running(conn, clock=clock) is False
+    assert not started
+    assert sum(supervisor.ENGINE_DOWN_WORDS in record.getMessage() for record in caplog.records) == 2, "at most once a minute"
+    supervisor.RedisStore(conn).publish(77, 1.0, 2.0, 1)
+    assert supervisor.engine_is_running(conn, clock=clock) is True
 
 
 @pytest.mark.real_queue
-def test_the_warm_up_calls_for_a_supervisor(conn, monkeypatch):
+def test_the_warm_up_looks_for_the_engine(conn, monkeypatch):
     calls = []
-    monkeypatch.setattr(supervisor, "ensure_started", lambda *args, **kwargs: calls.append(1) or False)
+    monkeypatch.setattr(supervisor, "engine_is_running", lambda *args, **kwargs: calls.append(1) or False)
     monkeypatch.setattr(warmstart, "enabled", lambda: True)
     monkeypatch.setattr(warmstart, "_client", lambda: conn)
     monkeypatch.setattr(warmstart, "acquire", lambda database, client=None: False)
@@ -213,8 +182,8 @@ def test_the_supervisors_acts_are_kept_newest_first_with_their_reasons_and_shown
     assert supervisor.overview(conn) == {"alive": False, "recent": []}
     store = supervisor.RedisStore(conn)
     clock = FakeClock()
-    loop = supervisor.Supervisor(clock, store, supervisor.ProcessTable(), pid=77, lines=lambda text: None, idle_seconds=4, turn_seconds=2)
-    loop.run()
+    loop = supervisor.Supervisor(clock, store, supervisor.ProcessTable(), pid=77, lines=lambda text: None, turn_seconds=2)
+    loop.run(max_turns=3)
     assert [(act["what"], act["at"]) for act in supervisor.overview(conn)["recent"]] == [("ended", 1004.0), ("started", 1000.0)]
     assert supervisor.overview(conn)["recent"][1]["reason"] == "something asked for one"
     assert supervisor.overview(conn)["alive"] is False, "it retracted its sign of life when it ended"
@@ -297,8 +266,6 @@ def test_a_run_the_supervisor_watches_is_not_taken_over_when_its_starting_proces
     assert not runrecord.holder_is_dead(conn, run_id), "OPS.210: with it, the run carries on"
     conn.delete(supervisor.alive_key())
     assert runrecord.holder_is_dead(conn, run_id), "TEST.930: the mark says the run is watched only while a supervisor is alive, so a run no supervisor carries on is freed at once, not when the mark runs out"
-    conn.set(supervisor.starting_key(), "token", ex=15)
-    assert not runrecord.holder_is_dead(conn, run_id), "a supervisor being started will carry the run on"
     runrecord.finish_run(conn, run_id, "done")
     assert runrecord.holder_is_dead(conn, run_id), "a run that is over is never held"
 
@@ -412,12 +379,3 @@ def test_a_start_carried_out_again_after_a_kill_uses_the_same_run_and_never_star
     supervisor.RunStarts(conn).turn()
     assert [entry["ticket"] for entry in runline.of_type(conn, runline.RUN)] == [] and runrecord.active_run(conn) == chosen
     assert conn.exists(runrecord.supervised_key(chosen))
-
-
-def test_a_detached_process_gives_its_exit_notice_to_the_caller(tmp_path):
-    import sys
-    import threading
-    ended = threading.Event()
-    seen = []
-    redisqueue.start_detached([sys.executable, "-c", "raise SystemExit(0)"], str(tmp_path), on_exit=lambda status: (seen.append(status), ended.set()))
-    assert ended.wait(30) and seen == [0]

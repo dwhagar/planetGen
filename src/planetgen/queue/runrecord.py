@@ -568,14 +568,9 @@ def supervisor_alive_key():
     return _k("supervisor", "alive")
 
 
-def supervisor_starting_key():
-    """The string a caller sets to say it is starting the supervisor."""
-    return _k("supervisor", "starting")
-
-
 def supervisor_is_up(conn):
-    """Whether a supervisor is alive or being started: its sign of life or the sign of a caller starting one is up (TEST.930: the mark `supervised_key` says a run is watched only while it is)."""
-    return bool(conn.exists(supervisor_alive_key(), supervisor_starting_key()))
+    """Whether a supervisor is alive: its sign of life is up (TEST.930: the mark `supervised_key` says a run is watched only while it is)."""
+    return bool(conn.exists(supervisor_alive_key()))
 
 
 def starter_is_gone(conn, run_id, state=None):
