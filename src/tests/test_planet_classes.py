@@ -432,3 +432,10 @@ def test_the_hothouse_class_fits_the_hot_end_of_the_oxygen_water_family_edge_by_
     assert fits(r, wet_bulb_c=31.0) and not fits(r, wet_bulb_c=30.9)
     assert fits(r, ocean_fraction=0.01) and fits(r, ocean_fraction=0.99)                  # any cover
     assert not any(all(class_fit.overshoot(condition, base) == 0.0 for condition in conditions) for conditions in m.alternatives)      # no list of M's takes the hothouse
+
+
+def test_a_limited_body_names_the_domain_the_class_code_set_aside():
+    """GEN.2072: digit 9 says another domain limits the body; `limiting_domains` names which of gravity and air amount it is."""
+    from planetgen.physics import class_fit
+    assert class_fit.limiting_domains(body(gravity_g=0.6, mass_earth=0.3)) == ("gravity",)
+    assert class_fit.limiting_domains(body()) == ()                                       # an ordinary M has no limit
