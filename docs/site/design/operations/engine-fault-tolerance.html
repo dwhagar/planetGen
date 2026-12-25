@@ -74,7 +74,7 @@ main{padding:16px 16px 60px}}
 <td>Outer retry loop with back-off and jitter</td>
 <td>A dependency that is down is waited out, not crashed on.</td>
 <td>Jobs retry &quot;passing&quot; failures (<code>failures.py</code>) with a doubling wait. The supervisor's own start and turn are not wrapped (OPS.431, OPS.433).</td>
-<td>One helper <code>waitfor.retrying(call, say)</code>: wait 1 s doubling to 60 s, with jitter, say the wait once per step in HMS, never give up for infrastructure errors (Redis loading, connection refused, lost connection, MySQL 2003/2006/2013/1040/1053/1213/1205). Used by every duty, every unit bookkeeping call, and the start. OPS.434 (absorbs OPS.431).</td>
+<td>One helper <code>waitfor.retrying(call, say)</code>: wait 1 s doubling to 60 s, with jitter, say the wait once per step in HMS, never give up for infrastructure errors (Redis loading, connection refused, lost connection, MySQL error code 2003/2006/2013/1040/1053/1213/1205). Used by every duty, every unit bookkeeping call, and the start. OPS.434 (absorbs OPS.431).</td>
 </tr>
 <tr>
 <td>Durable state, state machine in a database</td>
