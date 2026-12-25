@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5353+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The integrator no longer stalls when two bodies close: its step tolerance stays above the rounding floor of the positions.
+
+### Fixed
+- The IAS15-class pass (GEN.343) asked for an error smaller than the arithmetic could confirm once two bodies were within about 30,000 km of each other 1 AU from the origin, and its step shrank to nothing. The tolerance is now at least four times the rounding floor of the closest pair, so a close pass reaches its contact in a few hundred steps whatever the machine's rounding.
+- The new libraries sum with `detmath` (the same bits on every machine) instead of BLAS, `math.hypot` and `numpy.dot`, and convert masses with the unit registry.
+
 ## [8.0.5352+db291.gen150.api15] - 2026-12-25
 
 **Headline:** What pulls on a body comes from one rule at every level, from a moon to a star system.
