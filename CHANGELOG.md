@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5337+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every event the generator makes or predicts now has one record type: a kind, a time on the body-age clock, the bodies, the outcome numbers and, for a predicted event, how its time was found.
+
+### Added
+- `physics/event_record.py` (GEN.2141, the pure half): `EventRecord`, `EventBody` and `Forecast` with the nine kinds `db/orbital_events.py` writes plus impact, instability, flyby, hop and secular_peak. A fuse carries its forecast basis (`integrated`, naming the integrator and grid, or `law`, with its seed) and the horizon, and an integrated event must lie inside it. `check` refuses a record that does not hold together and `to_columns` names the columns the table will take. The table and its migration come with the first writer (B5), as the plan has it; nothing reads this yet (reader GEN.2143).
+
 ## [8.0.5336+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A wide binary's pericentre now has a history law: a seeded walk driven by passing stars and the galactic tide.
