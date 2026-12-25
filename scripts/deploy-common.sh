@@ -711,7 +711,7 @@ health_apache_note() {
         [[ -r "$file" ]] && grep -qiE '^[[:space:]]*WSGIScriptAlias' "$file" 2>/dev/null && mounts+="$(basename "$file") "
     done
     if [[ -z "$mounts" ]]; then
-        log_warning "  no enabled Apache site mounts the planetGen app (no WSGIScriptAlias in $dir/sites-enabled), so Apache answers from its default site and no site process runs. Fix: sudo cp examples/apache/planetgen.conf.example $dir/sites-available/planetgen.conf, set ServerName, then: sudo a2enmod wsgi headers && sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2"
+        log_warning "  no enabled Apache site mounts the planetGen app (no WSGIScriptAlias in $dir/sites-enabled), so Apache answers from its default site and no site process runs. Fix: as root copy examples/apache/planetgen.conf.example to planetgen.conf in the folder of available sites that sits beside $dir/sites-enabled, set ServerName, then: sudo a2enmod wsgi headers && sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2"
         return 0
     fi
     for file in $mounts; do
