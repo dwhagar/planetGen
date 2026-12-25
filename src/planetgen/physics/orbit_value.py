@@ -7,9 +7,9 @@ An Orbit value type: one frozen record for a body's orbit, with everything about
 An orbit is held today as five dataclasses and many loose columns (`system_tree.OrbitNode`, `multistar.Node`, `pair_orbit.PairOrbit`, `irregular_orbits.Orbit`, `moon_orbits.OrbitResult`, the dict of
 `kepler.comet_orbital_state`), each with its own derived numbers. This is the one value the new code takes and gives. It is a **cache of an answer, never stored apart from the body's state**: the parent
 link of the body (GEN.565) stays the authority, and a group of bodies sharing an orbit (a belt, a trojan swarm, a pair node) is the list of bodies `system(host)` finds under one parent plus one `Orbit`
-for the group's barycentre; nothing here holds members.
+for the group's barycenter; nothing here holds members.
 
-* **The canonical form is the state vector** (`position_m`, `velocity_m_s` relative to the parent's centre or barycentre, at `epoch_s`) with the parent's gravitational parameter `mu`. Elements are
+* **The canonical form is the state vector** (`position_m`, `velocity_m_s` relative to the parent's center or barycenter, at `epoch_s`) with the parent's gravitational parameter `mu`. Elements are
   derived (`elements()`), which avoids the singular cases at e near 0 and i near 0 that stored elements have.
 * **`state_at(t)`** is the closed-form answer (`kepler.universal_step`): any `t`, either side of the epoch, any conic. **`valid_until_s`** is the time the closed form may be trusted to (the time the next
   perturbation, the next fuse or the forecast's horizon cuts it off); `None` is until something changes the orbit. `state_at` raises past it unless told `beyond=True`.
@@ -25,8 +25,8 @@ import math
 
 from planetgen.physics import collision_screen, constants, event_record, kepler, orbit_regime, state_vectors
 
-FRAMES = ("host", "barycentre")
-"""tuple: What the parent's origin is: the centre of the host body or the barycentre of the parent's group."""
+FRAMES = ("host", "barycenter")
+"""tuple: What the parent's origin is: the center of the host body or the barycenter of the parent's group."""
 
 
 class OrbitError(ValueError):

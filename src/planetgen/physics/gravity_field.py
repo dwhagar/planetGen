@@ -10,8 +10,8 @@ negative, rates in s^-2), with its largest eigenvalue and the size of the gradie
 same field.
 
 * **Plummer softening.** A source of `mu = G M` at a distance `d` pulls with `mu d / (d^2 + eps^2)^(3/2)` and has the potential `-mu / sqrt(d^2 + eps^2)`, so the field is finite at the source.
-* **Near exact, far aggregated.** The sources are binned in cubic cells of edge `cell_m`. A cell whose centre of mass is farther from the point than `cell_m / theta` (it subtends less than `theta`)
-  is one source at that centre of mass with the cell's summed `mu` (a monopole, whose error is of order `theta^2`); every other cell is summed source by source. The split is the same function of
+* **Near exact, far aggregated.** The sources are binned in cubic cells of edge `cell_m`. A cell whose center of mass is farther from the point than `cell_m / theta` (it subtends less than `theta`)
+  is one source at that center of mass with the cell's summed `mu` (a monopole, whose error is of order `theta^2`); every other cell is summed source by source. The split is the same function of
   the inputs every call, so it does not depend on the order the sources are given in. `theta = 0` sums everything exactly (the reference the tests hold the split to).
 * **The smooth term.** The galaxy's smooth potential (GEN.115) is given as `smooth`, an object with `acceleration(points)` returning `(n, 3)` and `potential(points)` returning `(n,)`; its gradient is
   taken by central differences over the scale's step. None is built yet, so a field with no `smooth` has only the point masses.
@@ -76,19 +76,19 @@ def _sum(point, positions, mus, softening_sq):
 
 
 def _cells(positions, mus, cell_m):
-    """`(centres of mass, summed mus, member index lists)` of the occupied cells."""
+    """`(centers of mass, summed mus, member index lists)` of the occupied cells."""
     keys = np.floor(positions / cell_m).astype(np.int64)
     order = np.lexsort((keys[:, 2], keys[:, 1], keys[:, 0]))
     cells = {}
     for index in order:
         cells.setdefault(tuple(keys[index]), []).append(index)
-    centres, totals, members = [], [], []
+    centers, totals, members = [], [], []
     for _, indices in sorted(cells.items()):
         total = float(mus[indices].sum())
-        centres.append((mus[indices, None] * positions[indices]).sum(axis=0) / total if total > 0.0 else positions[indices].mean(axis=0))
+        centers.append((mus[indices, None] * positions[indices]).sum(axis=0) / total if total > 0.0 else positions[indices].mean(axis=0))
         totals.append(total)
         members.append(np.array(indices))
-    return np.array(centres), np.array(totals), members
+    return np.array(centers), np.array(totals), members
 
 
 def point_mass_field(point, positions, mus, softening_m=0.0, cell_m=None, theta=THETA):
@@ -104,14 +104,14 @@ def point_mass_field(point, positions, mus, softening_m=0.0, cell_m=None, theta=
         return _sum(point, positions, mus, soft_sq)
     if not cell_m > 0.0:
         raise GravityFieldError("the cell edge must be positive")
-    centres, totals, members = _cells(positions, mus, cell_m)
-    distance = np.linalg.norm(centres - point, axis=1)
+    centers, totals, members = _cells(positions, mus, cell_m)
+    distance = np.linalg.norm(centers - point, axis=1)
     far = distance > cell_m / theta
     pull = np.zeros(3)
     potential = 0.0
     tensor = np.zeros((3, 3))
     if far.any():
-        pull, potential, tensor = _sum(point, centres[far], totals[far], soft_sq)
+        pull, potential, tensor = _sum(point, centers[far], totals[far], soft_sq)
     for cell in np.flatnonzero(~far):
         p, u, t = _sum(point, positions[members[cell]], mus[members[cell]], soft_sq)
         pull, potential, tensor = pull + p, potential + u, tensor + t

@@ -6,12 +6,12 @@ One recursive rule for what pulls on a body: `sources(host, scale)` (GEN.2210, t
 
 A body is pulled by the bodies of its own system, by the other systems of the groups above it and by the galaxy, and the same rule gives each of them at every level, big to tiny (`docs/design/orbits/gravity-library.md`):
 
-* the body's **own host's other members** enter one by one, each a point of mass at its barycentre (a member with members of its own, a planet with its moons, is one point of the summed mass to the level above);
+* the body's **own host's other members** enter one by one, each a point of mass at its barycenter (a member with members of its own, a planet with its moons, is one point of the summed mass to the level above);
 * the host's **parent's other members** enter one by one the same way, and so on up the chain to the top of the tree;
 * **neighbouring systems and cells** are given as `CellSummary` points (`gravity_tree`), added as they are (a cell is already one point of its content), and the smooth galaxy is the caller's (`gravity_field.evaluate`'s `smooth`).
 
 The mass is counted once: every body of the tree is in exactly one source or is the target itself or inside it (the target's own members move with it and pull on it only in its own system's step, not here). A
-`Group` is a body and the bodies it holds; its state is the absolute position of its barycentre (the position at the time asked, from `MassObject.position_at` or the Orbit): this module sums, it does not move anything. `pull` is the
+`Group` is a body and the bodies it holds; its state is the absolute position of its barycenter (the position at the time asked, from `MassObject.position_at` or the Orbit): this module sums, it does not move anything. `pull` is the
 acceleration at the target by the exact point-mass sum of `gravity_field`.
 
 Units are metres and kilograms; `mu` is G M in m^3/s^2.
@@ -55,12 +55,12 @@ def _leaves(group):
 
 
 def point_of(group):
-    """`(mu, position_m)` of `group` and everything it holds as one point of mass at their barycentre."""
+    """`(mu, position_m)` of `group` and everything it holds as one point of mass at their barycenter."""
     bodies = list(_leaves(group))
     positions = np.array([b.position_m for b in bodies], dtype=float)
     masses = np.array([b.mass_kg for b in bodies], dtype=float)
-    centre = (masses[:, None] * positions).sum(axis=0) / masses.sum()
-    return constants.G * float(masses.sum()), tuple(float(c) for c in centre)
+    center = (masses[:, None] * positions).sum(axis=0) / masses.sum()
+    return constants.G * float(masses.sum()), tuple(float(c) for c in center)
 
 
 def _path(group, uid):
@@ -93,7 +93,7 @@ def sources(root, target_uid, extra=()):
             if member.uid != through.uid:
                 mu, position = point_of(member)                                                           # a member and all it holds, one point to this level
                 found.append(Source(member.uid, level, mu, position))
-    found += [Source(f"cell:{index}", -1, cell.mu, cell.centre_m) for index, cell in enumerate(extra) if cell is not None]
+    found += [Source(f"cell:{index}", -1, cell.mu, cell.center_m) for index, cell in enumerate(extra) if cell is not None]
     return found
 
 

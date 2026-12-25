@@ -22,7 +22,7 @@ def test_a_span_read_in_pieces_gives_the_state_and_the_events_of_the_span_read_w
     assert (min(times) if times else None) == whole.crossed_yr
 
 
-def test_the_angular_momentum_stays_in_range_and_the_pericentre_never_exceeds_the_axis():
+def test_the_angular_momentum_stays_in_range_and_the_pericenter_never_exceeds_the_axis():
     result = wd.drift_from_eccentricity(A, 0.9, 1.0e7, 0.0, 5.0e9, "s", "n")
     assert 0.0 <= result.j_end <= 1.0 and 0.0 <= result.e_end < 1.0
     assert result.q_min_au <= A * (1.0 - 0.9) and result.q_min_au >= 0.0
@@ -42,7 +42,7 @@ def test_a_node_that_is_not_wide_or_has_no_drive_keeps_its_ellipse():
 
 
 def test_a_quicker_drive_reaches_the_limit_more_often():
-    limit = wh.lost_planet_pericentre_au(30.0)      # a planet at 30 AU is unseated inside 150 AU
+    limit = wh.lost_planet_pericenter_au(30.0)      # a planet at 30 AU is unseated inside 150 AU
     def share(tau):
         hits = 0
         for node in range(200):
