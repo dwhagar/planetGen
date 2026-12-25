@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5325+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test process that finds no shared test galaxy now says which part of its key differs from the dump that was built.
+
+### Changed
+- **The shards of the full suite (12-25) still found no shared test galaxy and timed out rebuilding it, and nothing said why.** The key of the dump is now made of named parts, each dump keeps them beside it (`rich-<key>.parts.json`), and a process that finds none prints which parts differ (package, support files, datasets with the files that differ, settings, versions) to stderr.
+
+**Generation affects:**
+- nothing (test support only).
+
 ## [8.0.5324+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The nightly CI run waits behind a full run in progress instead of cancelling it.
