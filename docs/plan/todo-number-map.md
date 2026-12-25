@@ -3287,7 +3287,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.438 | Prove the engine service: kill and restart matrix and soak (engine service, stage 4) | OPS.434, OPS.435 | open (unassigned) |
 | OPS.439 | Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5) | OPS.434, OPS.438 | open (unassigned) |
 | OPS.440 | The count cache refresh is an engine light job, not a thread in the web process | OPS.434, OPS.443 | open (unassigned) |
-| OPS.441 | Back up now runs as an engine job (a ledger run of kind backup), not inside the web request | OPS.434, OPS.232 | open (unassigned) |
+| OPS.441 | Back up now runs as an engine job (a ledger run of kind backup), not inside the web request | OPS.434 | open (unassigned) |
 | OPS.442 | The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd | OPS.434, OPS.437 | open (unassigned) |
 | OPS.443 | Name the count kinds so a count refresh can run as a job (before OPS.440) | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
