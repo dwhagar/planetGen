@@ -2,6 +2,27 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5320+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A `no-release` pull request no longer shows a red `release-note` line in the pre-gate check, because the note is checked once, by the check that reads the label.
+
+### Fixed
+- **Every `no-release` PR read red in `pregate` (OPS.423)**: the pre-gate ran `bump_version.py --check-pr` without `--allow-no-fragment`, so a docs-only PR labelled `no-release` failed its release-note step, though `release-note.yml` (which reads the label and re-runs when it changes) passed it. `scripts/pregate.py` now has `--allow-no-fragment` for an author's local run of such a PR and `--skip-release-note`, which the `pregate` job of `pr-tests.yml` passes, so the note is checked by the one check that knows the label. Tests in `test_pregate.py`.
+
+**Generation affects:**
+- nothing (test and CI tooling only).
+
+## [8.0.5319+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now load the shared test galaxy instead of timing out on a rebuild, and the class marker unit test uses class M.
+
+### Fixed
+- **test_js_unit (full run 12-24)**: the planet class marker test asked for the marker of class O, which has not existed since GEN.2084. It now uses class M.
+- **The 32 shards of the full run (12-24) did not find the shared test galaxy**: they set `PLANETGEN_WORKERS=1`, the job that builds the galaxy sets none, and the dump's key counted it as a generator setting, so about 60 galaxy tests each tried a 1h45m build under their 25 minute limit and timed out. The number of workers is now left out of the key.
+
+**Generation affects:**
+- nothing (test only).
+
 ## [8.0.5318+db291.gen150.api15] - 2026-12-25
 
 **Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.

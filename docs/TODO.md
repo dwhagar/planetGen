@@ -10989,11 +10989,6 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
-- [ ] **OPS.423 (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate`**
-  Found on PR 7916 (docs only, labelled `no-release`): the `pregate` job fails on its own `release-note` line ("This PR adds no release note under changes/") while its test list is green and the separate `release-note` check passes, because `.github/workflows/release-note.yml` passes `--allow-no-fragment` when the PR carries the `no-release` label and `scripts/pregate.py` (line 241, `bump_version.py --check-pr`) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a `no-release` PR is green. Done: a docs-only PR with the `no-release` label passes `pregate`, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
-  Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
-  Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).
-
 - [ ] **OPS.426 Only one held warm-up can exist at a time**
   Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Follow-up the build of PR 7941 did not do. A warm-up that is held (waiting for the memory gate, a generation or a lock) must not be started a second time: a second automatic or hand-started warm-up while one is held is refused or joins the held one, so the queue never carries two held warm-ups for the same galaxy, and a superseded warm-up (OPS.425) leaves none behind. Read `cli/warm.py`, `warmstart` (lock, wanted hash) and the held-run path of `runcontrol` first. Done: a test that two starts leave one held warm-up and that a cancel of it leaves none, and the run list shows at most one. Job engine only: no epoch.
   Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.425.

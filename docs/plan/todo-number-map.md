@@ -3269,7 +3269,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | open (unassigned) |
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
 | OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
-| OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | open (unassigned) |
+| OPS.423 | (bug) The pregate release-note step ignores the `no-release` label, so every `no-release` PR reads red in `pregate` | none | done (retired in the TODO docs pass of 2026-12-25, PR 7961) |
 | OPS.424 | (bug) The self-tuning guess for a Neighborhood unit is 2,286 s while the real time is 13h 6m 42s | none | done (retired in the TODO docs pass of 2026-12-23, PR 7937) |
 | OPS.425 | Generate always supersedes and cancels a warm-up, so it never waits on one | none | done (retired in the TODO docs pass of 2026-12-25, PR 7941) |
 | OPS.426 | Only one held warm-up can exist at a time | none | open (unassigned) |
