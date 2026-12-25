@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5357+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now find their test galaxy: the warm-up job builds it as well as the browser job's.
+
+### Fixed
+- **The shards of the full run (12-25) found no shared test galaxy and timed out rebuilding it**: there are two galaxies (the browser job's tests build their own, every other file takes one through the `rich_galaxy` fixture) and the job that builds them in advance made only the first. It now builds both side by side, with a small test file for the second (`test_rich_galaxy_warmup.py`).
+
+**Generation affects:**
+- nothing (CI and test support only).
+
 ## [8.0.5356+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The orbit integrators now have conservation, step-halving and eccentric close-pass tests, and the reason the fixed-step leapfrog is not enough is a test.
