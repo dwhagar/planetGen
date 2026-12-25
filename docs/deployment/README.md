@@ -133,6 +133,26 @@ addresses that keep guessing admin passwords.
   `POPULATION=1` runs it without asking. It
   can be run by hand any time.
 
+## The job engine service
+
+Generation, the cache warm-up and the site's slow jobs run in the **job engine**, a service of its own, not inside the web server (OPS.434).
+Restarting Apache, gunicorn, nginx or Caddy does not touch a running job. The web app and the command line never start the engine: when it
+is not running they say "the engine is not running" and leave their request, which the engine serves when it is back.
+
+| Platform | The engine | Start, stop, look |
+|---|---|---|
+| Linux with systemd (Apache, nginx or Caddy) | [`planetgen-engine.service`](../../examples/systemd/planetgen-engine.service); `install.sh` and `update.sh` install it with the maintenance units and start it the first time | `sudo systemctl status planetgen-engine`, `journalctl -u planetgen-engine`, `sudo systemctl restart planetgen-engine` |
+| macOS | [`org.planetgen.engine.plist`](../../examples/macos/org.planetgen.engine.plist), copied to `/Library/LaunchDaemons/` like the gunicorn one ([macOS guide](macos.md)) | `sudo launchctl kickstart -k system/org.planetgen.engine`, log `/usr/local/planetgen/log/engine.log` |
+| Windows (WSL2 or a native service) | run `python -m planetgen.cli.engine run` under a service wrapper such as NSSM (restart on exit), as the web server's user ([Windows guide](WINDOWS.md)) | the wrapper's own tools |
+| A developer machine | `python -m planetgen.cli.engine run` in a terminal | Ctrl+C stops it |
+
+The unit restarts the engine five seconds after any exit and has no start limit; it starts after MySQL and Redis but never requires them, so
+a restart of either leaves the engine running and waiting with a back-off (1s doubling to 1m) until the server answers. A systemd watchdog
+(`WatchdogSec=60`) restarts an engine whose loop hangs. During an update the engine waits and starts again when the update ends; `update.sh`
+runs its own engine for the cache warm-up. Turn on Redis's append-only file ([`examples/redis/planetgen.conf`](../../examples/redis/planetgen.conf))
+so a Redis restart loses at most a second of requests. The reasoning is in
+[`docs/design/operations/engine-fault-tolerance.md`](../design/operations/engine-fault-tolerance.md).
+
 ## Behind a reverse proxy: `proxy_fix`
 
 With Apache and mod_wsgi, Apache owns the client's connection, so the app
