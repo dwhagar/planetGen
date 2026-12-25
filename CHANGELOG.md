@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5324+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The nightly CI run waits behind a full run in progress instead of cancelling it.
+
+### Fixed
+- **The nightly run cancelled a full suite 4 hours in (12-24)**: both are in one concurrency group and every newer run cancelled the older. A manual run still cancels an older one; the nightly run now queues behind it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
 ## [8.0.5323+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The job engine is now a service that never stops for lack of work or for an error: `python -m planetgen.cli.engine run`, installed as `planetgen-engine.service`, and nothing in the web app or the command line starts it any more.
