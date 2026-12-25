@@ -196,8 +196,9 @@ render_systemd_unit() {
 # (SYSTEMD_UNIT_DIR overrides it, for tests), each rendered for this checkout, its virtual environment and its state folder, and
 # enables the timers except the unattended update's, which a deploy only installs and says how to turn on. install.sh and
 # update.sh call it with no arguments on every deploy; examples/maintenance/install-maintenance-timer.sh is a thin caller of
-# this same function. The gunicorn unit (examples/systemd) is not part of it: it stays a manual copy.
+# this same function. The gunicorn unit and the console unit (examples/systemd) are not part of it: they stay a manual copy.
 #
+#   the job engine                planetgen-engine.service (examples/systemd; always on, restarts itself, OPS.434)
 #   the monthly orbit update       planetgen-orbits@.service/.timer (one timer instance per database)
 #   the unattended update          planetgen-update.timer (and the service it and the Update button start)
 #   the admin Update button        planetgen-update.path: the web user only creates <state folder>/update.request, this root-owned
@@ -253,7 +254,9 @@ install_maintenance_units() {
             UNIT_ACTION=unchanged
             return 0
         fi
-        if ! render_systemd_unit "$example/$unit" "$SCRIPT_DIR" "$VENV" "$state" "$unit_dir"; then
+        local unit_source="$example/$unit"
+        [[ -f "$unit_source" ]] || unit_source="$SCRIPT_DIR/examples/systemd/$unit"       # the engine's unit (OPS.434) lives with the other service units
+        if ! render_systemd_unit "$unit_source" "$SCRIPT_DIR" "$VENV" "$state" "$unit_dir"; then
             log_warning "could not write $unit_dir/$unit."
             failed=1
             UNIT_ACTION=unchanged
@@ -271,6 +274,8 @@ install_maintenance_units() {
 
     # The units in turn. The orbit and tile timers are templates, enabled once per database further down; orbits_new
     # and tiles_new remember that a template was installed just now, which a deploy enables (and nothing else).
+    # The job engine (OPS.434): always on, started now when it is new. A deploy renders it again when the example changed and leaves it running; stage 1 (OPS.435) drains and restarts it when queue or generator code changed.
+    place_unit planetgen-engine.service 1 planetgen-engine.service
     place_unit planetgen-orbits@.service 1
     place_unit planetgen-orbits@.timer 1
     [[ "$UNIT_ACTION" == installed ]] && orbits_new=1
@@ -711,7 +716,7 @@ health_apache_note() {
         [[ -r "$file" ]] && grep -qiE '^[[:space:]]*WSGIScriptAlias' "$file" 2>/dev/null && mounts+="$(basename "$file") "
     done
     if [[ -z "$mounts" ]]; then
-        log_warning "  no enabled Apache site mounts the planetGen app (no WSGIScriptAlias in $dir/sites-enabled), so Apache answers from its default site and no site process runs. Fix: sudo cp examples/apache/planetgen.conf.example $dir/sites-available/planetgen.conf, set ServerName, then: sudo a2enmod wsgi headers && sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2"
+        log_warning "  no enabled Apache site mounts the planetGen app (no WSGIScriptAlias in $dir/sites-enabled), so Apache answers from its default site and no site process runs. Fix: as root copy examples/apache/planetgen.conf.example to planetgen.conf in the folder of available sites that sits beside $dir/sites-enabled, set ServerName, then: sudo a2enmod wsgi headers && sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2"
         return 0
     fi
     for file in $mounts; do
@@ -1062,6 +1067,33 @@ duration_words() {
     fi
 }
 
+# OPS.434: the job engine for the update's own commands. The service engine (planetgen-engine.service) waits while an update runs, and a command never starts one, so the update starts its own
+# (`planetgen.cli.engine run`, as the web server's user like the warm-up; it is let through the update's lock because it is a child of this script) and ends it when the command has. Leaves
+# its process id in UPDATE_ENGINE_PID (empty when none could be started: the command then stops after its minute of waiting and says the engine is not running). Arguments: the runner (`runuser -u USER --`).
+start_update_engine() {
+    UPDATE_ENGINE_PID=""
+    (cd / && exec "$@" "$PYTHON" -m planetgen.cli.engine run </dev/null) >/dev/null 2>&1 &
+    UPDATE_ENGINE_PID=$!
+    sleep 1
+    kill -0 "$UPDATE_ENGINE_PID" 2>/dev/null || UPDATE_ENGINE_PID=""
+    return 0
+}
+
+# Ends the engine `start_update_engine` started (SIGTERM is a stop: it drains what it started and exits) and waits for it, so the lock it holds is free for the service engine afterwards.
+stop_update_engine() {
+    local pid="$1"
+    [[ -n "$pid" ]] || return 0
+    kill -TERM "$pid" 2>/dev/null
+    local waited=0
+    while kill -0 "$pid" 2>/dev/null && (( waited < 120 )); do
+        sleep 1
+        waited=$(( waited + 1 ))
+    done
+    if kill -0 "$pid" 2>/dev/null; then kill -KILL "$pid" 2>/dev/null; fi
+    wait "$pid" 2>/dev/null
+    return 0
+}
+
 # One stage of the warm-up, as described above: `run_warm_stage PART PARTS NAME [WHAT...]`. Sets WARM_RESULT for the
 # closing summary and always returns 0.
 run_warm_stage() {
@@ -1097,6 +1129,9 @@ run_warm_stage() {
     outcome_file="$(mktemp 2>/dev/null || true)"     # OPS.114: the warm-up writes "empty" here when the database holds no galaxy
     [[ -t 0 && -t 1 ]] && can_skip=1
     (( can_skip )) && log_info "Press $WARM_SKIP_KEY to skip the cache warm-up (what it has stored is kept; the first visit builds the rest)."
+    # OPS.434: nothing a command does starts the job engine, and the service engine waits while an update runs, so the warm-up has the update's own engine for as long as it lasts.
+    start_update_engine ${runner[@]+"${runner[@]}"}
+    local engine_pid="$UPDATE_ENGINE_PID"
     (cd / && ${runner[@]+"${runner[@]}"} env "PLANETGEN_WARM_STARTED_BY=update.sh, $name" "PLANETGEN_WARM_OUTCOME_FILE=$outcome_file" ${limit[@]+"${limit[@]}"} \
         "$PYTHON" -m planetgen.cli.generate warm "$@" --progress </dev/null 2>&1) &
     local pid=$! key="" read_status=0
@@ -1116,6 +1151,7 @@ run_warm_stage() {
         done
     fi
     wait "$pid" || status=$?
+    stop_update_engine "$engine_pid"
     local galaxy_empty=0
     [[ -n "$outcome_file" && "$(cat "$outcome_file" 2>/dev/null)" == "empty" ]] && galaxy_empty=1
     [[ -n "$outcome_file" ]] && rm -f "$outcome_file"

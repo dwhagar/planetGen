@@ -803,19 +803,18 @@ pump = None
 
 
 def ask_supervisor(conn, url):
-    """Makes sure a supervisor is there to start the run that was asked for (OPS.211); the test suite replaces it with one turn of `supervisor.RunStarts`."""
-    supervisor.ensure_started(conn, url)
+    """Notes that a run was asked for (OPS.211) and says so when no engine is running (OPS.434: nothing here starts one); the test suite replaces it with one turn of `supervisor.RunStarts`."""
+    return supervisor.engine_is_running(conn, url)
 
 
 SUPERVISOR_WAIT_SECONDS = 60.0
-"""float: How long a follower waits for a supervisor to be alive after it asked for one (OPS.293) before it stops with the reason. A supervisor takes seconds to start; a minute without one means it cannot start."""
+"""float: How long a follower waits for the engine to be alive (OPS.293) before it stops following and says so. systemd starts a dead engine again within seconds (OPS.434); a minute without one means it is not coming back by itself. The run stays on the ledger and is carried on when the engine is back."""
 
 
 def supervisor_pump(conn, url, clock=time.monotonic):
     """
-    What a follower calls every `units.ENSURE_SECONDS` while it waits for a stage (OPS.293): asks for a supervisor (`ask_supervisor`, one Redis read when one is alive), and when none is alive
-    `SUPERVISOR_WAIT_SECONDS` after the first look, raises `units.RunStopped` naming why none could be started. Before this a follower waited on units that no supervisor would hand out, with no word:
-    the supervisor exits when idle, and `check-db` against a finished run stood for 15 minutes.
+    What a follower calls every `units.ENSURE_SECONDS` while it waits for a stage (OPS.293): looks for the engine (`ask_supervisor`, one Redis read; nothing starts one, OPS.434), and when none is alive
+    `SUPERVISOR_WAIT_SECONDS` after the first look, raises `units.RunStopped` saying the engine is not running. Before this a follower waited on units that no supervisor would hand out, with no word.
     """
     since = []
 
@@ -830,8 +829,7 @@ def supervisor_pump(conn, url, clock=time.monotonic):
             return
         waited = clock() - since[0]
         if waited >= SUPERVISOR_WAIT_SECONDS:
-            why = supervisor.last_failure() or "another process holds the claim to start one and none came up"
-            raise units.RunStopped(f"no supervisor has been alive for {format_duration_seconds(waited)} and none could be started ({why}); start one with `python -m planetgen.cli.supervisor`, then run the command again")
+            raise units.RunStopped(f"the engine is not running (none has been alive for {format_duration_seconds(waited)}); the run stays queued and is carried on when it is back. Start it: sudo systemctl start planetgen-engine, or `python -m planetgen.cli.engine run`")
     return pump
 
 

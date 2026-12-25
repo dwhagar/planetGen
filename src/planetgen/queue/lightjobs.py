@@ -217,7 +217,7 @@ def status(connection, job_id, ask=True):
     if ask and state == "queued":
         if record.get("wanted"):
             connection.hset(job_key(job_id), "wanted_until", f"{time.time() + float(record['wanted']):.3f}")
-        ask_supervisor(connection, record.get("url") or None)        # a supervisor that was about to end when the job arrived leaves it waiting: whoever asks starts another
+        ask_supervisor(connection, record.get("url") or None)        # says so when no engine is running; the job waits on the list for it
     body = {"id": job_id, "state": state, "result": None, "error": None, "error_status": None, "waiting": None}
     if state == "running" and record.get("waiting"):
         body["waiting"] = json.loads(record["waiting"])
@@ -281,9 +281,12 @@ def live(connection):
 
 
 def ask_supervisor(connection=None, url=None):
-    """Starts a supervisor unless one is alive (`supervisor.ensure_started`): it is the one that hands the job out. A test patches this to run one turn of `LightJobs` in its own process."""
+    """
+    Starts nothing (OPS.434: the engine is a service, and no request starts it): it notes, at most once a minute in this process, that a request is waiting for an engine that is not running, in words (`supervisor.say_engine_down`).
+    Returns whether the engine is running. A test patches this to run one turn of `LightJobs` in its own process.
+    """
     from planetgen.queue import supervisor
-    supervisor.ensure_started(connection, url)
+    return supervisor.engine_is_running(connection, url)
 
 
 # -- the end of a job ----------------------------------------------------------------------------------------------------------
