@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5343+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A cluster member can be moved in its cluster's own potential, and let go when the galaxy's tide takes it.
+
+### Added
+- `physics/cluster_orbits.py` (GEN.2179, cluster item K3, pure part): the Plummer potential of the cluster at its age (`cluster_state.cluster_at`), a kick-drift-kick leapfrog that holds a member's energy and angular momentum in a fixed potential, the Jacobi radius from the galactocentric rate, and `advance_member`, which stops a member at the age it passes that radius or the cluster dissolves. Nothing reads it yet; the update stage that moves stored positions is the rest of GEN.2179 and locks output.
+
 ## [8.0.5342+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A cluster's state at any age and the encounters a star in it meets are now two pure libraries sharing one law.
