@@ -4554,29 +4554,29 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | done (release 8.0.5195, 2026-12-18) |
 | GEN.2010 | (bug) A collision remnant's ice share is the field's mass-weighted mean | none | done (PR 7724, 2026-12-09) |
 | GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | done (release 8.0.5196, 2026-12-18) |
-| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | open (unassigned) |
-| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | open (unassigned) |
-| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | open (unassigned) |
-| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | open (unassigned) |
-| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | open (unassigned) |
+| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
+| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
+| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
+| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
+| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | done (release 8.0.5191, 2026-12-18) |
 | GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | done (release 8.0.5191, 2026-12-18) |
 | GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | done (release 8.0.5191, 2026-12-18) |
 | GEN.2020 | (bug) clusters.py holds unregistered literals | none | done (release 8.0.5191, 2026-12-18) |
 | GEN.2021 | (bug) Three modules hold their own Earth mass | none | done (release 8.0.5197, 2026-12-18) |
 | GEN.2022 | (bug) The API neighborhood fill backfills bright stars from the center sector only | none | done (PR 7760, 2026-12-09) |
-| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | open (unassigned) |
+| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | done (release 8.0.5198, 2026-12-18) |
 | GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | done (release 8.0.5199, 2026-12-18) |
-| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | open (unassigned) |
+| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | done (release 8.0.5215, 2026-12-18) |
 | GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | open (unassigned) |
 | GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | open (unassigned) |
 | GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | done (PR 7835, Train 74, 2026-12-10) |
-| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | open (unassigned) |
+| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | open (unassigned, was Lane 07, PR 7758) |
 | GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | open (unassigned) |
-| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | open (unassigned) |
+| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | done (merged on main, release note pending) |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | done (release 8.0.5200, 2026-12-18) |
 | GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | open (unassigned, was Lane 05) |
@@ -4586,7 +4586,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | open (unassigned, was Lane 05) |
 | GEN.2042 | (bug) Far too many planets are tidally locked | none | closed (Boss card 2026-12-09: the law stays, 114 of 129 locked habitable-zone worlds orbit M dwarfs; GEN.2038 fixes locked climates; the real star mix stays) |
 | GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | open (unassigned) |
-| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | open (unassigned) |
+| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | done (retired in the TODO docs pass of 2026-12-25, PR 7868) |
 | GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | done (release 8.0.5201, 2026-12-18) |
 | GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | done (release 8.0.5202, 2026-12-18) |
 | GEN.2047 | The column's stratosphere absorbs no sunlight | none | open (unassigned) |
@@ -4632,10 +4632,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2087 | (bug) Carbon dioxide on class 3 worlds ends near zero | none | open (unassigned) |
 | GEN.2088 | The Class M meter reads the galaxy's Life energy default | none | open (unassigned) |
 | GEN.2089 | Reserved by the oxygen thread, never used | none | dropped (reserved by the oxygen thread, never used) |
-| GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | none | open (unassigned, PR 7866) |
-| GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | none | open (unassigned, PR 7866) |
-| GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | none | open (unassigned, PR 7866) |
-| GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | none | open (unassigned, PR 7866) |
+| GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | none | done (retired in the TODO docs pass of 2026-12-25, PR 7866) |
+| GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | none | done (retired in the TODO docs pass of 2026-12-25, PR 7866) |
+| GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | none | done (retired in the TODO docs pass of 2026-12-25, PR 7866) |
+| GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | none | done (retired in the TODO docs pass of 2026-12-25, PR 7866) |
 | GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | none | open (unassigned) |
 | GEN.2095 | Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30) | none | open (unassigned) |
 | GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | none | open (unassigned) |
