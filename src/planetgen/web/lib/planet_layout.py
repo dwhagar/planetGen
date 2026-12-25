@@ -246,7 +246,7 @@ def life_class_view(row, readings=(), class_url=None):
     scores = {class_id: int(score) for class_id, score in (row.get("life_class_scores") or {}).items() if score}
     best, best_score = row.get("life_class_best"), row.get("life_class_best_score")
     living = row.get("life_class_id")
-    view = {"alongside": None, "supports": None, "also": [], "has": None, "words": None, "paragraph": None, "glance": None, "readings": [], "facts": []}
+    view = {"alongside": None, "supports": None, "also": [], "has": None, "words": None, "paragraph": None, "glance": None, "readings": [], "facts": [], "items": [], "why": []}
     if best and best_score:
         view["supports"] = f"Best suited to Class {best} life ({_short_name(best)}), suitability {best_score} of {LIFE_SCORE_MAX}."
     others = sorted(((class_id, score) for class_id, score in scores.items() if class_id != best), key=lambda pair: (-pair[1], pair[0]))
@@ -267,6 +267,8 @@ def life_class_view(row, readings=(), class_url=None):
     view["facts"] = _life_facts(row, living)
     view["alongside"] = _alongside(row, class_url)
     view["paragraph"] = _life_paragraph(view, best, best_score, living, row, others, class_url)
+    view["items"] = _life_items(view, best, best_score, living, row, others, class_url)       # UX.353: the same sentences as a list
+    view["why"] = why_absent(row, [reading if isinstance(reading, dict) else reading._asdict() for reading in readings])       # GEN.2073
     return view if any((view["supports"], view["also"], view["has"], view["words"], view["glance"], view["alongside"])) else None
 
 
@@ -285,12 +287,47 @@ def _alongside(row, class_url=None):
     return "Also living here: " + ", ".join(parts) + "."
 
 
-def _life_paragraph(view, best, best_score, living, row, others, class_url=None):
+KIND_NEEDS = {"flora": ("plants", "first_producers"), "fauna": ("animals", "multicellularity"), "sentient": ("sentient life", "technological_civilization")}
+"""dict: The kinds of life the Life section says the absence of (GEN.2073): the word for the kind and the milestone of the schedule that opens it (`life_readings.KIND_MILESTONES`, the producers for plants)."""
+
+
+def why_absent(row, readings):
     """
-    The lead of the Life section (UX.237), as HTML: what lives there ("Nothing lives here yet." when the conditions suit a class and none
-    has appeared), then the classes the conditions suit with their suitability. `None` when there is nothing to say. How common each kind
-    of life is comes in the table under it (`_reading_rows`).
+    GEN.2073: for each kind of life that is absent on a world that has life (plants, animals, sentient life), one plain sentence of why, and whether it is still on its way: the stage is not reached yet and the schedule gives
+    its age (the time to go, and whether the conditions outlast it), the schedule never reaches it, or the stage is reached and the kind does not follow (no light-eating producers, no animal grade, no civilization now).
+    `[]` for a world with no living class. Plain text; the caller escapes it.
     """
+    if not row or not row.get("life_class_id"):
+        return []
+    system_age = row.get("life_system_age_gyr")
+    sentences = []
+    for reading in readings:
+        kind = reading.get("kind")
+        if kind not in KIND_NEEDS or reading.get("abundance") not in (None, "Absent"):
+            continue
+        word, key = KIND_NEEDS[kind]
+        at = row.get(f"life_age_{key}_gyr")
+        stage = key.replace("_", " ")
+        if at is None:
+            sentences.append(f"No {word}: the life's schedule never reaches {stage}.")
+        elif system_age is not None and at > system_age:
+            to_go = at - system_age
+            tail = ""
+            left = reading.get("years_left_gyr")
+            if left is not None and to_go > left:
+                tail = f", but the conditions last only about {left:.1f} billion years more, so it may never come"
+            sentences.append(f"No {word} yet: the life is still evolving and reaches {stage} in about {to_go:.1f} billion years{tail}.")
+        elif kind == "flora":
+            sentences.append("No plants: the life does not make its food from light.")
+        elif kind == "fauna":
+            sentences.append("No animals: its many-celled life has not become animals here, and the conditions give no animal grade.")
+        else:
+            sentences.append("No sentient life now: reaching the technological stage only opens the window for a civilization, and the chance that one is there is about 1 in " f"{round(1.0 / tuning.CIVILIZATION_CHANCE):,}.")
+    return sentences
+
+
+def _life_items(view, best, best_score, living, row, others, class_url=None):
+    """The sentences of the lead of the Life section (UX.237, UX.353), each as HTML, in the order they are read."""
     parts = []
     if view["has"]:
         stage = row.get("life_stage")
@@ -307,4 +344,13 @@ def _life_paragraph(view, best, best_score, living, row, others, class_url=None)
             suited += "; they also suit " + ", ".join(
                 f"{_label(class_id, class_url)} ({escape(_short_name(class_id))}, suitability {score} of {LIFE_SCORE_MAX})" for class_id, score in others)
         parts.append(suited + ".")
-    return " ".join(parts) or None
+    return parts
+
+
+def _life_paragraph(view, best, best_score, living, row, others, class_url=None):
+    """
+    The lead of the Life section (UX.237), as HTML: what lives there ("Nothing lives here yet." when the conditions suit a class and none
+    has appeared), then the classes the conditions suit with their suitability. `None` when there is nothing to say. How common each kind
+    of life is comes in the table under it (`_reading_rows`).
+    """
+    return " ".join(_life_items(view, best, best_score, living, row, others, class_url)) or None

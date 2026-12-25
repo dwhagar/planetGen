@@ -167,6 +167,15 @@ def chart(history, class_id, grade=0):
     ages = [{"number": age["number"], "span": f"{age['start_gyr']:.2f} to " + ("now" if age["end_gyr"] is None else f"{age['end_gyr']:.2f}"),
              "ended": "" if age["cause"] is None or age["end_gyr"] is None else f"the mass extinction at {age['end_gyr']:.2f} Gyr"}
             for age in history.get("life_ages") or []]
+    history_rows = []      # UX.355: one table of the ages of life and the mass extinctions that ended them, in place of two long lists
+    for age in history.get("life_ages") or []:
+        end = age["end_gyr"]
+        length = (top if end is None else end) - age["start_gyr"]
+        cause = "" if age["cause"] is None else CAUSES.get(age["cause"], str(age["cause"]))
+        killed = "" if age["cause"] is None or age.get("kill_share") is None else f"{round(100.0 * age['kill_share'])} percent"
+        history_rows.append([str(age["number"]), f"{age['start_gyr']:.2f}", "now" if end is None else f"{end:.2f}", f"{length:.2f}", cause or "still going", killed])
+    if not history_rows:
+        history_rows = [["", event["age"], "", "", event["cause"], event["killed"]] for event in extinctions]
     marks = ""
     if stages:
         marks += '<li><span class="life-air-key life-air-stage-key"></span> A stage the life reached (numbered, listed below)</li>'
@@ -174,4 +183,5 @@ def chart(history, class_id, grade=0):
         marks += '<li><span class="life-air-key life-air-event-key"></span> A mass extinction</li>'
     return {"svg": "".join(parts), "legend": legend, "marks": marks, "explain": EXPLAIN, "stages": stages, "note": note, "makers": makers, "stored": history.get("source") == "stored",
             "extinctions": extinctions, "extinction_floor": f"{round(100.0 * life_ages.AGE_KILL_THRESHOLD)} percent", "life_ages": ages,
+            "history_table": {"header": ["Age of life", "From (Gyr)", "To (Gyr)", "Length (Gyr)", "Ended by", "Species killed"], "rows": history_rows},
             "table": {"header": ["Age (Gyr)"] + [gas["name"] for gas in history["gases"]], "rows": rows}}

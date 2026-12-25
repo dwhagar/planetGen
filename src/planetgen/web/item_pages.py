@@ -349,7 +349,7 @@ def life_air_view(db, kind, printed_id, row):
     grade = int(row.get("life_animal_grade") or 0)
     view = life_air_chart.chart(answer.get("life_air"), row.get("life_class_id"), grade)
     return None if view is None else {**view, "svg": trusted_html(view["svg"]), "legend": trusted_html(view["legend"]),
-                                      "note": trusted_html(view["note"])}
+                                      "marks": trusted_html(view["marks"]), "note": trusted_html(view["note"])}
 
 
 def life_readings_view(db, kind, printed_id, row):
@@ -375,7 +375,8 @@ def life_class_with_links(row, readings):
     view = planet_layout.life_class_view(row, readings, _life_class_help_url)
     if view is not None:
         view = {**view, "glance": trusted_html(view["glance"]) if view["glance"] else None,
-                "paragraph": trusted_html(view["paragraph"]) if view["paragraph"] else None}
+                "paragraph": trusted_html(view["paragraph"]) if view["paragraph"] else None,
+                "items": [trusted_html(item) for item in view["items"]]}
     return view
 
 
