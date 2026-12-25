@@ -87,24 +87,29 @@ def size_law(distance, snow_line_au, light_ratio=1.0):
     return belt_ledger.ICY_LAW if distance / math.sqrt(light_ratio) >= snow_line_au else belt_ledger.ROCKY_LAW
 
 
-def present_state(star, distance, lower_limit, upper_limit, primordial_earth=None):
+def belt_age_gy(star, event_age_yr=None):
+    """The age of a belt's rubble, Gyr (GEN.2143, age fix C): the star's age, or for a belt of collisional debris the time since its collision (`event_age_yr`, years since the star formed), at least `MIN_BELT_AGE_GY`."""
+    return star.age if event_age_yr is None else max(star.age - event_age_yr / 1.0e9, min(star.age, MIN_BELT_AGE_GY))
+
+
+def present_state(star, distance, lower_limit, upper_limit, primordial_earth=None, event_age_yr=None):
     """
     `(largest body km, mass kg, density word)` of a belt between `lower_limit` and `upper_limit` AU around `star` at its age: the largest body drawn from the size law (`belt_ledger.ICY_LAW` for a
     belt out past the snow line, `ROCKY_LAW` inside it) from a stream of the belt's own and settled with the mass the disk's solids leave after `star.age` of collisions (`belt_ledger.belt_state`,
     GEN.1000), from `primordial_earth` Earth masses when the giants have already acted on it (`belt_origin`, GEN.1068) or from the whole disk otherwise. `belt_birth` reads it to keep only the belts
     that are left to count.
     """
-    return _settled(star, distance, lower_limit, upper_limit, primordial_earth)[:3]
+    return _settled(star, distance, lower_limit, upper_limit, primordial_earth, event_age_yr)[:3]
 
 
-def present_settled(star, distance, lower_limit, upper_limit, primordial_earth=None):
+def present_settled(star, distance, lower_limit, upper_limit, primordial_earth=None, event_age_yr=None):
     """The `belt_ledger.BeltLedger` that `present_state` settled (the stored bodies and the mass), or None where the giants took all of the belt's solids (GEN.1070)."""
-    return _settled(star, distance, lower_limit, upper_limit, primordial_earth)[3]
+    return _settled(star, distance, lower_limit, upper_limit, primordial_earth, event_age_yr)[3]
 
 
-def _settled(star, distance, lower_limit, upper_limit, primordial_earth):
+def _settled(star, distance, lower_limit, upper_limit, primordial_earth, event_age_yr=None):
     """`_present_state` on the numbers `star` gives it."""
-    return _present_state(star.mass, star.snow_line_au, star.age, bulk_draw.metal_ratio_to_solar(star), distance, lower_limit, upper_limit, primordial_earth,
+    return _present_state(star.mass, star.snow_line_au, belt_age_gy(star, event_age_yr), bulk_draw.metal_ratio_to_solar(star), distance, lower_limit, upper_limit, primordial_earth,
                           ring_light_ratio(star, lower_limit, upper_limit))
 
 
@@ -130,6 +135,9 @@ def member_row(body, entry):
         "ice_fraction": composition["ice"]["value"], "status": body["status"]["word"], "soter_mu": body["status"]["soter_mu"], "scatter_tag": entry.tag,
         "roundness_ratio": body["strength"]["roundness_ratio"], "yield_strength_pa": body["strength"]["yield_strength_pa"], "binding_energy_j": body["strength"]["binding_energy_j"]}
 
+
+MIN_BELT_AGE_GY = 1.0e-4
+"""float: The least age, Gyr, a belt of collisional debris grinds for (stand-in, tier T6, tweak L0: a collision at the very end of the system's age leaves rubble that has barely begun to grind; it keeps the settled state finite)."""
 
 _STARS = weakref.WeakKeyDictionary()
 """weakref.WeakKeyDictionary: The star each belt of this run was made around, by the belt (a belt puts itself in when it is made, and so does a `trojan_region.TrojanRegion`). The belt's members, `settle_to_mass`,
@@ -214,6 +222,8 @@ class AsteroidBelt:
     """tuple: What the star's evolution did to the belt, one sentence per event, in order (GEN.1232: `physics/belt_history`, run by `remnant_orbits` for the giant branch and the mass loss). Stored as one
     paragraph (`asteroid_belts.history_text`) and shown on the belt's page; empty for a belt nothing has happened to."""
 
+    event_age_yr = None       # the time of the collision behind a belt of rubble, years since the star formed (GEN.2143); a belt of any other cause grinds from the star's birth
+
     def __init__(self, system_config: SystemConfig, star, distance, lower_limit, upper_limit, origin=None, scatter_fates=None, scatter_giant_au=None, giants_au=()):
         """
         Initializes an AsteroidBelt object.
@@ -235,7 +245,8 @@ class AsteroidBelt:
         self.upper_limit = upper_limit
         self.body_type = 'a'
         self.swarm_kg = 0.0
-        self.largest_body_km, self.mass_kg, self.density = present_state(star, distance, lower_limit, upper_limit, None if origin is None else origin.mass_earth)
+        self.event_age_yr = None if origin is None else origin.event_age_yr
+        self.largest_body_km, self.mass_kg, self.density = present_state(star, distance, lower_limit, upper_limit, None if origin is None else origin.mass_earth, self.event_age_yr)
         _STARS[self] = star       # what `shorten_to` needs; not stored, a belt read back from a store is not shortened
         if origin is not None:
             self.origin, self.co_causes, self.formation_snow_line_au = origin.origin, list(origin.co_causes), origin.formation_snow_line_au
@@ -329,7 +340,7 @@ class AsteroidBelt:
         self.mass_set_kg = mass_kg
         self._members = None
         star = _STARS.get(self)
-        settled = None if star is None else present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
+        settled = None if star is None else present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth(), self.event_age_yr)
         ledger = None if settled is None else self._ledger_at_mass(star, settled.ledger.law, mass_kg)
         if ledger is not None:
             self.largest_body_km = ledger.largest_km
@@ -337,7 +348,7 @@ class AsteroidBelt:
     def _resettle(self, star):
         """Settles the largest body, the mass and the density again for the belt as it now stands."""
         self.__dict__.pop("mass_set_kg", None)
-        self.largest_body_km, self.mass_kg, self.density = present_state(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
+        self.largest_body_km, self.mass_kg, self.density = present_state(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth(), self.event_age_yr)
 
     def dry(self, star):
         """The belt's dry material (`dry_oxidation.Dry`) round `star` (GEN.475): see `dry_in`."""
@@ -357,7 +368,7 @@ class AsteroidBelt:
         star = _STARS.get(self)
         if star is None:
             return []
-        settled = present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
+        settled = present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth(), self.event_age_yr)
         if settled is None:
             return []
         ledger = settled.ledger if self.mass_set_kg is None else self._ledger_at_mass(star, settled.ledger.law, self.mass_set_kg)

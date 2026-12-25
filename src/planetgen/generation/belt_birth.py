@@ -140,7 +140,7 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
         lower, upper = max(origin.inner_au, orbit_floor_au), min(origin.outer_au, orbit_ceiling_au)
         if upper < lower * belt_origin.MIN_BELT_RATIO or not origin.mass_earth > 0.0:       # a stretch the giants cleared of everything is no belt
             continue
-        _, mass_kg, _ = present_state(star, lower, lower, upper, origin.mass_earth)
+        _, mass_kg, _ = present_state(star, lower, lower, upper, origin.mass_earth, origin.event_age_yr)
         found.append((_kg_to_mearth(mass_kg), origin, lower, upper))
     kept = [item for item in found if item[0] >= MIN_PRESENT_MASS_EARTH]
     if not kept and found and system_config.ASTEROID_BELT is True:
