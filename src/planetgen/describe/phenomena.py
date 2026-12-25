@@ -10,6 +10,7 @@ typed quantity the renderers write.
 """
 
 from planetgen import tuning
+from planetgen.physics import class_code
 from planetgen.describe import build, model
 from planetgen.describe.model import fact, facts, inline, prose, qty, section
 from planetgen.generation.phenomena.asteroid_field import AsteroidField
@@ -148,7 +149,7 @@ def _rogue_planet(planet):
     own heat does to its surface (`_rogue_surface_sentences`) and its orbit."""
     kind = planet.kind_label.lower()
     if getattr(planet, "planet_class", None):
-        kind += f", class {planet.planet_class}"
+        kind += f", class {class_code.format_code(planet.planet_class, getattr(planet, 'class_variant', None) or 0)}"      # GEN.2075: the letter and the digit, as on any other world
     elif planet.spectral_type:
         kind += f", type {planet.spectral_type}"
     what = f"{planet.spectral_type} brown dwarf" if planet.spectral_type else "planet"
