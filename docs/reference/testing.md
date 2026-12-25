@@ -97,6 +97,8 @@ test, which cost 0.66 s each on an idle machine.
 
 ### A database test that cannot reach MySQL fails the run (TEST.723)
 
+The cloud box restarts about every 40 minutes and kills what runs on it. `scripts/chunked_test.py run` runs the suite in chunks (each area of `scripts/test.py`, then the browser tests) one after the other, or `--parallel N` at once, each chunk on a Redis slot of its own (`test.py --slot`); it writes a line for each chunk that finished to `.test-chunks/<id>.jsonl`, and the same command after a restart skips the finished chunks and runs the one in flight with `--resume`, so a restart costs only the tests that were in flight. `scripts/chunked_test.py status` lists the chunks.
+
 A database test needs a real MySQL server (`mysql_config`). When the server is down or refuses the login, the tests that need it used to skip, and a run could come back with hundreds of skips and no failure (a gate's report came back 317 skipped and was nearly read as a pass). With `PLANETGEN_REQUIRE_MYSQL` set, a test that skipped with "No MySQL test server reachable" is a failure instead, with the server's own message. Every command of `scripts/test.py` except `quick` (which runs no database test) sets it. A plain `pytest` run, and a contributor without MySQL, still skip.
 
 ### Generated files that conflict: `scripts/regenerate_generated.py` (TEST.721)
