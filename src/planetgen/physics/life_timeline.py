@@ -7,7 +7,7 @@ The time to each stage of life on a world: five hard steps (GEN.750, docs/design
 Nothing predicts when life takes each step, so the generator does what the statistics of rare events allow [R4642]: each
 stage, in the order of `tuning.LIFE_MILESTONES`, is a step with an exponential waiting time whose mean (`tuning.LIFE_STEP_MEANS_GYR` times the
 overall `tuning.LIFE_STEP_SCALE`) is set by hand and is often longer than the world is old. The waiting for a step starts when the one before
-it is done, and for the first step at `tuning.LIFE_START_AGE_GYR`, after the surface has settled. So a world has its own schedule, one age for
+it is done, and for the first step `tuning.LIFE_START_AGE_GYR` after the world itself is whole (`start_gyr`: its `star_age.formation_delay_yr` plus the settling time, GEN.2145, age fix E), when the surface has settled. So a world has its own schedule, one age for
 each stage, and it has reached every stage whose age is not past the age of its star. No Earth history is copied: Earth is a test point the
 schedule can land near, not a preset.
 
@@ -81,7 +81,12 @@ def takes_other_plan(ages):
     return math.modf(ages[0] * 1.0e9)[0] < tuning.LIFE_COMPLEXITY["other_plan_share"]
 
 
-def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
+def start_gyr(formation_delay_yr=0.0):
+    """The age, Gyr, on the star's clock at which the wait for the first step starts (GEN.2145, age fix E): `tuning.LIFE_START_AGE_GYR` after the body is whole, which is `formation_delay_yr` (`star_age.formation_delay_yr`) after the star's birth."""
+    return formation_delay_yr / 1.0e9 + tuning.LIFE_START_AGE_GYR
+
+
+def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False, start=None):
     """
     The age, Gyr, at which a world reaches each stage of `tuning.LIFE_MILESTONES`, from its `unit_waits` and its temperature `factor`
     (`rate_factor`). The wait for complex cells starts when the air holds free oxygen: at once if `oxygen_at_start` (an abiotic oxygen
@@ -90,7 +95,7 @@ def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
     complex cells starts at once and is `tuning.LIFE_COMPLEXITY["anoxic_route_slowdown"]` times longer. Each age is later than the one before it.
     """
     ages = []
-    now = tuning.LIFE_START_AGE_GYR
+    now = tuning.LIFE_START_AGE_GYR if start is None else start
     slow = 1.0
     for step, (wait, mean) in enumerate(zip(waits, tuning.LIFE_STEP_MEANS_GYR)):
         if step == OXYGEN_STEP and not oxygen_at_start:
@@ -107,7 +112,7 @@ def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
     return tuple(ages)
 
 
-def raised_waits(age_gyr, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False, tries=None):
+def raised_waits(age_gyr, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False, tries=None, start=None):
     """
     The waiting times of a world under a request for a technological civilization (`INTELLIGENT_LIFE`, GEN.1130): timelines are drawn
     from one stream, and one that reaches the last stage inside `age_gyr` is kept, any other one time in `tuning.REQUEST_ODDS`
@@ -119,7 +124,7 @@ def raised_waits(age_gyr, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False, t
     stream = draw.Stream(f"life-timeline-request:{seed!r}")
     for _ in range(tries if tries is not None else tuning.REQUEST_MAX_TIMELINE_TRIES):
         waits = unit_waits(stream)
-        last = schedule(waits, factor, oxygen_delay_gyr, oxygen_at_start)[-1]
+        last = schedule(waits, factor, oxygen_delay_gyr, oxygen_at_start, start)[-1]
         if request_odds.keeps(last is not None and last <= age_gyr, stream):
             break
     return waits

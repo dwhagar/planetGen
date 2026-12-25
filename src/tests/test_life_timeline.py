@@ -153,3 +153,14 @@ def test_the_other_body_plan_route_takes_its_share_and_is_kept_by_the_schedule()
     ages = timeline.schedule(UNIT, 1.0, 0.0)
     assert timeline.takes_other_plan(ages) == timeline.takes_other_plan(ages)
     assert not timeline.takes_other_plan(None) and not timeline.takes_other_plan((None, None))
+
+
+def test_the_wait_for_the_first_step_starts_after_the_body_is_whole():
+    """GEN.2145 (age fix E): a body whole 60 Myr after its star starts waiting 60 Myr later; a zero delay is the old flat start."""
+    waits = (1.0, 1.0, 1.0, 1.0, 1.0)
+    assert timeline.start_gyr(0.0) == tuning.LIFE_START_AGE_GYR
+    assert timeline.start_gyr(6.0e7) == pytest.approx(tuning.LIFE_START_AGE_GYR + 0.06)
+    flat = timeline.schedule(waits, 1.0, 0.0, True)
+    late = timeline.schedule(waits, 1.0, 0.0, True, timeline.start_gyr(6.0e7))
+    assert [b - a for a, b in zip(flat, late)] == pytest.approx([0.06] * 5)
+    assert timeline.schedule(waits, 1.0, 0.0, True, timeline.start_gyr(0.0)) == flat

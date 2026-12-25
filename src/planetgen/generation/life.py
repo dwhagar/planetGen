@@ -34,6 +34,7 @@ from planetgen import tuning
 from planetgen.generation import evolution
 from planetgen.physics import trial_copy, adaptation_draw, adaptation_record, adaptation_traits, aerosols, air_record, extinction_effects, life_ages, atmosphere, biogenic_oxygen, body_colour, habitability_world, life_air, life_classes, life_complexity, flavor_tree, life_supply, life_timeline, ocean_oxygen, planet_type, radiation, surface_liquid_world, trace_air
 from planetgen.physics import carbide_deposits, carbon_burial, constants, hydrothermal_deposits, sedimentary_deposits
+from planetgen.physics.star_age import formation_delay_yr
 from planetgen.util import draw
 from planetgen.util import log, ticker
 
@@ -288,14 +289,14 @@ def _date(planet, cands):
     if all(c.ages is not None for c in cands):
         return
     factors = {c.row.id: _pace_factor(planet, c.row) for c in cands}
-    living = [life_air.Living(c.row, c.share, (c.ages or life_timeline.schedule(c.waits, factors[c.row.id], 0.0, True))[1]) for c in cands]
+    living = [life_air.Living(c.row, c.share, (c.ages or life_timeline.schedule(c.waits, factors[c.row.id], 0.0, True, _start(planet)))[1]) for c in cands]
     rise = life_air.oxygen_rise_gyr(planet, living)
     for cand, one in zip(cands, living):
         if cand.ages is not None:
             continue
         at_start = _oxidant_at_start(planet, cand.row)
         delay = None if rise is None else max(0.0, rise - one.producers_gyr)
-        cand.ages = life_timeline.schedule(cand.waits, factors[cand.row.id], delay, at_start)
+        cand.ages = life_timeline.schedule(cand.waits, factors[cand.row.id], delay, at_start, _start(planet))
         log.choice("Evolutionary schedule", ", ".join("never" if age is None else f"{age:.3g} Gyr" for age in cand.ages),
                    f"class {cand.row.id}, hard steps at temperature rate factor {factors[cand.row.id]:.3g}, oxygen "
                    f"{'not needed' if cand.row.oxidant != 'o2' else 'from the start' if at_start else 'after the rise at ' + str(rise) + ' Gyr'}")
@@ -463,6 +464,11 @@ def _set_best(planet, scores):
     planet.life_class_best_score = (top.score if top else 0) if scores else None
 
 
+def _start(planet):
+    """The age on the star's clock at which the wait for the first step of life starts on `planet`: the settling time after the body is whole (`life_timeline.start_gyr`, GEN.2145)."""
+    return life_timeline.start_gyr(formation_delay_yr(planet))
+
+
 def _draw_waits(planet, row, stream=None):
     """
     Draws the five waiting times of the schedule of `planet` of life class `row` (GEN.750): one exponential wait for each step, the wait for the first producers (the second step) scaled by the
@@ -475,7 +481,7 @@ def _draw_waits(planet, row, stream=None):
     if stream is None and planet.star.system_config.INTELLIGENT_LIFE is True:
         at_start = _oxidant_at_start(planet, row)
         delay = biogenic_oxygen.profile_of(planet, producers=[(1.0, biogenic_oxygen.band_of(row))]).delay_gyr if row.oxidant == "o2" and row.releases_oxygen else None
-        waits = life_timeline.raised_waits(planet.star.age, factor, delay, at_start)
+        waits = life_timeline.raised_waits(planet.star.age, factor, delay, at_start, start=_start(planet))
     if waits is None:
         waits = life_timeline.unit_waits(stream)
     return (waits[0], waits[1] * row.life["first_step_scale"], *waits[2:])
