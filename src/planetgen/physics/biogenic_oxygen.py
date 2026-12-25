@@ -103,6 +103,10 @@ against 24 at 1.0 (11 under the old moles law). At 1.0 the window is 0.75 to 1.6
 OXIDATIVE_WEATHERING_EXPONENT_RANGE = (0.5, 1.0)
 """tuple: The range of `OXIDATIVE_WEATHERING_EXPONENT` of the sources that give a dependence (square root to linear). [BO13, T3, L1.]"""
 
+MAT_DAY_EXPORT = ((12.0, 0.0), (16.0, 1.0 / 3.0), (21.0, 2.0 / 3.0), (24.0, 1.0))
+"""tuple: `(solar day hours, share of Earth's net oxygen export)` of a benthic mat (GEN.2103, fringe F30: the microsensor study of a cyanobacterial mat found no net oxygen under 12 h, net export at 16 h, and about 2 and 3 times that
+at 21 and 24 h, so at Earth's 24 h the share is 1); linear between the points, 1 from 24 h up (longer days are untested) and for a world whose star stands still or that turns once an orbit (no solar day). [BO17, T8, L1.]"""
+
 REDOX_DECADE_PER_UNIT = 0.25
 REDOX_FACTOR_RANGE = (0.2, 5.0)
 """A mantle one log unit more reduced than Earth's puts out `10 ** 0.25` times the reductants and holds that times the store, kept inside the range."""
@@ -290,7 +294,20 @@ def refuge_productivity(body, area_m2, band=PAR_BAND):
     light = _clamp(active_light_ratio(body, band), *LIGHT_RANGE) ** LIGHT_EXPONENT
     sea_like = (refuge.area - refuge.plants_cover) / SOURCE_REFERENCE_COVER
     land_plants = LAND_SHARE_OF_BURIAL * refuge.plants / EARTH_LAND_FRACTION      # GEN.1729: the wet land that roots reach, at Earth's burial per area of land under plants
-    return EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * (sea_like + land_plants) * light * temperature_factor(refuge.temperature_k)
+    return EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * (sea_like + land_plants) * light * temperature_factor(refuge.temperature_k) * day_export_factor(getattr(body, "solar_day_hours", None))
+
+
+def day_export_factor(solar_day_hours):
+    """
+    The share of Earth's net oxygen export that a mat makes in a solar day of `solar_day_hours` (`MAT_DAY_EXPORT`, GEN.2103): 0 under 12 h, rising linearly through the points of the study to 1 at 24 h. 1 where the body has no solar day
+    (`None`: the star stands still, or the body turns once an orbit) and past 24 h.
+    """
+    if solar_day_hours is None or solar_day_hours >= MAT_DAY_EXPORT[-1][0]:
+        return 1.0
+    for (low_h, low_f), (high_h, high_f) in zip(MAT_DAY_EXPORT, MAT_DAY_EXPORT[1:]):
+        if solar_day_hours < high_h:
+            return low_f if solar_day_hours <= low_h else low_f + (high_f - low_f) * (solar_day_hours - low_h) / (high_h - low_h)
+    return 1.0
 
 
 def productivity(body, area_m2, band=PAR_BAND):
@@ -300,7 +317,7 @@ def productivity(body, area_m2, band=PAR_BAND):
     ocean = getattr(body, "ocean_fraction", None) or 0.0
     light = _clamp(active_light_ratio(body, band), *LIGHT_RANGE) ** LIGHT_EXPONENT
     return (EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * min(ocean / SOURCE_REFERENCE_COVER, 1.3) * light
-            * temperature_factor(getattr(body, "surface_temperature", None)))
+            * temperature_factor(getattr(body, "surface_temperature", None)) * day_export_factor(getattr(body, "solar_day_hours", None)))
 
 
 def area_m2(body):
