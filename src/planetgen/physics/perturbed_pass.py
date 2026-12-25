@@ -35,6 +35,7 @@ import math
 import numpy as np
 
 from planetgen.physics import constants, kepler, orbits
+from planetgen.util import detmath
 
 INTEGRATOR = "ias15"
 """str: The integrator a stored fuse names (GEN.2141): the published IAS15 scheme."""
@@ -57,8 +58,10 @@ MAX_ITERATIONS = 12
 """int: The most predictor-corrector iterations in a step. (measured: the IAS15 paper's own limit.)"""
 CONVERGED = 1.0e-14
 """float: A step's iteration has converged when `b6` changes by less than this share of the largest acceleration. (stand-in, tier T6, tweak L0: just above rounding, where the paper's 1e-16 can never be met in float64.)"""
-NOISE_FLOOR_GAIN = 0.5
-"""float: A shortened step whose error is more than this share of the error before the shortening has met the rounding floor of the positions, not the truncation of the polynomial (stand-in, tier T6, tweak L0: the shortening is by 0.72 or less, so the truncation error falls by 0.1 or less)."""
+NOISE_FLOOR_SAFETY = 4.0
+"""float: The share of the rounding floor of the error estimate that the step's tolerance is kept above. (stand-in, tier T6, tweak L0: the floor is an estimate within a factor of two, and a tolerance under it asks for steps the rounding cannot confirm.)"""
+NOISE_FLOOR_GAIN = 0.25
+"""float: A shortened step whose error is more than this share of the error before the shortening has met the rounding floor of the positions, not the truncation of the polynomial (stand-in, tier T6, tweak L0: the shortening is by 0.72 or less, so the truncation error falls to 0.1 or less; the rounding noise of the error itself varies by a factor of about two from step to step, so a fall to 0.5 can be noise, one to 0.25 or less is the polynomial)."""
 
 MAX_STEPS = 2_000_000
 """int: The most steps a pass takes before it gives up (a collision course with a point). (stand-in, tier T6, tweak L0.)"""
@@ -178,13 +181,35 @@ def _roche_limits(bodies):
 _RADAU = np.array(RADAU)
 _NODE_POWERS = _RADAU[:, None] ** (np.arange(7)[None, :] + 1.0)
 _NODE_INVERSE = np.linalg.inv(_NODE_POWERS)
+ROUNDING_AMPLIFICATION = float(np.abs(_NODE_INVERSE[6]).sum())
+"""float: How much the rounding of one node's acceleration reaches `b6`: the sum of the sizes of the last row of the node inverse. (derived: `b6` is that row times the node accelerations.)"""
+
+
+def _weighted_sum(weights, rows):
+    """The sum over the first axis of `rows` of each row times its weight, added left to right (`detmath.matmul`, which is no BLAS: the same bits on every machine)."""
+    return detmath.matmul(weights, rows.reshape(rows.shape[0], -1)).reshape(rows.shape[1:])
+
+
+def _rounding_floor(positions):
+    """
+    The rounding floor of the error estimate at these positions: for each pair (a body with the host too) the relative size of the acceleration's rounding, twice the larger position's rounding over their
+    separation (the acceleration falls as the square of it), the worst pair taken, times `ROUNDING_AMPLIFICATION`. A tolerance under it asks for steps the arithmetic cannot confirm (the step shrinks without the
+    error following).
+    """
+    size = np.linalg.norm(positions, axis=1)
+    worst = 1.0
+    for i in range(len(positions)):
+        for j in range(i + 1, len(positions)):
+            separation = float(np.linalg.norm(positions[i] - positions[j]))
+            worst = max(worst, max(float(size[i]), float(size[j])) / separation if separation > 0.0 else math.inf)
+    return ROUNDING_AMPLIFICATION * 2.0 * np.finfo(float).eps * worst
 
 
 def _predict(x0, v0, a0, b, dt, tau):
     """Position and velocity at the fraction `tau` of a step `dt` from the start state and the acceleration polynomial `b` (7 rows)."""
     k = np.arange(7)
-    x = x0 + v0 * dt * tau + dt * dt * (a0 * tau * tau / 2.0 + np.tensordot(tau ** (k + 3.0) / ((k + 2.0) * (k + 3.0)), b, axes=(0, 0)))
-    v = v0 + dt * (a0 * tau + np.tensordot(tau ** (k + 2.0) / (k + 2.0), b, axes=(0, 0)))
+    x = x0 + v0 * dt * tau + dt * dt * (a0 * tau * tau / 2.0 + _weighted_sum(tau ** (k + 3.0) / ((k + 2.0) * (k + 3.0)), b))
+    v = v0 + dt * (a0 * tau + _weighted_sum(tau ** (k + 2.0) / (k + 2.0), b))
     return x, v
 
 
@@ -225,14 +250,15 @@ def _ias15(host_mu, mus, y0, dt_total, epsilon, bodies, radius, roche):
                 for index, tau in enumerate(RADAU):
                     x_node, _v = _predict(x0, v0, a0, b, dt, tau)
                     nodes[index] = _accelerations(x_node, mus, host_mu)
-                fresh = np.tensordot(_NODE_INVERSE, nodes - a0[None], axes=(1, 0))
+                fresh = detmath.matmul(_NODE_INVERSE, (nodes - a0[None]).reshape(7, -1)).reshape(nodes.shape)
                 change = float(np.abs(fresh[6] - b[6]).max()) / max(float(np.abs(nodes).max()), 1.0e-300)
                 b = fresh
                 if change < CONVERGED:
                     break
             reach = float(np.abs(nodes).max())
             error = float(np.abs(b[6]).max()) / reach if reach > 0.0 else 0.0
-            wanted = dt * (epsilon / error) ** (1.0 / 7.0) if error > 0.0 else dt * STEP_GROWTH_LIMIT
+            tolerance = max(epsilon, NOISE_FLOOR_SAFETY * _rounding_floor(x0))
+            wanted = dt * (tolerance / error) ** (1.0 / 7.0) if error > 0.0 else dt * STEP_GROWTH_LIMIT
             if shrunk is not None and error > NOISE_FLOOR_GAIN * shrunk[2]:
                 # a step shorter by `ratio` should have cut the error by `ratio ** 7`; it did not, so what is left is the rounding of two close bodies far from the origin, which no shorter step removes:
                 # the step before the shrink is the one to take (shortening it further only stalls the run)
@@ -328,7 +354,7 @@ def _mutual_hill_ratio(host_mass_kg, first, second):
     """The distance of two bodies' orbits in axis, over their mutual Hill radius about the host (large: well apart)."""
     def axis(body):
         r = float(np.linalg.norm(body.position_m))
-        v2 = float(np.dot(body.velocity_m_s, body.velocity_m_s))
+        v2 = detmath.dot(body.velocity_m_s, body.velocity_m_s)
         energy = 0.5 * v2 - constants.G * host_mass_kg / r
         return -constants.G * host_mass_kg / (2.0 * energy) if energy < 0.0 else math.inf
     a1, a2 = axis(first), axis(second)

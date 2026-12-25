@@ -33,8 +33,10 @@ AU puts the pericenter inside the threshold for an outer giant in the share of 1
 import dataclasses
 import math
 
-from planetgen.physics import constants
+from planetgen.physics import constants, unit_registry
 from planetgen.util import draw
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 WIDE_AXIS_AU = 1000.0
 """float: Nodes wider than this are walked; closer ones are self-gravitating and keep their ellipse. (stand-in, tier T2, tweak L0: the plan's reading of the wide-binary study, the tide and passing stars strongly perturb binaries wider than about 1,000 AU.)"""
@@ -68,7 +70,7 @@ def diffusion_time_yr(a_au, total_mass_solar, rho2_solar_pc3, sigma_kms):
     if rho2_solar_pc3 <= 0.0:
         return math.inf
     rho2_si = rho2_solar_pc3 * constants.SOLAR_MASS_TO_KG ** 2 / constants.PARSEC_M ** 3
-    seconds = ENCOUNTER_COEFFICIENT * total_mass_solar * constants.SOLAR_MASS_TO_KG * sigma_kms * 1000.0 / (constants.G * rho2_si * a_au * constants.AU_M)
+    seconds = ENCOUNTER_COEFFICIENT * _msun_to_kg(total_mass_solar) * sigma_kms * 1000.0 / (constants.G * rho2_si * a_au * constants.AU_M)
     return seconds / constants.SECONDS_PER_YEAR
 
 
@@ -79,7 +81,7 @@ def tide_time_yr(a_au, total_mass_solar, stretch_per_s2):
     if stretch_per_s2 <= 0.0:
         return math.inf
     a_m = a_au * constants.AU_M
-    n = math.sqrt(constants.G * total_mass_solar * constants.SOLAR_MASS_TO_KG / a_m ** 3)
+    n = math.sqrt(constants.G * _msun_to_kg(total_mass_solar) / a_m ** 3)
     return n / stretch_per_s2 / constants.SECONDS_PER_YEAR
 
 

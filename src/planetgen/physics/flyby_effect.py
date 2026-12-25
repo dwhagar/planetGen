@@ -23,8 +23,10 @@ The impulse falls as `1 / b` where the true tidal impulse falls faster (`a / b^2
 import dataclasses
 import math
 
-from planetgen.physics import cluster_unbinding, constants, state_vectors
+from planetgen.physics import cluster_unbinding, constants, state_vectors, unit_registry
 from planetgen.util import draw
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 ESCALATE_OVER_AXIS = 2.0
 """float: A perturber that passes inside this many apoapsis distances of the planet's orbit goes to the patch integration (stand-in, tier T6, tweak L1: the impulse approximation fails when the passer is within a couple of orbit radii)."""
@@ -74,7 +76,7 @@ def apply(b_au, perturber_mass_sol, speed_kms, axis_au, eccentricity, host_mass_
     if eta < NEGLIGIBLE_KICK:
         return Effect("unchanged", axis_au, eccentricity, eta)
     stream = draw.Stream(seed)
-    mu = constants.G * host_mass_sol * constants.SOLAR_MASS_TO_KG
+    mu = constants.G * _msun_to_kg(host_mass_sol)
     a_m = axis_au * constants.AU_M
     true = 2.0 * math.pi * stream.random()
     q = a_m * (1.0 - eccentricity)

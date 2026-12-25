@@ -28,6 +28,7 @@ import math
 import numpy as np
 
 from planetgen.physics import position
+from planetgen.util import detmath
 
 SCALES = tuple(position.THRESHOLDS_M)
 """tuple: The scales of `position.THRESHOLDS_M`: `galactic`, `system` and `planetary`."""
@@ -69,7 +70,7 @@ def _sum(point, positions, mus, softening_sq):
     s2 = np.einsum("ij,ij->i", delta, delta) + softening_sq
     s3 = s2 * np.sqrt(s2)
     s5 = s3 * s2
-    pull = (mus / s3) @ delta
+    pull = detmath.matmul(mus / s3, delta)
     potential = -float((mus / np.sqrt(s2)).sum())
     tensor = -np.eye(3) * float((mus / s3).sum()) + 3.0 * np.einsum("i,ij,ik->jk", mus / s5, delta, delta)
     return pull, potential, tensor
