@@ -24,7 +24,7 @@ release is stamped.
 | SEC | SEC.76 |
 | TEST | TEST.979 |
 | USR | USR.33 |
-| OPS | OPS.442 |
+| OPS | OPS.443 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -3287,7 +3287,8 @@ Parents marked "new parent" had no old number of their own.
 | OPS.438 | Prove the engine service: kill and restart matrix and soak (engine service, stage 4) | OPS.434, OPS.435 | open (unassigned) |
 | OPS.439 | Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5) | OPS.434, OPS.438 | open (unassigned) |
 | OPS.440 | The count cache runs a thread inside the web process: make it an engine job | OPS.434 | open (unassigned) |
-| OPS.441 | Check whether Back up now runs a backup inside the web request, and move it if it is slow | none | open (unassigned) |
+| OPS.441 | Back up now runs as an engine job, not inside the web request | OPS.434 | open (unassigned) |
+| OPS.442 | Every timer and periodic task moves into the engine service as a scheduled job (engine service, stage 0b) | OPS.434, OPS.437 | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
