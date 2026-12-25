@@ -6103,56 +6103,16 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock (was Lane 02).
   Filed by the TODO thread.
 
-- [ ] **GEN.2012 (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean**
-  SO2 and H2S are stored 1.4 to 15 times too low. First physics thread find.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
-- [ ] **GEN.2013 (bug) Volcanic water return is not set against the remaining escape potential**
-  hydrosphere.draw_surface_water: runaway worlds keep 139 to 813 bar of steam. First physics thread find 5.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-  Lane 02, 5:10 PM EST 12-09: the runaway limit asks the world's rotation and its star: a fast rotator is past it beyond about 1.1 times the one-dimensional limit of [R2447]; a slow or locked world of a Sun-like star beyond about 2.0; a locked world of an M dwarf beyond about 1.35. Two 3D climate model papers set these; Lane 02 registers them with its PR. One law for GEN.2013, 2014 and 2015; the census's 8 ocean worlds at 1.09 to 1.32 keep their oceans if locked or slow.
-
-- [ ] **GEN.2014 (bug) The air history holds the whole bulk water at the surface**
-  air_history._with_water_of_age uses the uncapped potential (seed 8095, 2,681 K youth); runaway worlds near the limit are kept temperate. First physics thread find 6.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
-- [ ] **GEN.2015 (bug) The W19 nightside collapse is asked at any pressure and drops the whole air**
-  14 thick airs are stored airless. First physics thread find 7.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
-- [ ] **GEN.2016 (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio**
-  The abiotic-oxygen family makes no O2 (8 of 9); a negative oxygen is dropped silently. First physics thread find 8.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
-- [ ] **GEN.2023 (bug) Carbon dioxide never condenses in the air column**
-  radiative_convective.Column condenses water, else methane, nothing else, and greenhouse_table is fitted to it, so more CO2 always warms past the outer edge the generator cites ([R2447], orbits.KOPPARAPU_MAXIMUM_GREENHOUSE). 300 default systems on main 6546da4f8: 27 bodies past the outer edge stored at 273 K or more, 24 with a surface ocean (43 percent of the 56 ocean worlds, all with life). A wet world's Bond albedo is drawn whatever the air's depth, so a thick air's own scattering is missing too. Fix: CO2 as a condensable of the adiabat (as IR14 did for methane) and a refit, or a sourced bound from [R2447]. Removes false warm seas; Class M counts may fall. First physics thread find 9; files in its handover-2026-12-09/new-finds-2026-12-09/.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, with the table refit after TEST.867 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
-- [ ] **GEN.2026 (bug) HCl and HF stay in the air over frozen seas, ice and brines**
-  mixture_rocky.cap_halogens outgasses up to 0.1 Cl and F atoms per hydrogen atom (AM92); a liquid sea takes both (surface_air._shares, GEN.524 part 2), but over a frozen sea, ice or brine nothing does, though they end as salt. Default sample: all 53 acid airs at 1 percent or more were solved at 259 K or colder; seed 8097 holds 0.64 bar HCl and 0.19 bar HF over an ice-covered ocean with life. First physics thread find 11.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, air train (Train 76) (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
-
 - [ ] **GEN.2028 (bug) Four rules freeze wet worlds at 255 to 262 K**
   hydrosphere._generate_surface lids the whole sea under a 273.15 K mean, IceAlbedoLaw ices ((305-T)/65)^3 of it, the weathering rain runs to 254.7 K and biogenic_oxygen.OCEAN_SPAN_K starts at 258 K, so the carbon balance is met frozen, where the design says CO2 builds until the world thaws. 13 of the first 43 Sun-like candidates; seed 30034 (31 kPa O2, 6 Pa CO2) misses Class M only by the freeze. Published work says such worlds cycle or are true snowballs. Lane 02 scopes it with GEN.2023, report first; a Boss card if a real choice is left. First physics thread find 13.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, report first (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
   TODO, 2026-12-10: ruled under physics wins, option 1: a world is frozen over at 90 percent ice (about 242 K).
+  Checked on 2026-12-25 (docs pass): the sea branch of `hydrosphere._generate_surface` shipped in PR 7868 (CHANGELOG, GEN.2028); `biogenic_oxygen.OCEAN_SPAN_K` still starts at 258 K and the weathering-rain and ice-albedo rules are unchanged on main, so the item stays open for the other rules.
 
 - [ ] **GEN.2029 (bug) Ice in a vacuum is kept up to an unregistered 220 K**
   hydrosphere's VACUUM_ICE_MAX_K; ice in a vacuum lasts only under about 130 to 145 K (115 m a year at 220 K). 14 airless small bodies in 40 Sun-like systems hold ice at 145 to 205 K. Fix: Hertz-Knudsen loss at ice_retention.saturation_pressure_pa for ice at the surface; the regolith law stays for buried ice. First physics thread find 14.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock (was Lane 06).
-  Filed by the TODO thread.
-
-- [ ] **GEN.2031 (bug) Carbon burial compares the source after the rise with the sink at the old balance**
-  The burial step reads the carbon source at the temperature after the rise and the weathering sink at the previous balance, unlike the CB3 rule; the fire limit takes the source minus the sink at the limit, and the buried carbon is counted both as column weight and as partial pressure, which leaves 0.005 to 0.1 Pa under the 0.5 Pa floor and drops the class (GEN.1736). One pass fixes all three. First physics thread find 15 (find-15-carbon-burial-balance-2026-12-09.md).
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2032 (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression**
@@ -6163,11 +6123,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.2033 (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more**
   On the 83 mild wet worlds of the 102-system cut the table is a median 4.6 K off the model it stands for, 22 worlds 10 K or more; airs under 3 bar are good (median 2.3 K). Argon has no input (GEN.2027's argon seas read 301 and 297 K where the model gives 237 and 240 K), parts per billion of CO and N2O move it 12 to 21 K where the model gives 0 to 4 K, and 13 of 33 airs of 3 bar or more are 10 K or more off. First physics thread find 16. Fixed by the one refit from scratch of the air train.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02).
-  Filed by the TODO thread.
-
-- [ ] **GEN.2034 (bug) A world can lose all its carbon as methane before photolysis keeps it**
-  When the quench draw turns all of a world's carbon into methane, the escape filter, which runs before _photolysed, lets the methane leave whole, though _photolysed keeps methane's carbon as CO2. Seed 30004 Oalnairos I ends as a 0.68 Earth-mass world with an HCl air and no carbon. First physics thread find 17.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2037 Mantle carbon from the soot line scales the outgassing constant (fringe F8)**
@@ -6196,11 +6151,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 05).
   Filed by the TODO thread.
   Boss, 12-20 (sweep card): the Abundant target stays 1 in 10 for Class M alone after the H, O, P, R merger (sweep card 6).
-
-- [ ] **GEN.2044 (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column**
-  The column uses a Manabe-Wetherald humidity profile, while the runaway limits it is held to are worked for a saturated column; a Venus twin keeps a 407 K ocean where a saturated column gives 517 K. Ruled under physics wins: effective relative humidity 0.45 [R2605]. `test_surface_air_runaway_start` is red on Train 74 until this lands (Boss card, 7:21 AM EST 2026-12-10). Scope `reports/train76/lane02-gen2044-scope.md`.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
-  Filed by the TODO thread.
 
 - [ ] **GEN.2047 The column's stratosphere absorbs no sunlight**
   The clear-sky stratosphere sits at 150 K because it takes no shortwave heating, which forced stand-in IR27 (no CO2 condensation under 0.1 bar). Give it shortwave heating so IR27 goes. Scope `reports/train76/lane02-gen2047-scope.md` (2 to 4 days).
@@ -6281,30 +6231,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   The meter draws at energy 0 (42.5 per 1,000, 15 worlds); at the default it reads about 51 (18 worlds, INFERRED), and the default is now +0.7. Make `class_m_meter` read `tuning.LIFE_ENERGY_DEFAULT` so every later number is comparable. Rerun the baseline once after the change.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 4 measured small fixes (docs/plan/unified-plan-2026-12-19.md).
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-
-- [ ] **GEN.2090 An oxygen-free route to complex cells (fiction F1, absurdity index 15)**
-  Plan row H1. An oxygen-breathing life class on a world that never gets free oxygen reaches complex cells in 1 world in 4, starting at once and three times slower; the route draw reads the finer digits of the world's own producer wait, so no random stream moves. The complexity index (anaerobic yield 0.11) still limits how far it goes. Merged as PR 7866. Not measured: run TEST.971 before merging. GEN.2107 replaces the share with power per genome.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-  Boss, 12-20 (sweep card): stays on by default although TEST.971 has not been run (sweep card 3).
-
-- [ ] **GEN.2091 No class is barred from animals or sentience by type (fiction F2, index 25)**
-  Plan row H14. Class 5a loses its animal cap (the only class that had one); 1 world in 5 reaches a civilization at grade A2 with an index a tenth of the A3 line. Draws from the world's first age digits; the stored schedule is unchanged. The A3 floor of 6 kPa oxygen is untouched for the ordinary route. Merged as PR 7866; unmeasured. GEN.2109 replaces the draw with a per-class rate from energy and pace.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-  Boss, 12-20 (sweep card): stays on by default although TEST.971 has not been run (sweep card 3).
-
-- [ ] **GEN.2092 Aerial habitat for hot wet worlds (fiction F3, index 42)**
-  Plan row H10. A ground above 346 K under a wet thick air has a temperate liquid water cloud layer (adiabat level 273 to 346 K, at least 10 kPa, water saturated); the water classes read that layer's temperature and pressure and 8,760 lit hours instead of the hot ground (new module `aerial_habitat.py`). Merged as PR 7866. The least safe of the four: stability of aerial life is unshown and pinned tables of hot wet worlds may shift. GEN.2114 derives the layer rows from droplet residence time.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-  Boss, 12-20 (sweep card): stays on by default (sweep card 4).
-
-- [ ] **GEN.2093 Pressure-aware upper temperature limit for water classes (fiction F4, index 45)**
-  Plan row H11. The upper limit of the water classes rises 30 K per decade of habitat pressure over 20 MPa, at most 40 K (was a fixed 395 K). The cold edge (ice melting under pressure) is not done. Merged as PR 7866; unmeasured. GEN.2108 replaces it with the stability window.
-  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
-  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
-  Boss, 12-20 (sweep card): stays on by default (sweep card 4).
 
 - [ ] **GEN.2094 A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30)**
   Boss, 8:52 AM EST 12-19: strong regulation is a feature, built as emergent couplings and never as forced optimisation. Add a biotic enhancement term to the weathering law (the existing `continental_weathering` has none) and couple burial, albedo and greenhouse gases to the biosphere, so stability or failure is an output. A sign check on the burial feedback comes first, since fringe F1 already flipped a Class M world to V when CO2 fell under 0.5 Pa. Registers as stand-in F5. Acts on the 102 frozen seas through weathering and burial. Waits for the air stack, GEN.2098 and GEN.2099.
@@ -11067,11 +10993,6 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Found on PR 7916 (docs only, labelled `no-release`): the `pregate` job fails on its own `release-note` line ("This PR adds no release note under changes/") while its test list is green and the separate `release-note` check passes, because `.github/workflows/release-note.yml` passes `--allow-no-fragment` when the PR carries the `no-release` label and `scripts/pregate.py` (line 241, `bump_version.py --check-pr`) does not. Do: pregate takes the label into account the same way (a flag or the PR's labels), so a `no-release` PR is green. Done: a docs-only PR with the `no-release` label passes `pregate`, a code PR without a note and without the label still fails it, and a test covers both. No generation change, no epoch.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: the GitHub CI work (goal #7878), a bug found live. Prerequisites: none.
   Filed by the coordinator (this thread, 8:55 PM EST 12-21, at the coordinator's request).
-
-- [ ] **OPS.425 Generate always supersedes and cancels a warm-up, so it never waits on one**
-  Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Rule: a generation activity (a run live, waiting or asked for) cancels every live or held cache warm-up, because the galaxy is about to change and the warm-up would warm the old one. PR 7941 builds it: `queue/warmsupersede.py` called from `supervisor.RunStarts` at most every 2 s, a warm-up canceled by generation ends as `Superseded` (not a failure) through the `warmphases.end` path, the automatic warm-up waits for a generation that only asked, a hand-started warm-up is refused while one runs, and changes a canceled automatic warm-up had taken are put back (`warmstart.put_back`) so the warm-up after the generation warms the new galaxy; the log says how many warm-up units were canceled, running and kept, with HMS times. Done: PR 7941 merged, a test with real Redis that Generate never waits on a warm-up (live, held and just-asked), and the log line. This item retires when PR 7941 merges. Job engine only: no generation change, no epoch.
-  Version 8.1. Owner (TODO, 2026-12-23): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: none.
-  Filed by the coordinator (Boss, 1:51 AM EST 12-23, from the build thread of PR 7941).
 
 - [ ] **OPS.426 Only one held warm-up can exist at a time**
   Boss, 1:51 AM EST 12-23 ("Review our generation and queuing code. A generation activity should always supersede and cancel a warmup activity so if I hit Generate it shouldn't wait on a warmup because the galaxy is going to change anyway"). Follow-up the build of PR 7941 did not do. A warm-up that is held (waiting for the memory gate, a generation or a lock) must not be started a second time: a second automatic or hand-started warm-up while one is held is refused or joins the held one, so the queue never carries two held warm-ups for the same galaxy, and a superseded warm-up (OPS.425) leaves none behind. Read `cli/warm.py`, `warmstart` (lock, wanted hash) and the held-run path of `runcontrol` first. Done: a test that two starts leave one held warm-up and that a cancel of it leaves none, and the run list shows at most one. Job engine only: no epoch.

@@ -2,6 +2,24 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5318+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.
+
+### Added
+- **`examples/systemd/planetgen-engine.service` and `planetgen-console.service`.** The engine unit restarts always, never gives up, has a watchdog, and does not stop when MySQL or Redis restart; the console unit serves the engine's live admin page on a socket for Apache to proxy. Neither is installed yet: OPS.434 and OPS.437 build what they run.
+- **`docs/design/operations/engine-fault-tolerance.md`:** the patterns chosen for the engine, what it already has, and the fault list its tests must cover.
+
+### Changed
+- **The Apache example** proxies `/engine/` to the console and sets `queue-timeout`, `deadlock-timeout`, `graceful-timeout` and `shutdown-timeout` on the mod_wsgi daemon, so a stuck daemon no longer holds the site for minutes.
+
+## [8.0.5317+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A belt's oligarch mass now comes from the same disk the belt was drawn from, so a heavy-disk belt no longer turns into hundreds of tiny planets.
+
+### Fixed
+- **The oligarch mass of a belt ignored the disk's own scatter and planet spacing.** The belt's mass is drawn from the star's disk (scattered by 10 to a normal, up to 64 times the median), but the mass above which a belt member is made a planet (GEN.1561, `belt_planets.oligarch_cap_kg`) was worked out for the median disk. An isolation mass goes as the solids' surface density to the power 3/2, so the limit was low by a factor of about 500 and hundreds of belt members stood over it (one system held 194 planets of about a fifth of Ceres' mass). The limit now reads the star's architecture (`disk_scatter`, `separation`). No count is capped.
+
 ## [8.0.5316+db291.gen150.api15] - 2026-12-24
 
 **Headline:** The browser job now loads the shared test galaxy instead of rebuilding it for 17 minutes and being killed.
