@@ -186,7 +186,7 @@
   {%- if planet.life or planet.life_class %}
   <h3 id="life-paragraph-heading">Life</h3>
   {%- if planet.life_class %}
-  {%- if planet.life_class.items %}<ul class="life-summary">{% for item in planet.life_class.items %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+  {%- if planet.life_class.sentences %}<ul class="life-summary">{% for item in planet.life_class.sentences %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
   {%- if planet.life_class.why %}<ul class="life-why">{% for sentence in planet.life_class.why %}<li>{{ sentence }}</li>{% endfor %}</ul>{% endif %}
   {%- if planet.life_class.readings %}
   <div class="table-scroll" tabindex="0"><table class="life-readings">

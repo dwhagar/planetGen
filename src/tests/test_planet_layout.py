@@ -261,7 +261,7 @@ def test_a_class_code_has_a_help_link_and_a_limited_body_names_its_limiting_doma
 def test_the_life_summary_is_a_list_of_sentences_and_the_missing_kinds_say_why():
     """UX.353: the lead of the life section is one sentence a line; GEN.2073: each absent kind says whether it is still on its way or why it does not follow."""
     view = planet_layout.life_class_view({**LIVING, "life_microbial": 8, "life_flora": 3}, READINGS)
-    assert len(view["items"]) == 2 and view["items"][0].startswith("Life here is Class 1a") and " ".join(view["items"]) == view["paragraph"]
+    assert len(view["sentences"]) == 2 and view["sentences"][0].startswith("Life here is Class 1a") and " ".join(view["sentences"]) == view["paragraph"]
     row = {**LIVING, "life_system_age_gyr": 4.0, "life_age_multicellularity_gyr": 3.0, "life_age_technological_civilization_gyr": 9.0}
     sentences = planet_layout.why_absent(row, READINGS)
     assert sentences[0].startswith("No animals: its many-celled life has not become animals")       # the stage is reached, no animal grade

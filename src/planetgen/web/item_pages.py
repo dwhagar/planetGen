@@ -376,7 +376,7 @@ def life_class_with_links(row, readings):
     if view is not None:
         view = {**view, "glance": trusted_html(view["glance"]) if view["glance"] else None,
                 "paragraph": trusted_html(view["paragraph"]) if view["paragraph"] else None,
-                "items": [trusted_html(item) for item in view["items"]]}
+                "sentences": [trusted_html(item) for item in view["sentences"]]}
     return view
 
 
