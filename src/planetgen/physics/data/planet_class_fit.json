@@ -473,7 +473,7 @@
           "equals": 1.0
         }
       ],
-      "note": "the Earth-like sweet spot (GEN.1221, families report section 3): mean 275 to 305 K, equator at most 310 K, poles at least 250 K, night at least 245 K, wet bulb under 28 C, liquid water over 20 to 95 percent (GEN.1570: ocean and continents, up to a global ocean with islands), oxygen 16 to 35.5 kPa (GEN.1321: a pressure, so a thick air with that much oxygen counts); up to 2 g (GEN.1306, registry AW3); since GEN.2084 (Boss, 12-19) the class holds the whole oxygen-water family: a body fits M by `when` (the sweet spot) or by any list of `or`, which are the conditions of the retired classes P (too cold), H (too dry), O (too wet) and R (too hot), kept as they were",
+      "note": "the Earth-like sweet spot (GEN.1221, families report section 3): mean 275 to 305 K, equator at most 310 K, poles at least 250 K, night at least 245 K, wet bulb under 28 C, liquid water over 20 to 95 percent (GEN.1570: ocean and continents, up to a global ocean with islands), oxygen 16 to 35.5 kPa (GEN.1321: a pressure, so a thick air with that much oxygen counts); up to 2 g (GEN.1306, registry AW3); since GEN.2084 (Boss, 12-19) the class holds the whole oxygen-water family: a body fits M by `when` (the sweet spot) or by any list of `or`, which are the conditions of the retired classes P (too cold), H (too dry) and O (too wet), kept as they were; the too-hot list is class R again since GEN.2195",
       "or": [
         [
           {
@@ -668,70 +668,77 @@
             "quantity": "phase_water",
             "equals": 1.0
           }
-        ],
-        [
-          {
-            "quantity": "o2_partial_pa",
-            "min": 16000.0
-          },
-          {
-            "quantity": "o2_partial_pa",
-            "lt": 35500.0
-          },
-          {
-            "quantity": "co2_partial_pa",
-            "lt": 1000.0
-          },
-          {
-            "quantity": "reducing_share",
-            "lt": 0.05
-          },
-          {
-            "quantity": "pressure_pa",
-            "min": 50000.0
-          },
-          {
-            "quantity": "pressure_pa",
-            "lt": 250000.0
-          },
-          {
-            "quantity": "gravity_g",
-            "min": 0.75
-          },
-          {
-            "quantity": "gravity_g",
-            "lt": 2.0
-          },
-          {
-            "quantity": "share_so2",
-            "lt": 0.03
-          },
-          {
-            "quantity": "temperature_k",
-            "min": 312.0
-          },
-          {
-            "quantity": "temperature_k",
-            "lt": 345.0
-          },
-          {
-            "quantity": "hottest_region_k",
-            "min": 315.0
-          },
-          {
-            "quantity": "coldest_region_k",
-            "min": 295.0
-          },
-          {
-            "quantity": "wet_bulb_c",
-            "min": 31.0
-          },
-          {
-            "quantity": "phase_water",
-            "equals": 1.0
-          }
         ]
       ]
+    },
+    {
+      "letter": "R",
+      "name": "Hothouse world",
+      "kind": "t",
+      "air": true,
+      "when": [
+        {
+          "quantity": "o2_partial_pa",
+          "min": 16000.0
+        },
+        {
+          "quantity": "o2_partial_pa",
+          "lt": 35500.0
+        },
+        {
+          "quantity": "co2_partial_pa",
+          "lt": 1000.0
+        },
+        {
+          "quantity": "reducing_share",
+          "lt": 0.05
+        },
+        {
+          "quantity": "pressure_pa",
+          "min": 50000.0
+        },
+        {
+          "quantity": "pressure_pa",
+          "lt": 250000.0
+        },
+        {
+          "quantity": "gravity_g",
+          "min": 0.75
+        },
+        {
+          "quantity": "gravity_g",
+          "lt": 2.0
+        },
+        {
+          "quantity": "share_so2",
+          "lt": 0.03
+        },
+        {
+          "quantity": "temperature_k",
+          "min": 312.0
+        },
+        {
+          "quantity": "temperature_k",
+          "lt": 345.0
+        },
+        {
+          "quantity": "hottest_region_k",
+          "min": 315.0
+        },
+        {
+          "quantity": "coldest_region_k",
+          "min": 295.0
+        },
+        {
+          "quantity": "wet_bulb_c",
+          "min": 31.0
+        },
+        {
+          "quantity": "phase_water",
+          "equals": 1.0
+        }
+      ],
+      "note": "GEN.2195 (Boss, 7:58 PM EST 12-21: bring back a hothouse class): M's too hot, the worlds that fit M only by its hot-end list until now: mean 312 to 345 K, equator 315 K or more, poles 295 K or more, wet bulb 31 C or more (the uncompensable limit), any water cover; up to 2 g (GEN.1306, registry AW3). M keeps the 275 to 305 K sweet spot and its cold, dry and wet alternatives"
     },
     {
       "letter": "Z",
