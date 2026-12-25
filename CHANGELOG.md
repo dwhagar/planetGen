@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5341+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The light a body gets over an orbit stage is now a series with durations, not one swing number.
+
+### Added
+- **A light series library (GEN.2172).** `physics/light_series.py`: the total flux from any number of stars over a Kepler orbit or a companion's orbit, with its minimum, mean and maximum, each star's share, the fraction of time over and under named thresholds, the closed-form flux of a pass, and a moon's shadow record behind its planet (the share by season, the longest dark span, the eclipse-season share, reusing `daylight`). A lone star gives today's value and a companion at 50 AU reproduces `insolation.companion_swing`. Pure, no stored value changes; GEN.2174 (climate and life by stage) and GEN.2176 (the stored shadow curve) read it.
+
 ## [8.0.5340+db291.gen150.api15] - 2026-12-25
 
 **Headline:** A wide pair's orbit can be carried forward from where it is, with the first time its pericentre falls low enough to unseat a planet.
