@@ -78,6 +78,12 @@ def test_without_the_test_variables_the_run_does_not_start(monkeypatch):
     assert len(problems) == 1 and "PLANETGEN_TEST_MYSQL_USER" in problems[0] and "wrong account" in problems[0]
 
 
+def test_an_empty_password_is_a_password_but_an_empty_user_is_not(ordinary):
+    assert services.preflight({**ENVIRON, "PLANETGEN_TEST_MYSQL_PASSWORD": ""}, say=lambda text: None) == []
+    problems = services.preflight({**ENVIRON, "PLANETGEN_TEST_MYSQL_USER": ""}, say=lambda text: None)
+    assert len(problems) == 1 and "PLANETGEN_TEST_MYSQL_USER" in problems[0]
+
+
 # --- the check ---------------------------------------------------------------------------
 
 def test_servers_that_answer_leave_nothing_to_say(ordinary):
