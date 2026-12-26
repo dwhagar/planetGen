@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5368+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Four tests that still named retired or changed things now match the code.
+
+### Fixed
+- **`test_system_interests`** builds its systems with class M instead of the retired class O; **`test_galaxy_shape_density_settings`** expects the arm contrast default of 0.7 that GEN.2085 set; **`test_web_browser_slow_pages`** expects "about 5s left" as the page writes it; **`test_no_sleep_in_commands`** lists the two pauses of the engine's wait to start and of the server-wait retry, both with their reasons.
+
+**Generation affects:**
+- nothing (tests only).
+
 ## [8.0.5367+db292.gen150.api15] - 2026-12-26
 
 **Headline:** An update now restarts the job engine on the new code when the pull changed what it runs, and carries the drained runs on.
