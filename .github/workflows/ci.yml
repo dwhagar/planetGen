@@ -253,8 +253,9 @@ jobs:
           echo "$(wc -l < all-files.txt) test files, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
 
       - name: Run the files, one pytest each
-        # 5400 s a file: the longest file takes about 45 minutes on the machines these times were taken on.
-        run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3 --limit 5400
+        # Boss, 12-26: a hosted machine is about three times slower than the lane machines these limits were set on, so the full suite allows three
+        # times as much: 4500 s a test (1500 on a lane machine) and 16200 s a file (5400). The tests are the same; nothing is skipped.
+        run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3 --limit 16200 --test-limit 4500
 
       - name: What failed, and the log of each failing file
         if: always()
