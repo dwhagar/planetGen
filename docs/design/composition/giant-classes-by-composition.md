@@ -89,17 +89,23 @@ Inside class I the heavy elements are not all ice. The generator gives a giant t
 
 **Recommendation: split I by the ice share of its heavy elements.** I keeps the ice-rich bodies (ices over about a tenth of the heavy-element mass, Uranus and Neptune and their kind). **A new class T, the rocky giant (Boss 12-26: the letter is T, just freed),** takes Z_p of 0.5 or more with the ices under that line: a rock and iron core under a hydrogen and helium envelope, the mega-Earth and the hot Neptune. The condition is one more stored quantity (ice and water share of the heavy elements, from the stored fractions). Letter: T (Boss). The line at a tenth is a T6 stand-in to be set from the census. Cost: the same refill as the main change, one more row.
 
-Other recommendations, none a new letter now: a helium giant (envelope helium over half, after loss) is a flag from the helium history until the loss slice shows how many there are (Boss asked 12-26 whether it needs its own class: recommendation in section 7c); hot Jupiters, super-puffs and Sudarsky types stay J or I with the temperature on the sheet.
+Other recommendations: a helium giant (envelope helium over half, after loss) gets class H (Boss decided 12-26, section 7c); hot Jupiters, super-puffs and Sudarsky types stay J or I with the temperature on the sheet.
 
-### 7c. Does helium need its own class?
+### 7c. Helium giants: their own class, H (Boss 12-26)
 
-Recommendation: **no class now; a stored flag, reviewed after the loss slice.** A helium giant is a body whose envelope is mostly helium. Nature gives no example yet (GJ 436 b is a candidate, Hu, Seager and Yung 2015, recalled) and the loss that makes one does not exist for giants today, so a class would have no bodies. Where it would come from: a hot Neptune losing hydrogen faster than helium (about 10 Gy by the sources the Wikipedia page cites), or a stripped white dwarf. When the loss slice (5) runs, the paired census counts bodies with helium over half of the envelope. If they are over a few in a thousand giants, a class by one more quantity (helium share of the envelope) is a small row. The air of such a body already differs (CO and CO2, no methane, white or grey) because the chemistry reads the stored helium share.
+Boss's call (12-26): add the class now, because the generator should be realistic; and the work belongs to the redesign that builds the gravitational atmosphere loss (GEN.2213, GEN.2204), so the helium class is a rung of that loss ladder and is built there.
+
+* **Letter H** (helium; free since GEN.2084 released H, O, P, R; Boss may choose another).
+* **Rule:** a giant (kind g) whose envelope is helium-dominated: the helium share of the envelope's hydrogen and helium, Y/(X+Y), is 0.5 or more. New stored quantity `envelope_helium_share` (the stored `envelope_helium` over the stored envelope; it exists in the bulk fractions, `BulkFractions.envelope_helium`). Natal gas is about 0.27 and the real planets 0.20 to 0.32 (section 3), so the line is far above anything drawn without loss: it is a stand-in, T6, L0, set from what the loss law makes (the helium history of [R2839] says a planet loses at least half its envelope to reach 0.4).
+* **Exclusive:** the other giant rows (I, J, T) gain `envelope_helium_share lt 0.5` so a helium giant fits only H (the fit takes the narrower description on a tie; this makes it exact).
+* **Where it comes from:** only through loss. Hydrogen leaves faster than helium in a hydrodynamic outflow, so the envelope's helium share rises as the envelope shrinks (`helium_fractionation`, GEN.1527, already follows this for sub-Neptunes). No body is H until the loss law covers giants and sub-giants, so the row is empty at first by design; the paired census counts them. Candidates in nature: GJ 436 b (Hu, Seager and Yung 2015, recalled), the hot Neptunes; a stripped white dwarf is a different object (not a planet class).
+* **Air:** already differs by chemistry, no methane without hydrogen, carbon as CO and CO2, a white or grey colour; the acceptance test is that a drawn H has CO/CO2 over CH4.
 
 ## 8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)
 
 Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become cores) with GEN.2204. The composition class fits it directly and a mass cut would not:
 
-* Loss takes hydrogen and helium and leaves the heavy elements, so **Z_p rises as a giant evaporates**. J becomes I the moment hydrogen and helium fall under half the mass, then a bare core when the share is under 0.2 percent (`BARE_BELOW`; Boss 10-24: a stripped core is at least 5 Earth masses), which the class rows name by its conditions as a terrestrial body (S, V, N, Q; not B, which is under 0.5 g). One variable carries the whole ladder J, I, bare core; with the old mass cut, a J that lost half its mass would jump to I by mass at 35 whatever it still held.
+* Loss takes hydrogen and helium and leaves the heavy elements, so **Z_p rises as a giant evaporates**. J becomes I the moment hydrogen and helium fall under half the mass, then a bare core when the share is under 0.2 percent (`BARE_BELOW`; Boss 10-24: a stripped core is at least 5 Earth masses), which the class rows name by its conditions as a terrestrial body (S, V, N, Q; not B, which is under 0.5 g). Two variables carry the whole ladder, the heavy-element share and the helium share of what envelope is left: J, then H where the helium share passes a half, then I (or T where the ices are few), then a bare core; with the old mass cut, a J that lost half its mass would jump to I by mass at 35 whatever it still held.
 * **Order, as the loss report requires:** the loss needs the final orbit and age, so it runs in the settle pass (`planets.settle_giant` / `settle_envelope`), after the draw. The pass hands the new mass and heavy-element mass to `giant_draw.settle`, which redraws the interior from `settle_stream` and makes the air again; the class is read from the settled composition (class is last, GEN.1752). The loss reads the radius (R^4 to R^6 on the XUV branch, R^10 on boil-off) including `inflation_rj`, so the radius is set first and read at each step (GEN.1480 pattern).
 * **Interface:** a function `giant_loss.stripped(planet)` returns the mass and heavy-element mass left, or "a bare core". It uses `envelope_escape` (extended past the 20 and 30 Earth mass cut, the P1 of that report). It is not designed here; only what it must hand back is fixed.
 * `settle` today only handles table-sized giants (`DrawnGiant`); an ICE-regime giant is not in it. The loss slice extends `settle` to ice-regime bodies (they are the ones that lose first, being small).
@@ -113,6 +119,7 @@ Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become
 | GC3 | I envelope enrichment 20 to 100 times | T2 | L1 |
 | GC4 | Ice giants have no metallic hydrogen layer | T7 (inferred from Uranus and Neptune models, READ) | L0 |
 | GC5 | Old class T retired into I: no mass edge at 10 (the kind gate is the floor) | T6 | L0 |
+| GC7 | New class H, the helium giant: helium over half of the envelope | T6 | L0 |
 | GC6 | New class T, the rocky giant: ices under about a tenth of the heavy-element mass | T6 | L3 (set from the census) |
 
 Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE_OF_HEAVY`, `HEAVY_FRACTION` (0.75 to 0.95; Uranus and Neptune measure 0.76 to 0.91, READ; keep).
@@ -130,7 +137,7 @@ Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE
 2. **Composition quantity and rows.** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
 3. **Draw: regime from composition.** Heavy mass first, `regime_of(Z_p)`, `_ice_giant` loses the metallic branch, tests that interior kind, regime and class agree. Epoch.
 4. **Atmosphere templates.** GC2 and GC3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).
-5. **Giant loss** with GEN.2204 (report P1): the extended envelope loss, `settle` for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.
+5. **Giant loss and class H** with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, `settle` for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.
 6. **Paired census, class sweep, golden** in the cloud, after the 8.1 build ends (Boss: no census yet).
 
 Slices 2 and 3 are sequential; 4 can be built beside 3.
