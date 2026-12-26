@@ -159,7 +159,7 @@ def _run_light_job(world, job, say, deadline):
 
 
 def _submit(world, jobs, say, deadline):
-    """Starts one thread per submitter; each runs its jobs in order, as a person with a terminal and a browser would. Returns the threads."""
+    """Starts two threads per submitter, one for the commands they type and one for the jobs their browser queues, each running its jobs in order, so a command that is stuck does not hide the light jobs behind it. Returns the threads."""
     def work(mine):
         for job in mine:
             job.started = time.monotonic()
@@ -170,7 +170,7 @@ def _submit(world, jobs, say, deadline):
             say(f"{job.label} (submitter {job.submitter}) ended with exit code {job.code} after {format_duration_seconds(job.ended - job.started)}"
                 + (f", turned away {job.refused} times first" if job.refused else "") + (f": {job.error}" if job.error else ""))
 
-    threads = [threading.Thread(target=work, args=([job for job in jobs if job.submitter == who],), daemon=True) for who in SUBMITTERS]
+    threads = [threading.Thread(target=work, args=([job for job in jobs if job.submitter == who and job.light == light],), daemon=True) for who in SUBMITTERS for light in (False, True)]
     for thread in threads:
         thread.start()
     return threads
