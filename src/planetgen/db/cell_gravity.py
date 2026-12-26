@@ -222,3 +222,14 @@ def make(conn, epoch_unix, say=None):
     if say is not None:
         say(f"Cell gravity: {written:,} cells written in {format_duration_seconds(time.monotonic() - begun)}.")
     return written
+
+
+def present(conn):
+    """
+    Whether the table can be trusted to exist at all (GEN.2207): it holds a row exactly when an unbuilt massive object waits. It reads one row of each table (`LIMIT 1`), so the stage that makes the block
+    light totals can be skipped for a galaxy whose table is whole and made for one scattered before the table existed; `check` is the full proof.
+    """
+    held = conn.execute("SELECT 1 AS one FROM galaxy_cell_gravity LIMIT 1").fetchone() is not None
+    waiting = any(conn.execute(f"SELECT 1 AS one FROM {table} WHERE {where} LIMIT 1").fetchone() is not None
+                  for table, where in (("bright_stars", _STARS_WHERE), ("phenomenon_scatter", _POINTS_WHERE)))
+    return held == waiting

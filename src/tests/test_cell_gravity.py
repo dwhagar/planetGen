@@ -158,3 +158,18 @@ def test_clearing_the_bright_stars_leaves_the_phenomenon_cells_only(cells):
         assert conn.execute("SELECT COUNT(*) AS n FROM galaxy_cell_gravity").fetchone()["n"] == 2
     finally:
         conn.close()
+
+
+def test_the_table_is_present_exactly_when_an_unbuilt_massive_object_waits(cells):
+    """GEN.2207: a table never made for a scatter that exists fails, so the stage that makes it is not skipped; a table whole passes."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        assert cell_gravity.present(conn)
+        conn.execute("DELETE FROM galaxy_cell_gravity")
+        conn.commit()
+        assert not cell_gravity.present(conn)
+        cell_gravity.rebuild(conn, EPOCH)
+        assert cell_gravity.present(conn)
+    finally:
+        conn.close()
