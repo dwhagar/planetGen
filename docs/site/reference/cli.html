@@ -966,6 +966,10 @@ planetgen warm --follow
 <td><code>python3 -m planetgen.cli.engine run</code></td>
 <td>The job engine (OPS.434): the supervisor, run as a service (<code>planetgen-engine.service</code>, installed by <code>install.sh</code> and <code>update.sh</code>) or in a terminal on a machine without systemd. Nothing starts it on demand; it never ends for lack of work or for an error (MySQL or Redis down is waited out), waits while an update runs and while another engine holds the host's lock, tells systemd it is ready and pings its watchdog once per turn. <code>--url</code> names the Redis server.</td>
 </tr>
+<tr>
+<td><code>python3 -m planetgen.cli.engine status</code></td>
+<td>Says whether the job engine is running and exits 0 when it is, 1 when it is not (OPS.435: what <code>update.sh</code> asks before it starts an engine of its own for the warm-up). <code>--url</code> names the Redis server.</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="tiles">tiles</h3>

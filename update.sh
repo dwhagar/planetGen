@@ -343,6 +343,19 @@ check_redis_settings
 # OPS.110: the maintenance timers and (SEC.43) the admin Update button's units, rendered for this checkout and venv (Linux, systemd).
 install_maintenance_units || log_warning "the maintenance units were not all set up (see above); the deploy carries on."
 
+# OPS.435: the job engine runs on the code it started with. When the pull changed code it serves (anything not listed in scripts/data/engine_unaffected_paths.txt) its unit is stopped here, after the guard
+# drained the runs and the migration ran, and started again before the guard ends; a pull that changed only pages, notes or tests leaves it running.
+ENGINE_STOPPED=0
+ENGINE_RESTARTED=0
+ENGINE_NOTE="job engine left running (the pull did not change what it runs)"
+if engine_service_active; then
+    if engine_needs_restart "$before" "$after"; then
+        stop_engine_service
+    fi
+else
+    ENGINE_NOTE="job engine not installed or not running as a service"
+fi
+
 # The closing notes: an example config the pull changed, data sets still missing, References pages or a fudge table that
 # could not be built, and the population pass, which the update never runs (OPS.7).
 note_changed_example_configs "$before" "$after"
@@ -399,12 +412,14 @@ fi
 # Stage 2 (Boss, 11-01 EDT): the full warm-up, after the reload and the health check, so nothing can interrupt it; the
 # update stays up, showing its bar, until it ends. The update is over as far as the site goes (the guard is released and
 # the site opens) before it starts, so the site is not closed for the length of the warm-up.
+start_engine_service        # OPS.435: before the guard ends, so the engine begins on the new code the moment the lock is gone and carries on the runs the guard resumes
 if (( UPDATE_GUARD_HELD )); then
     update_guard end --pid "$$" && UPDATE_GUARD_HELD=0
 fi
+wait_for_engine_service 60
 UPDATE_STEP="building the site's caches (cache warm-up, part 2)"
 run_warm_stage 2 2 "the full warm-up"
 
 # The last thing on the screen (OPS.100): how long it took, what it brought, and every warning raised, repeated.
 CODE_VERSION="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$SCRIPT_DIR/src/planetgen/_version.py" | head -n 1)"
-log_summary "Update" "code ${CODE_VERSION:-unknown} (schema v${DB_SCHEMA_VERSION:-unknown}), ${SITE_NOTE:-the site was not reloaded}, ${CACHES_WIPED:-the caches were not wiped}, ${WARM_RESULT:-no cache warm-up}"
+log_summary "Update" "code ${CODE_VERSION:-unknown} (schema v${DB_SCHEMA_VERSION:-unknown}), ${SITE_NOTE:-the site was not reloaded}, ${ENGINE_NOTE:-job engine not checked}, ${CACHES_WIPED:-the caches were not wiped}, ${WARM_RESULT:-no cache warm-up}"
