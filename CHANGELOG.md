@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5380+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO sweep of 12-26 gives every new item a goal issue: two new goals (#7993 the cap program, #7994 air loss and giant classes) and six items joined existing goals.
+
+### Changed
+- Issue groups: added #7993 and #7994 and moved GEN.2211, GEN.2212, TEST.979, TEST.980, OPS.444 and OPS.445 into existing goals; item labels on every goal now match the open items.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5379+db292.gen150.api15] - 2026-12-26
 
 **Headline:** The TODO now carries a plan to remove Earth-tuned numbers and then arbitrary, outdated and duplicate figures: GEN.2260 to GEN.2286, TEST.982 and DOC.134 and DOC.135 join the cap program (GEN.2258), with 37 shipped items retired.
