@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5366+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The life section of a planet page reads as lists and a table, prints its legend as it should, and says why plants, animals or sentient life are missing and whether they are still on their way.
+
+### Changed
+- The lead of the life section is one sentence a line (UX.353); the legend's stage and mass-extinction keys are no longer printed as markup text (UX.354: `marks` was escaped); the mass-extinction list and the ages-of-life list are one table of age, from, to, length, what ended it and the share killed (UX.355).
+- A world with life says, for each kind that is absent, whether it is still evolving and how long it has to go, whether the conditions outlast that, or why the stage does not give it (GEN.2073, `planet_layout.why_absent`).
+
 ## [8.0.5365+db292.gen150.api15] - 2026-12-26
 
 **Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
