@@ -409,3 +409,10 @@ def test_a_small_not_round_body_with_a_surface_liquid_or_with_life_is_classed_an
 def test_a_round_small_airless_body_is_still_class_d_and_a_giant_is_never_an_asteroid():
     assert pc.classify(airless(mass_earth=0.01, roundness_ratio=3.0)) == "D"
     assert not pc.is_asteroid(body(body_type="g", mass_earth=300.0, roundness_ratio=0.1))
+
+
+def test_a_limited_body_names_the_domain_the_class_code_set_aside():
+    """GEN.2072: digit 9 says another domain limits the body; `limiting_domains` names which of gravity and air amount it is."""
+    from planetgen.physics import class_fit
+    assert class_fit.limiting_domains(body(gravity_g=0.6, mass_earth=0.3)) == ("gravity",)
+    assert class_fit.limiting_domains(body()) == ()                                       # an ordinary M has no limit

@@ -2,6 +2,46 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5366+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The life section of a planet page reads as lists and a table, prints its legend as it should, and says why plants, animals or sentient life are missing and whether they are still on their way.
+
+### Changed
+- The lead of the life section is one sentence a line (UX.353); the legend's stage and mass-extinction keys are no longer printed as markup text (UX.354: `marks` was escaped); the mass-extinction list and the ages-of-life list are one table of age, from, to, length, what ended it and the share killed (UX.355).
+- A world with life says, for each kind that is absent, whether it is still evolving and how long it has to go, whether the conditions outlast that, or why the stage does not give it (GEN.2073, `planet_layout.why_absent`).
+
+## [8.0.5365+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
+
+### Changed
+- `stored_phenomena._rogue_kind` is "Planet" for any rogue that is not a brown dwarf (GEN.2075, with GEN.2052); the type row writes the class code with its digit (`class_code.format_code`) as any other world's page does. The class itself was already stored on rogue planets by the one classing code; no second table.
+
+## [8.0.5364+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The class code's digit is explained: a table on the Classes page, pointers from the class pages, a `?` beside the code on a planet's page, and a digit-9 body says which domain limits it.
+
+### Changed
+- `/classes` has a "Class codes" table (digits 0 to 4 and 9, from `class_code.DIGIT_HELP`); the planet class page and the planet type page link to it (GEN.2072, Boss 12-16).
+- The first sentence of a planet or moon summary carries a `?` link beside the class code, and a digit-9 body says which of gravity and the amount of air the class code set aside (`class_fit.limiting_domains`).
+
+## [8.0.5363+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The event record has its table: five new kinds, a time on the body-age clock and the forecast of a fuse.
+
+### Added
+- Schema v292 (migration 0292, GEN.2141): `orbital_events` takes the kinds `impact`, `instability`, `flyby`, `hop` and `secular_peak`, the event's time on the body-age clock (`event_age_yr`) and the forecast of an event stored before it happens (`forecast_basis`, `forecast_horizon_yr`, `forecast_integrator`, `forecast_grid`), with an index on the age; `orbital_event_bodies.fate` takes `ejected`. No row changes; the writers of the new kinds follow in the clock and impact bundles.
+
+## [8.0.5362+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A chunked test runner that a restart of the cloud box does not undo.
+
+### Changed
+- **`scripts/chunked_test.py`** runs the suite in chunks (each area of `scripts/test.py`, then the browser tests), each as `scripts/test.py ... --resume --slot N` on a Redis slot of its own, and keeps a line for each chunk that finished. The same command after a restart skips the finished chunks and resumes the one in flight, so a restart costs only the tests that were in flight. `scripts/test.py` takes the failure log's path from `PLANETGEN_TEST_FAILURES_FILE` when it is set, so chunks side by side do not share one.
+
+**Generation affects:**
+- nothing (test tooling only).
+
 ## [8.0.5361+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The CI jobs try the NLTK word list download again when its host answers 503, instead of failing the job.

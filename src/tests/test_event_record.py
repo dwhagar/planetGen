@@ -2,6 +2,7 @@
 
 """GEN.2141 (pure half): the event record, its kinds, its forecast basis and its checks."""
 
+import os
 import pytest
 
 from planetgen.db import orbital_events
@@ -13,9 +14,20 @@ def _bodies():
 
 
 def test_the_kinds_are_the_stored_ones_and_the_five_new_ones():
-    assert er.STORED_KINDS == orbital_events.EVENT_KINDS
+    assert er.KINDS == orbital_events.EVENT_KINDS
     assert er.NEW_KINDS == ("impact", "instability", "flyby", "hop", "secular_peak")
     assert set(er.STORED_KINDS) | set(er.NEW_KINDS) == set(er.KINDS)
+
+
+def test_the_table_of_schema_v292_lists_every_kind_and_holds_every_column_of_a_record():
+    schema = open(os.path.join(os.path.dirname(__file__), "..", "planetgen", "db", "schema.sql")).read()
+    table = schema[schema.index("CREATE TABLE IF NOT EXISTS orbital_events ("):schema.index("CREATE TABLE IF NOT EXISTS orbital_event_bodies")]
+    for kind in er.KINDS:
+        assert f"'{kind}'" in table
+    forecast = er.Forecast("integrated", 1.0e9, "kepler", "1e-9")
+    columns = er.to_columns(er.make("impact", 4.5e7, _bodies(), {}, seed_string="s", forecast=forecast))
+    for column in columns:
+        assert column in table, column
 
 
 def test_a_happened_event_has_a_time_on_the_body_clock_bodies_and_outcome_numbers():

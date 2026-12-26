@@ -13,11 +13,11 @@ system); everything else is written here from the row of the system detail. Impo
 from html import escape
 
 from planetgen.describe import sheet as sheet_registry
-from planetgen.physics import class_code, habitability, planet_type, roundness
+from planetgen.physics import class_code, class_fit, habitability, planet_classes, planet_type, roundness
 from planetgen.physics.habitability_world import TIER_NAMES
 from planetgen.util.wordlist import join_words
 
-def _class_sentence(name, row, values):
+def _class_sentence(name, row, values, codes_url=None):
     """The opening sentence: the body's name and what it is, `Class <code>` (with the variant digit when it has one) and `gas giant` or `world`,
     or `asteroid` for a body with no class whose roundness ratio is not a round body's; then the zone, when the row names one of
     `sheet.ZONE_NAMES`, and how well the class fits (`_match_sentence`)."""
@@ -27,11 +27,27 @@ def _class_sentence(name, row, values):
     giant = row.get("body_type") == "g"
     ratio = row.get("roundness_ratio")
     asteroid = not code and not giant and ratio is not None and not roundness.is_round(ratio)          # GEN.1160: under a roundness ratio of 1 a body has no class, it is an Asteroid
-    kind = "asteroid" if asteroid else ("Class " + code + " " if code else "") + ("gas giant" if giant else "world")
+    mark = f' <a class="help-link" href="{escape(codes_url)}" title="What the class code means" aria-label="What the class code means">?</a>' if codes_url and code else ""      # GEN.2072
+    kind = "asteroid" if asteroid else ("Class " + code + mark + " " if code else "") + ("gas giant" if giant else "world")
     zone = sheet_registry.ZONE_NAMES.get(str(row.get("zone") or "").lower())
     where = f" in the {zone}" if zone else ""
     article = "an" if kind[:1] in "aeiouAEIOU" else "a"
-    return f"{escape(name)} is {article} {kind}{where}.{_match_sentence(row, code)}"
+    return f"{escape(name)} is {article} {kind}{where}.{_match_sentence(row, code)}{_limit_sentence(row)}"
+
+
+def _limit_sentence(row):
+    """GEN.2072: for a body of class digit 9, which of the two domains the class code can set aside limits it (`class_fit.limiting_domains`): `It fits class M only with its gravity set aside.` Empty for any other digit,
+    or for a row that stores too little to say."""
+    if row.get("class_variant") != class_fit.LIMITED_DIGIT:
+        return ""
+    try:
+        domains = class_fit.limiting_domains(row)
+    except (class_fit.FitError, planet_classes.ClassError, KeyError):
+        return ""
+    if not domains:
+        return ""
+    letter = escape(str(row.get("planet_class") or ""))
+    return f" It fits class {letter} only with {join_words([class_code.LIMIT_DOMAIN_WORDS[domain] for domain in domains])} set aside."
 
 
 def _match_sentence(row, code):
@@ -125,10 +141,10 @@ def _equipment_sentence(row):
     return "A person on the surface needs no safety equipment."
 
 
-def summary_sentences(name, row, values, raw=None):
+def summary_sentences(name, row, values, raw=None, codes_url=None):
     """The sentences of the page's summary paragraph, as HTML, in the order they are read. `raw` is the stored numbers of the sheet's
-    rows (a sheet key to its number)."""
-    sentences = [_class_sentence(name, row, values), _surface_sentence(row, values), _day_sentence(values),
+    rows (a sheet key to its number). `codes_url` is the class-code table (GEN.2072), linked as a `?` beside the code."""
+    sentences = [_class_sentence(name, row, values, codes_url), _surface_sentence(row, values), _day_sentence(values),
                  _shadow_sentence(values, raw or {}), _rating_sentence(row),
                  _equipment_sentence(row)]
     return [sentence for sentence in sentences if sentence]

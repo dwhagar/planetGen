@@ -189,8 +189,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.cluster_encounters | GEN.2180 | the deterministic encounter stream of a cluster star (GEN.2178), with the survival fraction held to `cluster_unbinding`'s; built ahead of its reader, the encounter effects on a system (GEN.2180) |
 | module | planetgen.physics.orbit_regime | GEN.2158 | the regime labels are read by the wide-node history and the orbit regime stage |
 | module | planetgen.physics.gravity_field | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
-| module | planetgen.physics.event_record | GEN.2143 | the event record is written by the late-event times, the impacts and the fuses (GEN.2143, GEN.2147, GEN.2151, GEN.2152) |
-| module | planetgen.physics.perturbed_pass | GEN.2160 | the engine's update steps a system through an encounter with this pass (GEN.2159 to 2163 read it) |
+| function | planetgen.physics.event_record.to_columns | GEN.2143 | the writers of the late-event times, the impacts and the fuses (GEN.2143, GEN.2147, GEN.2151, GEN.2152) fill the `orbital_events` row of schema v292 from the record |
 | module | planetgen.physics.orbit_value | GEN.2141 | the Orbit value is the type of the event record's orbit before and after an event, and is adopted first by the new code of B4 and the engine (GEN.2141, GEN.2159) |
 | module | planetgen.physics.wisdom_holman | GEN.2159 | the engine's tier 2 propagator: System chooses the tier and calls the map for a flagged group (GEN.2159, GEN.2161) |
 | module | planetgen.physics.orbit_path | GEN.2164 | the diagram's path orbit model and the browser twin read the Path record (GEN.2164, GEN.2190) |

@@ -12,9 +12,9 @@ An event the generator only predicts (a *fuse*: the stored future time of an uns
 to the stated `horizon_yr` with the named `integrator` and `grid`; the stored time is a cache of that integration and is replaced as the clock nears the horizon) or `law` (a time drawn from a
 seeded law, `seed_string`, for a pair no integration can follow that far, with the `horizon_yr` of predictability, `physics/collision_screen.predictability_horizon_yr`, past which no integration is trusted).
 
-This module is the schema and its loader and checks, with no writer and no table: the table's migration comes with the first writer (GEN.2143, GEN.2147, GEN.2151, GEN.2152, GEN.2153), which
-extends `db/orbital_events.py` (its `EVENT_KINDS` and the table's `chk_orbital_events_kind`) with `NEW_KINDS`. `to_columns` names the columns the table will hold, in the units of the table (years on the
-body-age clock, kilometres, seconds, kilograms), so the writer is a mapping and not a design.
+This module is the schema and its loader and checks, with no writer. The table is `orbital_events` of schema v292 (migration 0292): `db/orbital_events.EVENT_KINDS` is `KINDS` and the table's
+`chk_orbital_events_kind` lists them, and the table holds `to_columns`' time and forecast columns. The first writers are GEN.2143, GEN.2147, GEN.2151, GEN.2152 and GEN.2153. `to_columns` names the
+columns in the units of the table (years on the body-age clock, kilometres, seconds, kilograms), so a writer is a mapping and not a design.
 """
 
 import dataclasses

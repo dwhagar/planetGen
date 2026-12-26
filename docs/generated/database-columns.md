@@ -3253,6 +3253,11 @@ orbital_events (v118, DB.56): one row per orbital event. `kind` is `collision` (
 | `numeric_warning` | TINYINT | NOT NULL |  |
 | `flags` | VARCHAR(255) | NOT NULL |  |
 | `recorded_at` | TIMESTAMP(3) | NOT NULL |  |
+| `event_age_yr` | DOUBLE | NULL | v292 (GEN.2141): the event's time on the body-age clock, years since the system formed (GEN.2142); NULL for a row made before v292 |
+| `forecast_basis` | VARCHAR(12) | NULL | v292: `integrated` or `law` for a fuse (an event stored before it happens, GEN.2152), NULL for an event that has happened |
+| `forecast_horizon_yr` | DOUBLE | NULL | v292: the age to which the forecast holds |
+| `forecast_integrator` | VARCHAR(16) | NULL | v292: the integrator an integrated forecast ran with |
+| `forecast_grid` | VARCHAR(48) | NULL | v292: the tolerance or step it ran at, as text |
 
 ## `orbital_event_bodies`
 
