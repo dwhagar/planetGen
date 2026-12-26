@@ -177,7 +177,7 @@ class AsteroidBelt:
 
     SERIALIZABLE_FIELDS = ["distance", "lower_limit", "upper_limit", "body_type", "density", "mass_kg", "chondrite_group", "origin", "co_causes",
                            "formation_snow_line_au", "primordial_mass_earth", "cleared_mass_earth", "scattered_mass_earth", "stirred", "origin_history",
-                           "origin_sentence", "scatter_fates", "largest_body_km", "history", "flavor_key"]
+                           "origin_sentence", "scatter_fates", "largest_body_km", "history", "flavor_key", "event_age_yr"]
     """
     Every attribute set by `__init__`, excluding `system_config` (a shared
     back-reference), `composition` (handled separately in `to_dict`/

@@ -184,6 +184,7 @@ TABLES = {
         "au": ("formation_snow_line_au",),
         "Mearth": ("primordial_mass_earth", "cleared_mass_earth", "scattered_mass_earth"),
         "flag": ("stirred",),
+        "yr": ("event_age_yr",),
     },
     "belt_members": {
         "id": ("id", "belt_id"),

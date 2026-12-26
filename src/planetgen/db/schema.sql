@@ -3598,6 +3598,7 @@ CREATE TABLE IF NOT EXISTS asteroid_belts (
     libration_phase_deg         DOUBLE NULL,  -- v271 (GEN.1150): the libration phase at Unix time zero, degrees (`physics/trojan_overlay.py` adds the libration to the giant's longitude at any time from it), NULL for every other belt
     mean_eccentricity           DOUBLE NULL,  -- v271 (GEN.1150): the mean eccentricity of a trojan region's bodies, NULL for every other belt
     mean_inclination_deg        DOUBLE NULL,  -- v271 (GEN.1150): the mean inclination of a trojan region's bodies to the giant's plane, degrees, NULL for every other belt
+    event_age_yr                DOUBLE NULL,  -- v293 (GEN.2143): for a belt of collisional debris, the time of the collision behind it on the body-age clock, years since the system formed (the rubble grinds from then, `generation/belt.py` `belt_age_gy`); NULL for a belt of any other cause and for a row made before v293
 
     UNIQUE KEY uq_asteroid_belts_uid (uid),
     KEY idx_asteroid_belts_parent (parent_type, parent_id),
