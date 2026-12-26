@@ -196,3 +196,4 @@ src/planetgen/web/lib/**/__pycache__/
 .pytest-deps-proof.json
 .test-progress/
 .test-chunks/
+.census-*/
