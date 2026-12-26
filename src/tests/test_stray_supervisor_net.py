@@ -266,20 +266,14 @@ def test_stopping_where_there_is_none_ends_nothing_and_still_clears_a_stale_reco
 
 # --- The fixture of a test that starts one --------------------------------------------------------------------------------------------------------------
 
-def test_the_fixture_ends_the_supervisor_where_its_test_ends(request, database):
-    """What is registered first is undone last: the check below runs after the fixture's own end, and nothing but the fixture has ended the supervisor by then."""
-    held = {}
-
+def test_the_fixture_starts_an_engine_for_its_test_and_ends_it_where_its_test_ends(request, database):
+    """OPS.434: nothing a command does starts the engine, so the fixture of a test that runs one in a process of its own starts a real one. What is registered first is undone last: the check below runs after the fixture's own end."""
     def after():
-        process = held["process"]
-        left, ended = conftest.real_supervisors(database), process.poll()
-        _end(process)
-        assert left == [] and ended == -signal.SIGKILL, "the fixture ended the supervisor its test started"
+        assert conftest.real_supervisors(database) == [], "the fixture ended the engine its test needed"
 
     request.addfinalizer(after)
     request.getfixturevalue("ends_its_supervisor")
-    held["process"] = _start(database)
-    assert conftest.real_supervisors(database) == [held["process"].pid], "alive while the test runs"
+    assert len(conftest.real_supervisors(database)) == 1, "alive while the test runs"
 
 
 # --- The net after every test ----------------------------------------------------------------------------------------------------------------------------

@@ -87,7 +87,7 @@ from planetgen.admin import activity_log, updateguard
 from planetgen.generation import finish_run, luminosity_floor, plan_outline, prevalence, stages, stats
 from planetgen import tuning
 from planetgen.db import dataversion, store
-from planetgen.util import generator_epoch, log, stagemark
+from planetgen.util import generator_epoch, log, sse, stagemark
 from planetgen.galaxy import bring_to_epoch, dials, drill, mass_chain, objectref
 from planetgen.galaxy.spherical import sector_address_at
 from planetgen.galaxy.span import Span, SpanError, parse_range
@@ -1830,15 +1830,6 @@ STREAM_REPLAY_BYTES = 256 * 1024
 """int: A first connection (no offset) replays at most this much of the log's end."""
 
 
-def _sse(event, data, event_id=None):
-    """One Server-Sent Event as text: its `event` name, its `id` when `event_id` is given, and `data` (one line)."""
-    lines = [f"event: {event}"]
-    if event_id is not None:
-        lines.append(f"id: {event_id}")
-    lines.append(f"data: {data}")
-    return "\n".join(lines) + "\n\n"
-
-
 def _stream_start_offset(job_id, root):
     """Where a stream starts reading: the `Last-Event-ID` header (a reconnect) or
     `?offset=`, else the last STREAM_REPLAY_BYTES, from the start of a line."""
@@ -1879,7 +1870,7 @@ def generate_job_stream(job_id):
         and `done` once it has finished, with a keep-alive comment after `STREAM_KEEPALIVE_SECONDS` of silence, until
         `STREAM_SECONDS` have passed or the job is gone."""
         nonlocal offset
-        yield "retry: 2000\n\n"
+        yield sse.retry(2000)
         deadline = time.monotonic() + STREAM_SECONDS
         last_state = None
         last_sent = time.monotonic()
@@ -1895,21 +1886,21 @@ def generate_job_stream(job_id):
                 if not chunk or not chunk[0]:
                     break
                 text, offset = chunk
-                yield _sse("log", json.dumps({"text": text}), offset)
+                yield sse.frame("log", json.dumps({"text": text}), offset)
                 sent = True
             state = current_app.json.dumps(_job_view(job))
             if state != last_state:
                 last_state = state
-                yield _sse("state", state, offset)  # with an id, so a reconnect never replays the tail
+                yield sse.frame("state", state, offset)  # with an id, so a reconnect never replays the tail
                 sent = True
             if finished:
-                yield _sse("done", "{}")
+                yield sse.frame("done", "{}")
                 return
             now = time.monotonic()
             if sent:
                 last_sent = now
             elif now - last_sent >= STREAM_KEEPALIVE_SECONDS:
-                yield ": keep-alive\n\n"
+                yield sse.KEEPALIVE
                 last_sent = now
             if now >= deadline:
                 return
