@@ -126,11 +126,14 @@ def _pair_matrix(edges_cm1, tail_of_distance):
     f2 = _second_integral(distance, tail_of_distance(distance), step)
     lower, upper = edges[:-1], edges[1:]
 
-    def at(u):
-        return np.interp(np.abs(u), distance, f2)
-
-    pair = at(upper[:, None] - lower[None, :]) - at(lower[:, None] - lower[None, :]) \
-        - at(upper[:, None] - upper[None, :]) + at(lower[:, None] - upper[None, :])
+    # Every argument of `F2` is a difference of two band edges, so one table of `F2(|edge a - edge b|)` serves all four terms (PERF: the four (bands, bands) lookups were most of the cost
+    # of a starlight-aloft call). The table is even (`|a - b| == |b - a|` to the last bit), so only its lower triangle is looked up and then mirrored.
+    count = len(edges)
+    row, column = np.tril_indices(count)
+    table = np.empty((count, count))
+    table[row, column] = np.interp(np.abs(edges[row] - edges[column]), distance, f2)
+    table[column, row] = table[row, column]
+    pair = table[1:, :-1] - table[:-1, :-1] - table[1:, 1:] + table[:-1, 1:]
     return pair / (width[:, None] * width[None, :])
 
 
