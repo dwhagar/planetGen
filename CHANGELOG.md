@@ -2,6 +2,23 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5372+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
+
+### Changed
+- TODO: filed GEN.2230 to GEN.2236 (plate tectonics from the interior model, the fire limit and Class M oxygen edge, flat life route shares, complexity thresholds and oxygen floors, recipe and range clamps, Earth-share inventories and locked-world greenhouse, hand caps on life scores).
+
+## [8.0.5371+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The full CI suite allows a hosted machine three times the time a lane machine gets.
+
+### Changed
+- **`ci.yml`** runs each shard's files with 4500 s a test and 16200 s a file (1500 and 5400 before), through the new `--test-limit` of `scripts/train_gate.py run` (default still 1500). The tests are unchanged and none is skipped; the limits only allow for the slower machine.
+
+**Generation affects:**
+- nothing (test tooling only).
+
 ## [8.0.5370+db292.gen150.api15] - 2026-12-26
 
 **Headline:** Pull requests that change the generator now run a small seeded census with the tests.
