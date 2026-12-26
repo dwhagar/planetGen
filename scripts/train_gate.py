@@ -327,7 +327,7 @@ def run_pytest(command, cwd, env, handle, limit, stall=STALL_S, poll=POLL_S):
             return 125
 
 
-def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=None, say=print, claims=None, owner=None, slot=None):
+def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=None, say=print, claims=None, owner=None, slot=None, test_limit=1500):
     """Runs the files of `shard` (k, n) one at a time, appending a line per file to `results`; files already there are skipped.
 
     With `claims` (a folder every lane sees) the lane takes the next file nobody holds, longest first, until none is left."""
@@ -364,7 +364,7 @@ def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=N
         started = time.monotonic()
         with open(log, "w", encoding="utf-8") as handle:
             code = run_pytest([sys.executable, "-m", "pytest", path, "-n", str(workers), "--dist", "worksteal", "--tb=short", "-rfE",
-                               "-o", f"timeout={min(limit, 1500)}", "-p", "no:cacheprovider", "-q"], SRC, env, handle, limit)
+                               "-o", f"timeout={min(limit, test_limit)}", "-p", "no:cacheprovider", "-q"], SRC, env, handle, limit)
         seconds = time.monotonic() - started
         with open(log, encoding="utf-8", errors="replace") as handle:
             last = (handle.read().strip().splitlines() or [""])[-1][:100]
@@ -431,6 +431,7 @@ def main(argv=None):
     p.add_argument("--shard", default="1/1")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--limit", type=int, default=DEFAULT_LIMIT_S)
+    p.add_argument("--test-limit", type=int, default=1500, help="the seconds one test may take (pytest-timeout); the full suite on hosted machines allows three times the lane machines' 1500")
     p.add_argument("--claims", help="a folder every lane sees: the lanes share the files by claiming them, longest first")
     p.add_argument("--owner", help="the name written in a claim (default: this machine and process)")
     p.add_argument("--slot", type=int, default=None, metavar="N", help="TEST.724: the Redis slot (0 to 4) this gate runs on, so another gate can run beside it")
@@ -468,7 +469,7 @@ def main(argv=None):
     elif args.command == "run":
         files = open(args.files, encoding="utf-8").read().split()
         k, n = (int(x) for x in args.shard.split("/"))
-        run(files, args.results, (k, n), args.workers, args.limit, claims=args.claims, owner=args.owner, slot=args.slot)
+        run(files, args.results, (k, n), args.workers, args.limit, claims=args.claims, owner=args.owner, slot=args.slot, test_limit=args.test_limit)
     elif args.command == "status":
         files = open(args.files, encoding="utf-8").read().split()
         if args.release_older:
