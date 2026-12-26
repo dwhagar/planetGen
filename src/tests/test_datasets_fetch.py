@@ -599,3 +599,51 @@ def test_a_command_that_could_not_run_exits_2_and_a_missing_dataset_exits_1(monk
 
     monkeypatch.setattr(datasets_cli, "run_status", broken)
     assert datasets_cli.entry(["status"]) == 2
+
+
+def test_a_backup_folder_is_asked_before_the_host_and_the_host_is_not_asked_when_it_has_the_file(cache, tmp_path, monkeypatch):
+    payloads = (b"alpha" * 100, b"beta" * 50)
+    dataset = _dataset(*payloads)
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    for piece, payload in zip(dataset.pieces, payloads):
+        (backup / piece.name).write_bytes(payload)
+    monkeypatch.setenv(fetch.BACKUP_ENV, str(backup))
+    host = _Host({}, error=urllib.error.URLError("down"))
+    result = fetch.fetch(dataset, opener=host)
+    assert (result.status, result.reasons) == ("fetched", ())
+    assert host.requests == []
+    assert (cache / "fixture" / "part0.dat").read_bytes() == payloads[0]
+
+
+def test_a_wrong_or_missing_backup_file_falls_back_to_the_host(cache, tmp_path, monkeypatch):
+    payloads = (b"alpha" * 100, b"beta" * 50)
+    dataset = _dataset(*payloads)
+    backup = tmp_path / "backup"
+    backup.mkdir()
+    (backup / "part0.dat").write_bytes(b"x" * len(payloads[0]))
+    monkeypatch.setenv(fetch.BACKUP_ENV, str(backup))
+    host = _serve(dataset, *payloads)
+    result = fetch.fetch(dataset, opener=host)
+    assert (result.status, result.reasons) == ("fetched", ())
+    assert len(host.requests) == 2
+    assert (cache / "fixture" / "part0.dat").read_bytes() == payloads[0]
+
+
+def test_a_backup_address_is_asked_by_the_files_plain_name(cache, monkeypatch):
+    payloads = (b"alpha" * 100,)
+    dataset = _dataset(*payloads)
+    monkeypatch.setenv(fetch.BACKUP_ENV, "https://backup.example.org/data/")
+    host = _Host({"https://backup.example.org/data/part0.dat": payloads[0]})
+    assert fetch.fetch(dataset, opener=host).status == "fetched"
+    assert [request[0] for request in host.requests] == ["https://backup.example.org/data/part0.dat"]
+
+
+def test_the_backup_script_checks_a_folder_against_the_catalogue(tmp_path, monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("backup_datasets", pathlib.Path(__file__).resolve().parents[2] / "scripts" / "backup_datasets.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.check(str(tmp_path), set()) == 1
+    assert all(not piece.url.startswith("https://derived.invalid/") for _, piece in module.pieces(set()))
+    assert not any(dataset.key == "ir_ktables" for dataset, _ in module.pieces(set(module.DEFAULT_SKIP)))
