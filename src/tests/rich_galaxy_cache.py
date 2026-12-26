@@ -92,7 +92,19 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
     import numpy
     import pymysql
 
+    parts = {}
+    listing = []
     digest = hashlib.sha256()
+    segment = [hashlib.sha256()]
+
+    def feed(data):
+        digest.update(data)
+        segment[0].update(data)
+
+    def close_part(name):
+        """Ends one part of the key: the digest of what it read alone is kept in `parts` (`last_parts`)."""
+        parts[name] = segment[0].hexdigest()
+        segment[0] = hashlib.sha256()
 
     def add_tree(root, names_only=False):
         for folder, folders, files in os.walk(root):
@@ -101,26 +113,36 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
                 if name.endswith((".pyc", ".pyo")):
                     continue
                 path = os.path.join(folder, name)
-                digest.update(os.path.relpath(path, root).encode() + b"\0")
+                feed(os.path.relpath(path, root).encode() + b"\0")
                 if names_only:
-                    digest.update(str(os.path.getsize(path)).encode())
+                    feed(str(os.path.getsize(path)).encode())
+                    listing.append(f"{os.path.relpath(path, root)} {os.path.getsize(path)}")
                 else:
                     with open(path, "rb") as handle:
-                        digest.update(hashlib.sha256(handle.read()).digest())
+                        feed(hashlib.sha256(handle.read()).digest())
 
     add_tree(package_root)
+    close_part("package")
     for name in SUPPORT_FILES:
         with open(os.path.join(tests_root, name), "rb") as handle:
-            digest.update(name.encode() + hashlib.sha256(handle.read()).digest())
+            feed(name.encode() + hashlib.sha256(handle.read()).digest())
+    close_part("support files")
     for path in extra_files:
         if os.path.isfile(path):
             with open(path, "rb") as handle:
-                digest.update(os.path.basename(path).encode() + hashlib.sha256(handle.read()).digest())
+                feed(os.path.basename(path).encode() + hashlib.sha256(handle.read()).digest())
+    close_part("extra files")
     if data_root and os.path.isdir(data_root):
         add_tree(data_root, names_only=True)
+    close_part("datasets")
+    parts["datasets named"] = sorted(listing)
+    settings = []
     for name, value in sorted((os.environ if environ is None else environ).items()):
         if name.startswith("PLANETGEN_") and not name.endswith(PLACE_ENDINGS) and not any(part in name for part in MACHINE_VARIABLES):
-            digest.update(f"{name}={value}".encode())
+            feed(f"{name}={value}".encode())
+            settings.append(f"{name}={value}")
+    close_part("settings")
+    parts["settings named"] = settings
     connection = pymysql.connect(host=config.host, port=config.port, user=config.user, password=config.password)
     try:
         with connection.cursor() as cursor:
@@ -128,8 +150,45 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
             server = cursor.fetchone()[0]
     finally:
         connection.close()
-    digest.update(f"{server}|{sys.version}|numpy {numpy.__version__}|numba {numba.__version__}".encode())
+    versions = f"{server}|{sys.version}|numpy {numpy.__version__}|numba {numba.__version__}"
+    feed(versions.encode())
+    parts["versions named"] = versions
+    last_parts.clear()
+    last_parts.update(parts)
     return digest.hexdigest()[:32]
+
+
+last_parts = {}
+"""dict: The parts of the key `key_of` made last (the digest of each group of what the key reads, and the names of the settings and versions), so that a process that finds no dump can say which part
+differs from the dump a build left (`report_miss`): on 12-25 the shards of the full suite found none, and nothing said why."""
+
+
+def report_miss(folder, key):
+    """On a miss, prints to stderr which parts of the key differ from those of each dump of `folder` (`rich-<key>.parts.json`, written beside it by `build_or_load`)."""
+    import json
+
+    try:
+        names = sorted(os.listdir(folder))
+    except OSError:
+        return
+    print(f"RICH GALAXY: no dump for key {key}; the folder holds {[n for n in names if n.endswith('.sql.gz')]}", file=sys.stderr)
+    for name in names:
+        if not name.endswith(".parts.json"):
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as handle:
+                other = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        order = list(last_parts) + [part for part in other if part not in last_parts]
+        differ = [part for part in order if other.get(part) != last_parts.get(part)]
+        print(f"RICH GALAXY: against {name} these parts differ: {differ}", file=sys.stderr)
+        for part in differ:
+            ours, theirs = last_parts.get(part), other.get(part)
+            if isinstance(ours, list) and isinstance(theirs, list):
+                print(f"RICH GALAXY:   {part}: only in the dump {sorted(set(theirs) - set(ours))[:20]}, only here {sorted(set(ours) - set(theirs))[:20]}", file=sys.stderr)
+            elif not part.endswith(" named") or True:
+                print(f"RICH GALAXY:   {part}: dump {theirs!r}  here {ours!r}"[:600], file=sys.stderr)
 
 
 def _client_arguments(config):
@@ -209,6 +268,15 @@ def _lock(folder, key, sleep=time.sleep, now=time.time):
             os.rmdir(path)
 
 
+def _keep_parts(folder, key):
+    """Writes the parts of the key beside its dump, for `report_miss`."""
+    import json
+
+    with contextlib.suppress(OSError):
+        with open(os.path.join(folder, f"rich-{key}.parts.json"), "w", encoding="utf-8") as handle:
+            json.dump(last_parts, handle, indent=1, sort_keys=True)
+
+
 def build_or_load(config, build, folder, key, sleep=time.sleep, now=time.time, wait_seconds=None):
     """
     Fills the empty database of `config` with the galaxy of `key`: loads the dump in `folder` when there is one; otherwise the process that takes the lock calls `build()` and leaves a dump
@@ -216,6 +284,8 @@ def build_or_load(config, build, folder, key, sleep=time.sleep, now=time.time, w
     """
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, f"rich-{key}.sql.gz")
+    if not os.path.exists(path):
+        report_miss(folder, key)
     deadline = now() + (WAIT_SECONDS if wait_seconds is None else wait_seconds)
     while True:
         if os.path.exists(path):
@@ -230,6 +300,7 @@ def build_or_load(config, build, folder, key, sleep=time.sleep, now=time.time, w
                     return "loaded"
                 build()
                 dump(config, path)
+                _keep_parts(folder, key)
                 prune(folder, now)
                 return "built and kept"
         if now() > deadline:

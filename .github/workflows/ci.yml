@@ -31,12 +31,14 @@ on:
         description: "PLANETGEN_WORKERS for the full suite (1 runs every generation in-process; 2 and 4 are the worker legs of TEST.74)"
         default: "1"
 
-# One run per workflow and branch: a newer run on the same ref cancels the
-# older one that is still going. Cancelled runs stay in the Actions history;
-# GitHub has no setting to delete them.
+# One run per workflow and branch: a manual run cancels the older one that is
+# still going. The nightly run does not: it waits behind a run in progress (a
+# full suite takes about 5 hours, and the nightly run's start drifts by hours,
+# so on 12-24 it cancelled a full run 4 hours in). Cancelled runs stay in the
+# Actions history; GitHub has no setting to delete them.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
 
 # Where jobs run: see docs/reference/ci-runners.md. Every job runs on GitHub's
 # machines (ubuntu-latest, macos-latest) unless the
@@ -132,10 +134,21 @@ jobs:
           path: /tmp/planetgen-rich-galaxy
           key: rich-galaxy-v1-${{ hashFiles('src/planetgen/**/*.py', 'src/tests/**/*.py') }}
 
-      - name: Build the shared test galaxy
-        # Any test that reads it builds it when no dump is there and saves the dump; this one is the first of them, with a limit that lets it finish.
+      - name: Build the shared test galaxies
+        # Any test that reads one builds it when no dump is there and saves the dump; these are the first of them, with a limit that lets them finish. There are
+        # two galaxies: the one the browser job's tests build for themselves (tests/test_web_a11y.py) and the one every other test file takes through the
+        # `rich_galaxy` fixture (tests/rich_galaxy_support.py), which the shards read (12-25: the shards found no dump, because only the first had been warmed).
+        # They build side by side, each in its own scratch database and its own Redis database.
         if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}
-        run: pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=18000 -p no:cacheprovider -rs
+        run: |
+          pytest src/tests/test_web_a11y.py -k "web.account-desktop-light" -o timeout=18000 -p no:cacheprovider -rs &
+          browser=$!
+          PLANETGEN_TEST_REDIS_URL=redis://127.0.0.1:6379/1 pytest src/tests/test_rich_galaxy_warmup.py -o timeout=18000 -p no:cacheprovider -rs &
+          shards=$!
+          status=0
+          wait "$browser" || status=1
+          wait "$shards" || status=1
+          exit "$status"
 
       - name: Keep the shared test galaxy for the next run
         if: ${{ steps.galaxy-cache.outputs.cache-hit != 'true' }}

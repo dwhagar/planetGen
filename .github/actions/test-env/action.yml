@@ -41,7 +41,14 @@ runs:
       # planetgen/names/wordlists.py checks nltk.data.find() before ever downloading; fetching here means a rate-limited
       # download never fails a test partway through.
       shell: bash
-      run: python -m nltk.downloader words
+      run: |
+        # The download host answers 503 now and then (12-25: two shards of a full run died on it), so it is tried again with a longer wait each time.
+        for attempt in 1 2 3 4 5 6 7 8; do
+          if python -m nltk.downloader words < /dev/null; then exit 0; fi
+          echo "NLTK download attempt $attempt failed; waiting before the next"
+          sleep $((attempt * 30))
+        done
+        python -m nltk.downloader words < /dev/null
 
     - name: Restore the star sampling tables kept by an earlier run
       # A cold first sector fill builds the bright-star tables (about 4 minutes on a lane, several times that on a hosted runner, TEST.936), which is

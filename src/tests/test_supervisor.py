@@ -379,3 +379,17 @@ def test_a_start_carried_out_again_after_a_kill_uses_the_same_run_and_never_star
     supervisor.RunStarts(conn).turn()
     assert [entry["ticket"] for entry in runline.of_type(conn, runline.RUN)] == [] and runrecord.active_run(conn) == chosen
     assert conn.exists(runrecord.supervised_key(chosen))
+
+
+def test_the_suites_answer_to_an_ask_leaves_the_sign_of_life_that_keeps_a_started_run_from_being_taken_over(conn):
+    """OPS.434: before it, the claim to start a supervisor (set by `ensure_started`) stood for one in a test, and `holder_is_dead` believed a run the supervisor watches. With the claim gone the stand-in
+    for `ask_supervisor` leaves the sign itself: without it, a run started in a test lost its record to the next run ("the run None before the stage was done")."""
+    from tests.conftest import answer_the_ask
+    run_id = "watched-run"
+    conn.hset(runrecord.run_key(run_id), mapping={"state": "running"})
+    conn.set(runrecord.supervised_key(run_id), "1")
+    assert not runrecord.supervisor_is_up(conn)
+    answer_the_ask(conn)
+    assert runrecord.supervisor_is_up(conn)
+    assert runrecord.holder_is_dead(conn, run_id) is False
+    conn.delete(runrecord.supervisor_alive_key())

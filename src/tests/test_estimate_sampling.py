@@ -194,6 +194,57 @@ def test_a_run_that_writes_still_compares_the_battery(mysql_config, monkeypatch)
     assert seen == [False, True]
 
 
+# --- An unplaced sector run (GEN.2064) -----------------------------------------------------------------------------
+
+
+def _sector_estimate(mysql_config, monkeypatch, capsys, count):
+    """The JSON answer of `planetgen sector --num-sectors count --estimate-only`, and how many sectors' figures it worked out (each
+    sector's expected systems is asked once). Over `SAMPLE_ABOVE` of them it stops the run at once, so a regression fails fast."""
+    from planetgen.cli import generate as generate_cli
+    worked_out = []
+    real = run_common._expected_systems
+
+    def counted(sector_args):
+        worked_out.append(sector_args)
+        assert len(worked_out) <= generationStats.SAMPLE_ABOVE, "the run's sectors were worked out one by one"
+        return real(sector_args)
+
+    monkeypatch.setattr(run_common, "_expected_systems", counted)
+    monkeypatch.setattr("sys.argv", ["planetgen", "sector", "--num-sectors", str(count), "--estimate-only", *_mysql_argv(mysql_config)])
+    generate_cli.main()
+    line, = [m for m in capsys.readouterr().out.splitlines() if m.startswith(run_common.ESTIMATE_PREFIX)]
+    return __import__("json").loads(line[len(run_common.ESTIMATE_PREFIX):]), len(worked_out)
+
+
+@pytest.mark.parametrize("count", [1, 3])
+def test_a_small_unplaced_run_is_estimated_whole(mysql_config, monkeypatch, capsys, count):
+    body, worked_out = _sector_estimate(mysql_config, monkeypatch, capsys, count)
+    assert body["sectors"] == count == worked_out and body["sampled"] == 0
+    assert body["systems"] == 10 * count and "sampled" not in body["summary"]
+
+
+@pytest.mark.parametrize("count, sampled", [(5, 0), (6, 2)])
+def test_an_unplaced_run_is_estimated_whole_up_to_the_sample_edge_and_from_a_sample_over_it(mysql_config, monkeypatch, capsys, count,
+                                                                                            sampled):
+    """GEN.2064: the sectors of a `sector` run are alike, so the sample's figures scaled up are the whole run's."""
+    monkeypatch.setattr(generationStats, "SAMPLE_ABOVE", 5)
+    monkeypatch.setattr(generationStats, "SAMPLE_SIZE", 2)
+    body, worked_out = _sector_estimate(mysql_config, monkeypatch, capsys, count)
+    assert body["sectors"] == count and body["sampled"] == sampled and worked_out == (sampled or count)
+    assert body["systems"] == 10 * count and f"{count} sectors" in body["summary"]
+    assert ("worked out from 2 sampled sectors" in body["summary"]) == bool(sampled)
+
+
+@pytest.mark.timeout(120)
+@pytest.mark.parametrize("count", [20_001, 100_000_000, 10 ** 12])
+def test_a_huge_unplaced_run_is_estimated_from_a_sample(mysql_config, monkeypatch, capsys, count):
+    """GEN.2064: the estimate was handed one copy of the arguments a sector, so it ran out of memory at 100,000,000 (after half a minute)
+    and at 1,000,000,000,000 (at once), and never said how large the run would be."""
+    body, worked_out = _sector_estimate(mysql_config, monkeypatch, capsys, count)
+    assert body["sectors"] == count and body["sampled"] == generationStats.SAMPLE_SIZE == worked_out
+    assert body["systems"] == 10 * count and f"{count:,} sectors" in body["summary"]
+
+
 # --- The web limit -------------------------------------------------------------------------------------------------
 
 

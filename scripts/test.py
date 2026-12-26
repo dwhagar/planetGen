@@ -90,7 +90,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 """str: The checkout whose tests this runs (the folder above `scripts/`)."""
 RUNS_FILE = os.path.join(ROOT, ".test-runs.json")
 """str: How long each command's last run took, for the first line of the next (not tracked by git)."""
-FAILURES_FILE = os.path.join(ROOT, ".test-failures.jsonl")
+FAILURES_FILE = os.environ.get("PLANETGEN_TEST_FAILURES_FILE") or os.path.join(ROOT, ".test-failures.jsonl")
 """str: The failure log the test plugin writes, one full report a line; every run starts it empty."""
 FAILED_NODEIDS_FILE = os.path.join(ROOT, ".test-progress", "failed-nodeids.txt")
 """str: The node ids the last run's failure log held, written by `failed` before its own run clears the log (TEST.722)."""

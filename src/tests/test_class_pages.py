@@ -615,3 +615,12 @@ def test_a_condition_without_a_unit_hook_is_written_as_before():
     assert planet_classes.condition_words(condition) == "surface pressure below 10 Pa"
     assert planet_classes.condition_words(condition, lambda value, unit: None) == "surface pressure below 10 Pa"
     assert planet_classes.condition_words(condition, lambda value, unit: f"[{value} {unit}]") == "surface pressure below [10.0 Pa]"
+
+
+def test_the_classes_page_has_the_class_code_table_and_the_planet_pages_point_to_it(client):
+    """GEN.2072: the digit table is on /classes under `class-codes`; a planet class page and the planet type's page link to it; a type with no digits (nebula) does not."""
+    html = _html(client, "/classes")
+    assert 'id="class-codes"' in html and "too hot" in html and "limited by another domain" in html
+    assert "/classes#class-codes" in _html(client, "/classes/planet")
+    assert "/classes#class-codes" in _html(client, "/classes/planet/M")
+    assert "/classes#class-codes" not in _html(client, "/classes/nebula")
