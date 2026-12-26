@@ -162,14 +162,30 @@ def run(args):
     return 0
 
 
+def status(args):
+    """`status`: says whether an engine is alive and exits 0 when it is, 1 when not (what `update.sh` asks before it starts the engine of its own warm-up, OPS.435)."""
+    from planetgen.queue import redisqueue, supervisor
+    try:
+        alive = supervisor.is_alive(redisqueue.connect(args.url))
+    except Exception as exc:  # noqa: BLE001 -- no answer is "not running"
+        log.swallowed("cli/engine", "status", exc)
+        alive = False
+    say("the job engine is running" if alive else "the job engine is not running")
+    return 0 if alive else 1
+
+
 def main(argv=None):
-    """The command's entry point: `run` is the only subcommand."""
+    """The command's entry point: `run` runs the engine until stopped, `status` says whether one is running."""
     parser = argparse.ArgumentParser(prog="planetgen.cli.engine", description=__doc__.strip().splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     runner = sub.add_parser("run", help="run the job engine until stopped")
     runner.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     log.add_debug_arguments(runner)
+    asker = sub.add_parser("status", help="say whether the job engine is running (exit 0 when it is)")
+    asker.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     args = parser.parse_args(argv)
+    if args.command == "status":
+        return status(args)
     log.apply_debug_arguments(args, parser, errors_to_stderr=True)
     return run(args)
 

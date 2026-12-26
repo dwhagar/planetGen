@@ -153,6 +153,8 @@ runs its own engine for the cache warm-up. Turn on Redis's append-only file ([`e
 so a Redis restart loses at most a second of requests. The reasoning is in
 [`docs/design/operations/engine-fault-tolerance.md`](../design/operations/engine-fault-tolerance.md).
 
+An update starts the engine again only when the pull changed what it runs (everything except pages, notes and tests, listed in `scripts/data/engine_unaffected_paths.txt`). It stops the unit after the update has drained the runs (up to 15 minutes, the unit's stop limit), starts it again before the update ends, and the runs the update drained go on in the new engine with the finished units kept. The update's last line says whether the engine was restarted or left running.
+
 ## Behind a reverse proxy: `proxy_fix`
 
 With Apache and mod_wsgi, Apache owns the client's connection, so the app
