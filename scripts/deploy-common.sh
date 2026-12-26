@@ -353,6 +353,11 @@ ensure_nltk_words() {
     mkdir -p "$dir"
     if "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
         log_info "NLTK 'words' corpus: present in $dir"
+    elif [[ -d "${PLANETGEN_DATASET_BACKUP:-}" && -f "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" ]] \
+        && mkdir -p "$dir/corpora" && cp "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" "$dir/corpora/words.zip" \
+        && "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
+        # The backup copy of the corpus (scripts/backup_datasets.py --nltk), so the download host is not needed.
+        log_info "NLTK 'words' corpus: restored from the backup copy in $dir"
     else
         # A plain nltk.download() rather than `python -m nltk.downloader`,
         # which prints a spurious "found in sys.modules" RuntimeWarning
