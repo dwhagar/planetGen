@@ -22,9 +22,9 @@ release is stamped.
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.979 |
+| TEST | TEST.981 |
 | USR | USR.33 |
-| OPS | OPS.444 |
+| OPS | OPS.446 |
 | DOC | DOC.133 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
