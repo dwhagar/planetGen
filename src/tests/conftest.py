@@ -752,13 +752,38 @@ def stop_real_supervisors(url):
 
 
 @pytest.fixture
-def ends_its_supervisor():
+def ends_its_supervisor(tmp_path, monkeypatch):
     """
-    TEST.881: for a test that runs a command in a process of its own which starts a real supervisor (a run asked for from another process is started by one, OPS.211): the supervisor ends with the
-    test, where it began (`stop_real_supervisors`), not five idle minutes later in the middle of the tests that follow. Nothing happens without Redis.
+    TEST.881, OPS.434: for a test that runs a command in a process of its own which asks for a run (`generate.py system`, a reset, a Generate page job): nothing starts the engine for it any more, so this
+    starts one, as a process (`planetgen.cli.engine run`, what `planetgen-engine.service` runs) on the test's Redis, with a state folder of its own so its lock is not the machine's, and waits for its sign of
+    life. It ends with the test, where it began, not in the middle of the tests that follow (`stop_real_supervisors`). Nothing happens without Redis.
     """
-    yield
+    import signal
+    import subprocess
+    import sys
+    import time
     url = os.environ.get("PLANETGEN_REDIS_URL")
+    process = None
+    if url:
+        state = tmp_path / "engine-state"
+        state.mkdir()
+        monkeypatch.setenv("PLANETGEN_STATE_DIR", str(state))
+        src = os.path.dirname(os.path.abspath(__file__)) + "/.."
+        process = subprocess.Popen([sys.executable, "-m", "planetgen.cli.engine", "run", "--url", url], cwd=src,
+                                   env={**os.environ, "PYTHONPATH": os.pathsep.join([src, *sys.path])})
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline and not _supervisor_signs(url):
+            if process.poll() is not None:
+                break
+            time.sleep(0.2)
+    yield
+    if process is not None and process.poll() is None:
+        process.send_signal(signal.SIGTERM)
+        try:
+            process.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
     if url:
         stop_real_supervisors(url)
 
