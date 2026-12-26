@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giant classes I and J by composition, not mass (design, GEN.????) - planetGen docs</title>
+<meta name="description" content="Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/composition/giant-classes-by-composition.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/composition/giant-classes-by-composition.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="giant-classes-i-and-j-by-composition-not-mass-design-gen">Giant classes I and J by composition, not mass (design, GEN.????)</h1><p class="meta">docs/design/composition/giant-classes-by-composition.md</p><details class="toc"><summary>On this page (15 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-order">1. The order</a></li><li style="margin-left:0px"><a href="#2-what-the-code-does-today">2. What the code does today</a></li><li style="margin-left:0px"><a href="#3-the-four-real-planets-the-templates">3. The four real planets (the templates)</a></li><li style="margin-left:0px"><a href="#4-proposed-rule">4. Proposed rule</a></li><li style="margin-left:0px"><a href="#5-what-changes-in-the-draw-and-the-stored-values">5. What changes in the draw and the stored values</a></li><li style="margin-left:0px"><a href="#6-the-atmosphere-templates">6. The atmosphere templates</a></li><li style="margin-left:0px"><a href="#7-the-other-giant-classes-one-by-one">7. The other giant classes, one by one</a></li><li style="margin-left:14px"><a href="#7b-recommended-new-class-the-rocky-giant">7b. Recommended new class: the rocky giant</a></li><li style="margin-left:14px"><a href="#7c-helium-giants-two-classes-split-by-core-boss-12-26">7c. Helium giants: two classes, split by core (Boss 12-26)</a></li><li style="margin-left:14px"><a href="#7d-every-combination-of-hydrogen-helium-ice-and-rock-boss-12-26">7d. Every combination of hydrogen, helium, ice and rock (Boss, 12-26)</a></li><li style="margin-left:0px"><a href="#8-fit-with-the-giant-loss-rule-gen2204-and-the-loss-thread-report-section-6-of-reportsatmosphere-loss-coverage-2026-12-26">8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)</a></li><li style="margin-left:0px"><a href="#9-stand-ins-to-register-in-gen725-rows-to-add">9. Stand-ins to register in GEN.725 (rows to add)</a></li><li style="margin-left:0px"><a href="#10-what-moves-stored-output-needs-census-and-epoch-do-not-run-one-now">10. What moves stored output (needs census and epoch; do not run one now)</a></li><li style="margin-left:0px"><a href="#11-build-plan-slices-each-one-pr-one-thread-at-a-time-sonnet-55">11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)</a></li><li style="margin-left:0px"><a href="#12-decisions-for-boss">12. Decisions for Boss</a></li></ul></details>
+<p>Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant. Awaiting his read of the whole. Nothing is built, no census was run. Item numbers are placeholders (&quot;GEN.????&quot;) until the coordinator assigns them. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).</p>
+<h2 id="1-the-order">1. The order</h2>
+<p>Boss, 12-26: Class I and Class J share one size range (the lowest low and the highest high of the two today). They differ mainly by composition. Class J has a metallic hydrogen interior and takes Jupiter's and Saturn's atmosphere as its template. Class I has a rock and ice core and takes Uranus's and Neptune's as its template. Also: what are our other giant classes, and do they change.</p>
+<h2 id="2-what-the-code-does-today">2. What the code does today</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>Where</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Class rows</td>
+<td><code>physics/data/planet_class_fit.json</code>, <code>planet_classes.json</code></td>
+<td>Only three giant-kind classes: T (under 10 Earth masses), I (10 to under 35), J (35 and up). The cut at 35 is a stand-in (&quot;misplaces fewest ... 15 percent&quot;).</td>
+</tr>
+<tr>
+<td>Interior kind</td>
+<td><code>giant_interior.draw_interior</code></td>
+<td>By composition already: hydrogen-helium share under <code>ICE_GIANT_ENVELOPE_LIMIT</code> 0.5 draws <code>_ice_giant</code>, else <code>_gas_giant</code>. The design note (giant-interiors.md section 3) says so and says the class letter is not the decider (GEN.645).</td>
+</tr>
+<tr>
+<td>Regime of the draw</td>
+<td><code>giant_draw.regime_of</code></td>
+<td>By mass: 20 Earth masses or less is ICE (<code>tuning.GIANT_NO_GAS_CORE_MAX_EARTH</code>), else GAS. It sets the heavy-element law, the envelope Z range (<code>ENVELOPE_Z</code>) and the ice shares.</td>
+</tr>
+<tr>
+<td>Heavy-element mass</td>
+<td><code>giant_draw._heavy_mass_earth</code></td>
+<td>ICE: 0.75 to 0.95 of the mass, uniform. GAS: [R0710] law, M_Z = 14.7 + 0.09 (M - 14.7), scatter 0.66 of the prediction, held to 0.01 to 0.9 of the mass (<code>giant_radius.heavy_mass_earth</code>).</td>
+</tr>
+<tr>
+<td>Mass supply</td>
+<td><code>physics/planet_mass.py</code></td>
+<td>A core that finds gas runs away to at least 30 Earth masses (<code>GIANT_RUNAWAY_MIN_MASS_EARTH</code>); one that does not stays under about 20 (<code>GIANT_NO_GAS_CORE_MAX_EARTH</code>). Nothing is drawn between 20 and 30.</td>
+</tr>
+<tr>
+<td>Body type</td>
+<td><code>planet_type.py</code></td>
+<td>gas = envelope share 0.5 or more (PT2), transitional below it. The same 0.5 line.</td>
+</tr>
+</tbody>
+</table></div>
+<p>So three tests disagree. The class says &quot;ice giant&quot; by a mass cut; the interior says it by H/He share; the draw says it by a different mass cut (20). COMPUTED here from <code>giant_radius.heavy_mass_earth</code> (the law with its scatter, not the mass function): the share of GAS-regime bodies whose hydrogen and helium are half the mass or more (so draw a gas-giant interior) is 0.50 at 30 Earth masses, 0.55 at 35, 0.60 at 40, 0.80 at 60, 0.97 at 100 and 1.0 from 200. Below 35 Earth masses about half of the runaway giants have a gas-giant interior and are called class I; at 35 to 60 about 40 to 45 percent have an ice-giant interior and are called class J (the &quot;overlap of 30 to 60&quot; the October note names). The existing memory-note finding that 127 of 209 class I bodies held under 5 percent water (class-descriptions-vs-code, 11-12) is the same fault from the other side.</p>
+<h2 id="3-the-four-real-planets-the-templates">3. The four real planets (the templates)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Jupiter</th>
+<th>Saturn</th>
+<th>Uranus</th>
+<th>Neptune</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mass, Earth masses</td>
+<td>317.8</td>
+<td>95.2</td>
+<td>14.5</td>
+<td>17.1</td>
+</tr>
+<tr>
+<td>Hydrogen and helium share of mass</td>
+<td>about 0.85 to 0.96 (RECALLED)</td>
+<td>about 0.67 to 0.85 (RECALLED)</td>
+<td>0.09 to 0.24 (H/He 1.25 to 3.5 Earth masses, READ [[R1896], arXiv 2205.04100])</td>
+<td>0.09 to 0.24 (1.6 to 4.15 Earth masses, READ, same)</td>
+</tr>
+<tr>
+<td>Deep interior</td>
+<td>metallic hydrogen with helium rain; compact core under about 6 Earth masses, possibly none; a dilute core to about half the radius, heavy elements 8 to 50 percent (READ, same)</td>
+<td>metallic hydrogen; no compact core; dilute core to about 60 percent of the radius, 15.5 to 20.8 Earth masses of heavy elements; upper envelope Z 0.028 to 0.084 (READ)</td>
+<td>rock core 11 to 13.3 Earth masses under a superionic then ionic water shell; no metallic hydrogen mentioned (READ)</td>
+<td>core 13 to 15.5 Earth masses, same layers; no metallic hydrogen (READ)</td>
+</tr>
+<tr>
+<td>Helium mole fraction (air)</td>
+<td>0.136 +- 0.005; Y 0.238 (Galileo probe, READ [arXiv 2006.13869 Table 2])</td>
+<td>0.110 +- 0.020; Y 0.199 +- 0.031 (Koskinen and Guerlet (paper not yet registered), READ); an older 0.033 is the outlier</td>
+<td>0.150 +- 0.025; Y 0.265 +- 0.031 (Voyager era, READ)</td>
+<td>0.19 +- 0.03 without N<sub>2</sub>, Y 0.324; 0.15 with 0.3 percent N<sub>2</sub> (READ); poorly constrained</td>
+</tr>
+<tr>
+<td>C/H against protosolar</td>
+<td>4.02 +- 0.98 (READ)</td>
+<td>8.98 +- 0.34 (READ)</td>
+<td>80 +- 20 (READ)</td>
+<td>80 +- 20 (about 72 from CH<sub>4</sub> at 87 times solar, READ)</td>
+</tr>
+<tr>
+<td>N/H, S/H against protosolar</td>
+<td>N 2.7 to 4.5; S 3.1 (READ)</td>
+<td>N about 3 (lower limit); S about 13, uncertain (READ)</td>
+<td>NH<sub>3</sub> and H<sub>2</sub>S depleted above the clouds; deep value unknown (lower limits only, READ)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading of the table: the real planets leave a gap in heavy-element share between Saturn (about 0.2 to 0.3) and Uranus (about 0.8 to 0.9). The Solar System draws no line inside it. Exoplanets fill it ([R0710]: heavy-element share 0.5 at about 32 Earth masses, scatter 0.66). The line the code already uses everywhere else, one half of the mass in hydrogen and helium (<code>GAS_MIN_ENVELOPE</code>, <code>ICE_GIANT_ENVELOPE_LIMIT</code>, <code>bulk_structure.GIANT_ENVELOPE_FRACTION</code>), sits in that gap and is the natural cut. It is a design stand-in (T6, L0: it is Boss's PT2).</p>
+<h2 id="4-proposed-rule">4. Proposed rule</h2>
+<p><strong>One composition number decides I against J: the heavy-element share Z_p of the whole body (all elements heavier than helium, core and envelope, over total mass).</strong> It is already known at class time (<code>giant_draw</code> has the heavy-element mass; the stored bulk fractions give it back: metal + rock + water + ice + envelope x envelope_z).</p>
+<ul>
+<li><strong>Class J:</strong> a giant (kind g) with Z_p under 0.5 (hydrogen and helium over half the mass). Its interior has a metallic hydrogen layer (the interior code already puts one in a gas-giant interior, moving the level up when pressure is short), over a dilute core and a compact core of rock and ice, or none.</li>
+<li><strong>Class I:</strong> a giant (kind g) with Z_p of 0.5 or more, <strong>and every body that was the old class T, the gas dwarf</strong> (Boss 12-26: folded into I), <strong>except the rocky ones, which are the new T</strong> (section 7b). Its interior is a rock core, a water, ammonia and methane mantle (ionic then superionic), and a molecular envelope. <strong>It has no metallic hydrogen layer.</strong></li>
+<li><strong>Same mass range:</strong> both rows have the same mass condition, none: the floor is where giants start (the kind gate, a core of <code>GIANT_CORE_CRITICAL_MASS_EARTH</code>, 9, beyond the snow line, or any body over 20 Earth masses) and the top is what the mass law gives, the deuterium limit (the top is what the mass law gives, the deuterium limit). The mass cut at 35 goes. Composition does the work; the law makes J common at 100 Earth masses and up and I rare there (section 2: 3 percent of 100 Earth mass draws, none above 200), without a class rule doing it.</li>
+<li><strong>The old class T (gas dwarf) is retired into I</strong> (Boss 12-26, card option 2). Its worlds are I by the kind gate, whatever the mass. <strong>The letter T is reused (Boss 12-26) for the rocky giant</strong> (section 7b): same letter, new meaning, so a stored T must be refilled, never read as the old gas dwarf.</li>
+<li><strong>Where the line is from:</strong> it is the existing 0.5 of three modules; no new constant. The fit machinery needs one new quantity, <code>heavy_element_fraction</code>, with a fudge width at 0.5 from <code>scripts/build_fudge_table.py</code> (the shoulder is the width of the edge, so a body near 0.5 may be named by the neighbour, as every other edge does). It is derived from the stored fractions, no new column.</li>
+</ul>
+<p>Why not &quot;the drawn layers decide&quot; (a metallic layer is present): the layer depends on the metallization pressure, drawn log-uniform 40 to 200 GPa (D1). A body of 30 to 60 Earth masses at the line would be I or J by that draw alone, a dice roll on a class. A rough shell estimate (P_base = G M M_env / (4 pi R^4)) puts Neptune's envelope base at about 25 GPa (under 40, no metal) and a 40 Earth mass body with 20 Earth masses of hydrogen and helium at about 90 GPa (inside the range): the layer follows the hydrogen mass, which the 0.5 line already tracks. So the composition number is the cause and the layer is the consequence; the design enforces that consequence in the interior (section 5).</p>
+<h2 id="5-what-changes-in-the-draw-and-the-stored-values">5. What changes in the draw and the stored values</h2>
+<ol>
+<li><strong>The heavy-element draw comes before the regime, and the regime is read from it.</strong> <code>regime_of(mass)</code> is replaced by <code>regime_of(Z_p)</code>: ICE if Z_p is 0.5 or more, else GAS. The order inside <code>draw_giant</code> becomes: heavy-element mass (by origin: a core that found no gas takes the 0.75 to 0.95 law, a runaway giant the [R0710] law; origin is already known as <code>formation.runaway</code>), then regime, then the envelope Z, then the radius and interior. The draw order changes, so it is an epoch change.</li>
+<li><strong><code>_ice_giant</code> never makes a metallic envelope.</strong> Its <code>metallic_envelope</code> branches are removed; an envelope that reaches the metallization pressure stays molecular and mixed with ices (the real ones do not metallize; Neptune's base is about 25 GPa by the estimate above). <strong><code>_gas_giant</code> always has the metallic layer</strong> (it does already; a test locks it).</li>
+<li><strong>The class rows</strong> drop the mass cut and the T row; I and J carry only the kind gate and <code>heavy_element_fraction</code> (I: min 0.5; J: lt 0.5). A small body with a thin hydrogen envelope (Z_p near 1) is I by the same rule. The <code>basis</code> text changes from &quot;35 Earth masses, the cut that misplaces fewest&quot; to the composition line. The class pages and the phrase of I (&quot;a thick hydrogen and helium envelope over an interior of rock, metal and the ices its disk gave it&quot;) are rewritten to &quot;a rock and ice core under a thin hydrogen, helium and methane envelope&quot; and J's to &quot;mostly hydrogen and helium over a layer of metallic hydrogen&quot;.</li>
+<li><strong>Stored output that moves:</strong> <code>planet_class</code> of giants (I and J swap by composition), the interior kind, layers and their pressures (ice giants lose any metallic layer), bulk fractions, density and the radius of the bodies whose regime flips (the radius method differs: tables for a GAS body, structure for an ICE one, GEN.1974), the envelope metallicity and so the air of the same bodies, the derived rows (descriptions, class interest). No new column.</li>
+</ol>
+<h2 id="6-the-atmosphere-templates">6. The atmosphere templates</h2>
+<p>The air of a giant is drawn by <code>mixture_giant</code> (recipe rows f, enrichment <code>f5</code> from [R4352] and the metallicity of <code>giant_draw.ENVELOPE_Z</code>). The template is two things: the metal enrichment range and the helium share. The chemistry (clouds, quench, hydrides below 300 K) already follows.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th></th>
+<th>Today</th>
+<th>Template</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enrichment of the envelope, times the star's Z</td>
+<td>ICE 5 to 30; GAS 1 to 8 (stand-ins, the code's own docstring says &quot;until a source gives the law&quot;)</td>
+<td><strong>J: 3 to 10</strong> (Jupiter 4.0 +- 1.0, Saturn 9.0 +- 0.3 in C/H, READ; the range of the two). <strong>I: 20 to 100</strong> (Uranus and Neptune 80 +- 20, READ; the lower end kept at the old stand-in's 20 for a lighter hot Neptune, widest range wins). Tier T1 for the J anchors, T2 for I's lower half; tweak L1.</td>
+</tr>
+<tr>
+<td>Helium</td>
+<td>the host's natal share <code>ratios.y_envelope</code> for both</td>
+<td><strong>J: depleted by helium rain</strong> where the one-bar temperature is cold enough (<code>helium_depletion</code>, already built: Jupiter Y 0.234 against natal 0.27; Saturn 0.199). <strong>I: natal to slightly enriched</strong> (Uranus 0.265, Neptune 0.32, READ, poorly constrained): no rain, the molecular envelope keeps the natal value. Already the behaviour; a test pins it.</td>
+</tr>
+<tr>
+<td>Dominant carrier</td>
+<td>methane at cold temperatures (mixture_giant)</td>
+<td>J at Jupiter's 1 bar (166 K): CH<sub>4</sub>/H2 about 2e-3 and the NH<sub>3</sub> and H<sub>2</sub>S clouds; I at Neptune's (72 K): CH<sub>4</sub> at a few percent with NH<sub>3</sub> and H<sub>2</sub>S depleted above their cloud (the NH<sub>4</sub>SH deck): the &quot;template&quot; is a test, not a table.</td>
+</tr>
+<tr>
+<td>Conversion check</td>
+<td></td>
+<td><code>ENVELOPE_Z</code> is a mass fraction in multiples of the star's Z, the data are C/H enrichments. At 80 times, the mass fraction is r / (1 + r) with r = 80 x 0.019 = 1.5, which is 0.6, above <code>MAX_ENVELOPE_Z</code> (0.5) and above <code>z_out = min(envelope_z, 0.5)</code> in <code>_ice_giant</code>. Slice 4 sets the conversion (a COMPUTED one, not a tuned one) and raises or documents the cap.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Acceptance tests (the templates as tests):</strong> a drawn I of Neptune's mass, one-bar temperature and a Sun-like star: H<sub>2</sub>/He/CH4 within the READ ranges (He mole fraction 0.15 to 0.19, C/H 60 to 100 times). A drawn J of Jupiter's and of Saturn's mass: He mole fraction 0.11 to 0.14, C/H 3 to 10 times, NH<sub>3</sub> and H<sub>2</sub>S present at 1e-4 order. Within the scatter the stand-ins carry, not exact.</p>
+<h2 id="7-the-other-giant-classes-one-by-one">7. The other giant classes, one by one</h2>
+<p>Only three classes have kind g. The review also covers the classes beside them and the types the literature names. Source for the list of theorized types: the Wikipedia list of planet types (stored copy) and the Helled review above.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Class or type</th>
+<th>Today</th>
+<th>Call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>T, gas dwarf</strong> (under 10 Earth masses, rock and ice under H/He)</td>
+<td>Mass cut at 10, said to be the bound chain's critical core mass. The tuned <code>GIANT_CORE_CRITICAL_MASS_EARTH</code> is 9.0, not 10 (GEN.1396 nudge).</td>
+<td><strong>Retire into I; the letter is reused for the rocky giant</strong> (Boss 12-26). A gas dwarf is a rock and ice core under a thin H/He envelope: the same composition as I. Its description (&quot;a solid interior of rock, metal and some ice under an air of mostly hydrogen and helium&quot;) moves into I's class text as the low-mass end. Moves: stored old T becomes I, or the new T where the body is rocky (derived refill); text, tests and class pages that name T; the T-specific pins (GEN.1939 gas dwarf count, Gas dwarf class M-strip notes) are re-pointed to I below 10 Earth masses. Cost: the &quot;gas dwarf&quot; name is lost as a class; it stays on the sheet as the body type (transitional) and in the class text.</td>
+</tr>
+<tr>
+<td><strong>B, small hot world</strong></td>
+<td>Terrestrial kind; B is gravity under 0.5 g, above 273 K, with air (planet_class_fit.json). Boss 10-24: B never has H/He.</td>
+<td><strong>Keep, unrelated to stripped cores.</strong> A stripped core of 5 Earth masses or more is over 0.5 g, so it is not B. (Correction: an earlier line of this doc and of the loss report sent stripped cores to B.) It lands in S (airless, 1.5 Earth masses and up), V (2 g and air) or the hot classes by its own conditions: no new letter needed.</td>
+</tr>
+<tr>
+<td><strong>N hot dense, Q hot, X water world</strong></td>
+<td>terrestrial kind, hydrogen under 30 percent etc.</td>
+<td><strong>Keep.</strong> None is a giant; X's &quot;supercritical envelope with no ground&quot; sits beside I (the water-rich side) and stays a terrestrial-kind water world; check at the census that a 5 to 10 Earth mass water-rich body is not also I.</td>
+</tr>
+<tr>
+<td><strong>Hot Jupiter</strong></td>
+<td>J, by composition; Sudarsky colour classes (<code>giant_colour.SUDARSKY_EDGES_K</code>) are a colour, not a class letter.</td>
+<td><strong>Keep as J.</strong> No new letter: a hot Jupiter is Jupiter's composition and the air chemistry (regime rows h1 to h5) already differs.</td>
+</tr>
+<tr>
+<td><strong>Super-puff</strong> (Kepler-51 b, c, d)</td>
+<td>A planet type (<code>planet_type</code> super-puff, GEN.1343), not a class; classed as T or I by mass and composition.</td>
+<td><strong>Keep.</strong> After this change a puff over 10 Earth masses is I by Z_p, honest to its composition.</td>
+</tr>
+<tr>
+<td><strong>Helium planet</strong> (hot giant or Neptune that lost its hydrogen; hypothetical, GJ 436 b candidate; Hu, [R2028], recalled)</td>
+<td>Helium history exists (<code>helium_fractionation</code>, GEN.1527 for sub-Neptunes).</td>
+<td><strong>No class.</strong> A flag from the loss history: the stored helium mass fraction already says it. Falls out of section 8.</td>
+</tr>
+<tr>
+<td><strong>Chthonian planet</strong> (a close giant stripped to its core)</td>
+<td>Never happens: no giant is touched by loss above 20 Earth masses.</td>
+<td><strong>Not a letter</strong>: after loss it is a terrestrial-kind body named by its conditions (S, V, N, Q), section 8.</td>
+</tr>
+<tr>
+<td><strong>Mega-Earth, soot planet, hycean</strong></td>
+<td>Not giants (mass 10 or more of rock; a carbon-rich low-density small planet; a water ocean under hydrogen).</td>
+<td><strong>Outside this change.</strong> Hycean is already the stored water state <code>hycean</code>. Soot planets need the carbon-rich disk work of GEN.1268-1276; ask later.</td>
+</tr>
+<tr>
+<td><strong>Brown dwarfs</strong></td>
+<td>Not planet classes (<code>_brown_dwarf</code>, own object type).</td>
+<td><strong>Keep.</strong> The mass top of I and J is below the deuterium limit; no change.</td>
+</tr>
+<tr>
+<td><strong>Saturn-type &quot;dilute core&quot; giants</strong></td>
+<td>One interior kind (<code>gas_giant</code>) with a compact core present or not.</td>
+<td><strong>Keep.</strong> Already drawn (D3, D4). It is interior, not class.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Recommendation (T since changed by Boss): <strong>change I and J; fold T into I; keep B, the terrestrial hot and water classes; add no letters.</strong> Candidates for a later card, only if Boss wants them: a letter for the helium planet and one for a &quot;Saturn-type&quot; (dilute-core) giant; neither has data to set its condition from yet.</p>
+<h3 id="7b-recommended-new-class-the-rocky-giant">7b. Recommended new class: the rocky giant</h3>
+<p>Inside class I the heavy elements are not all ice. The generator gives a giant that formed inside the snow line no ices (<code>_ice_shares</code> returns none), so its heavy elements are all rock and iron: a hot Neptune or mega-Earth, no water, no ammonia, no methane in the interior. The November class audit already found 127 of 209 class I bodies holding under 5 percent water, which the phrase &quot;the ices its disk gave it&quot; does not describe. Uranus and Neptune (water-rich, ices about half the heavy mass) are the template of I; the rocky ones are a different body.</p>
+<p><strong>Recommendation: split I by the ice share of its heavy elements.</strong> I keeps the ice-rich bodies (ices over about a tenth of the heavy-element mass, Uranus and Neptune and their kind). <strong>A new class T, the rocky giant (Boss 12-26: the letter is T, just freed),</strong> takes Z_p of 0.5 or more with the ices under that line: a rock and iron core under a hydrogen and helium envelope, the mega-Earth and the hot Neptune. The condition is one more stored quantity (ice and water share of the heavy elements, from the stored fractions). Letter: T (Boss). The line at a tenth is a T6 stand-in to be set from the census. Cost: the same refill as the main change, one more row.</p>
+<p>Other recommendations: a helium giant (envelope helium over half, after loss) gets class H (Boss decided 12-26, section 7c); hot Jupiters, super-puffs and Sudarsky types stay J or I with the temperature on the sheet.</p>
+<h3 id="7c-helium-giants-two-classes-split-by-core-boss-12-26">7c. Helium giants: two classes, split by core (Boss 12-26)</h3>
+<p>Boss's call (12-26): add the class now, because the generator should be realistic; and the work belongs to the redesign that builds the gravitational atmosphere loss (GEN.2213, GEN.2204), so the helium class is a rung of that loss ladder and is built there.</p>
+<ul>
+<li><strong>Item GEN.2224</strong> (PR 7986; needs GEN.2213, GEN.2222 (the class ladder J, then I or rocky T, then bare core) and GEN.2204). <strong>Letter:</strong> H is the working name (free since GEN.2084 released H, O, P, R); the letter is chosen with Boss at build.</li>
+<li><strong>The loss law must keep hydrogen and helium separate</strong> (hydrogen escapes first), so a close Neptune-mass giant can end with a helium-dominated envelope.</li>
+<li><strong>Split (Boss 12-26: split class H).</strong> Free letters: on main <code>reserve</code> holds H, O, P, R, but R is claimed by the unmerged PR 7971 (GEN.2195, Boss 12-21: R is the hothouse class again, which removes R from <code>reserve</code>), and T is taken again by the rocky giant. Open PRs checked 12-26 (7971, 7919, 7838, 7980 to 7986): no other letter is claimed. Same ice line as I against T (ices about a tenth of the heavy-element mass): <strong>rocky-core helium giant = H</strong> and <strong>ice-rich helium giant = P</strong> (Boss's choice, 3:03 PM EST 12-26). <strong>Only O is left free</strong> after this design and PR 7971.</li>
+<li><strong>Rule:</strong> a giant (kind g) whose envelope is helium-dominated: the helium share of the envelope's hydrogen and helium, Y/(X+Y), is 0.5 or more. New stored quantity <code>envelope_helium_share</code> (the stored <code>envelope_helium</code> over the stored envelope; it exists in the bulk fractions, <code>BulkFractions.envelope_helium</code>). Natal gas is about 0.27 and the real planets 0.20 to 0.32 (section 3), so the line is far above anything drawn without loss: it is a stand-in, T6, L0, set from what the loss law makes (the helium history of [R2839] says a planet loses at least half its envelope to reach 0.4).</li>
+<li><strong>Exclusive:</strong> the other giant rows (I, J, T) gain <code>envelope_helium_share lt 0.5</code> so a helium giant fits only H or P, which differ by the ice share of the heavy elements, the quantity that separates I from T (the fit takes the narrower description on a tie; this makes it exact).</li>
+<li><strong>Where it comes from:</strong> only through loss. Hydrogen leaves faster than helium in a hydrodynamic outflow, so the envelope's helium share rises as the envelope shrinks (<code>helium_fractionation</code>, GEN.1527, already follows this for sub-Neptunes). No body is H until the loss law covers giants and sub-giants, so the row is empty at first by design; the paired census counts them. Candidates in nature: GJ 436 b (Hu, [R2028], recalled), the hot Neptunes; a stripped white dwarf is a different object (not a planet class).</li>
+<li><strong>Air:</strong> already differs by chemistry, no methane without hydrogen, carbon as CO and CO<sub>2</sub>, a white or grey colour; the acceptance test is that a drawn H has CO/CO2 over CH<sub>4</sub>.</li>
+</ul>
+<h3 id="7d-every-combination-of-hydrogen-helium-ice-and-rock-boss-12-26">7d. Every combination of hydrogen, helium, ice and rock (Boss, 12-26)</h3>
+<p>Axes: what the envelope is (hydrogen-dominated, helium-dominated, none), how much of the mass is heavy elements (Z_p under or over 0.5), and what the heavy elements are (ice-rich, as Uranus and Neptune, or rock-and-iron-rich, as a mega-Earth).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Envelope</th>
+<th>Z_p</th>
+<th>Heavy elements</th>
+<th>Real or physically allowed</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hydrogen (with metallic hydrogen deep)</td>
+<td>under 0.5</td>
+<td>ice-rich or rocky core (the core is a small share, the metallic layer dominates)</td>
+<td>Jupiter, Saturn, most exoplanet giants</td>
+<td><strong>J</strong></td>
+</tr>
+<tr>
+<td>Hydrogen, no metallic layer</td>
+<td>0.5 or more</td>
+<td>ice-rich</td>
+<td>Uranus, Neptune, hot Neptunes, sub-Neptunes with ices</td>
+<td><strong>I</strong></td>
+</tr>
+<tr>
+<td>Hydrogen, no metallic layer</td>
+<td>0.5 or more</td>
+<td>rock and iron, ices under about a tenth</td>
+<td>mega-Earths, hot Neptunes formed inside the snow line</td>
+<td><strong>T</strong> (rocky giant)</td>
+</tr>
+<tr>
+<td>Helium (hydrogen lost)</td>
+<td>any</td>
+<td>ice-rich</td>
+<td>GJ 436 b candidate; made by loss of a Neptune-mass giant</td>
+<td><strong>P</strong></td>
+</tr>
+<tr>
+<td>Helium (hydrogen lost)</td>
+<td>any</td>
+<td>rock and iron, little ice</td>
+<td>a rocky giant or hot Neptune after loss</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>Helium</td>
+<td>under 0.5</td>
+<td>any</td>
+<td>possible only for a giant that lost most of its hydrogen but kept its mass: a Saturn-mass hot giant, rare</td>
+<td><strong>H</strong> (the rule is the helium share alone)</td>
+</tr>
+<tr>
+<td>Thin hydrogen, under 10 Earth masses</td>
+<td>0.5 or more (about 0.9 or more)</td>
+<td>ice or rock</td>
+<td>sub-Neptunes, gas dwarfs</td>
+<td><strong>I</strong> or <strong>T</strong> by the ice share (old T folded in)</td>
+</tr>
+<tr>
+<td>None (bare or air only)</td>
+<td>about 1</td>
+<td>rock and iron</td>
+<td>stripped cores, super-Earths</td>
+<td>not a giant: S, V, N, Q, etc. by conditions</td>
+</tr>
+<tr>
+<td>None (bare) or a steam or supercritical water envelope</td>
+<td>about 1</td>
+<td>ice-rich</td>
+<td>water worlds, ocean planets</td>
+<td>not a giant: <strong>X</strong></td>
+</tr>
+<tr>
+<td>Hydrogen with a metallic layer</td>
+<td>0.5 or more</td>
+<td>any</td>
+<td>not allowed: the hydrogen is too little and too mixed with ices to reach the pressure (Neptune's base is about 25 GPa)</td>
+<td>none (the design forbids it)</td>
+</tr>
+<tr>
+<td>Hydrogen, no metallic layer</td>
+<td>under 0.5, below about 20 Earth masses</td>
+<td>any</td>
+<td>an edge: too little gas to metallize; the interior code forces a metallic layer (it moves the level up); the census counts how often</td>
+<td>J for now; measure</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reading: <strong>five giant letters cover every combination that is both real and not yet a terrestrial class: J, I, T, H, P.</strong> The two things left out on purpose: the core's make-up inside J (ice-rich or rocky, a few percent of the mass under a metallic layer, an interior fact, not a class) and the water-rich bodies with no hydrogen at all (X already). I recommend <strong>no further class</strong>; the one soft spot is the last row, which the paired census checks.</p>
+<h2 id="8-fit-with-the-giant-loss-rule-gen2204-and-the-loss-thread-report-section-6-of-reportsatmosphere-loss-coverage-2026-12-26">8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)</h2>
+<p>Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become cores) with GEN.2204. The composition class fits it directly and a mass cut would not:</p>
+<ul>
+<li>Loss takes hydrogen and helium and leaves the heavy elements, so <strong>Z_p rises as a giant evaporates</strong>. J becomes I the moment hydrogen and helium fall under half the mass, then a bare core when the share is under 0.2 percent (<code>BARE_BELOW</code>; Boss 10-24: a stripped core is at least 5 Earth masses), which the class rows name by its conditions as a terrestrial body (S, V, N, Q; not B, which is under 0.5 g). Two variables carry the whole ladder, the heavy-element share and the helium share of what envelope is left: J, then H where the helium share passes a half, then I (or T where the ices are few), then a bare core; with the old mass cut, a J that lost half its mass would jump to I by mass at 35 whatever it still held.</li>
+<li><strong>Order, as the loss report requires:</strong> the loss needs the final orbit and age, so it runs in the settle pass (<code>planets.settle_giant</code> / <code>settle_envelope</code>), after the draw. The pass hands the new mass and heavy-element mass to <code>giant_draw.settle</code>, which redraws the interior from <code>settle_stream</code> and makes the air again; the class is read from the settled composition (class is last, GEN.1752). The loss reads the radius (R^4 to R^6 on the XUV branch, R^10 on boil-off) including <code>inflation_rj</code>, so the radius is set first and read at each step (GEN.1480 pattern).</li>
+<li><strong>One loss law, per species (Boss 12-26).</strong> The giant loss is not a separate rule beside the thermal one: it is ONE law that adds, for each species (hydrogen, helium and the heavier gases separately), three channels from the same inputs: (a) the star's pull on the outer layer (Roche-lobe and tidal overflow, <code>roche.roche_lobe_fraction</code>; the Erkaev correction of the energy-limited rate), (b) the XUV- and heat-driven hydrodynamic outflow (<code>envelope_escape</code>, [R2512], extended past 20 and 30 Earth masses), and (c) the loss of particles that reach escape velocity at the top of the atmosphere by chance, Jeans (thermal) escape of the fast tail, already in <code>thermosphere</code> and <code>mixture_escape</code> (GEN.738, GEN.693) for the rocky families, extended to the giant families and species. Per species matters twice: hydrogen leaves first (the helium share rises, class H), and the light species are Jeans-limited at the cold top of a giant while the heavy ones are held. Channels are summed per step at the radius and exobase temperature of that step; the hydrodynamic channel replaces Jeans where the outflow is bulk (the Jeans parameter under about 2 to 3), the standard hand-off (recalled, T2; to verify). This law also replaces the draw rows d1 to d5 of GEN.2204 for rocky bodies, so one function serves rocky air, sub-Neptune and giant envelopes.</li>
+<li><strong>Interface:</strong> a function <code>giant_loss.stripped(planet)</code> returns the mass and heavy-element mass left, or &quot;a bare core&quot;. It uses <code>envelope_escape</code> (extended past the 20 and 30 Earth mass cut, the P1 of that report). It is not designed here; only what it must hand back is fixed.</li>
+<li><code>settle</code> today only handles table-sized giants (<code>DrawnGiant</code>); an ICE-regime giant is not in it. The loss slice extends <code>settle</code> to ice-regime bodies (they are the ones that lose first, being small).</li>
+</ul>
+<h2 id="9-stand-ins-to-register-in-gen725-rows-to-add">9. Stand-ins to register in GEN.725 (rows to add)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>New row</th>
+<th>What</th>
+<th>Tier</th>
+<th>Tweak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GC1</td>
+<td>I against J line: hydrogen and helium half the mass (same value as PT2 and <code>ICE_GIANT_ENVELOPE_LIMIT</code>; one constant)</td>
+<td>T6</td>
+<td>L0</td>
+</tr>
+<tr>
+<td>GC2</td>
+<td>J envelope enrichment 3 to 10 times the star's Z</td>
+<td>T1 (Jupiter and Saturn C/H, READ)</td>
+<td>L1</td>
+</tr>
+<tr>
+<td>GC3</td>
+<td>I envelope enrichment 20 to 100 times</td>
+<td>T2</td>
+<td>L1</td>
+</tr>
+<tr>
+<td>GC4</td>
+<td>Ice giants have no metallic hydrogen layer</td>
+<td>T7 (inferred from Uranus and Neptune models, READ)</td>
+<td>L0</td>
+</tr>
+<tr>
+<td>GC5</td>
+<td>Old class T retired into I: no mass edge at 10 (the kind gate is the floor)</td>
+<td>T6</td>
+<td>L0</td>
+</tr>
+<tr>
+<td>GC7</td>
+<td>New class P, the ice-rich helium giant: helium over half of the envelope, ices over the line</td>
+<td>T6</td>
+<td>L0</td>
+</tr>
+<tr>
+<td>GC8</td>
+<td>New class H, the rocky helium giant: helium over half, ices under the line</td>
+<td>T6</td>
+<td>L0</td>
+</tr>
+<tr>
+<td>GC6</td>
+<td>New class T, the rocky giant: ices under about a tenth of the heavy-element mass</td>
+<td>T6</td>
+<td>L3 (set from the census)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Existing rows reused: <code>ICE_GIANT_ROCK_FRACTION_RANGE</code> (D4.4, open), <code>WATER_SHARE_OF_HEAVY</code>, <code>HEAVY_FRACTION</code> (0.75 to 0.95; Uranus and Neptune measure 0.76 to 0.91, READ; keep).</p>
+<h2 id="10-what-moves-stored-output-needs-census-and-epoch-do-not-run-one-now">10. What moves stored output (needs census and epoch; do not run one now)</h2>
+<ul>
+<li>Generator epoch bump: the draw order changes (section 5 point 1). It is a <strong>gen-lock</strong> item and rides one train, one table and baseline PR per train.</li>
+<li>Paired census of the default size: giant counts by class (I and J), the share of I at 30 to 100 Earth masses (expected to fall to about 0 to 3 percent above 100), the 10 to 35 Earth mass bodies (expected: those with a gas-giant interior now J), interior-kind agreement with the class (expected 100 percent; today about 50 percent in the 30 to 60 band), radii of regime-flipped bodies, the air of I and J against the template tests of section 6.</li>
+<li>Tests to rewrite: the class-row tests and sweep, <code>test_giant_class_words</code>, <code>test_giant_dynamo</code>, <code>test_gas_giant_depth</code>, class pins.</li>
+<li>Derived refill: stored <code>planet_class</code>, descriptions and class-interest rows of every giant.</li>
+</ul>
+<h2 id="11-build-plan-slices-each-one-pr-one-thread-at-a-time-sonnet-55">11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)</h2>
+<ol>
+<li><strong>Docs and registry (this PR).</strong> The design, GC1 to GC5 rows.</li>
+<li><strong>Composition quantity and rows.</strong> <code>heavy_element_fraction</code> in <code>planet_classes.json</code> quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.</li>
+<li><strong>Draw: regime from composition.</strong> Heavy mass first, <code>regime_of(Z_p)</code>, <code>_ice_giant</code> loses the metallic branch, tests that interior kind, regime and class agree. Epoch.</li>
+<li><strong>Atmosphere templates.</strong> GC2 and GC3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).</li>
+<li><strong>Giant loss and class H</strong> with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, <code>settle</code> for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.</li>
+<li><strong>Paired census, class sweep, golden</strong> in the cloud, after the 8.1 build ends (Boss: no census yet).</li>
+</ol>
+<p>Slices 2 and 3 are sequential; 4 can be built beside 3.</p>
+<h2 id="12-decisions-for-boss">12. Decisions for Boss</h2>
+<p>Both answered by Boss, 12-26: (1) the deciding variable is the heavy-element share, line at 0.5; (2) Class T is folded into I.</p>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

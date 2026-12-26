@@ -1,0 +1,35 @@
+{#- planetgen/console/templates/console.html -- the engine console's one page (OPS.437). It carries no site layout: the console must still show when the site is down.
+    The page fills itself from the event stream (static/console.js). -#}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Engine console</title>
+<link rel="stylesheet" href="/engine/static/console.css">
+</head>
+<body data-poll-seconds="{{ poll_seconds }}">
+<header>
+  <h1>Job engine</h1>
+  <p id="state" role="status" aria-live="polite">Connecting to the engine.</p>
+  <p class="links"><a href="/admin/queue">Queue page</a> <a href="/admin">Admin</a></p>
+</header>
+<main>
+  <section aria-labelledby="duties-title">
+    <h2 id="duties-title">Duties</h2>
+    <p id="duties">Waiting for the first report.</p>
+  </section>
+  <section aria-labelledby="runs-title">
+    <h2 id="runs-title">Runs</h2>
+    <p id="no-runs">No run is live.</p>
+    <ul id="runs"></ul>
+  </section>
+  <section aria-labelledby="log-title">
+    <h2 id="log-title">What the engine did</h2>
+    <ol id="log" reversed></ol>
+  </section>
+</main>
+<script src="/engine/static/console.js"></script>
+</body>
+</html>

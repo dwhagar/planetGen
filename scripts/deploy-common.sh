@@ -196,9 +196,10 @@ render_systemd_unit() {
 # (SYSTEMD_UNIT_DIR overrides it, for tests), each rendered for this checkout, its virtual environment and its state folder, and
 # enables the timers except the unattended update's, which a deploy only installs and says how to turn on. install.sh and
 # update.sh call it with no arguments on every deploy; examples/maintenance/install-maintenance-timer.sh is a thin caller of
-# this same function. The gunicorn unit and the console unit (examples/systemd) are not part of it: they stay a manual copy.
+# this same function. The gunicorn unit (examples/systemd) is not part of it: it stays a manual copy.
 #
 #   the job engine                planetgen-engine.service (examples/systemd; always on, restarts itself, OPS.434)
+#   the engine console            planetgen-console.service (examples/systemd; the live engine page and its event stream, OPS.437)
 #   the monthly orbit update       planetgen-orbits@.service/.timer (one timer instance per database)
 #   the unattended update          planetgen-update.timer (and the service it and the Update button start)
 #   the admin Update button        planetgen-update.path: the web user only creates <state folder>/update.request, this root-owned
@@ -276,6 +277,7 @@ install_maintenance_units() {
     # and tiles_new remember that a template was installed just now, which a deploy enables (and nothing else).
     # The job engine (OPS.434): always on, started now when it is new. A deploy renders it again when the example changed and leaves it running; stage 1 (OPS.435) drains and restarts it when queue or generator code changed.
     place_unit planetgen-engine.service 1 planetgen-engine.service
+    place_unit planetgen-console.service 1 planetgen-console.service          # OPS.437: the live engine page; a console that is down never touches a run
     place_unit planetgen-orbits@.service 1
     place_unit planetgen-orbits@.timer 1
     [[ "$UNIT_ACTION" == installed ]] && orbits_new=1
@@ -353,6 +355,11 @@ ensure_nltk_words() {
     mkdir -p "$dir"
     if "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
         log_info "NLTK 'words' corpus: present in $dir"
+    elif [[ -d "${PLANETGEN_DATASET_BACKUP:-}" && -f "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" ]] \
+        && mkdir -p "$dir/corpora" && cp "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" "$dir/corpora/words.zip" \
+        && "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
+        # The backup copy of the corpus (scripts/backup_datasets.py --nltk), so the download host is not needed.
+        log_info "NLTK 'words' corpus: restored from the backup copy in $dir"
     else
         # A plain nltk.download() rather than `python -m nltk.downloader`,
         # which prints a spurious "found in sys.modules" RuntimeWarning
@@ -486,6 +493,19 @@ ensure_apache_modules() {
     done
     check_apache_venv_rules
     check_mod_wsgi_python
+}
+
+# OPS.437: the engine console (planetgen-console.service) runs the site's code too, so an update that changed anything restarts it: a stream open in a browser drops and reconnects by itself (Last-Event-ID), and a console that is down never touches a run.
+# Only a console that is already running is restarted; a failure is a warning, never the update's end.
+restart_console_service() {
+    command -v systemctl >/dev/null 2>&1 || return 0
+    systemctl is-active --quiet planetgen-console 2>/dev/null || return 0
+    if systemctl restart planetgen-console; then
+        log_info "restarted the engine console."
+    else
+        log_warning "the engine console did not restart (systemctl restart planetgen-console); its page may show the old code until it does."
+    fi
+    return 0
 }
 
 # Reloads what serves the site, when it is running (OPS.8, OPS.29), and says what it did. It never starts anything:
