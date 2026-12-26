@@ -2625,7 +2625,8 @@ civilization in 2 in 100 (oxygen at 0.7 Gyr: 76, 51 and 2.9). For stars of 1 to 
 
 LIFE_START_AGE_GYR = 0.1
 """float: The age of a world, Gyr, at which the waiting for abiogenesis starts: its surface has cooled and its first ocean has settled (stand-in
-T6, L0; Earth's oceans were there by about 4.4 Ga, 0.15 Gyr after it formed)."""
+T6, L0; Earth's oceans were there by about 4.4 Ga, 0.15 Gyr after it formed). Only a body with no interior history (a giant, an icy body) takes it now;
+a rocky body's own clock starts when its magma ocean has frozen (`interior_heat.freeze_age_gyr`, GEN.2145)."""
 
 LIFE_ACTIVATION_ENERGY_EV = 0.30
 """float: The activation energy, eV, of the rate of every hard step: a step goes faster on a warm world by a Boltzmann factor. Metabolic theory

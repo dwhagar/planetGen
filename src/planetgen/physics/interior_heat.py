@@ -256,6 +256,46 @@ def dry_radius_km(mass_kg, radius_km, rock):
     return radius_km * dry ** (1.0 / 3.0)
 
 
+FREEZE_SEARCH_FLOOR_GY = 1.0e-4
+"""float: The youngest age, Gyr, `freeze_age_gyr` looks at (100 kyr after the body formed); a magma ocean has not frozen before it. (a numerical setting of the search, derived: the log-bisection brackets the freeze between it and the body's age)"""
+FREEZE_BISECTIONS = 14
+"""int: The halvings, in the logarithm of the age, `freeze_age_gyr` makes between its floor and the body's age (14 give the age to under 0.1 percent for a bracket of five decades). (a numerical setting of the search, derived)"""
+
+
+def freeze_age_gyr(body):
+    """
+    The age, Gyr, at which the magma ocean of a rocky body has frozen: the first age at which its mantle has cooled to `Mantle.heat_pipe_k`, the temperature that holds the critical melt fraction
+    (`tidal_rheology.CRITICAL_MELT_FRACTION`, where the crystals touch and the mush stops flowing as a liquid), read from the interior's heat history (`heat_at`, the body's own tide in it) on the body's own
+    clock (`star_age.of_body`: the age counts from the body's formation, GEN.2145). The mantle is held at its ceiling (`mantle_ceiling_k`) while it is molten, so the age is a bisection, on the logarithm of the age,
+    of "the mantle is hotter than the heat pipe". `0.0` for a body that starts under it; the body's age for one that is still molten now. `None` for a body with no stored content or interior or with no silicate (a gas
+    giant, an icy body, a row from before GEN.699), which the life clock gives its flat settling time (`tuning.LIFE_START_AGE_GYR`). No draws.
+    """
+    content, interior = radiogenic.content_of(body), interior_of(body)
+    if content is None or interior is None or is_ice_bound(body):
+        return None
+    rock = radiogenic.rock_of(body)
+    mantle = mantle_of(body.mass, body.radius, rock)
+    if mantle is None:
+        return None
+    now = star_age.of_body(body, "the freeze of a magma ocean")
+    if not now > FREEZE_SEARCH_FLOOR_GY:
+        return max(now, 0.0)
+
+    def molten(age):
+        found = heat_at(body, age)
+        return found is not None and found.mantle_temperature_k > mantle.heat_pipe_k
+
+    if not molten(FREEZE_SEARCH_FLOOR_GY):
+        return 0.0
+    if molten(now):
+        return now
+    low, high = math.log(FREEZE_SEARCH_FLOOR_GY), math.log(now)
+    for _ in range(FREEZE_BISECTIONS):
+        middle = 0.5 * (low + high)
+        low, high = (middle, high) if molten(math.exp(middle)) else (low, middle)
+    return math.exp(high)
+
+
 def liquidus_k(pressure_gpa):
     """The mantle's liquidus at `pressure_gpa`, K: `a_l (p + p_l)^c_l` ([R2857], `tuning.INTERIOR_LIQUIDUS_*`), the one curve of `tidal_heating.liquidus_k` (GEN.1937)."""
     return tidal_heating.liquidus_k(pressure_gpa)

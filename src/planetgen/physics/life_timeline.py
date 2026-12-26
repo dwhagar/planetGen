@@ -7,7 +7,7 @@ The time to each stage of life on a world: five hard steps (GEN.750, docs/design
 Nothing predicts when life takes each step, so the generator does what the statistics of rare events allow [R4642]: each
 stage, in the order of `tuning.LIFE_MILESTONES`, is a step with an exponential waiting time whose mean (`tuning.LIFE_STEP_MEANS_GYR` times the
 overall `tuning.LIFE_STEP_SCALE`) is set by hand and is often longer than the world is old. The waiting for a step starts when the one before
-it is done, and for the first step `tuning.LIFE_START_AGE_GYR` after the world itself is whole (`start_gyr`: its `star_age.formation_delay_yr` plus the settling time, GEN.2145, age fix E), when the surface has settled. So a world has its own schedule, one age for
+it is done, and for the first step the age its magma ocean has frozen after the world itself is whole (`start_gyr`: its `star_age.formation_delay_yr` plus `interior_heat.freeze_age_gyr`, GEN.2145, age fix E; `tuning.LIFE_START_AGE_GYR` for a body with no interior history). So a world has its own schedule, one age for
 each stage, and it has reached every stage whose age is not past the age of its star. No Earth history is copied: Earth is a test point the
 schedule can land near, not a preset.
 
@@ -81,9 +81,12 @@ def takes_other_plan(ages):
     return math.modf(ages[0] * 1.0e9)[0] < tuning.LIFE_COMPLEXITY["other_plan_share"]
 
 
-def start_gyr(formation_delay_yr=0.0):
-    """The age, Gyr, on the star's clock at which the wait for the first step starts (GEN.2145, age fix E): `tuning.LIFE_START_AGE_GYR` after the body is whole, which is `formation_delay_yr` (`star_age.formation_delay_yr`) after the star's birth."""
-    return formation_delay_yr / 1.0e9 + tuning.LIFE_START_AGE_GYR
+def start_gyr(formation_delay_yr=0.0, freeze_age_gyr=None):
+    """The age, Gyr, on the star's clock at which the wait for the first step starts (GEN.2145, age fix E): when the body is whole (`formation_delay_yr`, `star_age.formation_delay_yr`, after the star's birth) and its magma ocean has frozen
+    (`freeze_age_gyr`, `interior_heat.freeze_age_gyr`, counted from the body's formation; Boss chose it with no cap, 2026-12-26: a small body's one-box mantle stays above its heat pipe for gigayears and its life clock waits that long). A body
+    with no interior history (`None`: a giant, an icy body) takes `tuning.LIFE_START_AGE_GYR`."""
+    settle = tuning.LIFE_START_AGE_GYR if freeze_age_gyr is None else freeze_age_gyr
+    return formation_delay_yr / 1.0e9 + settle
 
 
 def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False, start=None):

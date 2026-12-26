@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from planetgen import tuning
 from planetgen.generation import evolution
 from planetgen.physics import trial_copy, adaptation_draw, adaptation_record, adaptation_traits, aerosols, air_record, extinction_effects, life_ages, atmosphere, biogenic_oxygen, body_colour, habitability_world, life_air, life_classes, life_complexity, flavor_tree, life_supply, life_timeline, ocean_oxygen, planet_type, radiation, surface_liquid_world, trace_air
-from planetgen.physics import carbide_deposits, carbon_burial, constants, hydrothermal_deposits, sedimentary_deposits
+from planetgen.physics import carbide_deposits, carbon_burial, constants, hydrothermal_deposits, interior_heat, sedimentary_deposits
 from planetgen.physics.star_age import formation_delay_yr
 from planetgen.util import draw
 from planetgen.util import log, ticker
@@ -465,8 +465,8 @@ def _set_best(planet, scores):
 
 
 def _start(planet):
-    """The age on the star's clock at which the wait for the first step of life starts on `planet`: the settling time after the body is whole (`life_timeline.start_gyr`, GEN.2145)."""
-    return life_timeline.start_gyr(formation_delay_yr(planet))
+    """The age on the star's clock at which the wait for the first step of life starts on `planet`: when the body is whole and its magma ocean has frozen (`life_timeline.start_gyr`, `interior_heat.freeze_age_gyr`, GEN.2145)."""
+    return life_timeline.start_gyr(formation_delay_yr(planet), interior_heat.freeze_age_gyr(planet))
 
 
 def _draw_waits(planet, row, stream=None):
