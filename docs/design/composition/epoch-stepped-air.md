@@ -190,7 +190,7 @@ Everything about an air, and so everything downstream of it:
 
 * final gases of every body with an air (dominant gas, partials, pressure, temperature, greenhouse, albedo), Class M and every class read from the air, life ages and scores, habitability, sky colour, the map layers that colour by air;
 * new stored data: the history (GEN.1745 slice 4) and its readings;
-* draws: the new body-keyed streams do not move the run's stream; the model draws nothing from the ambient stream, so no other draw shifts. Epoch and golden: **one epoch, at the swap**, when the end-only paths are removed. Boss's rule stands: golden and epoch renewed once, at 8.1. Nothing before that moves stored output (slices 1 to 3 are tests and modules only).
+* draws: the new body-keyed streams do not move the run's stream; the model draws nothing from the ambient stream, so no other draw shifts. Epoch and golden: **any slice that changes stored output may take its own new epoch** (Boss, 12-26: nothing is in production until 8.1 is released and the generator fixes are in). Slices E1 to E6 are written to change nothing; the swap (E7) is the large one; a later slice that must move output takes an epoch rather than being held back. No census or epoch run until Boss says go.
 * Class M counts and tiers: the 8.1 meter must be re-read after the swap; the abundance tiers (1 in 10 and the others) are *outputs* to be checked, and the tier dials of GEN.1720 (cycle share) and the hand dials in the air path go (they are Earth-nudges).
 * The API's `life-air` route and the Life and air chart read the stored history (UX.237) and drop the backwards rebuild.
 
@@ -207,7 +207,7 @@ No census is run for this design (Boss, 12-26). The measure of slice 0 (section 
 | E4 (GEN.2240) | **The integrator:** adaptive implicit stepping, quasi-steady fast species, events as pulses, determinism, cost target; replaces the `gas_trajectory` of GEN.1745 2b and runs beside the present end-only path for comparison | none (comparison harness) | E2, E3 |
 | E5 (GEN.2241) | **Life coupling:** classes' fluxes read the epoch state's activities and give back gas changes (the interface of section 7), including the life stages beginning when reagents and energy exist | none | E4, GEN.2225 to 2228 |
 | E6 (GEN.2242) | **Oxygen limit from flame physics:** the flame criterion for any diluent; decouple the Class M oxygen edge from it; rewrite the guard test | none until E8 | E4 (GEN.2240) |
-| E7 (GEN.2243) | **The swap (new epoch, once):** the final step of the history is the stored air; the end-only paths (`life._build_oxygen`, `life_air.apply_gases`, the backwards `air_history`, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API | **yes: new epoch** | E4 to E6, GEN.1745 4, 2203 |
+| E7 (GEN.2243) | **The swap (new epoch):** the final step of the history is the stored air; the end-only paths (`life._build_oxygen`, `life_air.apply_gases`, the backwards `air_history`, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API | **yes: new epoch**; later slices may add more | E4 to E6, GEN.1745 4, 2203 |
 | E8 (GEN.2244) | **Measure and census:** pair the new epoch's dominant-gas table with E0's; re-read Class M tiers; fix what the checks (section 12) find | report | E7 (GEN.2243) |
 | E9 (GEN.2245) | Docs, stand-ins in GEN.725, release note, test cleanup | none | E7 (GEN.2243) |
 
@@ -235,6 +235,6 @@ E1 to E6 can merge one by one with no stored change, in line with the TEST GATE 
 
 Answered 12-26 3:2x PM EST: (1) the **full coupled model, E1 to E9**; (2) **Class M allows any non-toxic inert diluent** (nitrogen, argon or both, any share). Open: 3.
 
-1. **Scope:** build the full coupled model (E1 to E9, one new epoch at E7), or only the part that lets the diluent and oxygen vary (E3, E6 and a nitrogen and argon history), leaving the rest of the pipeline.
+1. **Scope:** build the full coupled model (E1 to E9, new epochs wherever a slice moves output, E7 first), or only the part that lets the diluent and oxygen vary (E3, E6 and a nitrogen and argon history), leaving the rest of the pipeline.
 2. **Class M and the diluent:** keep the Class M label as "human-breathable oxygen window and no toxic gas", with argon and nitrogen both allowed as the diluent at any share (recommended), or require nitrogen to be the largest diluent.
 3. **Order:** start with E0 and E1 now (no stored change), or wait for the 8.1 build to finish.
