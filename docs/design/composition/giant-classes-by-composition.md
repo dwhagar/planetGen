@@ -97,9 +97,9 @@ Boss's call (12-26): add the class now, because the generator should be realisti
 
 * **Item GEN.2224** (PR 7986; needs GEN.2213, GEN.2222 (the class ladder J, then I or rocky T, then bare core) and GEN.2204). **Letter:** H is the working name (free since GEN.2084 released H, O, P, R); the letter is chosen with Boss at build.
 * **The loss law must keep hydrogen and helium separate** (hydrogen escapes first), so a close Neptune-mass giant can end with a helium-dominated envelope.
-* **Split (Boss 12-26: split class H).** Free letters now: H, O, P, R (checked on main, `reserve` of `planet_classes.json`; T is taken again by the rocky giant). Same ice line as I against T (ices about a tenth of the heavy-element mass): **ice-rich helium giant = H** and **rocky-core helium giant = R** (proposed; letters pending Boss's card, O and P the alternative).
+* **Split (Boss 12-26: split class H).** Free letters now: H, O, P, R (checked on main, `reserve` of `planet_classes.json`; T is taken again by the rocky giant). Same ice line as I against T (ices about a tenth of the heavy-element mass): **rocky-core helium giant = H** and **ice-rich helium giant = P** (Boss's choice, 3:03 PM EST 12-26; O and R stay free).
 * **Rule:** a giant (kind g) whose envelope is helium-dominated: the helium share of the envelope's hydrogen and helium, Y/(X+Y), is 0.5 or more. New stored quantity `envelope_helium_share` (the stored `envelope_helium` over the stored envelope; it exists in the bulk fractions, `BulkFractions.envelope_helium`). Natal gas is about 0.27 and the real planets 0.20 to 0.32 (section 3), so the line is far above anything drawn without loss: it is a stand-in, T6, L0, set from what the loss law makes (the helium history of [R2839] says a planet loses at least half its envelope to reach 0.4).
-* **Exclusive:** the other giant rows (I, J, T) gain `envelope_helium_share lt 0.5` so a helium giant fits only H or R, which differ by the ice share of the heavy elements, the quantity that separates I from T (the fit takes the narrower description on a tie; this makes it exact).
+* **Exclusive:** the other giant rows (I, J, T) gain `envelope_helium_share lt 0.5` so a helium giant fits only H or P, which differ by the ice share of the heavy elements, the quantity that separates I from T (the fit takes the narrower description on a tie; this makes it exact).
 * **Where it comes from:** only through loss. Hydrogen leaves faster than helium in a hydrodynamic outflow, so the envelope's helium share rises as the envelope shrinks (`helium_fractionation`, GEN.1527, already follows this for sub-Neptunes). No body is H until the loss law covers giants and sub-giants, so the row is empty at first by design; the paired census counts them. Candidates in nature: GJ 436 b (Hu, Seager and Yung 2015, recalled), the hot Neptunes; a stripped white dwarf is a different object (not a planet class).
 * **Air:** already differs by chemistry, no methane without hydrogen, carbon as CO and CO2, a white or grey colour; the acceptance test is that a drawn H has CO/CO2 over CH4.
 
@@ -112,8 +112,8 @@ Axes: what the envelope is (hydrogen-dominated, helium-dominated, none), how muc
 | Hydrogen (with metallic hydrogen deep) | under 0.5 | ice-rich or rocky core (the core is a small share, the metallic layer dominates) | Jupiter, Saturn, most exoplanet giants | **J** |
 | Hydrogen, no metallic layer | 0.5 or more | ice-rich | Uranus, Neptune, hot Neptunes, sub-Neptunes with ices | **I** |
 | Hydrogen, no metallic layer | 0.5 or more | rock and iron, ices under about a tenth | mega-Earths, hot Neptunes formed inside the snow line | **T** (rocky giant) |
-| Helium (hydrogen lost) | any | ice-rich | GJ 436 b candidate; made by loss of a Neptune-mass giant | **H** |
-| Helium (hydrogen lost) | any | rock and iron, little ice | a rocky giant or hot Neptune after loss | **R** |
+| Helium (hydrogen lost) | any | ice-rich | GJ 436 b candidate; made by loss of a Neptune-mass giant | **P** |
+| Helium (hydrogen lost) | any | rock and iron, little ice | a rocky giant or hot Neptune after loss | **H** |
 | Helium | under 0.5 | any | possible only for a giant that lost most of its hydrogen but kept its mass: a Saturn-mass hot giant, rare | **H** (the rule is the helium share alone) |
 | Thin hydrogen, under 10 Earth masses | 0.5 or more (about 0.9 or more) | ice or rock | sub-Neptunes, gas dwarfs | **I** or **T** by the ice share (old T folded in) |
 | None (bare or air only) | about 1 | rock and iron | stripped cores, super-Earths | not a giant: S, V, N, Q, etc. by conditions |
@@ -121,7 +121,7 @@ Axes: what the envelope is (hydrogen-dominated, helium-dominated, none), how muc
 | Hydrogen with a metallic layer | 0.5 or more | any | not allowed: the hydrogen is too little and too mixed with ices to reach the pressure (Neptune's base is about 25 GPa) | none (the design forbids it) |
 | Hydrogen, no metallic layer | under 0.5, below about 20 Earth masses | any | an edge: too little gas to metallize; the interior code forces a metallic layer (it moves the level up); the census counts how often | J for now; measure |
 
-Reading: **five giant letters cover every combination that is both real and not yet a terrestrial class: J, I, T, H, R.** The two things left out on purpose: the core's make-up inside J (ice-rich or rocky, a few percent of the mass under a metallic layer, an interior fact, not a class) and the water-rich bodies with no hydrogen at all (X already). I recommend **no further class**; the one soft spot is the last row, which the paired census checks.
+Reading: **five giant letters cover every combination that is both real and not yet a terrestrial class: J, I, T, H, P.** The two things left out on purpose: the core's make-up inside J (ice-rich or rocky, a few percent of the mass under a metallic layer, an interior fact, not a class) and the water-rich bodies with no hydrogen at all (X already). I recommend **no further class**; the one soft spot is the last row, which the paired census checks.
 
 ## 8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)
 
@@ -142,8 +142,8 @@ Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become
 | GC3 | I envelope enrichment 20 to 100 times | T2 | L1 |
 | GC4 | Ice giants have no metallic hydrogen layer | T7 (inferred from Uranus and Neptune models, READ) | L0 |
 | GC5 | Old class T retired into I: no mass edge at 10 (the kind gate is the floor) | T6 | L0 |
-| GC7 | New class H, the ice-rich helium giant: helium over half of the envelope, ices over the line | T6 | L0 |
-| GC8 | New class R, the rocky helium giant: helium over half, ices under the line | T6 | L0 |
+| GC7 | New class P, the ice-rich helium giant: helium over half of the envelope, ices over the line | T6 | L0 |
+| GC8 | New class H, the rocky helium giant: helium over half, ices under the line | T6 | L0 |
 | GC6 | New class T, the rocky giant: ices under about a tenth of the heavy-element mass | T6 | L3 (set from the census) |
 
 Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE_OF_HEAVY`, `HEAVY_FRACTION` (0.75 to 0.95; Uranus and Neptune measure 0.76 to 0.91, READ; keep).
