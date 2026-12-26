@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5376+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the six build slices for giant classes I and J by composition (GEN.2218 to GEN.2224).
+
+### Changed
+- TODO: filed GEN.2218 to GEN.2224 (stand-in rows GC1 to GC7, composition rows with the old Class T folded into I and the letter T reused for a new rocky giant, regime drawn from the heavy-element share, Jupiter and Saturn against Uranus and Neptune air templates, the class ladder of the giant loss built with GEN.2213 and GEN.2204, the paired census, and a helium giant class).
+
 ## [8.0.5375+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries the air-loss items (GEN.2213 to GEN.2217) so any body with air can lose it to a close star.
