@@ -140,6 +140,10 @@ class AirState:
         """The moles of `species` in `place`; 0 for a pair not held."""
         return self.moles.get((place, species), 0.0)
 
+    def held(self, place, species):
+        """The moles a flux may take from a pair: what it holds (`get`). The integrator's iterate answers with the start of the step instead, so a law is held to what the reservoir had and not to the guess of the Newton iteration."""
+        return self.get(place, species)
+
     def copy(self):
         return AirState(dict(self.moles))
 

@@ -76,7 +76,7 @@ def escape_flux(state, losses_mol, name="escape"):
     """The `Flux` of the air losing `losses_mol` (`{species: mol}`, this step) to space, each held to what the air has."""
     terms = []
     for species, moles in losses_mol.items():
-        moles = min(max(moles, 0.0), state.get(air_state.AIR, species))
+        moles = min(max(moles, 0.0), state.held(air_state.AIR, species))
         if moles > 0.0:
             terms += [air_state.Term(air_state.AIR, species, -moles), air_state.Term(air_state.LOST, species, moles)]
     return air_state.Flux(name, tuple(terms))
@@ -84,7 +84,7 @@ def escape_flux(state, losses_mol, name="escape"):
 
 def photolysis_flux(state, water_mol, name="photolysis"):
     """The `Flux` of `water_mol` of air water split into hydrogen and oxygen (held to the water the air has); `H2O -> H2 + 1/2 O2`."""
-    water = min(max(water_mol, 0.0), state.get(air_state.AIR, "H2O"))
+    water = min(max(water_mol, 0.0), state.held(air_state.AIR, "H2O"))
     return air_state.Flux(name, (air_state.Term(air_state.AIR, "H2O", -water), air_state.Term(air_state.AIR, "H2", water), air_state.Term(air_state.AIR, "O2", 0.5 * water)))
 
 
@@ -95,7 +95,7 @@ def outgassing_flux(state, share, products_mol, name="outgassing"):
     """
     terms = []
     for species, moles in share.items():
-        moles = min(max(moles, 0.0), state.get(air_state.MANTLE, species))
+        moles = min(max(moles, 0.0), state.held(air_state.MANTLE, species))
         if moles > 0.0:
             terms.append(air_state.Term(air_state.MANTLE, species, -moles))
     terms += [air_state.Term(air_state.AIR, gas, moles) for gas, moles in products_mol.items() if moles > 0.0]
@@ -108,7 +108,7 @@ def silicate_weathering_flux(state, temperature_k, pco2_bar, absorbed_flux_w_m2,
     air's carbon dioxide and the crust's calcium silicate. No Earth identity and no net burial share.
     """
     rate = continental_weathering.rate_mol_m2_yr(temperature_k, pco2_bar, absorbed_flux_w_m2, lambda_scale)
-    moles = min(rate * land_area_m2 * years, state.get(air_state.AIR, "CO2"), state.get(air_state.CRUST, "CaSiO3"))
+    moles = min(rate * land_area_m2 * years, state.held(air_state.AIR, "CO2"), state.held(air_state.CRUST, "CaSiO3"))
     moles = max(moles, 0.0)
     return air_state.Flux(name, (air_state.Term(air_state.AIR, "CO2", -moles), air_state.Term(air_state.CRUST, "CaSiO3", -moles),
                                  air_state.Term(air_state.CRUST, "CaCO3", moles), air_state.Term(air_state.CRUST, "SiO2", moles)))
@@ -116,7 +116,7 @@ def silicate_weathering_flux(state, temperature_k, pco2_bar, absorbed_flux_w_m2,
 
 def oxidative_weathering_flux(state, ferrous_mol, name="oxidative weathering"):
     """The `Flux` of `ferrous_mol` of the crust's ferrous iron oxidised by air oxygen, `4 FeO + O2 -> 2 Fe2O3`, held to the iron the crust has and a quarter of it in oxygen the air has."""
-    iron = min(max(ferrous_mol, 0.0), state.get(air_state.CRUST, "FeO"), 4.0 * state.get(air_state.AIR, "O2"))
+    iron = min(max(ferrous_mol, 0.0), state.held(air_state.CRUST, "FeO"), 4.0 * state.held(air_state.AIR, "O2"))
     return air_state.Flux(name, (air_state.Term(air_state.CRUST, "FeO", -iron), air_state.Term(air_state.AIR, "O2", -0.25 * iron), air_state.Term(air_state.CRUST, "Fe2O3", 0.5 * iron)))
 
 
