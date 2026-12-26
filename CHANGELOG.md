@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5373+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Two TODO items are filed: a cheaper starlight deposit for dense steam airs (GEN.2212) and a red damped-step test (TEST.979).
+
+### Changed
+
+- Filed GEN.2212 and TEST.979 in the TODO list.
+
 ## [8.0.5372+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
