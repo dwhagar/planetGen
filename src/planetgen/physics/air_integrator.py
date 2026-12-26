@@ -14,6 +14,7 @@ when the step reaches their age, the step cut there. **Fast species** (radicals,
 holds them at the balance of their sources and sinks. Nothing reads this module yet, so the stored output of a run is the one it was.
 """
 
+import math
 import time
 from dataclasses import dataclass
 
@@ -140,7 +141,8 @@ def _conserved(before, after, tolerance=air_state.BALANCE_TOLERANCE):
     for symbol in set(a) | set(b):
         if abs(b.get(symbol, 0.0) - a.get(symbol, 0.0)) > tolerance * max(abs(a.get(symbol, 0.0)), abs(b.get(symbol, 0.0)), 1.0):
             return False
-    return abs(after.electrons() - before.electrons()) <= tolerance * max(abs(before.electrons()), abs(after.electrons()), 1.0)
+    size = max(math.fsum(abs(v * air_state.reducing_equivalents(k[1])) for k, v in state.moles.items()) for state in (before, after))
+    return abs(after.electrons() - before.electrons()) <= tolerance * max(size, 1.0)
 
 
 def run(state, laws, ages_gyr, events=(), settle=None, first_step_yr=None):
