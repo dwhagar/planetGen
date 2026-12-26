@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5377+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO list gains the engine soak run and the census size presets.
+
+### Added
+- **TODO items OPS.444, OPS.445 and TEST.980.** The engine soak command, the soak on the 8.1 gate, and the census size presets (micro in every generator test, mini on output-changing PRs).
+
 ## [8.0.5376+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries the six build slices for giant classes I and J by composition (GEN.2218 to GEN.2224).
