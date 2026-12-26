@@ -8371,15 +8371,15 @@
           "fields": [
             [
               "Evidence",
-              "the solidus runs from 1393 K at the surface through 1750 K at 3 GPa and 2200 K at 10 GPa ([R1952], recalled) to 4180 K at the core-mantle boundary; the Simon-Glatzel curve fitted through the surface, 10 GPa and 135 GPa points gives 1750 K at 3 GPa without being fitted to it"
+              "the solidus is the liquidus of [R2857] (tuning.INTERIOR_LIQUIDUS_*, READ) less MELT_RANGE_K (TH6): 1,425 K at the surface, 4,271 K at the core-mantle boundary; one melting-curve set for the interior ceiling, the tide's melt fraction and the lava surface (GEN.1937; was a Simon-Glatzel curve through 1393 K at the surface, 2200 K at 10 GPa and 4180 K at 135 GPa, [R1952], recalled, tier T3, tweak L2)"
             ],
             [
               "What it is",
-              "tidal_heating.SOLIDUS_SURFACE_K, SOLIDUS_PRESSURE_SCALE_GPA, SOLIDUS_EXPONENT"
+              "tidal_heating.solidus_k"
             ],
             [
               "The range it moves in",
-              "1393 K, 2.2 GPa, 0.267"
+              "none: derived from the liquidus and TH6"
             ],
             [
               "Where it holds",
@@ -8392,13 +8392,13 @@
           ],
           "id": "TH13",
           "key": "6.13:TH13",
-          "kind": "P",
+          "kind": "T",
           "slug": "6-13-th13",
-          "tier": "T3",
-          "tier_code": "T3",
-          "tweak": "L2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
           "unread": null,
-          "what": "tidal_heating.SOLIDUS_SURFACE_K, SOLIDUS_PRESSURE_SCALE_GPA, SOLIDUS_EXPONENT"
+          "what": "tidal_heating.solidus_k"
         },
         {
           "burn_down": null,
@@ -13427,6 +13427,44 @@
           "fields": [
             [
               "What it is",
+              "biogenic_oxygen.MAT_DAY_EXPORT ((12 h, 0), (16 h, 1/3), (21 h, 2/3), (24 h, 1)) (GEN.2103, fringe F30): the share of Earth's net oxygen export that a benthic mat makes in a solar day of that length, linear between the points, 1 past 24 h and for a body with no solar day (locked or standing still), so the source S of a world with a day under 24 h is cut and one under 12 h makes none"
+            ],
+            [
+              "The range it moves in",
+              "the points are the study's 12, 16, 21 and 24 h ratios; the 24 h cap is a choice (longer days are untested)"
+            ],
+            [
+              "Where it holds",
+              "worlds with oxygenic life in a sea or a refuge"
+            ],
+            [
+              "What would show it wrong",
+              "a measured mat that exports net oxygen in a day under 12 h, or one whose export keeps rising past 24 h"
+            ],
+            [
+              "What replaces it",
+              "a model of the mat's oxygen diffusion by day length"
+            ],
+            [
+              "Evidence",
+              "single study with microsensor measurements and a model [R5427]; the Proterozoic 21 h plateau it suggests is a model hypothesis and is not used"
+            ]
+          ],
+          "id": "BO17",
+          "key": "6.21:BO17",
+          "kind": "P",
+          "slug": "6-21-bo17",
+          "tier": "T8",
+          "tier_code": "T8",
+          "tweak": "L1",
+          "unread": null,
+          "what": "biogenic_oxygen.MAT_DAY_EXPORT ((12 h, 0), (16 h, 1/3), (21 h, 2/3), (24 h, 1)) (GEN.2103, fringe F30): the share of Earth's net oxygen export that a benthic mat makes in a solar day of that length, linear between the points, 1 past 24 h and for a body with no solar day (locked or standing still), so the source S of a world with a day under 24 h is cut and one under 12 h makes none"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "surface_refuge.MIN_HOURS_YR 75, LIQUID_MIN_K 252, LIQUID_MAX_K 346, MELT_K 273.15 and life_classes.json gate lit_liquid_hours min 75 (GEN.1723): oxygenic life lives wherever light and any liquid water reach the surface, an open sea, a brine seep, a seasonal melt, a spring or a hot pool, 75 h a year or more at 252 to 346 K"
             ],
             [
@@ -15425,7 +15463,7 @@
           "fields": [
             [
               "What it is",
-              "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3 (the built despinning's constant; Murray and Dermott and Leconte et al. write 3/2 for the same constant-Q result; the thermal torque is scaled with it so their ratio stays the paper's)"
+              "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3/2 (GEN.1928: Murray and Dermott and Leconte et al. for b_g = k2/Q with the standard Q; it was 3, the despinning's old constant; the thermal torque is scaled with it so their ratio stays the paper's)"
             ],
             [
               "The range it moves in",
@@ -15445,7 +15483,7 @@
             ],
             [
               "Evidence",
-              "the 3 is [R1584] as SP7 has it; at 3/2 the lunar torque gives the Earth's measured 2.0 ms per century"
+              "the old 3 was [R1584] as SP7 has it; at 3/2 the lunar torque gives the Earth's measured 2.0 ms per century"
             ]
           ],
           "id": "TQ1",
@@ -15456,7 +15494,7 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3 (the built despinning's constant; Murray and Dermott and Leconte et al. write 3/2 for the same constant-Q result; the thermal torque is scaled with it so their ratio stays the paper's)"
+          "what": "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3/2 (GEN.1928: Murray and Dermott and Leconte et al. for b_g = k2/Q with the standard Q; it was 3, the despinning's old constant; the thermal torque is scaled with it so their ratio stays the paper's)"
         },
         {
           "burn_down": null,
@@ -77683,7 +77721,7 @@
           "fields": [
             [
               "What it is",
-              "surface_pressure.wet_land_fraction: the weathering land is land x min(1, ocean_cover / OCEAN_COVER_EARTH); rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it"
+              "surface_pressure.weathering_land_share (GEN.2099; was wet_land_fraction, linear in land): the weathering land is Earth's land x min(1, ocean_cover / OCEAN_COVER_EARTH) whatever the land share down to LAND_INSENSITIVE_MIN; rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it"
             ],
             [
               "The range it moves in",
@@ -77714,7 +77752,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "surface_pressure.wet_land_fraction: the weathering land is land x min(1, ocean_cover / OCEAN_COVER_EARTH); rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it"
+          "what": "surface_pressure.weathering_land_share (GEN.2099; was wet_land_fraction, linear in land): the weathering land is Earth's land x min(1, ocean_cover / OCEAN_COVER_EARTH) whatever the land share down to LAND_INSENSITIVE_MIN; rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it"
         },
         {
           "burn_down": null,
@@ -78735,7 +78773,7 @@
           "fields": [
             [
               "What it is",
-              "the molten layer reaches the pressure where the solidus of the tidal heating (tidal_heating.solidus_k, TH13) has risen to the surface temperature, at most the base of the body's magma ocean (magma_ocean_redox.base_pressure_gpa, MR1 and MR2); the melt is taken at the surface temperature all the way down"
+              "the molten layer reaches the pressure where the solidus of the tidal heating (tidal_heating.solidus_k, TH13: the liquidus of one melting-curve set less its melt range) has risen to the surface temperature, at most the base of the body's magma ocean (magma_ocean_redox.base_pressure_gpa, MR1 and MR2); the melt is taken at the surface temperature all the way down"
             ],
             [
               "The range it moves in",
@@ -78766,7 +78804,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "the molten layer reaches the pressure where the solidus of the tidal heating (tidal_heating.solidus_k, TH13) has risen to the surface temperature, at most the base of the body's magma ocean (magma_ocean_redox.base_pressure_gpa, MR1 and MR2); the melt is taken at the surface temperature all the way down"
+          "what": "the molten layer reaches the pressure where the solidus of the tidal heating (tidal_heating.solidus_k, TH13: the liquidus of one melting-curve set less its melt range) has risen to the surface temperature, at most the base of the body's magma ocean (magma_ocean_redox.base_pressure_gpa, MR1 and MR2); the melt is taken at the surface temperature all the way down"
         },
         {
           "burn_down": null,

@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5283 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5284 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -2597,6 +2597,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r2383"></a>**R2383** Kite, E. S. & Schaefer, L. 2021, Water on Hot Rocky Exoplanets, ApJL, 909, L22, doi:10.3847/2041-8213/abe7dc, arXiv:2103.07753. [paper](https://doi.org/10.3847/2041-8213/abe7dc) · [ADS](https://ui.adsabs.harvard.edu/abs/10.3847/2041-8213/abe7dc/abstract)
 - <a id="paper-r2384"></a>**R2384** Kitzmann, D. & Heng, K. 2017, Optical properties of potential condensates in exoplanetary atmospheres, arXiv:1710.04946. [paper](https://arxiv.org/abs/1710.04946) · [ADS](https://ui.adsabs.harvard.edu/abs/arXiv:1710.04946/abstract)
 - <a id="paper-r2385"></a>**R2385** Kitzmann, D., Patzer, A. B. C., & Rauer, H. 2013, Clouds in the atmospheres of extrasolar planets, A&A, 557, A6, doi:10.1051/0004-6361/201220025, arXiv:1306.3940. [paper](https://doi.org/10.1051/0004-6361/201220025) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1051/0004-6361/201220025/abstract)
+- <a id="paper-r5427"></a>**R5427** Klatt, J. M., Chennu, A., Arbic, B. K., Biddanda, B. A., & Dick, G. J. 2021, Possible link between Earth’s rotation rate and oxygenation, NatGe, 14, 564, doi:10.1038/s41561-021-00784-3. [paper](https://doi.org/10.1038/s41561-021-00784-3) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1038/s41561-021-00784-3/abstract)
 - <a id="paper-r2386"></a>**R2386** Klein, C. R., Richards, J. W., Butler, N. R., & Bloom, J. S. 2014, Mid-infrared period–luminosity relations of RR Lyrae stars derived from the AllWISE Data Release, MNRAS, 440, L96, doi:10.1093/mnrasl/slu031. [paper](https://doi.org/10.1093/mnrasl/slu031) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnrasl/slu031/abstract)
 - <a id="paper-r2387"></a>**R2387** Klein, J., Spencer, S., Allington, J., Bobrow, J. E., & Reinkensmeyer, D. J. 2010, Optimization of a Parallel Shoulder Mechanism to Achieve a High-Force, Low-Mass, Robotic-Arm Exoskeleton, IEEE Trans. Robot., 26, 710, doi:10.1109/tro.2010.2052170. [paper](https://doi.org/10.1109/tro.2010.2052170) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1109/tro.2010.2052170/abstract)
 - <a id="paper-r2388"></a>**R2388** Kleine, T., et al. 2009, Hf–W chronology of the accretion and early evolution of asteroids and terrestrial planets, GeCoA, 73, 5150, doi:10.1016/j.gca.2008.11.047. [paper](https://doi.org/10.1016/j.gca.2008.11.047) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1016/j.gca.2008.11.047/abstract)

@@ -5,10 +5,9 @@
   "reserve": [
     "H",
     "O",
-    "P",
-    "R"
+    "P"
   ],
-  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free.",
+  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free. GEN.2195 (Boss, 7:58 PM EST 12-21): R is the hothouse class again.",
   "quantities": {
     "mass_earth": {
       "label": "mass",
@@ -279,8 +278,16 @@
       "name": "Temperate world",
       "phrase": "a temperate world with liquid water and breathable air",
       "kind": "t",
-      "sentence": "A temperate world: breathable air with little carbon dioxide and liquid water, from a cool icy surface to a hothouse, and from a few seas to a global ocean.",
-      "basis": "design (GEN.2084): the oxygen-water family in one class, the Earth-like sweet spot and the ends of its range (too cold, too dry, too wet, too hot) that were classes P, H, O and R; the conditions are its row of physics/data/planet_class_fit.json"
+      "sentence": "A temperate world, the oxygen-water world: breathable air with little carbon dioxide and liquid water. Its surface runs from cool, with frozen poles, to mild, and its water from a few small seas to a global ocean.",
+      "basis": "design (GEN.2084, GEN.2195): the oxygen-water family with the Earth-like sweet spot and the cold, dry and wet ends that were classes P, H and O; the too-hot end is class R again; the conditions are its row of physics/data/planet_class_fit.json"
+    },
+    {
+      "letter": "R",
+      "name": "Hothouse world",
+      "phrase": "a hothouse world with air you could breathe that is too hot and too wet to cool",
+      "kind": "t",
+      "sentence": "A hothouse world, the oxygen-water world too hot and wet for its air to cool: a hot mean surface and a high wet-bulb temperature.",
+      "basis": "design (GEN.1221, Boss confirmed the letter at 11:59 AM EDT 2026-10-31; GEN.2195, Boss's 7:58 PM EST 12-21 card brought it back after GEN.2084); the conditions are its row of physics/data/planet_class_fit.json"
     },
     {
       "letter": "Z",
@@ -323,7 +330,7 @@
     "D",
     "N"
   ],
-  "core_note": "Boss (6:30 PM EDT 2026-10-23): H, P, O, J, M, I, C, D and N are the core classes. Keep their letters and meanings as close to today's as the conditions allow. GEN.2084 (Boss, 12-19): H, P and O are retired and M holds their worlds (R too); only M of the oxygen-water family is left.",
+  "core_note": "Boss (6:30 PM EDT 2026-10-23): H, P, O, J, M, I, C, D and N are the core classes. Keep their letters and meanings as close to today's as the conditions allow. GEN.2084 (Boss, 12-19): H, P and O are retired and M holds their worlds; GEN.2195 (Boss, 12-21) brought R back as the hothouse class.",
   "asteroid": {
     "name": "Asteroid",
     "phrase": "an asteroid, a body too small for its own weight to pull it round",

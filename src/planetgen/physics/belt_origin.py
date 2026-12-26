@@ -413,6 +413,62 @@ def planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_li
     return warm + planetesimal_share(metal_ratio) * cold
 
 
+def _co_text(cause, fields):
+    """The sentence of a second cause: its own `co_text`, else that the belt joined the neighbouring stretch of that cause (GEN.2196)."""
+    if "co_text" in CAUSES[cause]:
+        return CAUSES[cause]["co_text"].format(**{name: fields[name] for name in CAUSES[cause]["co_fields"]})
+    return f"It joined the neighboring stretch of the {CAUSES[cause]['label'].lower()}."
+
+
+def _primordial_of(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
+    """The planetesimals a candidate stretch formed with, Earth masses: the mass it names (a collision's rubble, a joined belt's parts), else the solids of its stretch, a gap's capped at what its neighbours isolate (`isolation_cap_earth`)."""
+    lower, upper = candidate["inner_au"], candidate["outer_au"]
+    whole = planetesimals_earth(lower, upper, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
+    if candidate.get("mass_earth"):
+        return candidate["mass_earth"]
+    if candidate["cause"] == "gap":
+        return min(whole, isolation_cap_earth(lower, upper, star_mass_kg, snow_line_au, metal_ratio, scatter))
+    return whole
+
+
+def _joined(candidates, chain, masses):
+    """
+    `candidates` (nearest the star first) with every run of stretches that no planet's orbit separates made one (GEN.2196: two belts of one star that share a border, or have no planet between them, are one belt): the tail and the outer disk
+    that meet at the growth limit, a snow-line bump beside a gap or the tail, rubble that overlaps a gap. The stretch is the whole run; the mass is the sum of the parts' (`masses`, one for each candidate, conserved); the cause is the outer disk's if a part is
+    the outer disk, else the heaviest part's, and the others become co-causes (the sentence says it joined them).
+    """
+    orbits_au = sorted(body.distance_au for body in chain)
+    runs = []
+    for index, candidate in enumerate(candidates):
+        if runs:
+            reach = max(candidates[member]["outer_au"] for member in runs[-1])
+            low, high = min(reach, candidate["inner_au"]), max(reach, candidate["inner_au"])
+            if not any(low < orbit < high for orbit in orbits_au):
+                runs[-1].append(index)
+                continue
+        runs.append([index])
+    joined = []
+    for run in runs:
+        if len(run) == 1:
+            joined.append(candidates[run[0]])
+            continue
+        parts = [candidates[member] for member in run]
+        primary = next((part for part in parts if part["cause"] == "outer-disk"), None) or max(parts, key=lambda part: masses[candidates.index(part)])
+        co = list(primary["co"])
+        for part in parts:
+            for cause in [part["cause"]] + part["co"]:
+                if cause != primary["cause"] and cause not in co:
+                    co.append(cause)
+        fields = {}
+        for part in reversed(parts):
+            fields.update(part)
+        fields.update(primary)
+        fields.update(inner_au=min(part["inner_au"] for part in parts), outer_au=max(part["outer_au"] for part in parts), co=co,
+                      mass_earth=sum(masses[candidates.index(part)] for part in parts))
+        joined.append(fields)
+    return joined
+
+
 def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability=0.0, age_myr=None):
     lower, upper = candidate["inner_au"], candidate["outer_au"]
 
@@ -420,9 +476,7 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
         return planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
 
     whole = mass(lower, upper)
-    primordial = candidate.get("mass_earth") or whole
-    if candidate["cause"] == "gap" and not candidate.get("mass_earth"):
-        primordial = min(primordial, isolation_cap_earth(lower, upper, star_mass_kg, snow_line_au, metal_ratio, scatter))
+    primordial = _primordial_of(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
     scale = primordial / whole if whole > 0.0 else 1.0
     remaining = [(lower, upper)]
     history, cleared, stirred = [], 0.0, False
@@ -465,7 +519,7 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
     fields.setdefault("inner_neighbour_au", lower)
     fields.setdefault("outer_neighbour_au", upper)
     parts = [_text(candidate["cause"], **fields)]
-    parts += [CAUSES[co]["co_text"].format(**{name: fields[name] for name in CAUSES[co]["co_fields"]}) for co in candidate["co"]]
+    parts += [_co_text(co, fields) for co in candidate["co"]]
     sentence = " ".join(parts + [event.text for event in history])
     taken_spans = _gaps_between(lower, upper, remaining)
     return BeltOrigin(candidate["cause"], tuple(candidate["co"]), lower, upper, formation_snow_line_au, primordial, left, cleared, scattered,
@@ -504,7 +558,9 @@ def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limi
             candidate["outer_au"] = min(candidate["outer_au"], disk_limit_au)
         candidates = [candidate for candidate in candidates if _fits(candidate["inner_au"], candidate["outer_au"])]
     belts = []
-    candidates = _spaced(sorted(candidates, key=lambda c: c["inner_au"]))
+    candidates = sorted(candidates, key=lambda c: c["inner_au"])
+    masses = [_primordial_of(candidate, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter) for candidate in candidates]
+    candidates = _spaced(_joined(candidates, chain, masses))
     for candidate in candidates:
         belt = _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability, age_myr)
         if belt.primordial_mass_earth >= MIN_BELT_MASS_EARTH:

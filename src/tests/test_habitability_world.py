@@ -460,3 +460,15 @@ def test_the_habitability_cell_carries_the_four_life_scores_after_the_phi6_symbo
     assert cell["life"][1]["label"] == "Flora: none" and cell["life"][0]["anchor"] == "life-microbial"
     assert "Microbial life: 3 of 9" in cell["text"]
     assert "life" not in habitability_cells.habitability_cell({**row, "life_flora": None})
+
+
+def test_saturation_follows_the_air_codes_water_curve_past_sixty_degrees():
+    """GEN.2078: the Magnus fit stopped at 60 C, so a 600 K ocean world read a saturation of 20 kPa and a humidity of 0.99."""
+    from planetgen.physics import atmosphere
+    assert hw.saturation_kpa(326.85) == pytest.approx(atmosphere.vapor_pressure_kpa("h2o", 600.0), rel=1e-12)
+    assert hw.saturation_kpa(326.85) > 10.0 * hw.saturation_kpa(60.0)
+
+
+def test_humidity_above_waters_critical_temperature_is_the_cap():
+    values = dict(_earth(), surface_temperature_k=700.0)
+    assert hw.relative_humidity(values) == 0.99

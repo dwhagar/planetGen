@@ -58,8 +58,8 @@ def _evolve_stiff_planet():
 def test_the_planet_with_the_stiff_history_lost_its_close_moon_to_the_tide():
     result = _evolve_stiff_planet()
     fate = result.moons[0]
-    assert fate.fate == "fell", "the 5e23 kg moon born at 3.8 radii falls to its planet under the tide (1.4 Gyr)"
-    assert fate.time_s / constants.SECONDS_PER_YEAR == pytest.approx(1.4e9, rel=0.1)
+    assert fate.fate == "fell", "the 5e23 kg moon born at 3.8 radii falls to its planet under the tide (2.8 Gyr: the 1.4 Gyr of the old factor 3, twice as long with the torque factor 3/2 of GEN.1928)"
+    assert fate.time_s / constants.SECONDS_PER_YEAR == pytest.approx(2.0 * 1.4e9, rel=0.1)    # a fall time goes as 1 / torque, and GEN.1928 halved the torque factor
     assert result.ring_mass_kg == pytest.approx(5.0e23, rel=0.05)
 
 

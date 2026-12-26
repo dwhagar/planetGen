@@ -10,7 +10,7 @@ import math
 import pytest
 
 from planetgen.datasets.fetch import DataMissing
-from planetgen.physics import atmosphere, life_readings, main_sequence
+from planetgen.physics import atmosphere, life_readings, main_sequence, orbits
 
 from tests.test_life_classes import world
 
@@ -20,6 +20,10 @@ SUN = {"mass_sol": 1.0, "age_gyr": 4.6, "fe_h": 0.0}
 LIFE = dict(life_class=1, life_class_variant="a", life_stage="multicellularity", life_microbial=9, life_flora=6, life_fauna=4,
             life_sentient=0, life_system_age_gyr=4.6, life_age_abiogenesis_gyr=0.5, life_age_multicellularity_gyr=3.6)
 """dict: The living world of Class 1a on Earth's conditions: microbes dominant, flora frequent, fauna occasional, no one sentient."""
+
+
+FAST = orbits.RUNAWAY_3D_FACTOR_FAST
+"""float: The runaway limit of a world whose spin is not slow, over the one-dimensional limit (GEN.2194: the readings ask the limit generation asks); the test world stores no distance, so it counts as spinning."""
 
 
 def living(**over):
@@ -53,7 +57,7 @@ def test_a_world_near_the_runaway_greenhouse_is_marginal_and_a_closer_one_precar
     # The Sun brightens about 7 percent in a Gyr (`main_sequence`), and the sea boils off when the light passes the runaway limit.
     words = {}
     for share in (1.0, 1.08, 1.10, 1.125):
-        read = by_kind(living(energy_flux_w_m2=80.0 * share))["microbial"]
+        read = by_kind(living(energy_flux_w_m2=80.0 * share * FAST))["microbial"]
         words[share] = (read.security, read.years_left_gyr)
     assert words[1.0][0] == "Marginal" and 1.0 < words[1.0][1] <= 2.0
     assert words[1.08][0] == "Precarious" and words[1.08][1] <= 0.5
@@ -62,7 +66,7 @@ def test_a_world_near_the_runaway_greenhouse_is_marginal_and_a_closer_one_precar
 
 
 def test_a_star_that_brightens_makes_a_declining_trend_and_a_steady_one_does_not():
-    hot = by_kind(living(energy_flux_w_m2=80.0 * 1.08))
+    hot = by_kind(living(energy_flux_w_m2=80.0 * 1.08 * FAST))
     assert {read.trend for read in hot.values() if read.score} == {"Declining"}
     cool = by_kind(living(energy_flux_w_m2=64.0))
     assert {read.trend for read in cool.values() if read.score} == {"Stable"}
@@ -148,3 +152,12 @@ def test_star_of_takes_an_object_a_mapping_or_nothing():
 
 def test_the_search_steps_end_at_the_marginal_horizon():
     assert math.isclose(life_readings.STEP_GYR * round(life_readings.MARGINAL_GYR / life_readings.STEP_GYR), life_readings.MARGINAL_GYR)
+
+
+def test_a_locked_world_keeps_its_sea_to_the_locked_limit_the_readings_share_with_generation():
+    # GEN.2194: at 1.6 times the light a spinning world is over its limit (1.33 times the one-dimensional one) and a locked one is not (2.0 times it)
+    light = 80.0 * 1.6
+    moon = by_kind(living(energy_flux_w_m2=light, is_moon=True))["microbial"]
+    planet = by_kind(living(energy_flux_w_m2=light))["microbial"]
+    assert planet.security == "Dying out"
+    assert moon.security != "Dying out"

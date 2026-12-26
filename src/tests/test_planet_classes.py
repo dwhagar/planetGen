@@ -88,6 +88,7 @@ CASES = {
     "F": no_oxygen(surface_temperature_k=300.0, share_ch4=0.2, share_co2=0.05, p_n2_kpa=10.0, p_ar_kpa=0.0),
     "G": body(share_co2=0.5, p_o2_kpa=0.0),
     "M": body(),
+    "R": body(surface_temperature_k=330.0, relative_humidity=1.0, ocean_fraction=0.7),      # GEN.2195: M's too hot, the hothouse world
     # GEN.1221, GEN.1258: the matrix classes
     "Z": no_oxygen(gravity_g=1.6, mass_earth=3.0, surface_temperature_k=500.0, atmospheric_pressure_pa=5000.0, hydrosphere="vapor", ocean_fraction=0.0,
                    p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=5.0),
@@ -160,7 +161,7 @@ def test_a_best_class_always_exists_and_a_body_that_fits_none_gets_its_nearest_w
     # GEN.1207: the last row no longer takes the rest. A half-ocean world of 310 K is past the sweet-spot box of M (305 K and its shoulder) and below the hot end of M (the old class R)
     # wet bulb, and it has too little water for O: it fits none of them (GEN.1342 closed the wet, mild gap between M and O).
     hole = pc.classify_detail(body(surface_temperature_k=310.0, ocean_fraction=0.5))
-    assert hole.letter in "MFG" and hole.match == 0.0 and hole.digit == 0
+    assert hole.letter in "MRFG" and hole.match == 0.0 and hole.digit == 0
     assert pc.classify(body(surface_temperature_k=310.0, ocean_fraction=0.5)) == hole.letter
     # A body inside a core box keeps its old letter at 100 percent.
     for letter in "MICDN":
@@ -409,6 +410,28 @@ def test_a_small_not_round_body_with_a_surface_liquid_or_with_life_is_classed_an
 def test_a_round_small_airless_body_is_still_class_d_and_a_giant_is_never_an_asteroid():
     assert pc.classify(airless(mass_earth=0.01, roundness_ratio=3.0)) == "D"
     assert not pc.is_asteroid(body(body_type="g", mass_earth=300.0, roundness_ratio=0.1))
+
+
+def test_the_hothouse_class_fits_the_hot_end_of_the_oxygen_water_family_edge_by_edge():
+    """GEN.2195: R holds what M's hot-end list held (mean 312 to 345 K, hottest at least 315 K, coldest at least 295 K, wet bulb at least 31 C, any cover); M keeps the 275 to 305 K sweet spot."""
+    from planetgen.physics import class_fit
+    r = next(c for c in class_fit.CLASSES if c.letter == "R")
+    m = next(c for c in class_fit.CLASSES if c.letter == "M")
+    base = {"temperature_k": 330.0, "hottest_region_k": 340.0, "coldest_region_k": 320.0, "wet_bulb_c": 33.0, "ocean_fraction": 0.5, "gravity_g": 1.0, "pressure_pa": 101325.0,
+            "o2_partial_pa": 21000.0, "co2_partial_pa": 40.0, "reducing_share": 0.0, "share_so2": 0.0, "phase_water": 1.0, "night_temperature_k": 320.0}
+
+    def fits(cls, **changes):
+        found = {**base, **changes}
+        return all(class_fit.overshoot(condition, found) == 0.0 for condition in cls.when)
+
+    assert fits(r) and not fits(m)                                                        # a hothouse is not the sweet spot
+    assert fits(r, temperature_k=312.0) and not fits(r, temperature_k=311.9)
+    assert fits(r, temperature_k=344.9) and not fits(r, temperature_k=345.1)
+    assert fits(r, hottest_region_k=315.0) and not fits(r, hottest_region_k=314.9)
+    assert fits(r, coldest_region_k=295.0) and not fits(r, coldest_region_k=294.9)
+    assert fits(r, wet_bulb_c=31.0) and not fits(r, wet_bulb_c=30.9)
+    assert fits(r, ocean_fraction=0.01) and fits(r, ocean_fraction=0.99)                  # any cover
+    assert not any(all(class_fit.overshoot(condition, base) == 0.0 for condition in conditions) for conditions in m.alternatives)      # no list of M's takes the hothouse
 
 
 def test_a_limited_body_names_the_domain_the_class_code_set_aside():

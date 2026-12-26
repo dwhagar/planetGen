@@ -95,11 +95,38 @@ def test_a_gap_is_a_belt_only_where_enough_solids_were_left_in_it():
 
 def test_a_stretch_just_over_the_least_mass_is_a_belt_and_just_under_it_is_not():
     chain = [rocky(1.0)]
-    (tail,) = [b for b in build(chain) if b.origin == "tail"]
+    edge = dict(disk_edge_au=GROWTH)       # no outer disk past the tail: the tail stands alone (with one it would join it, GEN.2196)
+    (tail,) = [b for b in build(chain, **edge) if b.origin == "tail"]
     over = bo.MIN_BELT_MASS_EARTH * 1.5 / tail.primordial_mass_earth
     under = bo.MIN_BELT_MASS_EARTH * 0.5 / tail.primordial_mass_earth
-    assert [b for b in build(chain, scatter=over) if b.origin == "tail"]
-    assert not [b for b in build(chain, scatter=under) if b.origin == "tail"]
+    assert [b for b in build(chain, scatter=over, **edge) if b.origin == "tail"]
+    assert not [b for b in build(chain, scatter=under, **edge) if b.origin == "tail"]
+
+
+def test_the_tail_and_the_outer_disk_that_meet_at_the_growth_limit_are_one_belt():
+    """GEN.2196: two stretches of one star with no planet's orbit between them are one belt, with the outer disk's cause and the sum of the parts' mass."""
+    chain = [rocky(1.0)]
+    (tail,) = [b for b in build(chain, disk_edge_au=GROWTH) if b.origin == "tail"]
+    belts = build(chain)
+    assert [b.origin for b in belts if b.origin in ("tail", "outer-disk")] == ["outer-disk"]
+    (joined,) = [b for b in belts if b.origin == "outer-disk"]
+    assert joined.inner_au == pytest.approx(tail.inner_au) and joined.outer_au == pytest.approx(100.0)
+    assert "tail" in joined.co_causes and "joined the neighboring stretch" in joined.sentence
+    assert bo.conservation_error(joined) < 1e-9
+    assert joined.primordial_mass_earth > tail.primordial_mass_earth
+
+
+def test_no_two_belts_of_one_star_lack_a_planet_orbit_between_them():
+    for chain in (SOL_LIKE, [rocky(0.4), rocky(3.0)], [rocky(1.0)], [giant(5.2)], [rocky(0.5), giant(2.0), giant(9.0)]):
+        belts = build(chain)
+        for inner, outer in zip(belts, belts[1:]):
+            assert any(inner.outer_au <= body.distance_au <= outer.inner_au for body in chain), (inner.origin, outer.origin)
+
+
+def test_a_belt_a_planet_separates_from_the_next_stays_two():
+    chain = [rocky(0.4), rocky(3.0)]
+    belts = build(chain)
+    assert [b.origin for b in belts if b.outer_au < 3.0] == ["gap"] and any(b.inner_au > 3.0 for b in belts)
 
 
 def test_a_gap_belt_never_holds_more_than_the_planet_it_would_have_grown_took():
@@ -124,7 +151,7 @@ def test_the_cold_disk_keeps_only_the_share_of_solids_that_grew_to_planetesimals
     assert share == pytest.approx(0.224, abs=0.001), "a solar disk turns 0.22 of its cold solids into planetesimals (GEN.1983: it was 0.48)"
     assert bo.planetesimal_share(3.0) < share < bo.planetesimal_share(0.3)
     chain = [rocky(1.0)]
-    (tail,) = [b for b in build(chain) if b.origin == "tail"]
+    (tail,) = [b for b in build(chain, disk_edge_au=GROWTH) if b.origin == "tail"]
     (outer,) = [b for b in build([giant(5.2)]) if b.origin == "outer-disk"]
     whole = belt_mass.primordial_mass_earth(outer.inner_au, outer.outer_au, STAR, SNOW)
     assert outer.primordial_mass_earth == pytest.approx(share * whole, rel=1e-6)    # past the snow line from edge to edge
@@ -171,7 +198,7 @@ def test_a_gap_too_narrow_after_the_keep_outs_is_not_a_belt():
 # --- tail -----------------------------------------------------------------------------------------------------------------------------------
 
 def test_a_chain_of_rocky_planets_that_stops_short_has_an_unfinished_tail_to_the_growth_limit():
-    belts = build([rocky(0.5), rocky(1.0)])
+    belts = build([rocky(0.5), rocky(1.0)], disk_edge_au=GROWTH)       # with a disk past it the tail joins that (GEN.2196)
     (belt,) = [b for b in belts if b.origin == "tail"]
     assert belt.inner_au == pytest.approx(bo.keep_out(rocky(1.0), STAR)[1]) and belt.outer_au == GROWTH
     assert "past 1 AU" in belt.sentence
@@ -193,7 +220,7 @@ def test_solids_at_a_free_snow_line_are_a_belt_of_their_own():
 
 
 def test_a_snow_line_inside_a_gap_or_tail_is_a_second_cause_not_a_second_belt():
-    belts = build([rocky(1.0)])
+    belts = build([rocky(1.0)], disk_edge_au=GROWTH)
     assert "snow-line-bump" not in causes(belts)
     (tail,) = [b for b in belts if b.origin == "tail"]
     assert tail.co_causes == ("snow-line-bump",) and "snow line of the young system" in tail.sentence
@@ -222,10 +249,9 @@ def test_the_outer_disk_starts_past_the_chaotic_zone_of_the_last_giant():
 
 
 def test_with_no_giant_the_outer_disk_takes_over_a_separation_past_where_the_tail_ends_and_a_disk_with_no_room_is_none():
-    belts = build([rocky(1.0)])
-    (disk,) = [b for b in belts if b.origin == "outer-disk"]
-    (tail,) = [b for b in belts if b.origin == "tail"]
-    assert tail.outer_au == GROWTH and disk.inner_au == pytest.approx(GROWTH + tuning.MIN_ASTEROID_BELT_SEPARATION)       # GEN.1673: born the separation apart that the spacing pass keeps
+    (tail,) = bo.tail([rocky(1.0)], STAR, GROWTH)
+    (disk,) = bo.outer_disk([rocky(1.0)], STAR, GROWTH, 100.0)
+    assert tail["outer_au"] == GROWTH and disk["inner_au"] == pytest.approx(GROWTH)       # the two stretches meet at the growth limit and build joins them into one belt (GEN.2196)
     assert bo.outer_disk([rocky(1.0)], STAR, GROWTH, 12.0) == []
 
 
@@ -240,11 +266,11 @@ def test_a_hot_jupiter_with_no_other_body_leaves_the_disk_past_it_as_the_outer_d
 
 def test_collision_rubble_becomes_a_belt_round_its_orbit():
     """Moved from the destroyed-planet test (GEN.1764 removed that cause: no event of the generator destroys a planet and leaves rubble)."""
-    debris = bo.Debris("collisional-debris", bo.COLLISIONAL_DEBRIS_MASS_EARTH, 2.0, 0.02)
-    (belt,) = [b for b in build([giant(8.0)], debris=[debris]) if b.origin == "collisional-debris"]
+    debris = bo.Debris("collisional-debris", bo.COLLISIONAL_DEBRIS_MASS_EARTH, 0.5, 0.02)
+    (belt,) = [b for b in build([rocky(1.0), giant(8.0)], debris=[debris]) if b.origin == "collisional-debris"]
     assert belt.primordial_mass_earth == pytest.approx(bo.COLLISIONAL_DEBRIS_MASS_EARTH)
-    assert belt.inner_au == pytest.approx(2.0 * (1.0 - bo.DEBRIS_MIN_WIDTH)) and belt.outer_au == pytest.approx(2.0 * (1.0 + bo.DEBRIS_MIN_WIDTH))
-    assert "collision between large bodies near 2 AU" in belt.sentence
+    assert belt.inner_au == pytest.approx(0.5 * (1.0 - bo.DEBRIS_MIN_WIDTH)) and belt.outer_au == pytest.approx(0.5 * (1.0 + bo.DEBRIS_MIN_WIDTH))
+    assert "collision between large bodies near 0.5 AU" in belt.sentence
     wide = bo.Debris("collisional-debris", bo.COLLISIONAL_DEBRIS_MASS_EARTH, 2.0, 0.2)
     assert bo._debris_candidate(wide)["outer_au"] == pytest.approx(2.0 * 1.2)
 
@@ -255,9 +281,9 @@ def test_collision_rubble_follows_the_chance_for_the_age_and_the_draw():
     assert bo.collisional_debris_chance(4e9) > bo.collisional_debris_chance(1e9)
     chance = bo.collisional_debris_chance(4.5e9)
     assert bo.collisional_debris(2.0, 0.0, 4.5e9, chance * 1.01) is None
-    event = bo.collisional_debris(2.0, 0.0, 4.5e9, chance * 0.99)
+    event = bo.collisional_debris(0.5, 0.0, 4.5e9, chance * 0.99)
     assert event.cause == "collisional-debris" and event.mass_earth == bo.COLLISIONAL_DEBRIS_MASS_EARTH
-    (belt,) = [b for b in build([giant(8.0)], debris=[event]) if b.origin == "collisional-debris"]
+    (belt,) = [b for b in build([rocky(1.0), giant(8.0)], debris=[event]) if b.origin == "collisional-debris"]
     assert belt.primordial_mass_earth == pytest.approx(bo.COLLISIONAL_DEBRIS_MASS_EARTH) and "collision" in belt.sentence
 
 
@@ -336,15 +362,16 @@ def test_only_a_giant_that_moved_and_crossed_the_belt_sweeps_it():
 
 def test_a_belt_a_moving_giant_crossed_loses_the_swept_part_to_the_scatter_and_keeps_the_rest():
     chain = [giant(0.05, migrated=True, formed=3.0), rocky(1.0)]
-    (belt,) = [b for b in build(chain, u=0.0) if b.origin == "tail"]
+    edge = dict(disk_edge_au=GROWTH)       # the tail alone: with a disk past it, the two are one belt (GEN.2196)
+    (belt,) = [b for b in build(chain, u=0.0, **edge) if b.origin == "tail"]
     survival = bo.instability_survival(0.0)
     assert belt.scattered_earth > 0.0 and belt.history[-1].cause == "instability-depletion"
     swept = belt.scattered_earth / (1.0 - survival)
     assert 0.0 < swept < belt.primordial_mass_earth, "only the crossed stretch is swept"
-    (kept,) = [b for b in build(chain, u=1.0) if b.origin == "tail"]
+    (kept,) = [b for b in build(chain, u=1.0, **edge) if b.origin == "tail"]
     assert kept.scattered_earth < belt.scattered_earth and "swept away" in belt.sentence
-    (far,) = [b for b in build(chain, u=0.0) if b.origin == "outer-disk"]
-    assert far.scattered_earth == 0.0
+    (joined,) = [b for b in build(chain, u=0.0) if b.origin == "outer-disk"]
+    assert joined.scattered_earth == pytest.approx(belt.scattered_earth, rel=1e-2), "the far part past the crossed stretch lost nothing"
 
 
 def test_giants_that_scattered_each_other_throw_out_part_of_the_disk_past_the_outermost_one():

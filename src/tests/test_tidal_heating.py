@@ -215,13 +215,16 @@ def test_an_icy_body_on_an_orbit_so_round_the_tide_underflows_stores_zero():
     pytest.fail("no icy body on an orbit in these seeds")
 
 
-def test_the_solidus_runs_through_the_three_points_it_was_made_from():
-    """1393 K at the surface, 2200 K at 10 GPa and about 4180 K at the core-mantle boundary, and Hirschmann's 1750 K at 3 GPa without being fitted to it."""
-    assert tidal_heating.solidus_k(0.0) == pytest.approx(1393.0)
-    assert tidal_heating.solidus_k(3.0) == pytest.approx(1750.0, rel=0.02)
-    assert tidal_heating.solidus_k(10.0) == pytest.approx(2200.0, rel=0.03)
-    assert tidal_heating.solidus_k(135.0) == pytest.approx(4180.0, rel=0.03)
-    assert tidal_heating.liquidus_k(3.0) == tidal_heating.solidus_k(3.0) + tidal_heating.MELT_RANGE_K
+def test_there_is_one_melting_curve_the_liquidus_of_the_source_and_the_solidus_a_melt_range_under_it():
+    """GEN.1937: the liquidus is the source's (1,874 K at the surface, 4,717 K at the core-mantle boundary, [R2857]); the solidus is that less `MELT_RANGE_K`, so the old curve of 1393 K at the surface is gone."""
+    assert tidal_heating.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
+    assert tidal_heating.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
+    assert interior_heat.liquidus_k(7.0) == tidal_heating.liquidus_k(7.0)                      # the interior's ceiling reads the same curve
+    for pressure in (0.0, 3.0, 10.0, 135.0):
+        assert tidal_heating.solidus_k(pressure) == pytest.approx(tidal_heating.liquidus_k(pressure) - tidal_heating.MELT_RANGE_K)
+    assert not hasattr(tidal_heating, "SOLIDUS_SURFACE_K")
+    for pressure in (0.0, 5.0, 60.0):
+        assert tidal_heating.liquidus_pressure_gpa(tidal_heating.liquidus_k(pressure)) == pytest.approx(pressure, abs=1e-6)
 
 
 def test_the_heat_pipe_temperature_is_the_critical_melt_fraction_of_the_range():
