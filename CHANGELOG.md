@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5362+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A chunked test runner that a restart of the cloud box does not undo.
+
+### Changed
+- **`scripts/chunked_test.py`** runs the suite in chunks (each area of `scripts/test.py`, then the browser tests), each as `scripts/test.py ... --resume --slot N` on a Redis slot of its own, and keeps a line for each chunk that finished. The same command after a restart skips the finished chunks and resumes the one in flight, so a restart costs only the tests that were in flight. `scripts/test.py` takes the failure log's path from `PLANETGEN_TEST_FAILURES_FILE` when it is set, so chunks side by side do not share one.
+
+**Generation affects:**
+- nothing (test tooling only).
+
 ## [8.0.5361+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The CI jobs try the NLTK word list download again when its host answers 503, instead of failing the job.
