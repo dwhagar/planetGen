@@ -17,7 +17,7 @@ from planetgen.queue import events, runrecord, supervisor
 from planetgen.util import log, sse
 
 SECONDS = 40
-"""int: How long one response stays open. The Generate page's stream ends at the same age, under mod_wsgi's 60 s request limit; the console (stage 3) may lengthen it."""
+"""int: How long one response stays open. The Generate page's stream ends at the same age, under mod_wsgi's 60 s request limit; the console (`planetgen.console`, behind Apache's proxy, not mod_wsgi) serves the same stream."""
 
 POLL_SECONDS = 0.5
 """float: How long the stream waits between two looks at the Redis stream."""
@@ -43,7 +43,7 @@ def snapshot(conn, limit=50):
         if run is None or run["state"] not in runrecord.LIVE_STATES:
             continue
         runs.append({"id": run_id, "title": run["title"], "kind": run["kind"], "state": run["state"], "current": run["current"],
-                     "stages": [{"name": stage.get("name"), "units": stage["units"], "done": stage["done"]} for stage in run["stages"]]})
+                     "stages": [{"label": stage["label"], "units": stage["units"], "done": stage["done"]} for stage in run["stages"]]})
     return {"engine": supervisor.overview(conn), "runs": runs, "at": time.time()}
 
 

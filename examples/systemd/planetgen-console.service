@@ -9,7 +9,7 @@
 # It reads the ledger in MySQL and the event stream in Redis and never starts or stops the engine itself: controls are requests the
 # engine reads. If Redis is down it shows a banner and polls the ledger instead; if the engine is down it says so.
 #
-# Install (by hand until OPS.437 lands; then install.sh and update.sh render it like the engine unit):
+# Installed and kept current by install.sh and update.sh, which render it like the engine unit (OPS.437). By hand:
 #     sudo cp examples/systemd/planetgen-console.service /etc/systemd/system/
 #     sudo systemctl daemon-reload
 #     sudo systemctl enable --now planetgen-console
@@ -27,13 +27,12 @@ Type=notify
 NotifyAccess=main
 User=www-data
 Group=www-data
-WorkingDirectory=/var/lib/planetGen
+WorkingDirectory=/var/lib/planetGen/src
 EnvironmentFile=-/etc/planetgen/web.env
 # /run/planetgen-console/ holds the socket Apache proxies to (its own folder, so stopping the gunicorn unit does not remove it).
 RuntimeDirectory=planetgen-console
 RuntimeDirectoryMode=0750
 ExecStart=/usr/local/planetgen/venv/bin/gunicorn \
-    --pythonpath /var/lib/planetGen/src \
     --no-control-socket \
     --bind unix:/run/planetgen-console/console.sock \
     --umask 0007 \
