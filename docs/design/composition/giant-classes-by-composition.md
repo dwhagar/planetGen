@@ -102,6 +102,25 @@ Boss's call (12-26): add the class now, because the generator should be realisti
 * **Where it comes from:** only through loss. Hydrogen leaves faster than helium in a hydrodynamic outflow, so the envelope's helium share rises as the envelope shrinks (`helium_fractionation`, GEN.1527, already follows this for sub-Neptunes). No body is H until the loss law covers giants and sub-giants, so the row is empty at first by design; the paired census counts them. Candidates in nature: GJ 436 b (Hu, Seager and Yung 2015, recalled), the hot Neptunes; a stripped white dwarf is a different object (not a planet class).
 * **Air:** already differs by chemistry, no methane without hydrogen, carbon as CO and CO2, a white or grey colour; the acceptance test is that a drawn H has CO/CO2 over CH4.
 
+### 7d. Every combination of hydrogen, helium, ice and rock (Boss, 12-26)
+
+Axes: what the envelope is (hydrogen-dominated, helium-dominated, none), how much of the mass is heavy elements (Z_p under or over 0.5), and what the heavy elements are (ice-rich, as Uranus and Neptune, or rock-and-iron-rich, as a mega-Earth).
+
+| Envelope | Z_p | Heavy elements | Real or physically allowed | Class |
+|---|---|---|---|---|
+| Hydrogen (with metallic hydrogen deep) | under 0.5 | ice-rich or rocky core (the core is a small share, the metallic layer dominates) | Jupiter, Saturn, most exoplanet giants | **J** |
+| Hydrogen, no metallic layer | 0.5 or more | ice-rich | Uranus, Neptune, hot Neptunes, sub-Neptunes with ices | **I** |
+| Hydrogen, no metallic layer | 0.5 or more | rock and iron, ices under about a tenth | mega-Earths, hot Neptunes formed inside the snow line | **T** (rocky giant) |
+| Helium (hydrogen lost) | 0.5 or more | ice-rich or rocky | GJ 436 b candidate; made by loss of a Neptune-mass giant | **H** |
+| Helium | under 0.5 | any | possible only for a giant that lost most of its hydrogen but kept its mass: a Saturn-mass hot giant, rare | **H** (the rule is the helium share alone) |
+| Thin hydrogen, under 10 Earth masses | 0.5 or more (about 0.9 or more) | ice or rock | sub-Neptunes, gas dwarfs | **I** or **T** by the ice share (old T folded in) |
+| None (bare or air only) | about 1 | rock and iron | stripped cores, super-Earths | not a giant: S, V, N, Q, etc. by conditions |
+| None (bare) or a steam or supercritical water envelope | about 1 | ice-rich | water worlds, ocean planets | not a giant: **X** |
+| Hydrogen with a metallic layer | 0.5 or more | any | not allowed: the hydrogen is too little and too mixed with ices to reach the pressure (Neptune's base is about 25 GPa) | none (the design forbids it) |
+| Hydrogen, no metallic layer | under 0.5, below about 20 Earth masses | any | an edge: too little gas to metallize; the interior code forces a metallic layer (it moves the level up); the census counts how often | J for now; measure |
+
+Reading: **four giant letters cover every combination that is both real and not yet a terrestrial class: J, I, T, H.** The two things left out on purpose: the core's make-up inside J (ice-rich or rocky, a few percent of the mass under a metallic layer, an interior fact, not a class) and the water-rich bodies with no hydrogen at all (X already). I recommend **no further class**; the one soft spot is the last row, which the paired census checks.
+
 ## 8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)
 
 Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become cores) with GEN.2204. The composition class fits it directly and a mass cut would not:
