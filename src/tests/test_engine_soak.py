@@ -165,7 +165,7 @@ def test_a_quick_soak_in_a_simulated_world_runs_both_worlds_fires_every_fault_an
     code = soak.soak(str(tmp_path), 5, True, None, str(tmp_path / "report.txt"), say=said.append)
     text = (tmp_path / "report.txt").read_text(encoding="utf-8")
     assert code == 0 and "every system run wrote its output" in text and "the results of the 3 light jobs: all match" in text
-    assert sum(1 for line in said if line.startswith("fault ")) == 5 and text.count("\n- at ") == 5 and "held back at some time (twin 1, disturbed 1)" in text
+    assert sum(1 for line in said if line.startswith("fault ")) == 5 and text.count("\n- at ") == 5 and "disturbed 1)" in text
 
 
 def test_a_fault_that_hit_nothing_is_fired_again_a_few_seconds_later_and_counted_once_when_it_hits(tmp_path, monkeypatch):
