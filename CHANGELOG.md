@@ -2,6 +2,85 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5381+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine has a live console of its own at /engine/, in a separate service, so it still shows when the site is down.
+
+### Added
+- `planetgen-console.service` and `planetgen.console`: a small web app that Apache proxies `/engine/` to. It uses the site's own admin login, shows the engine's health and duties and every live run with its real unit counts moving as units finish, lists what the engine did, polls the ledger when Redis is down, and offers Cancel and Retry held for a run.
+- install.sh and update.sh place the console's unit like the engine's, and update.sh restarts it after the site reloads.
+
+### Changed
+- The engine's event stream moved from the site (`/api/admin/work/events`) to the console (`/engine/events`), so open streams no longer use the site's five threads.
+
+## [8.0.5380+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO sweep of 12-26 gives every new item a goal issue: two new goals (#7993 the cap program, #7994 air loss and giant classes) and six items joined existing goals.
+
+### Changed
+- Issue groups: added #7993 and #7994 and moved GEN.2211, GEN.2212, TEST.979, TEST.980, OPS.444 and OPS.445 into existing goals; item labels on every goal now match the open items.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5379+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO now carries a plan to remove Earth-tuned numbers and then arbitrary, outdated and duplicate figures: GEN.2260 to GEN.2286, TEST.982 and DOC.134 and DOC.135 join the cap program (GEN.2258), with 37 shipped items retired.
+
+### Changed
+- TODO: filed GEN.2260 to GEN.2286 (from the Earth-tuned audit, the second-pass cap report, the tweak-level-3 walk and the soft-values report), TEST.982, DOC.134 and DOC.135, and the plan `docs/plan/cap-and-figure-retirement-plan-2026-12-26.md` (bundles P0 to P5; values Boss set on purpose stay).
+- TODO: retired 37 shipped items (GEN.198, GEN.343, GEN.581, GEN.583, GEN.2057, GEN.2064, GEN.2072, GEN.2073, GEN.2075, GEN.2088, GEN.2127, GEN.2128, GEN.2130, GEN.2133, GEN.2135 to GEN.2138, GEN.2140, GEN.2141, GEN.2172, GEN.2177, GEN.2178, GEN.2185, GEN.2189 to GEN.2193, GEN.2210, OPS.434 to OPS.436, TEST.977, UX.353 to UX.355).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5378+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Setup and the tests can restore every downloaded dataset from a backup copy, so a data host that is down stops no update and no CI run.
+
+### Changed
+
+- Setup and the tests can restore every downloaded dataset from a backup copy (`PLANETGEN_DATASET_BACKUP`, a folder or an https address) before asking the data host, so a host that is down stops no update and no CI run. `scripts/backup_datasets.py make|check DEST` makes and verifies the copy (every file held to the catalogue's size and sha256, `MANIFEST.sha256` written); the IR k-tables stay upstream only. The NLTK words corpus is restored from the same copy.
+
+## [8.0.5377+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO list gains the engine soak run and the census size presets.
+
+### Added
+- **TODO items OPS.444, OPS.445 and TEST.980.** The engine soak command, the soak on the 8.1 gate, and the census size presets (micro in every generator test, mini on output-changing PRs).
+
+## [8.0.5376+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the six build slices for giant classes I and J by composition (GEN.2218 to GEN.2224).
+
+### Changed
+- TODO: filed GEN.2218 to GEN.2224 (stand-in rows GC1 to GC7, composition rows with the old Class T folded into I and the letter T reused for a new rocky giant, regime drawn from the heavy-element share, Jupiter and Saturn against Uranus and Neptune air templates, the class ladder of the giant loss built with GEN.2213 and GEN.2204, the paired census, and a helium giant class).
+
+## [8.0.5375+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the air-loss items (GEN.2213 to GEN.2217) so any body with air can lose it to a close star.
+
+### Changed
+- TODO: filed GEN.2213 to GEN.2217 (one air-loss law for every body mass built with GEN.2204, Roche-lobe overflow, tidal spiral-in, wind and CME erosion, read-only audit of moons, small bodies and remnant hosts).
+
+## [8.0.5374+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A design note for an epoch-stepped coupled air model, so the dominant gas comes out of physics and not Earth's order.
+
+### Changed
+- **`docs/design/composition/epoch-stepped-air.md`** (new) and its row in `docs/design/README.md`: the state, fluxes, couplings, time stepping, cost, stored-output effect and slice plan for an air that is stepped through a body's epochs, including argon and other non-nitrogen dominant gases. Nothing is built.
+
+**Generation affects:**
+- nothing (documentation only).
+
+## [8.0.5373+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Two TODO items are filed: a cheaper starlight deposit for dense steam airs (GEN.2212) and a red damped-step test (TEST.979).
+
+### Changed
+
+- Filed GEN.2212 and TEST.979 in the TODO list.
+
 ## [8.0.5372+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
