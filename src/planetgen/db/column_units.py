@@ -410,6 +410,13 @@ TABLES = {
         "Lsun*pc": ("star_lpx", "star_lpy", "star_lpz", "point_lpx", "point_lpy", "point_lpz"),
         "Lsun*K": ("star_lt",),
     },
+    "galaxy_cell_gravity": {
+        "key": ("cell_key",),
+        "count": ("source_count", "neutron_star_count", "black_hole_count", "other_count"),
+        "Msun": ("mass_solar",),
+        "mpc": ("center_x_mpc", "center_y_mpc", "center_z_mpc"),
+        "unix_s": ("epoch_unix",),
+    },
     "region_stats": {
         "index": ("shell_index", "band_index", "wedge_index"),
         "count": ("sector_count", "capacity", "clump_count"),

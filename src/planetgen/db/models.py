@@ -844,6 +844,23 @@ galaxy_block_light_parts = sa.Table(
 )
 
 
+galaxy_cell_gravity = sa.Table(
+    'galaxy_cell_gravity',
+    metadata,
+    sa.Column('cell_key', mysql.BIGINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('source_count', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('neutron_star_count', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('black_hole_count', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('other_count', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('mass_solar', mysql.DOUBLE(), nullable=False),
+    sa.Column('center_x_mpc', mysql.DOUBLE(), nullable=False),
+    sa.Column('center_y_mpc', mysql.DOUBLE(), nullable=False),
+    sa.Column('center_z_mpc', mysql.DOUBLE(), nullable=False),
+    sa.Column('epoch_unix', mysql.DOUBLE(), nullable=False),
+    mysql_engine="InnoDB",
+)
+
+
 galaxy_block_lights = sa.Table(
     'galaxy_block_lights',
     metadata,
