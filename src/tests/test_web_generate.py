@@ -1482,7 +1482,6 @@ def test_a_starless_result_takes_only_a_name_and_the_debug_log():
     assert "command" not in system_page.system_request({})
 
 
-@pytest.mark.usefixtures("ends_its_supervisor")       # OPS.434: the command asks for a run in a process of its own, and a real engine answers it
 def test_generate_py_phenomenon_output_writes_a_file_and_no_database(tmp_path):
     import subprocess
 

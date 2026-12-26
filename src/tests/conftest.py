@@ -277,6 +277,9 @@ def pytest_collection_modifyitems(config, items):
     - `area_<name>`: the part of planetGen a file covers (`tests/areas.py`),
       by file name, so `-m area_web` picks the web tests without moving a file.
     """
+    for item in items:          # OPS.434: a test that needs a real engine and does not mark itself (`NEEDS_AN_ENGINE`)
+        if item.nodeid.endswith(NEEDS_AN_ENGINE):
+            item.add_marker(pytest.mark.usefixtures("ends_its_supervisor"))
     generation_refs = _generation_refs()
     for item in items:
         fixturenames = getattr(item, "fixturenames", ())
@@ -786,6 +789,11 @@ def ends_its_supervisor(tmp_path, monkeypatch):
             process.wait()
     if url:
         stop_real_supervisors(url)
+
+
+NEEDS_AN_ENGINE = ("test_web_generate.py::test_generate_py_phenomenon_output_writes_a_file_and_no_database",)
+"""tuple: Tests that run a command in a process of its own which asks for a run and carry no `ends_its_supervisor` mark of their own, which `pytest_collection_modifyitems` gives them. Named here, not marked in their file: the pregate job
+of a pull request runs every test file the pull changed on a machine with no MySQL, and `tests/test_web_generate.py` needs one."""
 
 
 _sign_clients = {}
