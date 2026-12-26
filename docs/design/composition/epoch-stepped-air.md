@@ -1,6 +1,6 @@
 # An epoch-stepped coupled air model: the dominant gas comes out of the balances (design, 12-26)
 
-**Status: plan, for Boss's approval (12-26); nothing built.** Asked by Boss 3:18 PM EST 12-26. Read-only reading of main at 7771f60 (shallow clone). Item ids below are placeholders (`GEN.E1` to `GEN.E9`); TODO assigns the numbers. File references are under `src/planetgen/`. Source tiers as in GEN.725 (V verified, C confident, M marginal, G guess); numbers I give from memory are marked "recalled" and must be read before anything is built on them.
+**Status: plan, for Boss's approval (12-26); nothing built.** Asked by Boss 3:18 PM EST 12-26. Read-only reading of main at 7771f60 (shallow clone). Items: E1 to E9 are GEN.2237 to GEN.2245 (E0 is a report-only measure, filed with the paired census, no number yet). File references are under `src/planetgen/`. Source tiers as in GEN.725 (V verified, C confident, M marginal, G guess); numbers I give from memory are marked "recalled" and must be read before anything is built on them.
 
 ## 1. The short answer
 
@@ -201,15 +201,15 @@ No census is run for this design (Boss, 12-26). The measure of slice 0 (section 
 | Slice | What | Output change | Depends on |
 |---|---|---|---|
 | E0 | **Measure first (report only):** dominant-gas table of the stored airs of the next paired census (all bodies with an air, and of the worlds with O2 16 to 35.5 kPa: which diluent), and the conservation gaps of the present path (element balance of each body's final air against its inventory) | none | Boss's census window |
-| E1 | **State and ledger:** `air_state.py`: the reservoir dataclass, the element and electron ledger, the conservation test (atoms and electrons per flux), gas table readings. No flux yet | none | none |
-| E2 | **Flux library, no coupling:** each flux of 4.2 as a function of the body and the step state, each checked against the end-state of the present path on 200 generated systems (outgassing, delivery, escape per species, photochemistry, weathering, oxidative weathering, reductant flux). The Earth identities are listed and replaced here, each with its stand-in | none (tests) | E1, GEN.2204 loss design |
-| E3 | **Nitrogen and argon:** the N cycle fluxes (fixation, burial, denitrification, nitrogen escape) as functions of the class fluxes of GEN.2228, and the time-resolved 40Ar source with the primordial noble gas inheritance | none (module) | E2, GEN.2228 |
-| E4 | **The integrator:** adaptive implicit stepping, quasi-steady fast species, events as pulses, determinism, cost target; replaces the `gas_trajectory` of GEN.1745 2b and runs beside the present end-only path for comparison | none (comparison harness) | E2, E3 |
-| E5 | **Life coupling:** classes' fluxes read the epoch state's activities and give back gas changes (the interface of section 7), including the life stages beginning when reagents and energy exist | none | E4, GEN.2225 to 2228 |
-| E6 | **Oxygen limit from flame physics:** the flame criterion for any diluent; decouple the Class M oxygen edge from it; rewrite the guard test | none until E8 | E4 |
-| E7 | **The swap (new epoch, once):** the final step of the history is the stored air; the end-only paths (`life._build_oxygen`, `life_air.apply_gases`, the backwards `air_history`, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API | **yes: new epoch** | E4 to E6, GEN.1745 4, 2203 |
-| E8 | **Measure and census:** pair the new epoch's dominant-gas table with E0's; re-read Class M tiers; fix what the checks (section 12) find | report | E7 |
-| E9 | Docs, stand-ins in GEN.725, release note, test cleanup | none | E7 |
+| E1 (GEN.2237) | **State and ledger:** `air_state.py`: the reservoir dataclass, the element and electron ledger, the conservation test (atoms and electrons per flux), gas table readings. No flux yet | none | none |
+| E2 (GEN.2238) | **Flux library, no coupling:** each flux of 4.2 as a function of the body and the step state, each checked against the end-state of the present path on 200 generated systems (outgassing, delivery, escape per species, photochemistry, weathering, oxidative weathering, reductant flux). The Earth identities are listed and replaced here, each with its stand-in | none (tests) | E1, GEN.2204 loss design |
+| E3 (GEN.2239) | **Nitrogen and argon:** the N cycle fluxes (fixation, burial, denitrification, nitrogen escape) as functions of the class fluxes of GEN.2228, and the time-resolved 40Ar source with the primordial noble gas inheritance | none (module) | E2, GEN.2228 |
+| E4 (GEN.2240) | **The integrator:** adaptive implicit stepping, quasi-steady fast species, events as pulses, determinism, cost target; replaces the `gas_trajectory` of GEN.1745 2b and runs beside the present end-only path for comparison | none (comparison harness) | E2, E3 |
+| E5 (GEN.2241) | **Life coupling:** classes' fluxes read the epoch state's activities and give back gas changes (the interface of section 7), including the life stages beginning when reagents and energy exist | none | E4, GEN.2225 to 2228 |
+| E6 (GEN.2242) | **Oxygen limit from flame physics:** the flame criterion for any diluent; decouple the Class M oxygen edge from it; rewrite the guard test | none until E8 | E4 (GEN.2240) |
+| E7 (GEN.2243) | **The swap (new epoch, once):** the final step of the history is the stored air; the end-only paths (`life._build_oxygen`, `life_air.apply_gases`, the backwards `air_history`, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API | **yes: new epoch** | E4 to E6, GEN.1745 4, 2203 |
+| E8 (GEN.2244) | **Measure and census:** pair the new epoch's dominant-gas table with E0's; re-read Class M tiers; fix what the checks (section 12) find | report | E7 (GEN.2243) |
+| E9 (GEN.2245) | Docs, stand-ins in GEN.725, release note, test cleanup | none | E7 (GEN.2243) |
 
 E1 to E6 can merge one by one with no stored change, in line with the TEST GATE (changed files only). E7 is the one that needs Boss's go.
 
@@ -232,6 +232,8 @@ E1 to E6 can merge one by one with no stored change, in line with the TEST GATE 
 5. **Class M may not widen as much as hoped.** Whether the label's narrowness comes from the generator or from the label's own window (O2 16 to 35.5 kPa, CO2 under 1 kPa, 50 to 250 kPa total) is what E0 measures: the label does not name nitrogen, so the diluent can already be argon if the air makes it; the narrowness may be in what the air can make (the two O2 caps and the absent N sink), in the temperature and water, or elsewhere. I could not tell from the code alone and have not run a census.
 
 ## 14. Decisions for Boss (cards)
+
+Answered 12-26 3:2x PM EST: (1) the **full coupled model, E1 to E9**; (2) **Class M allows any non-toxic inert diluent** (nitrogen, argon or both, any share). Open: 3.
 
 1. **Scope:** build the full coupled model (E1 to E9, one new epoch at E7), or only the part that lets the diluent and oxygen vary (E3, E6 and a nitrogen and argon history), leaving the rest of the pipeline.
 2. **Class M and the diluent:** keep the Class M label as "human-breathable oxygen window and no toxic gas", with argon and nitrogen both allowed as the diluent at any share (recommended), or require nitrogen to be the largest diluent.
