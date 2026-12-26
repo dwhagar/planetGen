@@ -42,6 +42,8 @@ ALLOWED = {
     ("queue/stopall.py", "kill_processes"): OUTSIDE + " (stop-all)",
     ("queue/api_jobs.py", "wait"): OUTSIDE + " (the API's wait for a job)",
     ("queue/warmstart.py", "drain"): OUTSIDE + " (the warm-up starter)",
+    ("cli/engine.py", "wait_to_start"): OUTSIDE + " (the engine waiting for the host's lock; it says why and pings its watchdog every pause)",
+    ("queue/waitfor.py", "retrying"): OUTSIDE + " (a caller waiting for the server to come back; it says so and calls its tick every pause)",
     ("cli/warm.py", "_wait_for_update"): OUTSIDE,
     ("cli/warm.py", "_cancel_other_warm_up"): OUTSIDE,
     ("cli/warm.py", "_wait_for_generation"): OUTSIDE,
