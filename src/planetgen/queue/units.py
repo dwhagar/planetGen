@@ -39,7 +39,7 @@ import time
 
 from planetgen.datasets import fetch
 from planetgen.db import store
-from planetgen.queue import attemptlog, attempts, commandgaps, engine, failures, held, jobprofiles, ledger, planrows, redisqueue, runrecord, unitbeat, unitrates, usage
+from planetgen.queue import attemptlog, attempts, commandgaps, engine, events, failures, held, jobprofiles, ledger, planrows, redisqueue, runrecord, unitbeat, unitrates, usage
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
@@ -340,6 +340,7 @@ def _work_of_unit(conn, run_id, stage, unit, kind, args, cost, attempt, halt=Non
     conn.hset(runrecord.results_key(run_id, stage), unit, json.dumps(result))
     outcome = runrecord.unit_done(conn, run_id, stage, unit, cost=cost, seconds=seconds, peak_mb=peak)
     conn.hdel(runrecord.progress_key(run_id, stage), unit)
+    events.emit(conn, "unit.done", run_id=run_id, stage=stage, unit=unit, done=outcome.done, seconds=round(seconds, 3))          # OPS.436
     log.trace(f"unit {unit} of stage {stage} of run {run_id} recorded; "
               f"{'it completes the stage: the next is queued' if outcome.advance else f'{outcome.done} unit(s) done'}",
               area="queue")
