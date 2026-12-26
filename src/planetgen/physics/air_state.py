@@ -58,8 +58,10 @@ SPECIES = {
     "FeO": {"Fe": 2, "O": -2},
     "Fe2O3": {"Fe": 3, "O": -2},
     "Fe": {"Fe": 0},
+    "SiO2": {"Si": 4, "O": -2},
+    "CaSiO3": {"Si": 4, "O": -2},
 }
-"""dict: The species the state may hold, each with the oxidation number of every atom the ledger follows in it (an element not listed, such as calcium, is held at its one state and carries no electrons). The set is the reservoirs of the
+"""dict: The species the state may hold, each with the oxidation number of every atom the ledger follows in it (an element not listed, such as calcium or silicon, is held at its one state and carries no electrons). The set is the reservoirs of the
 design's section 4.1 plus the oxidised and reduced forms the fluxes of its section 4.2 move matter between; a species not listed is refused, not guessed. (oxidation numbers by the rules of chemistry, per species formula)"""
 
 GAS_SPECIES = ("H2", "He", "Ne", "N2", "O2", "O3", "Ar", "CO2", "CO", "CH4", "NH3", "N2O", "H2O", "H2S", "SO2")
@@ -101,6 +103,8 @@ def _fixed_state(symbol):
         return 0
     if symbol == "Ca":
         return 2
+    if symbol == "Si":
+        return 4
     raise LedgerError(f"the oxidation number of {symbol!r} is not listed for a species that holds it")
 
 
