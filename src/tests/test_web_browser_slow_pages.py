@@ -131,12 +131,12 @@ def test_a_running_job_shows_an_estimated_bar_that_follows_it_and_the_finished_l
     bar = page.locator("[data-slow-bar]")
     assert bar.is_visible() and bar.get_attribute("value") == "30"
     assert page.locator("[data-slow-percent]").inner_text() == "30%"
-    assert _status_line(page) == "About 30% (an estimate: 300 of 1,000 rows), about 5 s left."
+    assert _status_line(page) == "About 30% (an estimate: 300 of 1,000 rows), about 5s left."
     page.evaluate("window.__kept = 'same page'")
 
     WORLD.job = _job(done=700, eta=2.0)
     page.locator("[data-slow-percent]", has_text="70%").wait_for(state="attached", timeout=10000)
-    assert "about 2 s left" in _status_line(page)
+    assert "about 2s left" in _status_line(page)
 
     WORLD.job, WORLD.ready = _job("succeeded", done=1000, eta=0.0), True
     page.locator("[data-datatable][data-enhanced='true']").wait_for(state="attached", timeout=15000)
