@@ -132,13 +132,35 @@ def test_a_quick_soak_in_a_simulated_world_runs_both_worlds_fires_every_fault_an
         out = argv[argv.index("--output") + 1]
         with open(out, "w", encoding="utf-8") as handle:
             handle.write("a system")
-        return subprocess.CompletedProcess(argv, 0)
+        return subprocess.CompletedProcess(argv, 0, "", None)
 
     def fake_light(world, job, say, deadline):
         job.code, job.result = 0, "same result for " + job.label
 
+    fired = []
+
+    class Busy:
+        """The submitters of the disturbed world, at work until every fault has been fired (the twin's have nothing to wait for)."""
+
+        def __init__(self, waits):
+            self.waits = waits
+
+        def is_alive(self):
+            return self.waits and len(fired) < 5
+
+        def join(self, timeout=None):
+            return None
+
+    def submit(world, jobs, say, deadline):
+        for job in jobs:
+            job.started = job.ended = time.monotonic()
+            (fake_light if job.light else soak._run_command_job)(world, job, say, deadline)
+        return [Busy("disturbed" in world.root)]
+
+    for name, real in list(faults.FAULTS.items()):
+        monkeypatch.setitem(faults.FAULTS, name, (lambda real: lambda world, rng: (fired.append(1), real(world, rng))[1])(real))
     monkeypatch.setattr(soak.subprocess, "run", fake_run)
-    monkeypatch.setattr(soak, "_run_light_job", fake_light)
+    monkeypatch.setattr(soak, "_submit", submit)
     said = []
     code = soak.soak(str(tmp_path), 5, True, None, str(tmp_path / "report.txt"), say=said.append)
     text = (tmp_path / "report.txt").read_text(encoding="utf-8")
