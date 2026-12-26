@@ -57,6 +57,18 @@ The belts are made of the disk the planets grew in: `belt_birth.build` takes the
 
 Measured (240 F5, G2 and K2 main-sequence systems, 80 each, `reports/gen1261-belt-shares-2026-11-05.md`): the loss step cut the median present mass of an outer disk from 10 to 2 Earth masses and the isolation cap cut the largest gap belt from 3.2 to 0.6; the share of systems with a belt did not move (inner 11 percent, cold 70 percent), and the share with a cold belt of 0.1 Earth masses or more (detectable) went from 69 to 67 percent. The loss step alone does not bring the cold share to the observed 14 to 20 percent: what is left is the streaming-instability threshold, which lets only some disks make planetesimals at all.
 
+### 3.3 Belts that touch are one belt (GEN.2196)
+
+Boss, 12-22: if two belts share a border, or no planet's orbit separates them, they are one belt. A belt is a stretch of the disk the planets left unfinished; two stretches that no planet stands between are one stretch of that disk, however the rules that found them cut it. `belt_origin._joined` runs after the candidates are found (gaps, the tail, the outer disk, the snow-line bump, a rubble belt) and before any is traced:
+
+- **Which join.** Consecutive candidates (nearest the star first) join when no body of the chain has its distance between the inner edge of the first and the outer edge of the second. The tail and the outer disk meet at the growth limit, so a chain that ends in a rocky planet has one belt from the tail's inner edge to the disk's edge; a snow-line bump or a rubble belt that overlaps or lies beside a stretch with no planet between joins it. A rubble belt that holds a planet's orbit of its own stays apart from both neighbours (the planet is between its sides). A gap is always between two planets, so two gaps never join.
+- **What the joined belt starts with.** The sum of what the parts started with (each part with its own cold-disk loss and isolation cap, `_formed_earth`), counting once a stretch that two parts both hold. Mass is conserved: `_trace` then takes the giants' clearing and the instability from the whole stretch, weighted by the disk's own density, as for any belt.
+- **Which cause it keeps.** The outer disk where one part is that (the belt that reaches past the last giant is the disk the scatter step, the debris dust and the hand-on read), otherwise the part that started with the most. The other causes are its `co_causes`, and its sentence says what it took in ("It also takes in the unfinished end of the planet chain ...", `join_text` of `belt_origins.json`).
+- **Where it is drawn.** A belt of one stretch is drawn at its inner edge, as before. A joined belt is drawn at the distance with half of its planetesimals inside it (`_center_au`), so its size law (icy past the snow line), its makeup and its temperature are those of where its solids are: a tail with a disk past it holds most of its solids cold.
+- **Planets from its members.** `tuning.BELT_PLANETS_PER_BELT` (ten, a cost limit) stays per belt, so a system where a tail with round bodies joined a disk promotes fewer planets than it did when the two promoted ten each.
+- **Stand-ins.** None: the rule has no number. The `MIN_ASTEROID_BELT_SEPARATION` strip that GEN.1673 put between the tail and the disk is gone with it (`_spaced` is deleted, no shim).
+- **What it changes.** Systems whose chain ends in a rocky planet and so had a tail and an outer disk now have one belt where they had two; the belt count drops by that many and the member lists of the two are one ledger. Generation output changes (`generation-affects: fill`).
+
 ## 4. Counting Sol, so we know what to compare to
 
 [R] unless marked. Orders of magnitude; the lane reads the surveys.
