@@ -696,6 +696,7 @@ TABLES = {
         "ratio": ("erosion_x", "interacting_mass_fraction", "mass_error", "momentum_error", "conservation_tolerance",
                   "heat_share", "spin_breakup_ratio"),
         "s": ("window_s",),
+        "yr": ("event_age_yr", "forecast_horizon_yr"),
         "J": ("impact_energy_j",),
         "kg": ("lost_mass_kg", "merged_mass_kg"),
         "Mjup": ("deuterium_limit_mj",),
