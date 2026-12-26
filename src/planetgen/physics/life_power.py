@@ -28,6 +28,8 @@ import os
 from planetgen.physics import constants, elements, life_supply, ocean_oxygen, surface_pressure
 
 DATA_FILE = os.path.join(elements.DATA_DIRECTORY, "life_power.json")
+FUEL_SUPPLIES = ("h2_supply", "radiolytic_h2_supply", "donor_supply")
+"""tuple: The supplies of `life_supply` that are fuels: the production of a class already counts their electrons (`electron_flux`), so they gate its likelihood but do not multiply its production again (GEN.2225)."""
 SPECTRUM_BAND_FUELS = ("h2", "donor", "radiolytic", "sulfur", "haze")
 
 

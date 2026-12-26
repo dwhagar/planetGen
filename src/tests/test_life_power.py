@@ -88,3 +88,13 @@ def test_a_class_flux_gives_carbon_power_and_fuel_electrons_for_the_epoch_model(
 def test_burying_carbon_takes_nitrogen_out_of_the_air_at_the_stoichiometric_ratio():
     assert life_power.nitrogen_burial_mol_yr(1.0e12) == pytest.approx(0.151e12)
     assert life_power.nitrogen_burial_mol_yr(0.0) == 0.0
+
+
+def test_a_fuel_supply_does_not_multiply_the_production_that_already_counts_its_electrons():
+    """GEN.2225: the old supply factor (a share of Earth's, at most 1) is not applied twice: the production is the heat's electrons, whatever share the supply states."""
+    from tests.test_life_classes import world
+    base = world(hydrosphere="surface ocean", internal_heat_flux_w_m2=0.0614, tidal_flux_w_m2=0.0)
+    low = life_classes.score_classes({**base, "h2_supply": 0.5})["3a"]
+    high = life_classes.score_classes({**base, "h2_supply": 1.0})["3a"]
+    assert low.npp == pytest.approx(high.npp) and low.npp > 0.0
+    assert life_power.FUEL_SUPPLIES == ("h2_supply", "radiolytic_h2_supply", "donor_supply")
