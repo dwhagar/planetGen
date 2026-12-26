@@ -16921,6 +16921,36 @@ main{padding:16px 16px 60px}}
 <td>NOT NULL</td>
 <td></td>
 </tr>
+<tr>
+<td><code>event_age_yr</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>v292 (GEN.2141): the event's time on the body-age clock, years since the system formed (GEN.2142); NULL for a row made before v292</td>
+</tr>
+<tr>
+<td><code>forecast_basis</code></td>
+<td>VARCHAR(12)</td>
+<td>NULL</td>
+<td>v292: <code>integrated</code> or <code>law</code> for a fuse (an event stored before it happens, GEN.2152), NULL for an event that has happened</td>
+</tr>
+<tr>
+<td><code>forecast_horizon_yr</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>v292: the age to which the forecast holds</td>
+</tr>
+<tr>
+<td><code>forecast_integrator</code></td>
+<td>VARCHAR(16)</td>
+<td>NULL</td>
+<td>v292: the integrator an integrated forecast ran with</td>
+</tr>
+<tr>
+<td><code>forecast_grid</code></td>
+<td>VARCHAR(48)</td>
+<td>NULL</td>
+<td>v292: the tolerance or step it ran at, as text</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="orbital_event_bodies"><code>orbital_event_bodies</code></h2>

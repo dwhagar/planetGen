@@ -1161,3 +1161,27 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | TODO, 2026-12-02 |
 | DB.138 | A system's stored location text | none | TODO, 2026-12-02 |
 | PERF.301 | (bug) The air history solve makes generation slow | none | TODO, 2026-12-02 |
+| GEN.2218 | Giant classes I and J by composition, slice 1: register the stand-in rows GC1 to GC7 and replace the design's GEN.???? placeholders | none | TODO, 2026-12-26 |
+| GEN.2219 | Giant classes I and J by composition, slice 2: the `heavy_element_fraction` quantity and the I and J rows, the old gas-dwarf T row removed and the letter T reused for the new rocky giant row | GEN.2218 | TODO, 2026-12-26 |
+| GEN.2220 | Giant classes I and J by composition, slice 3: the draw reads the regime from the heavy-element share, and an ice giant never has a metallic layer | GEN.2219 | TODO, 2026-12-26 |
+| GEN.2221 | Giant classes I and J by composition, slice 4: the envelope air templates, J from Jupiter and Saturn and I from Uranus and Neptune | GEN.2218, GEN.2219 | TODO, 2026-12-26 |
+| GEN.2222 | Giant classes I and J by composition, slice 5: giant loss moves one class to the next by composition (J, then I or T, then a bare core), built with GEN.2213 and GEN.2204 | GEN.2213, GEN.2204, GEN.2220, GEN.2174 | TODO, 2026-12-26 |
+| GEN.2223 | Giant classes I and J by composition, slice 6: the paired census, class sweep and golden in the cloud | GEN.2220, GEN.2221, GEN.2222 | TODO, 2026-12-26 |
+| GEN.2224 | Classes H and P, the helium giants (H rocky, P ice-rich): a giant whose envelope is mostly helium after its hydrogen was lost to the star, built only in the giant loss slice | GEN.2213, GEN.2204, GEN.2219, GEN.2222 | TODO, 2026-12-26 |
+| GEN.2231 | Fire limit from combustion chemistry, and the Class M oxygen edge decoupled from it | none | TODO, 2026-12-26 |
+| GEN.2232 | Flat route shares replaced by rates from chemistry and energy | GEN.2107, GEN.2109, GEN.2225 | TODO, 2026-12-26 |
+| GEN.2233 | Complexity thresholds A1 to A3 and the oxygen floors beyond the unit change; the energy build's no-cap rule covers every energy ceiling | GEN.2107, GEN.2109, GEN.2110, GEN.2225 | TODO, 2026-12-26 |
+| GEN.2234 | Recipe and range clamps: extend the domain or refuse, no silent clamp | GEN.2204, GEN.2213 | TODO, 2026-12-26 |
+| GEN.2235 | Earth-share normalisations of the life element inventories, the phosphate range and the locked-world greenhouse | none | TODO, 2026-12-26 |
+| GEN.2236 | Hand caps on life scores and support thresholds | GEN.2225 | TODO, 2026-12-26 |
+| GEN.2212 | A cheaper starlight-aloft deposit for dense steam airs, read from a table over (pressure, temperature, star), so the GEN.1964 gate can include steam | GEN.1964 | TODO, 2026-12-26 |
+| GEN.2213 | One air-loss law for every body mass: a body that has air loses it to its star by integrated escape, giants included, and a hot Jupiter becomes a core | GEN.2204 | TODO, 2026-12-26 |
+| GEN.2214 | Roche-lobe overflow strips a body's air without capturing the body: a planet that fills its lobe loses mass to the star and ends as a core or is destroyed | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2215 | Tidal spiral-in of close planets: a planet inside the star's tidal reach spirals in, is stripped on the way, or is engulfed | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2216 | Stellar wind and CME erosion of an unshielded air, scaled by the star's wind history and the planet's field | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2217 | Read-only audit: air loss for moons, small bodies, rogue planets and the planets of compact remnants and evolved hosts | none | TODO, 2026-12-26 |
+| TEST.979 | (bug) test_an_air_the_damped_step_swings_across_settles_and_does_not_depend_on_the_start is red on the shared branch (key 338: 585 K from one start against 256 K from the other) | none | TODO, 2026-12-26 |
+| TEST.980 | Census size presets (micro, mini, normal, full): micro in every generator test, mini on any PR that changes stored output | none | TODO, 2026-12-26 |
+| OPS.444 | `planetgen engine soak`: one command that tests the job engine under semi-real conditions and ends with a written report | OPS.434, OPS.435, OPS.436 | TODO, 2026-12-26 |
+| OPS.445 | Optional: run the engine soak on the 8.1 gate | OPS.444 | TODO, 2026-12-26 |
+| GEN.2230 | Plate tectonics from the interior model, not a water-and-mass rule | GEN.2086 | TODO, 2026-12-26 |
