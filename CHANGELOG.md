@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5381+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine has a live console of its own at /engine/, in a separate service, so it still shows when the site is down.
+
+### Added
+- `planetgen-console.service` and `planetgen.console`: a small web app that Apache proxies `/engine/` to. It uses the site's own admin login, shows the engine's health and duties and every live run with its real unit counts moving as units finish, lists what the engine did, polls the ledger when Redis is down, and offers Cancel and Retry held for a run.
+- install.sh and update.sh place the console's unit like the engine's, and update.sh restarts it after the site reloads.
+
+### Changed
+- The engine's event stream moved from the site (`/api/admin/work/events`) to the console (`/engine/events`), so open streams no longer use the site's five threads.
+
 ## [8.0.5380+db292.gen150.api15] - 2026-12-26
 
 **Headline:** The TODO sweep of 12-26 gives every new item a goal issue: two new goals (#7993 the cap program, #7994 air loss and giant classes) and six items joined existing goals.
