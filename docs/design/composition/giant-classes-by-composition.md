@@ -1,6 +1,6 @@
 # Giant classes I and J by composition, not mass (design, GEN.????)
 
-Status: design for Boss's approval (12-26). Nothing is built, no census was run. Item numbers are placeholders ("GEN.????") until the coordinator assigns them. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).
+Status: design, Boss chose both cards 12-26 (heavy-element share at 0.5; Class T folded into I). Awaiting his read of the whole. Nothing is built, no census was run. Item numbers are placeholders ("GEN.????") until the coordinator assigns them. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).
 
 ## 1. The order
 
@@ -36,10 +36,10 @@ Reading of the table: the real planets leave a gap in heavy-element share betwee
 
 **One composition number decides I against J: the heavy-element share Z_p of the whole body (all elements heavier than helium, core and envelope, over total mass).** It is already known at class time (`giant_draw` has the heavy-element mass; the stored bulk fractions give it back: metal + rock + water + ice + envelope x envelope_z).
 
-* **Class J:** a giant of 10 Earth masses or more with Z_p under 0.5 (hydrogen and helium over half the mass). Its interior has a metallic hydrogen layer (the interior code already puts one in a gas-giant interior, moving the level up when pressure is short), over a dilute core and a compact core of rock and ice, or none.
-* **Class I:** a giant of 10 Earth masses or more with Z_p of 0.5 or more. Its interior is a rock core, a water, ammonia and methane mantle (ionic then superionic), and a molecular envelope. **It has no metallic hydrogen layer.**
-* **Same mass range:** both rows say "10 Earth masses or more" with no top (the top is what the mass law gives, the deuterium limit). The mass cut at 35 goes. Composition does the work; the law makes J common at 100 Earth masses and up and I rare there (section 2: 3 percent of 100 Earth mass draws, none above 200), without a class rule doing it.
-* **Class T stays below 10 Earth masses** (section 7).
+* **Class J:** a giant (kind g) with Z_p under 0.5 (hydrogen and helium over half the mass). Its interior has a metallic hydrogen layer (the interior code already puts one in a gas-giant interior, moving the level up when pressure is short), over a dilute core and a compact core of rock and ice, or none.
+* **Class I:** a giant (kind g) with Z_p of 0.5 or more, **and every body that was class T** (Boss 12-26: T folded into I). Its interior is a rock core, a water, ammonia and methane mantle (ionic then superionic), and a molecular envelope. **It has no metallic hydrogen layer.**
+* **Same mass range:** both rows have the same mass condition, none: the floor is where giants start (the kind gate, a core of `GIANT_CORE_CRITICAL_MASS_EARTH`, 9, beyond the snow line, or any body over 20 Earth masses) and the top is what the mass law gives, the deuterium limit (the top is what the mass law gives, the deuterium limit). The mass cut at 35 goes. Composition does the work; the law makes J common at 100 Earth masses and up and I rare there (section 2: 3 percent of 100 Earth mass draws, none above 200), without a class rule doing it.
+* **Class T is retired** (Boss 12-26, card option 2). Its worlds are I by the kind gate, whatever the mass; the letter T is released and goes in `reserve` (Boss's rule: ask before retiring a letter; he has now said so).
 * **Where the line is from:** it is the existing 0.5 of three modules; no new constant. The fit machinery needs one new quantity, `heavy_element_fraction`, with a fudge width at 0.5 from `scripts/build_fudge_table.py` (the shoulder is the width of the edge, so a body near 0.5 may be named by the neighbour, as every other edge does). It is derived from the stored fractions, no new column.
 
 Why not "the drawn layers decide" (a metallic layer is present): the layer depends on the metallization pressure, drawn log-uniform 40 to 200 GPa (D1). A body of 30 to 60 Earth masses at the line would be I or J by that draw alone, a dice roll on a class. A rough shell estimate (P_base = G M M_env / (4 pi R^4)) puts Neptune's envelope base at about 25 GPa (under 40, no metal) and a 40 Earth mass body with 20 Earth masses of hydrogen and helium at about 90 GPa (inside the range): the layer follows the hydrogen mass, which the 0.5 line already tracks. So the composition number is the cause and the layer is the consequence; the design enforces that consequence in the interior (section 5).
@@ -48,7 +48,7 @@ Why not "the drawn layers decide" (a metallic layer is present): the layer depen
 
 1. **The heavy-element draw comes before the regime, and the regime is read from it.** `regime_of(mass)` is replaced by `regime_of(Z_p)`: ICE if Z_p is 0.5 or more, else GAS. The order inside `draw_giant` becomes: heavy-element mass (by origin: a core that found no gas takes the 0.75 to 0.95 law, a runaway giant the [R0710] law; origin is already known as `formation.runaway`), then regime, then the envelope Z, then the radius and interior. The draw order changes, so it is an epoch change.
 2. **`_ice_giant` never makes a metallic envelope.** Its `metallic_envelope` branches are removed; an envelope that reaches the metallization pressure stays molecular and mixed with ices (the real ones do not metallize; Neptune's base is about 25 GPa by the estimate above). **`_gas_giant` always has the metallic layer** (it does already; a test locks it).
-3. **The class rows** drop the mass cut; I and J carry `mass_earth min 10` and `heavy_element_fraction` (I: min 0.5; J: lt 0.5). The `basis` text changes from "35 Earth masses, the cut that misplaces fewest" to the composition line. The class pages and the phrase of I ("a thick hydrogen and helium envelope over an interior of rock, metal and the ices its disk gave it") are rewritten to "a rock and ice core under a thin hydrogen, helium and methane envelope" and J's to "mostly hydrogen and helium over a layer of metallic hydrogen".
+3. **The class rows** drop the mass cut and the T row; I and J carry only the kind gate and `heavy_element_fraction` (I: min 0.5; J: lt 0.5). A small body with a thin hydrogen envelope (Z_p near 1) is I by the same rule. The `basis` text changes from "35 Earth masses, the cut that misplaces fewest" to the composition line. The class pages and the phrase of I ("a thick hydrogen and helium envelope over an interior of rock, metal and the ices its disk gave it") are rewritten to "a rock and ice core under a thin hydrogen, helium and methane envelope" and J's to "mostly hydrogen and helium over a layer of metallic hydrogen".
 4. **Stored output that moves:** `planet_class` of giants (I and J swap by composition), the interior kind, layers and their pressures (ice giants lose any metallic layer), bulk fractions, density and the radius of the bodies whose regime flips (the radius method differs: tables for a GAS body, structure for an ICE one, GEN.1974), the envelope metallicity and so the air of the same bodies, the derived rows (descriptions, class interest). No new column.
 
 ## 6. The atmosphere templates
@@ -70,7 +70,7 @@ Only three classes have kind g. The review also covers the classes beside them a
 
 | Class or type | Today | Call |
 |---|---|---|
-| **T, gas dwarf** (under 10 Earth masses, rock and ice under H/He) | Mass cut at 10, said to be the bound chain's critical core mass. The tuned `GIANT_CORE_CRITICAL_MASS_EARTH` is 9.0, not 10 (GEN.1396 nudge). | **Keep, by mass.** A small body is not "less gas giant"; it is a different regime (a core that never reached critical mass). Fix the wording: the 10 is the order of the tuned 9.0, a stand-in nearby, and I's floor takes the same number (one constant for both rows). Composition inside T is shown on the sheet (envelope share). |
+| **T, gas dwarf** (under 10 Earth masses, rock and ice under H/He) | Mass cut at 10, said to be the bound chain's critical core mass. The tuned `GIANT_CORE_CRITICAL_MASS_EARTH` is 9.0, not 10 (GEN.1396 nudge). | **Retire into I** (Boss 12-26). A gas dwarf is a rock and ice core under a thin H/He envelope: the same composition as I. Its description ("a solid interior of rock, metal and some ice under an air of mostly hydrogen and helium") moves into I's class text as the low-mass end. Moves: stored T becomes I (derived refill); text, tests and class pages that name T; the T-specific pins (GEN.1939 gas dwarf count, Gas dwarf class M-strip notes) are re-pointed to I below 10 Earth masses. Cost: the "gas dwarf" name is lost as a class; it stays on the sheet as the body type (transitional) and in the class text. |
 | **B, small hot world** (stripped core) | Terrestrial kind; "a stripped giant core is at least 5 Earth masses"; no H/He (Boss 10-24). | **Keep.** It is where a hot J or I ends when loss takes the whole envelope (section 8). |
 | **N hot dense, Q hot, X water world** | terrestrial kind, hydrogen under 30 percent etc. | **Keep.** None is a giant; X's "supercritical envelope with no ground" sits beside I (the water-rich side) and stays a terrestrial-kind water world; check at the census that a 5 to 10 Earth mass water-rich body is not also I. |
 | **Hot Jupiter** | J, by composition; Sudarsky colour classes (`giant_colour.SUDARSKY_EDGES_K`) are a colour, not a class letter. | **Keep as J.** No new letter: a hot Jupiter is Jupiter's composition and the air chemistry (regime rows h1 to h5) already differs. |
@@ -81,7 +81,7 @@ Only three classes have kind g. The review also covers the classes beside them a
 | **Brown dwarfs** | Not planet classes (`_brown_dwarf`, own object type). | **Keep.** The mass top of I and J is below the deuterium limit; no change. |
 | **Saturn-type "dilute core" giants** | One interior kind (`gas_giant`) with a compact core present or not. | **Keep.** Already drawn (D3, D4). It is interior, not class. |
 
-Recommendation: **change I and J; keep T, B, the terrestrial hot and water classes; add no letters.** Candidates for a later card, only if Boss wants them: a letter for the helium planet and one for a "Saturn-type" (dilute-core) giant; neither has data to set its condition from yet.
+Recommendation (T since changed by Boss): **change I and J; fold T into I; keep B, the terrestrial hot and water classes; add no letters.** Candidates for a later card, only if Boss wants them: a letter for the helium planet and one for a "Saturn-type" (dilute-core) giant; neither has data to set its condition from yet.
 
 ## 8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)
 
@@ -100,7 +100,7 @@ Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become
 | GC2 | J envelope enrichment 3 to 10 times the star's Z | T1 (Jupiter and Saturn C/H, READ) | L1 |
 | GC3 | I envelope enrichment 20 to 100 times | T2 | L1 |
 | GC4 | Ice giants have no metallic hydrogen layer | T7 (inferred from Uranus and Neptune models, READ) | L0 |
-| GC5 | I and J floor equal to the T ceiling (one constant, about 10) | T6 | L0 |
+| GC5 | Class T retired into I: no mass edge at 10 (the kind gate is the floor) | T6 | L0 |
 
 Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE_OF_HEAVY`, `HEAVY_FRACTION` (0.75 to 0.95; Uranus and Neptune measure 0.76 to 0.91, READ; keep).
 
@@ -114,7 +114,7 @@ Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE
 ## 11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)
 
 1. **Docs and registry (this PR).** The design, GC1 to GC5 rows.
-2. **Composition quantity and rows.** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the 10 Earth mass floor and no top, the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
+2. **Composition quantity and rows.** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the kind gate only, the T row removed (letter to `reserve`), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
 3. **Draw: regime from composition.** Heavy mass first, `regime_of(Z_p)`, `_ice_giant` loses the metallic branch, tests that interior kind, regime and class agree. Epoch.
 4. **Atmosphere templates.** GC2 and GC3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).
 5. **Giant loss** with GEN.2204 (report P1): the extended envelope loss, `settle` for ice-regime bodies, the ladder J, I, B. Epoch 8 of bundle B7.
@@ -124,5 +124,4 @@ Slices 2 and 3 are sequential; 4 can be built beside 3.
 
 ## 12. Decisions for Boss
 
-1. The deciding variable (section 4): heavy-element share, 0.5 (recommended); or the drawn metallic layer; or keep a mass cut moved.
-2. Class T (section 7): keep by mass under 10 (recommended); or fold it into I.
+Both answered by Boss, 12-26: (1) the deciding variable is the heavy-element share, line at 0.5; (2) Class T is folded into I.
