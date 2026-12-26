@@ -100,3 +100,61 @@ def test_the_table_equals_a_recount_and_a_built_object_leaves_its_cell(cells):
         assert math.isclose(conn.execute("SELECT mass_solar FROM galaxy_cell_gravity WHERE cell_key = ?", (int(cellkey.cell_key(1.0102, 2.0, 3.0)),)).fetchone()["mass_solar"], 9.4, rel_tol=1e-12)
     finally:
         conn.close()
+
+
+def _current(conn):
+    return cell_gravity.check(conn) == {"missing": [], "extra": [], "different": []}
+
+
+def test_a_phenomenon_built_into_its_sector_leaves_its_cell_in_the_same_step(cells):
+    """GEN.2207: `mark_phenomena_built` brings the table to what a recount gives, with no rebuild."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        ids = [row["id"] for row in conn.execute("SELECT id FROM phenomenon_scatter WHERE kind = 'black-hole'").fetchall()]
+        store.mark_phenomena_built(conn, ids)
+        conn.commit()
+        assert _current(conn)
+        assert math.isclose(conn.execute("SELECT mass_solar FROM galaxy_cell_gravity WHERE cell_key = ?", (int(cellkey.cell_key(1.0102, 2.0, 3.0)),)).fetchone()["mass_solar"], 9.4, rel_tol=1e-12)
+    finally:
+        conn.close()
+
+
+def test_the_stars_of_a_deleted_cell_leave_the_table_at_once(cells):
+    """GEN.2207: the stars of one sector cell deleted take their pull out of the table in the same step; a cell nothing holds keeps no row."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        alone = conn.execute("SELECT id FROM bright_stars WHERE shell_index = 900").fetchone()["id"]
+        store.delete_unbuilt_bright_stars(conn, (900, 2, 2))
+        conn.commit()
+        assert conn.execute("SELECT COUNT(*) AS n FROM bright_stars WHERE id = ?", (alone,)).fetchone()["n"] == 0
+        assert _current(conn)
+        assert conn.execute("SELECT COUNT(*) AS n FROM galaxy_cell_gravity").fetchone()["n"] == 2
+    finally:
+        conn.close()
+
+
+def test_clearing_the_phenomena_leaves_the_stars_cells_only(cells):
+    """GEN.2207: a clear of the phenomenon scatter ends with the table made again from what is left."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        store.clear_phenomenon_scatter(conn)
+        assert _current(conn)
+        assert conn.execute("SELECT COUNT(*) AS n FROM galaxy_cell_gravity").fetchone()["n"] == 2
+    finally:
+        conn.close()
+
+
+def test_clearing_the_bright_stars_leaves_the_phenomenon_cells_only(cells):
+    """GEN.2207: the clear makes the table from the phenomena before its last step, the `TRUNCATE`, so a clear stopped part way is not taken for a done one."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        store.clear_bright_stars(conn)
+        assert conn.execute("SELECT COUNT(*) AS n FROM bright_stars").fetchone()["n"] == 0
+        assert _current(conn)
+        assert conn.execute("SELECT COUNT(*) AS n FROM galaxy_cell_gravity").fetchone()["n"] == 2
+    finally:
+        conn.close()
