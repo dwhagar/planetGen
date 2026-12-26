@@ -150,6 +150,7 @@ Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE
 
 ## 10. What moves stored output (needs census and epoch; do not run one now)
 
+* Epochs (Boss 12-26: any number of new epochs may be made; nothing goes to production until 8.1 is released and the generator fixes are in): each slice that changes the draw takes its own epoch, so slices 3, 4 and 5 need not share one. No census or epoch run until Boss says go.
 * Generator epoch bump: the draw order changes (section 5 point 1). It is a **gen-lock** item and rides one train, one table and baseline PR per train.
 * Paired census of the default size: giant counts by class (I and J), the share of I at 30 to 100 Earth masses (expected to fall to about 0 to 3 percent above 100), the 10 to 35 Earth mass bodies (expected: those with a gas-giant interior now J), interior-kind agreement with the class (expected 100 percent; today about 50 percent in the 30 to 60 band), radii of regime-flipped bodies, the air of I and J against the template tests of section 6.
 * Tests to rewrite: the class-row tests and sweep, `test_giant_class_words`, `test_giant_dynamo`, `test_gas_giant_depth`, class pins.
