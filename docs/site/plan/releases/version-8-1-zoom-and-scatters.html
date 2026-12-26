@@ -5394,6 +5394,150 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>none</td>
 <td>TODO, 2026-12-02</td>
 </tr>
+<tr>
+<td>GEN.2218</td>
+<td>Giant classes I and J by composition, slice 1: register the stand-in rows GC1 to GC7 and replace the design's GEN.???? placeholders</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2219</td>
+<td>Giant classes I and J by composition, slice 2: the <code>heavy_element_fraction</code> quantity and the I and J rows, the old gas-dwarf T row removed and the letter T reused for the new rocky giant row</td>
+<td>GEN.2218</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2220</td>
+<td>Giant classes I and J by composition, slice 3: the draw reads the regime from the heavy-element share, and an ice giant never has a metallic layer</td>
+<td>GEN.2219</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2221</td>
+<td>Giant classes I and J by composition, slice 4: the envelope air templates, J from Jupiter and Saturn and I from Uranus and Neptune</td>
+<td>GEN.2218, GEN.2219</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2222</td>
+<td>Giant classes I and J by composition, slice 5: giant loss moves one class to the next by composition (J, then I or T, then a bare core), built with GEN.2213 and GEN.2204</td>
+<td>GEN.2213, GEN.2204, GEN.2220, GEN.2174</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2223</td>
+<td>Giant classes I and J by composition, slice 6: the paired census, class sweep and golden in the cloud</td>
+<td>GEN.2220, GEN.2221, GEN.2222</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2224</td>
+<td>Classes H and P, the helium giants (H rocky, P ice-rich): a giant whose envelope is mostly helium after its hydrogen was lost to the star, built only in the giant loss slice</td>
+<td>GEN.2213, GEN.2204, GEN.2219, GEN.2222</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2231</td>
+<td>Fire limit from combustion chemistry, and the Class M oxygen edge decoupled from it</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2232</td>
+<td>Flat route shares replaced by rates from chemistry and energy</td>
+<td>GEN.2107, GEN.2109, GEN.2225</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2233</td>
+<td>Complexity thresholds A1 to A3 and the oxygen floors beyond the unit change; the energy build's no-cap rule covers every energy ceiling</td>
+<td>GEN.2107, GEN.2109, GEN.2110, GEN.2225</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2234</td>
+<td>Recipe and range clamps: extend the domain or refuse, no silent clamp</td>
+<td>GEN.2204, GEN.2213</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2235</td>
+<td>Earth-share normalisations of the life element inventories, the phosphate range and the locked-world greenhouse</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2236</td>
+<td>Hand caps on life scores and support thresholds</td>
+<td>GEN.2225</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2212</td>
+<td>A cheaper starlight-aloft deposit for dense steam airs, read from a table over (pressure, temperature, star), so the GEN.1964 gate can include steam</td>
+<td>GEN.1964</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2213</td>
+<td>One air-loss law for every body mass: a body that has air loses it to its star by integrated escape, giants included, and a hot Jupiter becomes a core</td>
+<td>GEN.2204</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2214</td>
+<td>Roche-lobe overflow strips a body's air without capturing the body: a planet that fills its lobe loses mass to the star and ends as a core or is destroyed</td>
+<td>GEN.2213</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2215</td>
+<td>Tidal spiral-in of close planets: a planet inside the star's tidal reach spirals in, is stripped on the way, or is engulfed</td>
+<td>GEN.2213</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2216</td>
+<td>Stellar wind and CME erosion of an unshielded air, scaled by the star's wind history and the planet's field</td>
+<td>GEN.2213</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2217</td>
+<td>Read-only audit: air loss for moons, small bodies, rogue planets and the planets of compact remnants and evolved hosts</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>TEST.979</td>
+<td>(bug) test_an_air_the_damped_step_swings_across_settles_and_does_not_depend_on_the_start is red on the shared branch (key 338: 585 K from one start against 256 K from the other)</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>TEST.980</td>
+<td>Census size presets (micro, mini, normal, full): micro in every generator test, mini on any PR that changes stored output</td>
+<td>none</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>OPS.444</td>
+<td><code>planetgen engine soak</code>: one command that tests the job engine under semi-real conditions and ends with a written report</td>
+<td>OPS.434, OPS.435, OPS.436</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>OPS.445</td>
+<td>Optional: run the engine soak on the 8.1 gate</td>
+<td>OPS.444</td>
+<td>TODO, 2026-12-26</td>
+</tr>
+<tr>
+<td>GEN.2230</td>
+<td>Plate tectonics from the interior model, not a water-and-mass rule</td>
+<td>GEN.2086</td>
+<td>TODO, 2026-12-26</td>
+</tr>
 </tbody>
 </table></div>
 

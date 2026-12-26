@@ -2,6 +2,53 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5372+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
+
+### Changed
+- TODO: filed GEN.2230 to GEN.2236 (plate tectonics from the interior model, the fire limit and Class M oxygen edge, flat life route shares, complexity thresholds and oxygen floors, recipe and range clamps, Earth-share inventories and locked-world greenhouse, hand caps on life scores).
+
+## [8.0.5371+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The full CI suite allows a hosted machine three times the time a lane machine gets.
+
+### Changed
+- **`ci.yml`** runs each shard's files with 4500 s a test and 16200 s a file (1500 and 5400 before), through the new `--test-limit` of `scripts/train_gate.py run` (default still 1500). The tests are unchanged and none is skipped; the limits only allow for the slower machine.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5370+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Pull requests that change the generator now run a small seeded census with the tests.
+
+### Changed
+- **`scripts/census_gate.py`** and `scripts/class_census.py collect ... --size micro|mini|normal`: the micro census (12 systems) runs for any change to the generator's code or tests, the mini census (250 systems) for any change whose release note says it alters what is generated. A system that fails to generate fails the check. The running counts print as before, with the times in hours, minutes and seconds. `pr-tests.yml` has the job `census`; `ci.yml` runs the micro census in every full suite.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5369+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine now writes a live event stream that a page can follow without missing anything after a reconnect.
+
+### Added
+- **The engine's event stream (OPS.436).** A capped Redis stream says what the engine does as it does it (supervisor acts, failing duties, every run log line, each finished unit), and `GET /api/admin/work/events` serves it as Server-Sent Events with replay after `Last-Event-ID`, a snapshot for a fresh page, a resync after a hole and a `down` event with a polling interval when Redis does not answer.
+
+### Changed
+- The Generate page's job stream and the new one write their events through one function (`util/sse.py`).
+
+## [8.0.5368+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Four tests that still named retired or changed things now match the code.
+
+### Fixed
+- **`test_system_interests`** builds its systems with class M instead of the retired class O; **`test_galaxy_shape_density_settings`** expects the arm contrast default of 0.7 that GEN.2085 set; **`test_web_browser_slow_pages`** expects "about 5s left" as the page writes it; **`test_no_sleep_in_commands`** lists the two pauses of the engine's wait to start and of the server-wait retry, both with their reasons.
+
+**Generation affects:**
+- nothing (tests only).
+
 ## [8.0.5367+db292.gen150.api15] - 2026-12-26
 
 **Headline:** An update now restarts the job engine on the new code when the pull changed what it runs, and carries the drained runs on.

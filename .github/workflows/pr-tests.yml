@@ -89,6 +89,31 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  census:
+    # Boss, 12-26: the micro census (12 systems, about 3 minutes) runs with every generator change and the mini census (250 systems, about 19 minutes) with every
+    # change whose release note says it alters what is generated. scripts/census_gate.py decides; a system that fails to generate fails the check.
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Which census this change needs
+        id: plan
+        run: python3 scripts/census_gate.py plan --base "$(git rev-parse HEAD^1)" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/test-env
+        if: steps.plan.outputs.micro == 'true'
+
+      - name: Micro census (12 systems)
+        if: steps.plan.outputs.micro == 'true' && steps.plan.outputs.mini != 'true'
+        run: python scripts/census_gate.py run micro
+
+      - name: Mini census (250 systems)
+        if: steps.plan.outputs.mini == 'true'
+        run: python scripts/census_gate.py run mini
+
   changed-tests:
     needs: select
     name: changed tests, shard ${{ matrix.shard }} of ${{ needs.select.outputs.count }}

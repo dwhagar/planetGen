@@ -26,7 +26,7 @@ import time
 import redis
 
 from planetgen.admin import maintenance
-from planetgen.queue import lightjobs, planrows, redisqueue, runline, runrecord, waitfor, warmsupersede
+from planetgen.queue import events, lightjobs, planrows, redisqueue, runline, runrecord, waitfor, warmsupersede
 from planetgen.util import log, logrecord
 from planetgen.util.format import format_duration_seconds
 
@@ -127,6 +127,10 @@ class RedisStore:
     def fault(self, failing):
         """Writes the duties whose turns are failing into the sign of life (OPS.357, `Supervisor.failing_now`), or takes the field away when none is: a supervisor that publishes its turns while one of
         its duties does nothing is alive and not well, and whoever reads the sign of life is told."""
+        names = ", ".join(sorted(str(item.get("duty")) for item in failing if isinstance(item, dict)))
+        if names != getattr(self, "_failing_said", ""):          # OPS.436: said when the set of failing duties changes, not at every turn it goes on
+            self._failing_said = names
+            events.emit(self.connection, "engine.failing" if names else "engine.works", names or "every duty works again", level="warning" if names else "info")
         if failing:
             pipe = self.connection.pipeline()
             pipe.hset(alive_key(), FAILING_FIELD, json.dumps(failing))
@@ -142,6 +146,7 @@ class RedisStore:
         pipe.ltrim(recent_key(), 0, RECENT_KEPT - 1)
         pipe.expire(recent_key(), RECENT_SECONDS)
         pipe.execute()
+        events.emit(self.connection, "engine." + what, reason, now=now)          # OPS.436: the live page sees every act as it happens
 
     def busy(self):
         """Whether there is anything for a supervisor to watch: a live run, a run waiting for the machine, a Generate page job that has not ended."""

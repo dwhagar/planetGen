@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An epoch-stepped coupled air model: the dominant gas comes out of the balances (design, 12-26) - planetGen docs</title>
+<meta name="description" content="Status: plan, for Boss&#x27;s approval (12-26); nothing built.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/composition/epoch-stepped-air.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/composition/epoch-stepped-air.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="an-epoch-stepped-coupled-air-model-the-dominant-gas-comes-out-of-the-balances-design-12-26">An epoch-stepped coupled air model: the dominant gas comes out of the balances (design, 12-26)</h1><p class="meta">docs/design/composition/epoch-stepped-air.md</p><details class="toc"><summary>On this page (23 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-short-answer">1. The short answer</a></li><li style="margin-left:0px"><a href="#2-bosss-principle-and-what-it-rules-out">2. Boss's principle, and what it rules out</a></li><li style="margin-left:0px"><a href="#3-why-the-dominant-gas-is-nitrogen-today-and-what-else-could-be">3. Why the dominant gas is nitrogen today, and what else could be</a></li><li style="margin-left:14px"><a href="#31-the-path-of-each-major-gas-now">3.1 The path of each major gas now</a></li><li style="margin-left:14px"><a href="#32-how-much-argon-is-possible-my-arithmetic-to-be-measured">3.2 How much argon is possible (my arithmetic, to be measured)</a></li><li style="margin-left:14px"><a href="#33-other-non-nitrogen-dominants-the-model-should-be-able-to-produce">3.3 Other non-nitrogen dominants the model should be able to produce</a></li><li style="margin-left:0px"><a href="#4-the-model">4. The model</a></li><li style="margin-left:14px"><a href="#41-state-per-body-moles-unless-said">4.1 State per body (moles unless said)</a></li><li style="margin-left:14px"><a href="#42-fluxes-each-one-a-law-of-the-bodys-own-state">4.2 Fluxes (each one a law of the body's own state)</a></li><li style="margin-left:14px"><a href="#43-the-couplings-written-out-what-reads-what">4.3 The couplings, written out (what reads what)</a></li><li style="margin-left:14px"><a href="#44-energy-light-and-chemistry-the-three-budgets-and-how-they-close">4.4 Energy, light and chemistry: the three budgets and how they close</a></li><li style="margin-left:14px"><a href="#45-the-oxygen-and-fire-limit-without-a-fixed-diluent">4.5 The oxygen and fire limit without a fixed diluent</a></li><li style="margin-left:0px"><a href="#5-time-stepping">5. Time stepping</a></li><li style="margin-left:0px"><a href="#6-how-this-replaces-the-earth-order-progression">6. How this replaces the Earth-order progression</a></li><li style="margin-left:14px"><a href="#worked-cases-the-model-should-produce-to-be-checked-not-promised">Worked cases the model should produce (to be checked, not promised)</a></li><li style="margin-left:0px"><a href="#7-alignment-with-the-other-threads">7. Alignment with the other threads</a></li><li style="margin-left:0px"><a href="#8-what-to-read-before-building-sources-tier">8. What to read before building (sources, tier)</a></li><li style="margin-left:0px"><a href="#9-cost">9. Cost</a></li><li style="margin-left:0px"><a href="#10-what-moves-stored-output">10. What moves stored output</a></li><li style="margin-left:0px"><a href="#11-slice-plan-each-its-own-item-and-pr-one-thread-at-a-time-sonnet-55">11. Slice plan (each its own item and PR, one thread at a time, Sonnet 5.5)</a></li><li style="margin-left:0px"><a href="#12-tests-and-validation-points">12. Tests and validation points</a></li><li style="margin-left:0px"><a href="#13-risks">13. Risks</a></li><li style="margin-left:0px"><a href="#14-decisions-for-boss-cards">14. Decisions for Boss (cards)</a></li></ul></details>
+<p><strong>Status: plan, for Boss's approval (12-26); nothing built.</strong> Asked by Boss 3:18 PM EST 12-26. Read-only reading of main at 7771f60 (shallow clone). Items: E1 to E9 are GEN.2237 to GEN.2245 (E0 is a report-only measure, filed with the paired census, no number yet). File references are under <code>src/planetgen/</code>. Source tiers as in GEN.725 (V verified, C confident, M marginal, G guess); numbers I give from memory are marked &quot;recalled&quot; and must be read before anything is built on them.</p>
+<h2 id="1-the-short-answer">1. The short answer</h2>
+<ol>
+<li><strong>The air today is solved once, at the star's present age, and its dominant gas is decided by a draw plus one inert bookkeeping rule.</strong> Nitrogen is a mantle inventory times a degassing share (<code>mixture_rocky.rocky_inventory</code>, <code>nitrogen_budget</code>); nothing ever takes it away afterwards except the core partition and escape; argon is radiogenic 40Ar from a drawn potassium content; CO<sub>2</sub> is pulled to a weathering balance; oxygen is put on top by the life law at a pressure that does not depend on what the rest of the air is. The &quot;Earth order&quot; is therefore not a list anywhere, it is the <em>shape</em> of the pipeline: outgas, solve climate and CO<sub>2</sub> balance, then life adds O<sub>2</sub>, then a 35.5 kPa fire cap. A world that cannot take that path (little nitrogen, a lot of argon, no nitrogen cycle) cannot be made.</li>
+<li><strong>The pieces of a forward model already exist and are not wired.</strong> <code>physics/air_history.py</code> (GEN.1745 slices 1 and 2a/2b) already gives the step schedule, the star's light and XUV, the interior's heat, the reductant ratio, the water lost, a temperature path, an oxygen trajectory and a ledger-gas trajectory. Nothing reads it yet except its tests: the swap (slice 2c) was never made. This design <strong>extends that module into the coupled model rather than starting beside it</strong> (the coordinator's instruction; section 7).</li>
+<li><strong>Recommended model:</strong> per body, a small set of element and gas reservoirs (section 4.1) stepped forward in time (section 5) by fluxes that are each a physical law of the body's own light, heat, gravity, chemistry and life, with <em>every coupling written as a flux that reads another reservoir</em> (section 4.3). No Earth share, Earth ratio, or Earth-order regime appears in the model; Earth, Venus, Mars and Titan become <strong>test points the result is checked against</strong> (section 12), not inputs.</li>
+<li><strong>Argon (or any gas) as the dominant gas needs three things the code lacks:</strong> a nitrogen sink (fixation and burial, denitrification, nitrogen escape: all absent today, the audit's rows 16 and 17), a time-resolved 40Ar source (a clock, so it needs epochs), and an oxygen law that does not assume nitrogen is the diluent (the fire limit, row 13). My arithmetic (section 3.2) says K40 argon alone gives at most a few tens of kPa on an Earth-mass body at the top of today's potassium bracket, so an argon-dominant breathable air is a <em>massive, old, potassium-rich, nitrogen-poor</em> world, which is exactly the kind of case a coupled model finds and a fixed pipeline never can. It is a prediction to measure, not a promise.</li>
+</ol>
+<h2 id="2-bosss-principle-and-what-it-rules-out">2. Boss's principle, and what it rules out</h2>
+<p>Boss, 12-26: run all of this by physics, chemistry and math, not by comparison to Earth. In the model that means:</p>
+<ul>
+<li><strong>No Earth-share unit.</strong> Fluxes are mol/yr, W/m2, Pa, K. <code>EARTH_BURIAL_MOL_YR</code>, <code>EARTH_STORE_MOL</code>, <code>HEAT_FLUX_EARTH_W_M2</code> as a divisor, the weathering &quot;Earth identity&quot;, <code>EARTH_NET_BURIAL_SHARE</code> and the like are not used in the new path. Where a law today is <em>levelled</em> to the Earth (continental weathering; the 7.81e6 J/kg processing energy; the 0.36 degassed share) the level must instead come from the law's own constants (the weathering law of GP20 has them, but its Table 1 is 0.36 of the modern flux, section 2.2 of <code>continental_weathering.py</code>), or the gap is a registered stand-in with a tier and a tweak level (GEN.725), never &quot;make the Earth balance&quot;.</li>
+<li><strong>No fixed regime order.</strong> The labels &quot;anoxic&quot;, &quot;plateau&quot;, &quot;oxygenated&quot;, &quot;snowball&quot; exist only as readings of the state (section 6). Nothing is entered by a schedule.</li>
+<li><strong>No fixed diluent.</strong> No gas is &quot;the inert one&quot;. Every gas has sources, sinks, escape and a partial pressure; the largest is the dominant gas.</li>
+<li><strong>Earth is a check, not a target.</strong> Section 12 lists the checks. A model that matches Earth only because it was levelled to Earth fails the rule; one that gets about 78 kPa of N<sub>2</sub> from inventory, core partition and burial, with no Earth number inside, passes it.</li>
+</ul>
+<h2 id="3-why-the-dominant-gas-is-nitrogen-today-and-what-else-could-be">3. Why the dominant gas is nitrogen today, and what else could be</h2>
+<h3 id="31-the-path-of-each-major-gas-now">3.1 The path of each major gas now</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Gas</th>
+<th>Source today</th>
+<th>Sink today</th>
+<th>What fixes it near Earth's answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N<sub>2</sub></td>
+<td>mantle N inventory (<code>nitrogen_per_carbon</code> bracket 0.012 to 0.23 times mantle carbon), times <code>1/(1+D_N x)</code> metal retention (<code>nitrogen_budget</code>), times the degassed share and the N efficiency 0.3 to 0.55; late impacts</td>
+<td>none in the air path; nitrogen ice below 28.7 K in the disk; escape by the retention rows</td>
+<td>no biological N cycle at all (the N<sub>2</sub>O and fixation numbers in <code>life_ledger.json</code> are read by no code)</td>
+</tr>
+<tr>
+<td>Ar</td>
+<td>40K decay: potassium wt% bracket 0.005 to 0.1, branch 0.104, degassed share 0.05 to 0.7 (<code>mixture_rocky</code>)</td>
+<td>escape (heavy, held)</td>
+<td>one end-state evaluation; no time dependence in the air itself</td>
+</tr>
+<tr>
+<td>CO<sub>2</sub></td>
+<td>outgassing, impacts</td>
+<td>weathering balance (<code>surface_pressure.balance_root_bar</code> with <code>continental_weathering</code>), seafloor sink, burial rows for life classes 1 to 4, a 0.5 Pa floor</td>
+<td>levelled to Earth (net burial share, weathering identity)</td>
+</tr>
+<tr>
+<td>O<sub>2</sub></td>
+<td>life classes 1a to 1c: Earth burial 1e13 mol/yr times area, cover (cap 1.3), light (square root, cap 2), temperature window 258 to 343 K</td>
+<td>reductant flux R, oxidative weathering, fire limit 0.35 atm</td>
+<td>Earth's burial and store</td>
+</tr>
+<tr>
+<td>H<sub>2</sub>O</td>
+<td>delivered water, outgassing</td>
+<td>freeze-out, runaway loss</td>
+<td>physics, with the runaway limit</td>
+</tr>
+</tbody>
+</table></div>
+<p>So the &quot;Earth path&quot; is: outgassed N<sub>2</sub> stays, CO<sub>2</sub> falls to the balance, life adds O<sub>2</sub> by Earth's burial. A world whose O<sub>2</sub> is made another way, or whose diluent is another gas, is not a different physical outcome of this pipeline; it is an input the pipeline has no door for.</p>
+<h3 id="32-how-much-argon-is-possible-my-arithmetic-to-be-measured">3.2 How much argon is possible (my arithmetic, to be measured)</h3>
+<p>40Ar made by age t from mantle potassium: <code>n_Ar = n_K x (40K/K at formation) x 0.104 x (1 - exp(-lambda t))</code>, with the 1.248 Gyr half-life of 40K already in <code>mixture_rocky.K40_DECAY_PER_GY</code>. For a 4.0e24 kg mantle:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>K in the mantle (wt%)</th>
+<th>Ar made by 4.5 Gyr, mol</th>
+<th>after the degassed share 0.05 to 0.7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.005 (bottom of the bracket)</td>
+<td>7e17</td>
+<td>3.5e16 to 4.9e17</td>
+</tr>
+<tr>
+<td>0.024 (the bulk silicate Earth)</td>
+<td>3.3e18</td>
+<td>1.7e17 to 2.3e18</td>
+</tr>
+<tr>
+<td>0.1 (top of the bracket)</td>
+<td>1.4e19</td>
+<td>7e17 to 9.7e18</td>
+</tr>
+</tbody>
+</table></div>
+<p>An Earth-mass body at the top of the bracket and a full degassing holds about 1e19 mol of argon, which is about 8 kPa at 1 g (<code>P = n m g / A</code>). Pressure from a given mantle fraction grows roughly as mass to the 1.5 (more mantle per area, higher g), so a 5 Earth-mass body reaches tens of kPa. <strong>Pure K40 argon makes an argon-dominant air only on massive, K-rich, old, nitrogen-poor bodies.</strong> Two more argon sources are physical and not in the model: primordial 36Ar and 38Ar captured from the nebula (a thin inheritance, the envelope the body once had), and delivery by impactors. Argon is also <em>passive</em>: it has no sink but escape, so over epochs it only accumulates, and its share rises exactly as the other gases are consumed. That is the mechanism by which an argon-dominant air arises: <strong>remove nitrogen and carbon dioxide, and the argon is what is left.</strong></p>
+<p>Nitrogen can be removed by (a) the core (already, <code>nitrogen_budget</code>, more for an oxidised magma ocean); (b) nitrate and ammonium burial and denitrification by life (absent); (c) nitrogen escape: N<sub>2</sub> is lighter than Ar, and the ion and photochemical escape of N (<code>ion_escape</code>, <code>thermosphere</code>) acts on it and not on argon (present for the thermal part, not coupled to the epoch history); (d) nitrogen ice on cold bodies (present, disk-formation only, not the surface); (e) dissolution in a magma ocean and in a deep ocean (N<sub>2</sub> is poorly soluble, recalled, to verify). Items (b) and (c) are the new physics.</p>
+<h3 id="33-other-non-nitrogen-dominants-the-model-should-be-able-to-produce">3.3 Other non-nitrogen dominants the model should be able to produce</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Dominant gas</th>
+<th>Physical route</th>
+<th>Exists now?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CO<sub>2</sub></td>
+<td>outgassing outruns a weak sink (no ocean, a stagnant lid, a cold weathering law)</td>
+<td>yes as Venus-like <code>j1</code> and the weathering balance, but chosen by a recipe row</td>
+</tr>
+<tr>
+<td>O<sub>2</sub></td>
+<td>water photolysis and hydrogen escape outrun reductants, no life needed</td>
+<td>yes as abiotic <code>j5</code>, capped 0.95</td>
+</tr>
+<tr>
+<td>CH<sub>4</sub> or N<sub>2</sub> with CH<sub>4</sub></td>
+<td>cold body, photochemistry cannot destroy methane fast (Titan-like)</td>
+<td><code>j3</code> row</td>
+</tr>
+<tr>
+<td>H<sub>2</sub> or H<sub>2</sub> and He</td>
+<td>an envelope kept</td>
+<td><code>e2</code> row</td>
+</tr>
+<tr>
+<td>H<sub>2</sub>O</td>
+<td>steam air past the runaway limit</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Ar</td>
+<td>section 3.2</td>
+<td>only as a trace today</td>
+</tr>
+<tr>
+<td>SO<sub>2</sub>, CO</td>
+<td>volcanic, no ocean, no sink (hot, dry, or oxidised-poor)</td>
+<td>trace</td>
+</tr>
+</tbody>
+</table></div>
+<p>Today most of these are <em>recipe rows chosen by a draw</em>; the coupled model derives them from state, so a row is a description and not an input.</p>
+<h2 id="4-the-model">4. The model</h2>
+<h3 id="41-state-per-body-moles-unless-said">4.1 State per body (moles unless said)</h3>
+<p>Reservoirs are per body, not per Earth area.</p>
+<ul>
+<li><strong>Air gases:</strong> H<sub>2</sub>, He, Ne, N<sub>2</sub>, O<sub>2</sub>, Ar, CO<sub>2</sub>, CO, CH<sub>4</sub>, NH<sub>3</sub>, N<sub>2</sub>O, H<sub>2</sub>O (vapour), H<sub>2</sub>S, SO<sub>2</sub>, plus the rest of the gas table as trace diagnostics (they are computed by the existing equilibrium and trace modules at each recorded step, not carried as state).</li>
+<li><strong>Surface and ocean:</strong> water (ocean, ice, vapour), dissolved inorganic carbon with its carbonate buffer (<code>carbonate_buffer.py</code>), dissolved nitrogen and oxygen (Henry), ocean sulfate and iron (the reductant store B of <code>biogenic_oxygen</code>).</li>
+<li><strong>Solid:</strong> carbonate carbon in crust, buried organic carbon, buried nitrogen (sediment), mantle volatiles (C, N, S, H, 40K, mantle fO2), core nitrogen (a fixed fraction after formation; not exchanged later).</li>
+<li><strong>Lost:</strong> cumulative loss per species (so conservation is testable: inventory = air + solid + dissolved + lost).</li>
+<li><strong>Clocks (read-only per step, from existing code):</strong> star light and spectrum, XUV and wind (<code>runaway_history.light_at</code>, <code>activity.coronal_xuv_at</code>); interior heat flow and released heat (<code>interior_heat</code>); mass, radius, g, escape velocity, exobase (<code>thermosphere</code>); rotation and tidal state; impact flux (<code>impact_history</code>, <code>air_events</code>); magnetic closure (<code>ion_escape</code>).</li>
+<li><strong>Life, per class present:</strong> a power budget in W/m2 and the flux of each of its reactions in mol/yr (the interface of GEN.2225 to 2228, section 7).</li>
+</ul>
+<p>Conserved by construction: each element (H, C, N, O, S, Ar, He, Ne, Fe as redox) and electrons (an explicit oxidation state ledger: <code>life_ledger.json</code> already requires every reaction to balance atoms; the new test adds electrons).</p>
+<h3 id="42-fluxes-each-one-a-law-of-the-bodys-own-state">4.2 Fluxes (each one a law of the body's own state)</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Flux</th>
+<th>Law (existing code to reuse in brackets)</th>
+<th>Reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outgassing</td>
+<td>mantle volatiles times the melt fraction processed, from the interior's released heat (<code>surface_pressure.degassed_share</code>, <code>interior_heat.released_by</code>); speciated by <code>gas_equilibrium</code> at the mantle's fO2 and the surface pressure at that step (<code>mixture_rocky.volcanic_gas</code>)</td>
+<td>heat, mantle fO2, surface P and T</td>
+</tr>
+<tr>
+<td>Mantle redox</td>
+<td>evolves with hydrogen escape, FeO disproportionation, subduction of oxidant (<code>oxygen_fugacity</code>, <code>magma_ocean_redox</code>)</td>
+<td>escape, tectonic regime</td>
+</tr>
+<tr>
+<td>Delivery and erosion</td>
+<td>late accretion and shocks (<code>impact_history</code>, <code>air_events</code>)</td>
+<td>impact flux, g, air mass</td>
+</tr>
+<tr>
+<td>Escape per species</td>
+<td>Jeans, hydrodynamic, energy-limited XUV, ion and pickup, Roche; one law, per species (the one-loss-law of GEN.2204 and giant design section 8) (<code>thermosphere.kept_shares</code>, <code>mixture_escape</code>, <code>ion_escape</code>, <code>envelope_escape</code>, <code>atmosphere_retention</code>)</td>
+<td>XUV and wind at age, exobase T from the air's own composition, g, field</td>
+</tr>
+<tr>
+<td>Photochemistry</td>
+<td>NH<sub>3</sub> to N<sub>2</sub> and H<sub>2</sub>; CH<sub>4</sub> to haze and H<sub>2</sub>; CO<sub>2</sub> to CO and O; H<sub>2</sub>O to H and O (the net oxidant source when H escapes); O<sub>2</sub> to O<sub>3</sub> shielding that slows the rest (<code>atmospheric_radiation</code>, <code>life_air</code>, GEN.1732 loss term)</td>
+<td>UV at the top of the air at that age, the air's own opacity</td>
+</tr>
+<tr>
+<td>Silicate weathering and seafloor sink</td>
+<td>the GP20 land law and the basalt sink, <strong>with no Earth identity</strong>; the carbonate buffer sets pH and the carbon that can be held (<code>continental_weathering</code>, <code>waterworld_carbon</code>, <code>carbonate_buffer</code>)</td>
+<td>T, pCO2, runoff, land fraction, tectonic supply of fresh rock</td>
+</tr>
+<tr>
+<td>Oxidative weathering</td>
+<td>rate of O<sub>2</sub> per fresh reductant surface, with the exponent range 0.5 to 1 now a stand-in (<code>biogenic_oxygen.OXIDATIVE_WEATHERING_EXPONENT</code>)</td>
+<td>pO2, tectonic uplift, land</td>
+</tr>
+<tr>
+<td>Reductant sources</td>
+<td>volcanic reduced gas and ferrous iron, from heat and mantle fO2 (<code>biogenic_oxygen.reductant_flux</code>)</td>
+<td>heat, redox</td>
+</tr>
+<tr>
+<td>Life: carbon fixation, O<sub>2</sub>, N cycle, S cycle, CH<sub>4</sub>, H<sub>2</sub></td>
+<td>per class from GEN.2225 to 2228: flux = min(power available / energy per mole of the class's reaction, supply of limiting reagent in the local air and sea)</td>
+<td>the air itself (reagents), light and heat, T</td>
+</tr>
+<tr>
+<td>Condensation and freeze-out</td>
+<td>saturation of H<sub>2</sub>O, CO<sub>2</sub>, N<sub>2</sub>, CH<sub>4</sub>, NH<sub>3</sub> at the surface and cold-trap temperatures (<code>air_final.freeze_out_at</code>, <code>nitrogen_ice</code>)</td>
+<td>T, P</td>
+</tr>
+<tr>
+<td>Dissolution</td>
+<td>Henry's law for each gas in the ocean at its T and salinity, a reservoir with its own turnover</td>
+<td>ocean mass, T, P</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="43-the-couplings-written-out-what-reads-what">4.3 The couplings, written out (what reads what)</h3>
+<p>This is the part the present pipeline lacks. Each row is a feedback that must exist as a term, not as a pass order.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Light (star age, spectrum)</td>
+<td>surface T</td>
+<td>greenhouse table with the air's own gases (<code>atmosphere_state</code>)</td>
+</tr>
+<tr>
+<td>Surface T</td>
+<td>weathering, evaporation, cold trap, Henry, biological rates</td>
+<td>each law above</td>
+</tr>
+<tr>
+<td>Weathering</td>
+<td>CO<sub>2</sub>, then T</td>
+<td>the carbon-silicate thermostat falls out; no Earth identity</td>
+</tr>
+<tr>
+<td>CO<sub>2</sub> and other gases</td>
+<td>greenhouse and <strong>pressure broadening</strong></td>
+<td>mean air and diluent change the table's input, so the diluent matters for the greenhouse (the table already takes the mixture)</td>
+</tr>
+<tr>
+<td>Total P and mean molar mass</td>
+<td>scale height, exobase height, column mass</td>
+<td><code>P = g M_air / (4 pi R^2)</code>; with g from the body</td>
+</tr>
+<tr>
+<td>Gravity</td>
+<td>pressure for a given inventory, escape velocity, Jeans parameter, convective lapse, buoyancy of a hydrosphere</td>
+<td>one <code>g</code> per body, read by every row</td>
+</tr>
+<tr>
+<td>Heat flow (radiogenic, tidal, secular)</td>
+<td>outgassing, tectonic regime, reductant flux, chemical energy for life, volcanic S and CO<sub>2</sub></td>
+<td>interior model</td>
+</tr>
+<tr>
+<td>Chemical energy of the ground</td>
+<td>life classes 3 to 9 power budget</td>
+<td>the Gibbs energy of the couples that the <em>current</em> air and ocean offer, times supply flux</td>
+</tr>
+<tr>
+<td>Air composition</td>
+<td>which chemical classes can run</td>
+<td>a class that needs an oxidant (O<sub>2</sub>, sulfate, nitrate) has none until photochemistry or life makes it: the order of life stages falls out of availability, not a list</td>
+</tr>
+<tr>
+<td>Life flux</td>
+<td>air composition</td>
+<td>all gas changes of life enter the same flux sum</td>
+</tr>
+<tr>
+<td>O<sub>2</sub></td>
+<td>UV shield (ozone), CH<sub>4</sub> lifetime, oxidative weathering, aerobic energy yield, fire</td>
+<td>O<sub>2</sub> sets the photochemistry above it and the loss of reduced gases</td>
+</tr>
+<tr>
+<td>H<sub>2</sub> and H escape</td>
+<td>mantle and ocean redox</td>
+<td>hydrogen leaving oxidises the body: net O gain per H lost</td>
+</tr>
+<tr>
+<td>N<sub>2</sub></td>
+<td>greenhouse (broadening), Rayleigh and albedo, <code>INERT</code> diluent for fire, N cycle</td>
+<td>N<sub>2</sub> is a gas like others; no inert rule</td>
+</tr>
+<tr>
+<td>Fire and O<sub>2</sub> limit</td>
+<td>cap on O<sub>2</sub></td>
+<td>from the flame's energy against the diluent's heat capacity, not 0.35 atm (section 4.5)</td>
+</tr>
+<tr>
+<td>Spin and tides</td>
+<td>day length, transport, Rossby/dust, circulation</td>
+<td>per epoch from the existing spin laws (GEN.2202)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="44-energy-light-and-chemistry-the-three-budgets-and-how-they-close">4.4 Energy, light and chemistry: the three budgets and how they close</h3>
+<ul>
+<li><strong>Light.</strong> At each age, light on the surface (<code>light_ledger</code>, <code>runaway_history.light_at</code>) minus what clouds and ozone and haze remove. Feeds the temperature and the photosynthetic budget (GEN.2225: photons in the class's band times quantum yield).</li>
+<li><strong>Heat.</strong> <code>interior_heat.heat_at(body, age)</code> plus tidal heat: drives outgassing, tectonics, reductants and the chemical budget.</li>
+<li><strong>Chemical energy.</strong> For each class and each epoch: <code>P_class = flux_of_limiting_reagent x |delta G(T, P, activities)|</code> where the activities are the <em>current</em> gas partial pressures and ocean concentrations, so a class's power budget is a function of the air the model has just built (the closing of the loop that Boss asked for). <code>gas_equilibrium</code> and <code>species_thermo</code> already hold the thermodynamic data for delta G.</li>
+</ul>
+<h3 id="45-the-oxygen-and-fire-limit-without-a-fixed-diluent">4.5 The oxygen and fire limit without a fixed diluent</h3>
+<p>Row 13 of the audit (<code>BIOTIC_O2_PRESSURE_MAX_PA</code> 0.35 atm, <code>ABIOTIC_O2_MAX</code> 0.95) is Earth combustion chemistry. The model replaces it by a <strong>flame-temperature criterion</strong>: the adiabatic flame temperature of the commonest fuel at the air's O<sub>2</sub> and diluent. A diluent with a lower molar heat capacity (monatomic argon, 20.8 J/mol/K, against N<sub>2</sub> at 29.1; recalled textbook values) gives a hotter flame at the same oxygen pressure, so the limit in an argon air is <em>lower</em> in O<sub>2</sub> pressure than in a nitrogen air. The limit is then a number per air, and Class M's own oxygen window (16 to 35.5 kPa, a label of human physiology) is decoupled from it (the audit's filing 4; <code>tests/test_oxygen_edge_clear_of_cap.py</code> currently couples them and must be rewritten with the change).</p>
+<h2 id="5-time-stepping">5. Time stepping</h2>
+<ul>
+<li><strong>Schedule.</strong> Reuse <code>air_history.schedule</code>: logarithmic from 10 kyr to 1 Gyr (4 steps per decade), then at most 0.25 Gyr, cut at the life stage ages, the oxygen rises and every event. The first stage of a young body (magma ocean, envelope boil-off) needs finer steps than the log schedule gives: add an adaptive rule, shorten a step when the largest relative change of any carried reservoir passes a tolerance, lengthen when it is under a tenth of it.</li>
+<li><strong>Stiff and fast species</strong> (radicals, water vapour at the saturation, CH<sub>4</sub> under an O<sub>2</sub> air, NH<sub>3</sub> under UV) are <em>quasi-steady</em>: their abundance is the algebraic balance of their sources and sinks at the step's state (lifetime form, as <code>life_air.standing_methane_mol</code> already does). Long-lived inventories (N<sub>2</sub>, Ar, carbonate carbon, mantle volatiles, water, the reductant store) are integrated.</li>
+<li><strong>Method.</strong> One backward-Euler step per interval with a Newton solve on the carried reservoirs (about 10 to 14 unknowns), a damped Jacobian by finite differences, the same damping rule as <code>gas_equilibrium</code>. Backward Euler keeps the sign of every reservoir and cannot overshoot on a short lifetime. A step that does not converge is halved, never forced. Conservation of each element is checked at every step.</li>
+<li><strong>Temperature.</strong> A step reads the greenhouse table (<code>atmosphere_state</code>) at the step's gases and the star's light; the 12 anchored full solves of <code>air_history.temperatures</code> remain the way to keep that cheap and accurate (within 1 K on average, 5 K at most from 100 Myr on, per the slice 1b measure; the first 100 Myr need their own law, steam and magma ocean, up to 20 K error today).</li>
+<li><strong>Events</strong> (flood basalts, large impacts, snowball onset; <code>air_events</code>): applied as a pulse of the fluxes above at their age, with the step cut at the event. They are draws on the body's own stream, so the run's stream does not move.</li>
+<li><strong>Determinism.</strong> All draws before the integration, on body-keyed streams; the integrator itself uses no random numbers, so a body gives the same history whenever it is made again.</li>
+</ul>
+<h2 id="6-how-this-replaces-the-earth-order-progression">6. How this replaces the Earth-order progression</h2>
+<p>The present path is a <em>sequence of modules</em>. The coupled path is <em>one state advanced by many fluxes</em>. What was a sequence becomes an outcome:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Today</th>
+<th>In the coupled model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Outgas, then climate, then CO<sub>2</sub> balance, then life adds O<sub>2</sub>, then cap&quot;</td>
+<td>all fluxes act in every step; the order observed in the history is whatever the balances do</td>
+</tr>
+<tr>
+<td>Life class chosen at the end, with an air checked against it</td>
+<td>life is <em>in</em> the history: a class begins when its reagents and energy exist at the step (GEN.1745 and the 11-15 rule of Boss: class assigned last, from the finished body)</td>
+</tr>
+<tr>
+<td>O<sub>2</sub> plateau at 600 Pa then second rise</td>
+<td>the reductant sink and the source evolve; a plateau, if there is one, appears as a balance</td>
+</tr>
+<tr>
+<td>N<sub>2</sub> inert</td>
+<td>N<sub>2</sub> has a cycle (fixation, burial, denitrification, escape)</td>
+</tr>
+<tr>
+<td>0.5 Pa CO<sub>2</sub> floor, hand caps on CH<sub>4</sub>, H<sub>2</sub>, H<sub>2</sub>S</td>
+<td>limits from kinetics and the compensation point of the class, or from escape and photochemistry</td>
+</tr>
+<tr>
+<td>0.35 atm fire limit</td>
+<td>flame criterion (4.5)</td>
+</tr>
+<tr>
+<td>255 to 395 K life windows etc.</td>
+<td>stay with GEN.2108 and its items; the model asks the class's window as an input</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Readings (labels computed from the finished state, never entered):</strong> dominant gas, &quot;reduced&quot; or &quot;oxidised&quot; (net electron inventory), &quot;hazy&quot; (CH<sub>4</sub>/CO2 ratio), &quot;snowball&quot; (ice branch), &quot;steam&quot;, &quot;stripped&quot;. The history stores these as readings.</p>
+<h3 id="worked-cases-the-model-should-produce-to-be-checked-not-promised">Worked cases the model should produce (to be checked, not promised)</h3>
+<ul>
+<li><strong>Argon-dominant, breathable.</strong> A 3 to 5 Earth-mass body, old star, K-rich mantle, oxidised magma ocean (large core partition, little N), a biosphere that fixes carbon and buries nitrogen: N<sub>2</sub> falls, argon accumulates, oxygenic life adds O<sub>2</sub> to about the flame limit of an argon air. Total pressure 50 to 150 kPa, argon the largest component. Requires GEN.E3, E4, E6.</li>
+<li><strong>CO<sub>2</sub>-sealed.</strong> Stagnant lid, no weathering of fresh rock, CO<sub>2</sub> outgassing wins: CO<sub>2</sub> dominant for ever. Already possible; becomes derived.</li>
+<li><strong>Oxygen from water loss, no life.</strong> H escape outruns reductants: an O<sub>2</sub>-rich air with no biosphere, with the cap from the flame law.</li>
+<li><strong>Methane–nitrogen cold air.</strong> Photochemistry too slow to destroy CH<sub>4</sub>: derived, no row.</li>
+<li><strong>A world that stays steam, or loses everything.</strong> Same law at the end of its path.</li>
+</ul>
+<h2 id="7-alignment-with-the-other-threads">7. Alignment with the other threads</h2>
+<ul>
+<li><strong>GEN.1745 (air history).</strong> Slices 1, 1b, 2a, 2b are in (<code>air_history.py</code>). The coupled model is the generalisation of 2b: <code>gas_trajectory</code> becomes the carried state; 2c's &quot;swap the end-only paths for the history's final step&quot; becomes the <em>final step of this model</em>. The plans of GEN.1745 slices 2c to 4 (storage, class last, events) are kept and become slices of this one (section 11); no duplicated module.</li>
+<li><strong>GEN.1746 (events and life ages).</strong> Events enter as flux pulses (section 5); life ages are the intervals between kills over the threshold already decided (30 percent, GEN.1746 LA1).</li>
+<li><strong>GEN.2225 to 2229 (life energy build, other thread).</strong> Interface contract, to be confirmed with that thread: <code>class_fluxes(body, epoch_state, class) -&gt; dict[formula, mol/yr]</code> with the power budget <code>P_class</code> in W/m2 and the limiting reagent named, for the O<sub>2</sub> source (2226), the C sinks and sources (2227) and the N, CH<sub>4</sub>, H<sub>2</sub> and H<sub>2</sub>S cycle (2228), all <strong>reading the epoch state's partial pressures and concentrations as the activities</strong> so the energy follows the air. The epoch model owns the integration, the state, the escape, outgassing, weathering and the coupling; that thread owns what each class does with an energy budget. A class that has no row in the ledger is a gap in the ledger, not in the model.</li>
+<li><strong>GEN.2204 / the loss thread (decided 12-26: one loss law for all masses, with GEN.2204, riding epoch 8 of bundle B7 with the light series).</strong> The loss flux of section 4.2 <em>is</em> that law, called at each step per species; the two ride the same epoch.</li>
+<li><strong>GEN.2203 (class letter reads the finished body only).</strong> Unchanged and required: the model never reads a class letter.</li>
+<li><strong>Audit filings</strong> (<code>reports/earth-tuned-values-audit-2026-12-26.md</code>): 3 (plate tectonics from the interior model) is read by the weathering and outgassing rows; 4 (fire limit) is section 4.5; 5, 6 and 7 are the energy thread's. The model needs 3 and 4 as their own items.</li>
+</ul>
+<h2 id="8-what-to-read-before-building-sources-tier">8. What to read before building (sources, tier)</h2>
+<p>I read none of these papers for this note; the first block is from the register and from the earlier GEN.1739 research, the second block is new and must be read.</p>
+<ul>
+<li><strong>Already in the register:</strong> R0693 ([R0693]; Archean air, V), R0692 ([R0692], diffusion-limited escape, C), R5252 (Alcott (paper not yet registered) oxygen plateau), R2488 and R2491 (Krissansen-Totton (paper not yet registered), 2021: coupled climate–carbon–redox model of Earth's history, the structural precedent), R5259 (Hoffman (paper not yet registered)), R4861 (Zahnle (paper not yet registered), reduced impact transients), R3378 (volatile inventories), R5317 and R5318 (nitrogen partition), Lenton, Daines and Mills (paper not yet registered) COPSE (model structure), Ozaki and Reinhard (paper not yet registered) (stochastic oxygen).</li>
+<li><strong>To find and read (new):</strong>
+<ol>
+<li>Nitrogen cycle over geological time and abiotic N<sub>2</sub> budgets: Goldblatt, Lenton and Watson (paper not yet registered) (Nature Geoscience, bistability of atmospheric oxygen and the Great Oxidation) for the structure; [R2171] (nitrogen budget of the Earth, already used by <code>nitrogen_budget</code>) for reservoir sizes; Stüeken et al. on biological N fixation and the N isotope record for the fixation and burial rates (recalled).</li>
+<li>Argon in planetary atmospheres: Pujol et al. on Ar in Earth's atmosphere and the mantle; the Mars and Venus Ar/N ratios (recalled), for the <em>validation</em> only.</li>
+<li>Nitrogen escape: Lichtenegger et al. and Airapetian on N<sub>2</sub> loss from young Earth and Mars (non-thermal, XUV; recalled).</li>
+<li>Flammability limit versus diluent: Lewis and von Elbe, <em>Combustion, Flames and Explosives of Gases</em>, for the dependence of the lower and upper flammability limit and flame temperature on the diluent heat capacity, and the &quot;Earth atmosphere fire limit&quot; papers behind GEN.1320 (Watson (paper not yet registered); Belcher et al. (paper not yet registered), recalled).</li>
+<li>Chemical energy for life: Amend and Shock (paper not yet registered) (Gibbs energy of reactions in hydrothermal systems); LaRowe and Amend (paper not yet registered) (power per cell); both recalled; this is the energy thread's, listed because the interface reads it.</li>
+<li>Rate laws for the carbonate–silicate cycle without an Earth identity: [R2628] (GP20, already used); [R1660, R2488].</li>
+<li>Hydrodynamic and Jeans hand-off per species: Volkov et al., Johnson et al.; already partly in <code>thermosphere</code>.</li>
+</ol>
+</li>
+<li><strong>Papers Boss cannot reach</strong> are not re-listed (<code>boss-cannot-access-papers</code>); use the secondhand route where a paper is on that list.</li>
+</ul>
+<h2 id="9-cost">9. Cost</h2>
+<p>Measured numbers from the GEN.1739 note, same machine class: a full <code>surface_air.solve</code> is 191 ms; a prototype history with N<sub>2</sub> and CO<sub>2</sub> took a median 142 ms for 6 to 39 steps (max 811 ms), 5 to 15 ms a step; generation costs about 4 s per system and 2.9 bodies per system have an air (+20 percent for the prototype). <strong>Estimate for this model (not measured):</strong> 12 reservoirs and a Newton solve of about 5 iterations per step, with the greenhouse read from the anchored table, should cost 30 to 80 ms a step, so 100 to 300 steps is 3 to 24 s a body unoptimised: far too much. Levers, in order: (1) only bodies with 500 Pa of air or more get the history, as Boss ruled for GEN.1745 (11-16); (2) steady-state algebra for the fast species and <em>long</em> steps while nothing moves (an Earth-like quiet Gyr is 4 steps, not 40); (3) a first-order extrapolation and a Newton start from the last step (1 to 2 iterations); (4) vectorised flux evaluation; (5) nothing is memoised across bodies (they differ). Target to be proven in slice 3: <strong>under 1.5 s a body at the median, under 10 s at the worst</strong>, measured on the 20 default systems of <code>timing.py</code>; if it misses, the fallback is the coarse schedule of <code>air_history</code> with the quasi-steady species only. Storage is the packed column of GEN.1745 (3 to 5 KB a system, 1 KB where restricted); no change here beyond more gases per step.</p>
+<h2 id="10-what-moves-stored-output">10. What moves stored output</h2>
+<p>Everything about an air, and so everything downstream of it:</p>
+<ul>
+<li>final gases of every body with an air (dominant gas, partials, pressure, temperature, greenhouse, albedo), Class M and every class read from the air, life ages and scores, habitability, sky colour, the map layers that colour by air;</li>
+<li>new stored data: the history (GEN.1745 slice 4) and its readings;</li>
+<li>draws: the new body-keyed streams do not move the run's stream; the model draws nothing from the ambient stream, so no other draw shifts. Epoch and golden: <strong>any slice that changes stored output may take its own new epoch</strong> (Boss, 12-26: nothing is in production until 8.1 is released and the generator fixes are in). Slices E1 to E6 are written to change nothing; the swap (E7) is the large one; a later slice that must move output takes an epoch rather than being held back. No census or epoch run until Boss says go.</li>
+<li>Class M counts and tiers: the 8.1 meter must be re-read after the swap; the abundance tiers (1 in 10 and the others) are <em>outputs</em> to be checked, and the tier dials of GEN.1720 (cycle share) and the hand dials in the air path go (they are Earth-nudges).</li>
+<li>The API's <code>life-air</code> route and the Life and air chart read the stored history (UX.237) and drop the backwards rebuild.</li>
+</ul>
+<p>No census is run for this design (Boss, 12-26). The measure of slice 0 (section 11) needs the paired census window Boss has set after the 8.1 build.</p>
+<h2 id="11-slice-plan-each-its-own-item-and-pr-one-thread-at-a-time-sonnet-55">11. Slice plan (each its own item and PR, one thread at a time, Sonnet 5.5)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Slice</th>
+<th>What</th>
+<th>Output change</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0</td>
+<td><strong>Measure first (report only):</strong> dominant-gas table of the stored airs of the next paired census (all bodies with an air, and of the worlds with O<sub>2</sub> 16 to 35.5 kPa: which diluent), and the conservation gaps of the present path (element balance of each body's final air against its inventory)</td>
+<td>none</td>
+<td>Boss's census window</td>
+</tr>
+<tr>
+<td>E1 (GEN.2237)</td>
+<td><strong>State and ledger:</strong> <code>air_state.py</code>: the reservoir dataclass, the element and electron ledger, the conservation test (atoms and electrons per flux), gas table readings. No flux yet</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>E2 (GEN.2238)</td>
+<td><strong>Flux library, no coupling:</strong> each flux of 4.2 as a function of the body and the step state, each checked against the end-state of the present path on 200 generated systems (outgassing, delivery, escape per species, photochemistry, weathering, oxidative weathering, reductant flux). The Earth identities are listed and replaced here, each with its stand-in</td>
+<td>none (tests)</td>
+<td>E1, GEN.2204 loss design</td>
+</tr>
+<tr>
+<td>E3 (GEN.2239)</td>
+<td><strong>Nitrogen and argon:</strong> the N cycle fluxes (fixation, burial, denitrification, nitrogen escape) as functions of the class fluxes of GEN.2228, and the time-resolved 40Ar source with the primordial noble gas inheritance</td>
+<td>none (module)</td>
+<td>E2, GEN.2228</td>
+</tr>
+<tr>
+<td>E4 (GEN.2240)</td>
+<td><strong>The integrator:</strong> adaptive implicit stepping, quasi-steady fast species, events as pulses, determinism, cost target; replaces the <code>gas_trajectory</code> of GEN.1745 2b and runs beside the present end-only path for comparison</td>
+<td>none (comparison harness)</td>
+<td>E2, E3</td>
+</tr>
+<tr>
+<td>E5 (GEN.2241)</td>
+<td><strong>Life coupling:</strong> classes' fluxes read the epoch state's activities and give back gas changes (the interface of section 7), including the life stages beginning when reagents and energy exist</td>
+<td>none</td>
+<td>E4, GEN.2225 to 2228</td>
+</tr>
+<tr>
+<td>E6 (GEN.2242)</td>
+<td><strong>Oxygen limit from flame physics:</strong> the flame criterion for any diluent; decouple the Class M oxygen edge from it; rewrite the guard test</td>
+<td>none until E8</td>
+<td>E4 (GEN.2240)</td>
+</tr>
+<tr>
+<td>E7 (GEN.2243)</td>
+<td><strong>The swap (new epoch):</strong> the final step of the history is the stored air; the end-only paths (<code>life._build_oxygen</code>, <code>life_air.apply_gases</code>, the backwards <code>air_history</code>, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API</td>
+<td><strong>yes: new epoch</strong>; later slices may add more</td>
+<td>E4 to E6, GEN.1745 4, 2203</td>
+</tr>
+<tr>
+<td>E8 (GEN.2244)</td>
+<td><strong>Measure and census:</strong> pair the new epoch's dominant-gas table with E0's; re-read Class M tiers; fix what the checks (section 12) find</td>
+<td>report</td>
+<td>E7 (GEN.2243)</td>
+</tr>
+<tr>
+<td>E9 (GEN.2245)</td>
+<td>Docs, stand-ins in GEN.725, release note, test cleanup</td>
+<td>none</td>
+<td>E7 (GEN.2243)</td>
+</tr>
+</tbody>
+</table></div>
+<p>E1 to E6 can merge one by one with no stored change, in line with the TEST GATE (changed files only). E7 is the one that needs Boss's go.</p>
+<h2 id="12-tests-and-validation-points">12. Tests and validation points</h2>
+<ul>
+<li><strong>Conservation:</strong> every flux conserves atoms and electrons; per body, inventory = air + dissolved + solid + lost at every step, to 1e-9.</li>
+<li><strong>Limits:</strong> with life off, an Earth-mass body at 1 AU of a Sun-like star must reach <em>some</em> balance without an Earth number inside (it is allowed to be wrong in kind, e.g. thick CO<sub>2</sub>, since there is no life); with each flux zeroed the model must reduce to the one it was (turn off escape: no loss).</li>
+<li><strong>Known cases as checks, never inputs (NO FIXED CONTENT rule respected):</strong> Venus-like (CO<sub>2</sub>, 90 bar, no ocean), Mars-like (thin CO<sub>2</sub> with the measured Ar/N and escape, V/M), Titan-like (N<sub>2</sub> and CH<sub>4</sub> at 1.5 bar), the Earth twin (78 kPa N<sub>2</sub> from its inventory and core, 0.93 percent Ar, 21 kPa O<sub>2</sub> once oxygenic life exists, the Archean CO<sub>2</sub> and CH<sub>4</sub> ranges of R0693). A miss is a finding for a stand-in or a flux, not a tweak to match.</li>
+<li><strong>Mutation checks:</strong> change the nitrogen sink off; argon share must rise as N<sub>2</sub> and CO<sub>2</sub> are removed; nothing else moves in that direction.</li>
+<li><strong>Determinism:</strong> the same body twice gives the same history; the stream positions are unchanged outside the history.</li>
+<li><strong>Performance guard:</strong> the E4 cost target as a test with a ceiling.</li>
+<li><strong>Meter:</strong> E8's dominant-gas table; the claim &quot;argon-dominant Class M exists&quot; is true only if the table shows it.</li>
+</ul>
+<h2 id="13-risks">13. Risks</h2>
+<ol>
+<li><strong>The recalled numbers</strong> (section 8) may change the picture; the design does not rest on any single one.</li>
+<li><strong>Cost</strong> (section 9) is the largest risk; the fallback is the coarse schedule.</li>
+<li><strong>A coupled model is easy to make unstable.</strong> Backward Euler, conservation checks and the quasi-steady split are the defence; E4 must include a stiffness test set (a young hot body, a snowball, a runaway).</li>
+<li><strong>It reveals other Earth anchors.</strong> The weathering levelling and the processing energy are two; expect more from E2's comparisons. Each gets a stand-in line with a tier, as Boss's rule says, not a hidden tweak.</li>
+<li><strong>Class M may not widen as much as hoped.</strong> Whether the label's narrowness comes from the generator or from the label's own window (O<sub>2</sub> 16 to 35.5 kPa, CO<sub>2</sub> under 1 kPa, 50 to 250 kPa total) is what E0 measures: the label does not name nitrogen, so the diluent can already be argon if the air makes it; the narrowness may be in what the air can make (the two O<sub>2</sub> caps and the absent N sink), in the temperature and water, or elsewhere. I could not tell from the code alone and have not run a census.</li>
+</ol>
+<h2 id="14-decisions-for-boss-cards">14. Decisions for Boss (cards)</h2>
+<p>Answered 12-26 3:2x PM EST: (1) the <strong>full coupled model, E1 to E9</strong>; (2) <strong>Class M allows any non-toxic inert diluent</strong> (nitrogen, argon or both, any share). Open: 3.</p>
+<ol>
+<li><strong>Scope:</strong> build the full coupled model (E1 to E9, new epochs wherever a slice moves output, E7 first), or only the part that lets the diluent and oxygen vary (E3, E6 and a nitrogen and argon history), leaving the rest of the pipeline.</li>
+<li><strong>Class M and the diluent:</strong> keep the Class M label as &quot;human-breathable oxygen window and no toxic gas&quot;, with argon and nitrogen both allowed as the diluent at any share (recommended), or require nitrogen to be the largest diluent.</li>
+<li><strong>Order:</strong> start with E0 and E1 now (no stored change), or wait for the 8.1 build to finish.</li>
+</ol>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

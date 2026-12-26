@@ -346,13 +346,13 @@ def test_a_system_has_a_row_for_each_class_it_holds_a_planet_or_moon_of(mysql_co
     try:
         sector_id, _expected = _fill_one_sector(conn)
         system_id = _place(conn, sector_id)
-        _set_classes(conn, system_id, ["K", "K", "O"])
+        _set_classes(conn, system_id, ["K", "K", "M"])
         counts = _class_counts(conn, system_id)
         rows = _rows(conn, system_id)
         class_rows = {reason: row for reason, row in rows.items() if reason.startswith(interests.CLASS_PREFIX)}
         assert {reason[len(interests.CLASS_PREFIX):]: row["n"] for reason, row in class_rows.items()} == \
             {letter: n for letter, n in counts.items() if letter in tuning.PLANET_CLASSES}
-        assert class_rows["class-K"]["n"] >= 2 and class_rows["class-O"]["n"] >= 1
+        assert class_rows["class-K"]["n"] >= 2 and class_rows["class-M"]["n"] >= 1
         assert all(row["best_score"] is None for row in class_rows.values())
         # a body that changes class moves the rows
         planet_id = conn.execute("SELECT MIN(id) AS id FROM planets WHERE star_system_id = ?", (system_id,)).fetchone()["id"]
@@ -370,25 +370,25 @@ def test_the_world_query_leaves_the_classes_out_and_the_class_query_cuts_each_cl
     try:
         sector_id, _expected = _fill_one_sector(conn)
         system_id = _place(conn, sector_id)
-        _set_classes(conn, system_id, ["K", "O"])
+        _set_classes(conn, system_id, ["K", "M"])
         lo, hi = _box(POSITION_PC)
         found = query.galaxy_system_interests_in_box(conn, lo, hi)
         assert found and not any(reason.startswith(interests.CLASS_PREFIX) for system in found for reason in system["reasons"])
         by_class = query.galaxy_class_interests_in_box(conn, lo, hi, 5)
         assert [s["id"] for s in by_class] == [system_id]
-        assert {"class-K", "class-O"} <= set(by_class[0]["reasons"])
+        assert {"class-K", "class-M"} <= set(by_class[0]["reasons"])
         assert not any(reason in by_class[0]["reasons"] for reason in interests.BASE_REASONS)
         assert (by_class[0]["x"], by_class[0]["y"], by_class[0]["z"]) == POSITION_PC and by_class[0]["name"]
         assert query.galaxy_class_interests_in_box(conn, lo, hi, 0) == []
         far_lo, far_hi = _box((-5000.0, 0.0, 0.0))
         assert query.galaxy_class_interests_in_box(conn, far_lo, far_hi, 5) == []
-        # each class is cut alone: the most-populated system keeps class K, and class O (only the first system has it) is not touched
+        # each class is cut alone: the most-populated system keeps class K, and class M (only the first system has it) is not touched
         second = _second_system(conn, sector_id, "K")
         cut = query.galaxy_class_interests_in_box(conn, lo, hi, 1)
         by_id = {s["id"]: s for s in cut}
         assert set(by_id) == {system_id, second}
         assert "class-K" in by_id[second]["reasons"] and "class-K" not in by_id[system_id]["reasons"]
-        assert "class-O" in by_id[system_id]["reasons"]
+        assert "class-M" in by_id[system_id]["reasons"]
     finally:
         conn.rollback()
         conn.close()
@@ -402,7 +402,7 @@ def test_a_small_node_lists_the_classes_with_the_worlds_and_a_big_node_does_not(
         edge_pc = ly_to_pc(query.DEFAULT_SECTOR_EDGE_LY)
         position = spherical.sector_position_pc(*ADDRESS, edge_pc)
         conn.execute("UPDATE star_systems SET galaxy_x_pc = ?, galaxy_y_pc = ?, galaxy_z_pc = ? WHERE id = ?", (*position, system_id))
-        _set_classes(conn, system_id, ["K", "O"])
+        _set_classes(conn, system_id, ["K", "M"])
         chain = drill_chain_of(*spherical.sector_address_at(position, edge_pc))
         sector_key = format_drill_key(chain[-1])
         wide = next(block for block in chain if block.m > nodes.CLASS_ABOVE and block.m <= nodes.COARSE_ABOVE)
@@ -410,7 +410,7 @@ def test_a_small_node_lists_the_classes_with_the_worlds_and_a_big_node_does_not(
         found = nodes.galaxy_nodes(conn, [sector_key, wide_key])["nodes"]
         listed = found[sector_key]["interests"]
         assert [s["id"] for s in listed] == [system_id]
-        assert {interests.HABITABLE, "class-K", "class-O"} <= set(listed[0]["reasons"]), "one entry with the world reasons and the classes"
+        assert {interests.HABITABLE, "class-K", "class-M"} <= set(listed[0]["reasons"]), "one entry with the world reasons and the classes"
         assert not any(reason.startswith(interests.CLASS_PREFIX) for system in found[wide_key]["interests"] for reason in system["reasons"])
         conn.execute("DELETE FROM system_interests WHERE star_system_id = ? AND reason NOT LIKE ? AND reason NOT LIKE ?",
                      (system_id, *(prefix + "%" for prefix in interests.PER_CLASS_PREFIXES)))
