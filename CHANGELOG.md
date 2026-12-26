@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5382+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries three job-engine bugs found by the first soak runs (OPS.446, OPS.447, OPS.448).
+
+### Changed
+- TODO: filed OPS.446 (a run started just before an engine kill is never taken over), OPS.447 (a Redis stop during a command ends in a raw traceback) and OPS.448 (after a MySQL restart the job hand-out stalls).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5381+db292.gen150.api15] - 2026-12-26
 
 **Headline:** The job engine has a live console of its own at /engine/, in a separate service, so it still shows when the site is down.
