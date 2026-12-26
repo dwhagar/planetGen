@@ -1016,6 +1016,8 @@ def log(conn, run_id, message, level="info", kind="log", now=None, **fields):
     if debug_log.debug_log_active():
         debug_log.trace(f"run {run_id}: {message} ({kind}" + "".join(f", {name}={value}" for name, value in fields.items()
                                                                   if value is not None) + ")", area="queue")
+    from planetgen.queue import events          # the engine's one stream (OPS.436) says it too, so a live page needs no run-by-run reading; events.py imports this file
+    events.emit(conn, "run." + kind, message, run_id=run_id, level=level, now=entry["t"])
     return _s(conn.xadd(events_key(run_id), entry, maxlen=EVENTS_MAXLEN, approximate=True))
 
 

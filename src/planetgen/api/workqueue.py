@@ -17,13 +17,14 @@ admin sets (OPS.158, `/tuning`).
 Rerunning a run (Retry) starts a Generate page job, so it lives with the page (`web/queue_page.py`), not here.
 """
 
+import json
 import re
 import time
 
-from flask import Blueprint, g, jsonify, request
+from flask import Blueprint, Response, g, jsonify, request, stream_with_context
 
-from planetgen.queue import controls, held, jobbeat, jobview, ledger, planrows, load as systemLoad, pause as queuePause, profileclaim, redisqueue, runcontrol, runrecord, runview, stopall, supervisor, unitwatch, waiting, warmphases
-from planetgen.util import log
+from planetgen.queue import controls, eventstream, held, jobbeat, jobview, ledger, planrows, load as systemLoad, pause as queuePause, profileclaim, redisqueue, runcontrol, runrecord, runview, stopall, supervisor, unitwatch, waiting, warmphases
+from planetgen.util import log, sse
 
 from .authz import audit, require_admin
 from .common import ApiError, get_control_db, require_json_body
@@ -429,6 +430,31 @@ def supervisor_state():
     starts nothing (OPS.434): `alive` is false while the engine is not running."""
     connection = _redis()
     return jsonify(supervisor.overview(connection))
+
+
+@bp.route("/events", methods=["GET"])
+@require_admin()
+def engine_events():
+    """`GET /api/admin/work/events` -- the engine's live event stream (OPS.436, `queue/eventstream.py`), as Server-Sent Events: a `snapshot` first (the engine's sign of life and the live runs with their counts), then each
+    `engine` event as it happens, `resync` when the client's `Last-Event-ID` is older than the capped stream holds, `down` when Redis does not answer. The response ends by itself after `eventstream.SECONDS`; the
+    browser reconnects with its last id and misses nothing. `?last=` stands for the header where a client cannot set it."""
+    try:
+        connection = _redis()
+    except ApiError:
+        connection = None
+    last = request.headers.get("Last-Event-ID") or request.args.get("last") or None
+
+    def body():
+        if connection is None:
+            yield sse.retry(eventstream.RETRY_MILLISECONDS)
+            yield sse.frame("down", json.dumps({"reason": "Redis does not answer", "poll_seconds": eventstream.POLL_FALLBACK_SECONDS}))
+            return
+        yield from eventstream.stream(connection, last)
+
+    response = Response(stream_with_context(body()), mimetype="text/event-stream")
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Accel-Buffering"] = "no"          # nginx: pass events through
+    return response
 
 
 @bp.route("/waiting", methods=["GET"])
