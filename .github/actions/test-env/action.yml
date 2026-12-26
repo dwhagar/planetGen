@@ -37,11 +37,36 @@ runs:
       shell: bash
       run: python -m pip install --upgrade pip && pip install -e ".[${{ inputs.extras }}]"
 
+    - name: Restore the backup copy of the datasets
+      # The datasets and the NLTK words corpus are kept in this repository's own private Actions cache by dataset-backup.yml (made from the upstream hosts, every file
+      # checked against the catalogue's sha256). Nothing is published: the cache is readable only by this repository's runs. A miss is fine, the hosts are asked as before.
+      id: dataset-backup
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/dataset-backup
+        key: dataset-backup-v1-none
+        restore-keys: dataset-backup-v1-
+
+    - name: Point setup at the backup copy
+      shell: bash
+      run: |
+        if [ -f "$RUNNER_TEMP/dataset-backup/MANIFEST.sha256" ]; then
+          echo "PLANETGEN_DATASET_BACKUP=$RUNNER_TEMP/dataset-backup" >> "$GITHUB_ENV"
+          echo "Backup copy restored: $(wc -l < "$RUNNER_TEMP/dataset-backup/MANIFEST.sha256") files"
+        else
+          echo "::warning::No backup copy of the datasets in the cache yet (run the Dataset backup workflow); the data hosts are asked directly."
+        fi
+
     - name: Pre-fetch the NLTK 'words' corpus
       # planetgen/names/wordlists.py checks nltk.data.find() before ever downloading; fetching here means a rate-limited
       # download never fails a test partway through.
       shell: bash
       run: |
+        # The backup copy first (dataset-backup.yml): the corpus goes where nltk looks and no download is made.
+        if [ -n "$PLANETGEN_DATASET_BACKUP" ] && [ -f "$PLANETGEN_DATASET_BACKUP/nltk_words.zip" ]; then
+          mkdir -p "$HOME/nltk_data/corpora" && cp "$PLANETGEN_DATASET_BACKUP/nltk_words.zip" "$HOME/nltk_data/corpora/words.zip"
+          if python -c "import nltk; nltk.data.find('corpora/words')"; then exit 0; fi
+        fi
         # The download host answers 503 now and then (12-25: two shards of a full run died on it), so it is tried again with a longer wait each time.
         for attempt in 1 2 3 4 5 6 7 8; do
           if python -m nltk.downloader words < /dev/null; then exit 0; fi
