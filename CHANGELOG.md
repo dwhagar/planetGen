@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5365+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
+
+### Changed
+- `stored_phenomena._rogue_kind` is "Planet" for any rogue that is not a brown dwarf (GEN.2075, with GEN.2052); the type row writes the class code with its digit (`class_code.format_code`) as any other world's page does. The class itself was already stored on rogue planets by the one classing code; no second table.
+
 ## [8.0.5364+db292.gen150.api15] - 2026-12-26
 
 **Headline:** The class code's digit is explained: a table on the Classes page, pointers from the class pages, a `?` beside the code on a planet's page, and a digit-9 body says which domain limits it.
