@@ -2009,6 +2009,24 @@ CREATE TABLE IF NOT EXISTS galaxy_block_light_parts (
     PRIMARY KEY (shell_index, band_index, wedge_index)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- galaxy_cell_gravity (v293, DB.155): the point mass of every 0.25 pc cell (`cell_key`, the Morton key of `galaxy/cellkey.py` that the object tables hold as a generated column) that holds at least one massive object
+-- nothing was built from: a scattered neutron star, black hole or other massive phenomenon not yet built, and a bright star no system was built around (`db/cell_gravity.py`). A row holds the
+-- `source_count` and the count of each kind, the summed `mass_solar`, the mass-weighted center (`center_*_mpc`) and the `epoch_unix` the row holds at. A generated sector keeps its own full
+-- tables and its objects leave the cell. Derived data, no foreign key; the scatter rows are not changed.
+CREATE TABLE IF NOT EXISTS galaxy_cell_gravity (
+    cell_key             BIGINT UNSIGNED NOT NULL,
+    source_count         BIGINT UNSIGNED NOT NULL,
+    neutron_star_count   BIGINT UNSIGNED NOT NULL,
+    black_hole_count     BIGINT UNSIGNED NOT NULL,
+    other_count          BIGINT UNSIGNED NOT NULL,
+    mass_solar           DOUBLE NOT NULL,
+    center_x_mpc         DOUBLE NOT NULL,
+    center_y_mpc         DOUBLE NOT NULL,
+    center_z_mpc         DOUBLE NOT NULL,
+    epoch_unix           DOUBLE NOT NULL,
+    PRIMARY KEY (cell_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- region_stats (v161, DB.107): one row per named region of the Galaxy Map (`galaxy/named_regions.py`): a 9-block, `(shell_index,
 -- band_index, wedge_index)` (the level, 9, is implied), that holds at least one generated sector. `sector_count` is how many of
 -- its sectors are generated and `capacity` how many its outline holds (the share charted is `sector_count / capacity`),
