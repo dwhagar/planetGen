@@ -37,7 +37,7 @@ short-range forces other than the quench rates given; a mutual inclination of 90
 import math
 from dataclasses import dataclass
 
-from planetgen.physics import constants, rings, secular_chain, spin, stability
+from planetgen.physics import constants, rings, secular_chain, spin, stability, star_age
 from planetgen.util import draw
 from planetgen.physics import unit_registry as units
 
@@ -342,7 +342,7 @@ def pump_moons(planet, ledger=None):
     axes = [moon.distance for moon in moons]
     masses = [moon.mass for moon in moons]
     sibling_rates = secular_chain.precession_rates(axes, masses, planet.mass)[0] if len(moons) > 1 else (0.0,) * len(moons)
-    age_yr = planet.star.age * 1.0e9
+    age_yr = star_age.of_body(planet, "the Kozai lifetime of a moon", zero_is_age=True) * 1.0e9
     planet_density = planet.mass / (4.0 / 3.0 * math.pi * (planet.radius * 1000.0) ** 3)
     lost = []
     for moon, sibling_rate in zip(moons, sibling_rates):

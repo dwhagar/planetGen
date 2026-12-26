@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from planetgen.physics import bulk_composition as bc, constants, giant_draw, giant_radius, ice_giant_heat, orbit_elements
+from planetgen.physics import bulk_composition as bc, constants, giant_draw, giant_radius, ice_giant_heat, orbit_elements, star_age
 from planetgen.util import draw
 
 JUPITER_MASS_KG = constants.JUPITER_MASS_TO_KG
@@ -201,7 +201,7 @@ def test_a_giant_drawn_young_is_settled_to_the_tables_radius_at_the_final_age():
     body.star.age = 9.0
     assert giant_draw.settle(body) is True
     assert body.radius < drawn_radius
-    assert body.radius == pytest.approx(_table_radius_at(body, 9.0), rel=1e-9)
+    assert body.radius == pytest.approx(_table_radius_at(body, star_age.of_body(body, "the giant's radius table", zero_is_age=True)), rel=1e-9)
     assert getattr(body, giant_draw.SETTLE_ATTRIBUTE).radius_km == body.radius
     assert body.density == pytest.approx(body.mass / (4 / 3 * 3.141592653589793 * (body.radius * 1000) ** 3) / 1000)
     assert sum(bc.bulk_fractions(body).shares().values()) == pytest.approx(1.0, abs=1e-9)
@@ -218,7 +218,7 @@ def test_a_giant_on_an_eccentric_orbit_is_sized_at_the_mean_light():
     body = _drawn_giant(23, mass_earth=300.0, distance=0.05)
     body.eccentricity = 0.6
     assert giant_draw.settle(body) is True
-    assert body.radius == pytest.approx(_table_radius_at(body, body.star.age, 0.6), rel=1e-9)
+    assert body.radius == pytest.approx(_table_radius_at(body, star_age.of_body(body, "the giant's radius table", zero_is_age=True), 0.6), rel=1e-9)
 
 
 def test_a_change_under_the_tolerance_keeps_the_interior():

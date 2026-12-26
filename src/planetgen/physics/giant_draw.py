@@ -246,7 +246,7 @@ def draw_giant(planet, radius_given, fallback_radius_km):
         elif core_earth is None:
             planet.radius = fallback_radius_km(planet.mass)
         else:
-            planet.radius = _table_radius_km(mass_earth, core_earth, flux_w_m2, planet.star.age)
+            planet.radius = _table_radius_km(mass_earth, core_earth, flux_w_m2, star_age.of_body(planet, "a giant's radius table", zero_is_age=True))
             setattr(planet, SETTLE_ATTRIBUTE, DrawnGiant(ratios, envelope_z, heavy_earth, planet.radius))
     _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2, ice_shares)
 
@@ -309,7 +309,7 @@ def settle(planet):
     flux_w_m2 = climate_draws.starlight_w_m2(planet.star.luminosity, light_au * constants.AU_TO_KM) \
         + radiation_field.companion_light_w_m2(planet.star, light_au)       # GEN.1441: the other stars' light too
     flux_w_m2 *= eclipses.kept_share(eclipses.light_factor_of(planet))       # GEN.1484: a circumbinary giant keeps the share its two stars' eclipses leave
-    radius_km = _table_radius_km(mass_earth, core_earth, flux_w_m2, planet.star.age)
+    radius_km = _table_radius_km(mass_earth, core_earth, flux_w_m2, star_age.of_body(planet, "a giant's radius table", zero_is_age=True))
     if abs(radius_km - drawn.radius_km) <= SETTLE_TOLERANCE * drawn.radius_km:
         return False
     stream = settle_stream(planet)

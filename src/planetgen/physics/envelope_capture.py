@@ -32,7 +32,7 @@ Use:
 import math
 
 from planetgen.physics import bulk_structure, constants, envelope_escape, helium_fractionation, orbit_elements, super_puff
-from planetgen.physics import radiation_field
+from planetgen.physics import radiation_field, star_age
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw
 
@@ -237,7 +237,7 @@ def _loss(body, start, tides, trace=None):
     if tides and getattr(body, "axial_tilt_deg", None) is not None:
         def step_ratio(mass, fraction, radius):
             return tidal_ratio(body, mass, fraction, flux, radius)
-    left = envelope_escape.envelope_left_earth(mass_earth, start, insolation, _kg_to_msun(star.mass), luminosity, star.age, distance_au=distance_au if radiation_field.companions_of(star) else None,
+    left = envelope_escape.envelope_left_earth(mass_earth, start, insolation, _kg_to_msun(star.mass), luminosity, star_age.of_body(body, "an envelope's loss", zero_is_age=True), distance_au=distance_au if radiation_field.companions_of(star) else None,
                                                emitters=radiation_field.xuv_emitters(star, distance_au), radius_ratio=step_ratio, trace=trace)      # GEN.1442: the other stars' XUV too
     return mass_earth, insolation, flux, left
 
@@ -295,7 +295,7 @@ def kept_with_tide(body, start, tides=False):
     if left <= 0.0:
         return None
     fraction = left / (mass_earth + left)
-    radius = super_puff.radius_earth(mass_earth, fraction, flux, star.age)
+    radius = super_puff.radius_earth(mass_earth, fraction, flux, star_age.of_body(body, "a super-puff's radius", zero_is_age=True))
     ratio = tidal_ratio(body, mass_earth, fraction, flux, radius) if tides else 1.0
     return fraction, radius * ratio, ratio
 
