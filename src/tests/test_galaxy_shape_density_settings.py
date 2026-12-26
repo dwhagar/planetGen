@@ -102,7 +102,7 @@ def test_the_command_line_and_the_page_offer_the_same_defaults():
     args = parser.parse_args([])
     assert (args.arm_contrast, args.nuclear_amplitude) == (None, None)
     fixed = {row.name: row.auto_value for row in generate_page.PLAN_FIELDS}
-    assert fixed["arm_contrast"] == 0.4 and fixed["nuclear_amplitude"] == 1.0
+    assert fixed["arm_contrast"] == 0.7 and fixed["nuclear_amplitude"] == 1.0
 
 
 def test_the_page_turns_the_settings_into_plan_options():
