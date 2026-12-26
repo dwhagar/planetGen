@@ -108,9 +108,8 @@ REDOX_FACTOR_RANGE = (0.2, 5.0)
 """A mantle one log unit more reduced than Earth's puts out `10 ** 0.25` times the reductants and holds that times the store, kept inside the range."""
 
 LIGHT_EXPONENT = 0.5
-"""float: Production goes as the active light to this power: it saturates (T6, L3)."""
+"""float: Production goes as the active light to this power: a sub-linear response, not a ceiling: more light always gives more (T6, L3; GEN.2226 removed the old clamp of the ratio to 2)."""
 
-LIGHT_RANGE = (0.0, 2.0)
 PAR_NM = (400.0, 700.0)
 """tuple[float]: The photosynthetically active band, nm: class 1a's (chlorophyll a), the band Earth's production is counted in."""
 
@@ -126,8 +125,8 @@ TEMPERATURE_ACTIVATION_EV = 0.32
 """float: The activation energy of photosynthesis, eV ([R5299]: about 0.32 eV from Rubisco carboxylation, against 0.65 eV for respiration). [BO5, T1, L0.]"""
 
 REFERENCE_TEMPERATURE_K = 288.0
-OCEAN_SPAN_K = (258.0, 275.0, 315.0, 343.0)
-"""tuple[float]: The temperatures, K, at which the factor for the sea's liquid range rises from 0 to 1 and falls to 0 again (T6, L3)."""
+OCEAN_SPAN_K = (258.0, 275.0, 340.0, tuning.AQUIFER_LIFE_MAX_K)
+"""tuple[float]: The temperatures, K, at which the factor for the sea's liquid range rises from 0 to 1 and falls to 0 again: the cold edge is brine freezing (T6, L3); the warm ramp ends at the hottest life known to grow, 395 K (`tuning.AQUIFER_LIFE_MAX_K`), where it was 343 K, an Earth sea's hot limit, before GEN.2226 (T6, L3)."""
 
 LIVING_HYDROSPHERES = ("surface ocean", "hycean")
 """tuple: The states with a sunlit sea for the photosynthesis to stand in (a `brine seep` is not one, GEN.908; its life, and a melt's or a spring's, is a refuge of `surface_refuge`, GEN.1723)."""
@@ -287,7 +286,7 @@ def refuge_productivity(body, area_m2, band=PAR_BAND):
     refuge = surface_refuge.refuge_of(habitability_world.values_from_body(body))
     if refuge.area <= 0.0 or not refuge.temperature_k:
         return 0.0
-    light = _clamp(active_light_ratio(body, band), *LIGHT_RANGE) ** LIGHT_EXPONENT
+    light = max(0.0, active_light_ratio(body, band)) ** LIGHT_EXPONENT
     sea_like = (refuge.area - refuge.plants_cover) / SOURCE_REFERENCE_COVER
     land_plants = LAND_SHARE_OF_BURIAL * refuge.plants / EARTH_LAND_FRACTION      # GEN.1729: the wet land that roots reach, at Earth's burial per area of land under plants
     return EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * (sea_like + land_plants) * light * temperature_factor(refuge.temperature_k)
@@ -298,8 +297,8 @@ def productivity(body, area_m2, band=PAR_BAND):
     if getattr(body, "hydrosphere", None) not in LIVING_HYDROSPHERES:
         return refuge_productivity(body, area_m2, band)
     ocean = getattr(body, "ocean_fraction", None) or 0.0
-    light = _clamp(active_light_ratio(body, band), *LIGHT_RANGE) ** LIGHT_EXPONENT
-    return (EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * min(ocean / SOURCE_REFERENCE_COVER, 1.3) * light
+    light = max(0.0, active_light_ratio(body, band)) ** LIGHT_EXPONENT
+    return (EARTH_BURIAL_MOL_YR * (area_m2 / EARTH_AREA_M2) * (ocean / SOURCE_REFERENCE_COVER) * light
             * temperature_factor(getattr(body, "surface_temperature", None)))
 
 

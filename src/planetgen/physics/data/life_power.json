@@ -1,0 +1,141 @@
+{
+ "version": 1,
+ "title": "The life power budget",
+ "description": "How much carbon a life class fixes a year per square metre of its world, from the energy it can use and what it costs to make a mole of carbon (GEN.2225). Photons or electrons in, mol C/m2/yr out; the Earth is a test point for the one efficiency that has no first-principles value, never a divisor. Every number carries its source tier (T1 to T9) and tweak level (L0 to L4). Values marked recalled are from memory and must be read before the registry calls them verified.",
+ "numbers": {
+  "carbon_reduction_kj_per_mol": {
+   "value": 479.0,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "Free energy to reduce CO2 to carbohydrate (CH2O), kJ per mol C, four electrons: the standard 475 to 479 kJ/mol of the photosynthesis equation (stoichiometry and standard free energies)"
+  },
+  "electrons_per_carbon": {
+   "value": 4.0,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "CO2 -> CH2O takes four electrons per carbon (balanced equation)"
+  },
+  "growth_efficiency": {
+   "value": 0.19,
+   "tier": "T4",
+   "tweak": "L2",
+   "basis": "The share of a couple's free energy that ends in new carbon, so mol C per mol of electrons = efficiency x |dG per electron| / (carbon_reduction / 4). 0.19 gives 0.026 C per electron for methanogenesis, inside the 0.04 to 0.15 C per O2-equivalent (0.01 to 0.04 per electron) of [R5348] (read in the sealed-ocean thread); thermodynamic growth models give 0.1 to 0.4 (recalled)"
+  },
+  "net_light_efficiency": {
+   "value": 0.0017,
+   "tier": "T4",
+   "tweak": "L2",
+   "basis": "The share of in-band starlight absorbed at the surface (the mean over the sphere, S(1-albedo)/4) that ends as net primary production, energy over energy. First-principles value is the nutrient, water and canopy limits of a biosphere, which are the supply layer's; this is the one calibrated efficiency: it makes the Sun's 1a biosphere give the ocean-mean 11.5 mol C/m2/yr (global NPP over area, ocean_production_mol_c_m2_yr). Earth is the test point it is set on, not a ratio the model divides by"
+  },
+  "reference_band_energy_share": {
+   "value": 0.43,
+   "tier": "T1",
+   "tweak": "L0",
+   "basis": "The share of a 5772 K blackbody's power in 400 to 700 nm (Planck integral; the usual 0.4 to 0.45 of sunlight) used to turn a class's band share of photons into a power in its band"
+  },
+  "h2_electrons_per_joule": {
+   "value": null,
+   "tier": "T3",
+   "tweak": "L2",
+   "basis": "mol of electrons a year from hydrogen of serpentinisation and the water-rock reactions per joule a year of the interior's heat: Earth's 2.3 Tmol H2 a year (ledger earth_h2_tmol_yr, [R3393] read) x 2 electrons over Earth's heat (HEAT_FLUX_EARTH x area x year). A rate per joule, not a share of Earth"
+  },
+  "donor_electrons_per_joule": {
+   "value": null,
+   "tier": "T3",
+   "tweak": "L2",
+   "basis": "The same for the reduced iron, sulfur and hydrogen of volcanism and hydrothermal water: 80 Tmol of electrons a year (ledger earth_donor_electron_tmol_yr, [R3393] read) over Earth's heat"
+  },
+  "sulfur_and_haze_electrons_per_joule": {
+   "value": null,
+   "tier": "T9",
+   "tweak": "L4",
+   "basis": "PENDING GEN.2228: Classes 5, 7 and 9 take the donor rate on the body's heat until the sulfur and haze chemistry is a flux of its own; the supply layer's sulfur and haze shares (sulfur_supply, hydrogen_acetylene_supply) still multiply their production"
+  },
+  "power_floor_w_m2": {
+   "value": 1e-09,
+   "tier": "T9",
+   "tweak": "L4",
+   "basis": "The power budget at which the energy term of a class is 0: a stand-in until the maintenance power per cell of subsurface microbes (recalled, 1e-19 to 1e-15 W per cell) is turned into a community of one place (GEN.2107)"
+  },
+  "power_full_w_m2": {
+   "value": 0.1,
+   "tier": "T9",
+   "tweak": "L4",
+   "basis": "The power budget at which the energy term of a class is 1: a stand-in set a little under the photosynthetic power of a Sun-lit ocean (0.2 to 0.3 W/m2), until the thresholds are from energy per genome (GEN.2107)"
+  },
+  "retinal_share": {
+   "value": 0.05,
+   "tier": "T5",
+   "tweak": "L1",
+   "basis": "The share of the usable band light a retinal pigment turns into ATP and no carbon (as RETINAL_SHARE of life_classes had it, GEN.881)"
+  },
+  "nitrogen_per_carbon": {
+   "value": 0.151,
+   "tier": "T2",
+   "tweak": "L0",
+   "basis": "Nitrogen buried with organic carbon, mol N per mol C: the 16 to 106 of the Redfield ratio of marine organic matter (recalled; stoichiometry of biomass). The N2 of the air is drawn down by this times the carbon a biosphere buries (denitrification returns the rest); GEN.2228 gives it to the epoch model as the nitrogen sink of the classes"
+  }
+ },
+ "couples": {
+  "3a": {
+   "fuel": "h2",
+   "dg_kj_per_electron": 16.4,
+   "basis": "4 H2 + CO2 -> CH4 + 2 H2O, 131 kJ per mol CH4 (aqueous standard; recalled), 8 electrons"
+  },
+  "3b": {
+   "fuel": "radiolytic",
+   "dg_kj_per_electron": 16.4,
+   "basis": "Radiolytic hydrogen eaten the same way (methanogenesis or sulfate reduction, 16 to 25 kJ per electron; recalled)"
+  },
+  "6": {
+   "fuel": "h2",
+   "dg_kj_per_electron": 16.4,
+   "basis": "Hydrogen and the dense CO2 as the oxidant: the same couple as 3a"
+  },
+  "8": {
+   "fuel": "h2",
+   "dg_kj_per_electron": 16.4,
+   "basis": "Hydrogen with CO2 in ammonia water: the same couple; the cold slows it, the rate factor of the clock carries that"
+  },
+  "4a": {
+   "fuel": "donor",
+   "dg_kj_per_electron": 100.0,
+   "basis": "Sulfide, iron or ammonium with O2: H2S + 2 O2 -> SO4(2-), about 798 kJ per 8 electrons (recalled)"
+  },
+  "4b": {
+   "fuel": "donor",
+   "dg_kj_per_electron": 70.0,
+   "basis": "Sulfide or iron with nitrate to N2 (denitrification), 60 to 80 kJ per electron (recalled)"
+  },
+  "4c": {
+   "fuel": "donor",
+   "dg_kj_per_electron": 100.0,
+   "basis": "Reduced donors with perchlorate or chlorate to chloride, about 100 kJ per electron (recalled; a stand-in until read)"
+  },
+  "2": {
+   "fuel": "donor",
+   "dg_kj_per_electron": null,
+   "basis": "Anoxygenic light-eaters: light makes the energy, the donor limits the carbon: the smaller of the photon and electron carbon (4 electrons a carbon, no free energy term)"
+  },
+  "5a": {
+   "fuel": "sulfur",
+   "dg_kj_per_electron": 30.0,
+   "basis": "Reduced sulfur in acid, sulfur disproportionation and oxidation, 20 to 40 kJ per electron (a stand-in until read; T9)"
+  },
+  "5b": {
+   "fuel": "sulfur",
+   "dg_kj_per_electron": 30.0,
+   "basis": "As 5a"
+  },
+  "9": {
+   "fuel": "sulfur",
+   "dg_kj_per_electron": 30.0,
+   "basis": "As 5a"
+  },
+  "7": {
+   "fuel": "haze",
+   "dg_kj_per_electron": 40.0,
+   "basis": "Acetylene and hydrogen to ethane or methane in a cold hydrocarbon sea, about 90 kJ per electron for C2H2 + H2 -> C2H4 (recalled) halved for the cold's slow kinetics: a stand-in until read; T9"
+  }
+ }
+}

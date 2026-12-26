@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from planetgen.physics import biogenic_oxygen, carbon_burial, continental_weathering as cw, life_air, life_supply, surface_pressure as sp, waterworld_carbon as wc
+from planetgen.physics import biogenic_oxygen, carbon_burial, continental_weathering as cw, life_air, life_classes, life_power, surface_pressure as sp, waterworld_carbon as wc
 
 EARTH_LAW = wc.SeafloorLaw(activation_j_mol=75.0e3, ph_exponent=0.27, spreading_exponent=0.47)
 Q = sp.HEAT_FLUX_EARTH_W_M2
@@ -58,33 +58,43 @@ def _row(number):
     return life_air.CLASSES[number]
 
 
-def test_an_earth_sized_world_with_earths_donors_fixes_the_20_tmol_of_carbon_the_photoferrotrophs_do_and_buries_a_fiftieth():
+def _class(class_id):
+    return life_classes.describe(class_id)
+
+
+EARTH_BODY = {"hydrosphere": "surface ocean", "internal_heat_flux_w_m2": 0.0614, "tidal_flux_w_m2": 0.0, "mantle_redox": None, "ocean_depth_km": None}
+
+
+def test_an_earth_sized_world_fixes_the_carbon_its_heats_electrons_buy_and_buries_a_fiftieth(monkeypatch):
     body = SimpleNamespace(radius=6371.0)
-    supplies = {"donor_supply": 1.0, "h2_supply": 1.0}
-    area_ratio = biogenic_oxygen.area_m2(body) / biogenic_oxygen.EARTH_AREA_M2
-    assert carbon_burial.fixed_carbon_mol_yr(body, _row("2"), supplies) == pytest.approx(20.0e12 * area_ratio)         # 80 Tmol of Fe2+ over 4 electrons a carbon [R3393]
-    assert carbon_burial.fixed_carbon_mol_yr(body, _row("4"), supplies) == pytest.approx(20.0e12 * area_ratio * life_supply.number("sealed_fuel_efficiency"))
-    hydrogen = carbon_burial.fixed_carbon_mol_yr(body, _row("3"), supplies)
-    assert hydrogen == pytest.approx(life_air.number("earth_h2_tmol_yr") * 1e12 * 2.0 / 4.0 * area_ratio * life_supply.number("sealed_fuel_efficiency"))
+    area = biogenic_oxygen.area_m2(body)
+    monkeypatch.setattr(carbon_burial.habitability_world, "values_from_body", lambda b: dict(EARTH_BODY))
+    donor = carbon_burial.fixed_carbon_mol_yr(body, _class("2"), _row("2"))
+    assert donor == pytest.approx(life_power.donor_limited_carbon(EARTH_BODY) * area)          # four electrons a carbon, no free-energy term
+    assert 5.0e12 < donor < 40.0e12                                                             # the order of the 20 Tmol of [R3393] at Earth's own heat flow
+    assert carbon_burial.fixed_carbon_mol_yr(body, _class("4a"), _row("4")) == pytest.approx(life_power.chemical_carbon("4a", EARTH_BODY) * area)
+    hydrogen = carbon_burial.fixed_carbon_mol_yr(body, _class("3a"), _row("3"))
+    assert hydrogen == pytest.approx(life_power.chemical_carbon("3a", EARTH_BODY) * area)
     assert 0.0 < hydrogen < 1.0e12
 
 
-def test_a_class_with_no_row_or_a_supply_of_nothing_fixes_no_carbon():
+def test_a_class_with_no_row_or_a_fuel_of_nothing_fixes_no_carbon(monkeypatch):
     body = SimpleNamespace(radius=6371.0)
-    assert carbon_burial.fixed_carbon_mol_yr(body, _row("5"), {"donor_supply": 1.0}) == 0.0
-    assert carbon_burial.fixed_carbon_mol_yr(body, _row("2"), {"donor_supply": 0.0}) == 0.0
+    monkeypatch.setattr(carbon_burial.habitability_world, "values_from_body", lambda b: {**EARTH_BODY, "internal_heat_flux_w_m2": 0.0})
+    assert carbon_burial.fixed_carbon_mol_yr(body, _class("5a"), _row("5")) == 0.0
+    assert carbon_burial.fixed_carbon_mol_yr(body, _class("2"), _row("2")) == 0.0
 
 
 def test_classes_on_one_fuel_are_counted_once_and_a_class_that_has_not_begun_buries_nothing(monkeypatch):
     body = SimpleNamespace(radius=6371.0, star=SimpleNamespace(age=4.0), life_age_first_producers_gyr=None)
-    monkeypatch.setattr(life_supply, "supplies", lambda values: {"donor_supply": 1.0, "h2_supply": 0.0})
-    monkeypatch.setattr(carbon_burial.habitability_world, "values_from_body", lambda body: {})
+    monkeypatch.setattr(carbon_burial.habitability_world, "values_from_body", lambda body: dict(EARTH_BODY))
+    area = biogenic_oxygen.area_m2(body)
 
-    def living(number, started):
-        return life_air.Living(SimpleNamespace(number=int(number)), 0.5, started)
-    area_ratio = biogenic_oxygen.area_m2(body) / biogenic_oxygen.EARTH_AREA_M2
-    both = carbon_burial.anoxic_net_mol_yr(body, [living("2", 1.0), living("4", 1.0)])
-    assert both == pytest.approx(0.02 * 20.0e12 * area_ratio)                  # the larger of the two (class 2's), not their sum
+    def living(class_id, started):
+        return life_air.Living(_class(class_id), 0.5, started)
+    both = carbon_burial.anoxic_net_mol_yr(body, [living("2", 1.0), living("4a", 1.0)])
+    larger = max(life_power.donor_limited_carbon(EARTH_BODY), life_power.chemical_carbon("4a", EARTH_BODY)) * area
+    assert both == pytest.approx(0.02 * larger) and both > 0.0                  # the same fuel, the donor: the larger of the two, not their sum
     assert carbon_burial.anoxic_net_mol_yr(body, [living("2", 5.0)]) == 0.0    # its producers begin after the star's age
 
 

@@ -49,7 +49,7 @@ import numpy as np
 
 from planetgen import tuning
 from planetgen.datasets import fetch, stellar_spectra
-from planetgen.physics import acid_medium, aerial_habitat, atmosphere, constants, elements, habitability, habitability_world, life_complexity, life_supply, ocean_oxygen, planet_type, strange_solvents, surface_liquid_world, surface_refuge
+from planetgen.physics import acid_medium, aerial_habitat, atmosphere, constants, elements, habitability, habitability_world, life_complexity, life_power, life_supply, ocean_oxygen, planet_type, strange_solvents, surface_liquid_world, surface_refuge
 
 DATA_FILE = os.path.join(elements.DATA_DIRECTORY, "life_classes.json")
 
@@ -540,14 +540,6 @@ def _window(window, value):
     return 1.0
 
 
-def _energy_curve(flux_w_m2):
-    """The index's `L_ener` for a flux, W/m2 (log scale, 0 under the minimum, 1 from the reference)."""
-    if not flux_w_m2 or flux_w_m2 <= habitability.ENERGY_FLUX_MIN_W_M2:
-        return 0.0
-    span = math.log10(habitability.ENERGY_FLUX_REF_W_M2 / habitability.ENERGY_FLUX_MIN_W_M2)
-    return min(1.0, math.log10(flux_w_m2 / habitability.ENERGY_FLUX_MIN_W_M2) / span)
-
-
 def _solvent_term(row, found, world, values):
     """`(L_solv, missing quantity or None)`: the solvent's term."""
     medium = row.solvent["medium"]
@@ -609,16 +601,40 @@ def energy_scale(values):
     return tuning.LIFE_ENERGY_FACTOR_BASE ** setting if setting else 1.0
 
 
-def _energy_term(row, found, world, values):
-    energy = row.energy
+def sunlit_surface(found, world, values):
+    """Whether the starlight reaches the water or ground the life lives in: a refuge's, or an open surface that is not under an ice lid (GEN.1723)."""
+    return bool(found.get("_refuge_sunlit") or (values.get("hydrosphere") not in ("ice-covered ocean",) and world.life_on_surface))
+
+
+def carbon_fixed(row, found, world, values):
+    """
+    The carbon a class fixes a year per square metre of its world, mol C/m2/yr, from the physics of `life_power` (GEN.2225): a light class's band power at the surface, a chemical class's fuel
+    electrons through its couple's yield, the smaller of the two for Class 2 (light and a donor); times the Life energy setting's factor (GEN.2074, `energy_scale`). No cap and no share of Earth.
+    """
     scale = energy_scale(values)
-    if energy["source"] == "chemical":
-        heat = (values.get("internal_heat_flux_w_m2") or 0.0) + (values.get("tidal_flux_w_m2") or 0.0)
-        return _energy_curve(scale * (habitability_world.CHEMICAL_SHARE * heat + retinal_supplement_w_m2(row, found, world, values)))
-    sunlit = found.get("_refuge_sunlit") or (values.get("hydrosphere") not in ("ice-covered ocean",) and world.life_on_surface)
-    if not sunlit:
+    if row.energy["source"] == "chemical":
+        return scale * life_power.chemical_carbon(row.id, values, row.solvent["medium"] == "water")
+    if not sunlit_surface(found, world, values):
         return 0.0
-    return _energy_curve(scale * max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0)) * band_ratio(row, found))
+    teff = found.get("_teff_k")
+    ratio = 1.0 if not teff else star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"]
+    power = life_power.band_power_w_m2(found.get("starlight_w_m2"), values.get("bond_albedo"), ratio)
+    carbon = life_power.light_carbon(power) * found.get("_refuge_npp_share", 1.0)
+    if row.id == "2":
+        carbon = min(carbon, life_power.donor_limited_carbon(values))
+    return scale * carbon
+
+
+def power_budget_w_m2(row, found, world, values):
+    """A class's power budget, W/m2: the energy of the carbon it fixes (`carbon_fixed`), plus the retinal supplement of a carbon-fixing chemical class in sunlit water (ATP, no carbon)."""
+    power = life_power.power_w_m2(carbon_fixed(row, found, world, values))
+    if row.energy["source"] == "chemical":
+        power += energy_scale(values) * retinal_supplement_w_m2(row, found, world, values)
+    return power
+
+
+def _energy_term(row, found, world, values):
+    return life_power.energy_term(power_budget_w_m2(row, found, world, values))
 
 
 def score_class(row, found, world, values):
@@ -670,38 +686,12 @@ def score_class(row, found, world, values):
                       band_ratio(row, found) if row.energy["source"] == "light" else None, npp)
 
 
-def earth_light_w_m2():
-    """The usable light Earth's surface gets, W/m2 (`habitability_world.LIGHT_SHARE` of the solar constant): a producer's light of 1."""
-    return habitability_world.LIGHT_SHARE * constants.SOLAR_LUMINOSITY / (4.0 * math.pi * constants.AU_TO_M ** 2)
-
-
-def sealed_fuel_npp(values):
-    """
-    The most the reductants of a sealed ocean can fix, as a share of Earth's primary production (GEN.1825): the flux of its reductants (`ocean_oxygen.sink`, mol of O2-equivalent per m2 per year: the hydrothermal hydrogen and donors of the
-    floor and the hydrogen of the water's radiolysis, Earth's 1.4e-3 from 1e12 mol of H2 a year at its ridges, and Cassini's Enceladus 1 to 4 times that per area) times the mol of carbon fixed for each (`sealed_fuel_efficiency`),
-    over the carbon Earth's ocean fixes (`ocean_production_mol_c_m2_yr`). A sealed ocean has no air and no light, so its chemical life is held by this fuel and not by the heat flow's share of Earth's chemosynthesis (`tuning.LIFE_NPP`), which stands for the
-    whole of Earth's ocean, vents, seeps and the oxygen that photosynthesis gives its nitrifiers. A class's production is the smaller of the two.
-    """
-    return life_supply.number("sealed_fuel_efficiency") * ocean_oxygen.sink(values) / life_supply.number("ocean_production_mol_c_m2_yr")
-
-
 def net_primary_production(row, found, world, values):
     """
-    A class's net primary production before its supplies and windows, as a share of Earth's (1 is an oxygenic biosphere under the Sun):
-    a light class's is the usable light of the surface times its band's share of the star's photons over the Sun's (`band_ratio`
-    without its cap at 1, itself capped at `tuning.LIFE_NPP["light_ratio_max"]`), a chemical class's is the share of Earth's primary
-    production that chemosynthesis gives (`tuning.LIFE_NPP["chemosynthesis_share"]`) times its heat flow in Earth's
-    (`life_supply.heat_share`), and in an ocean under an ice lid at most what its reductants fix (`sealed_fuel_npp`, GEN.1825). Which class is the dominant one of a world is the one with the largest (GEN.889).
+    A class's net primary production before its supplies and windows, as the carbon it fixes a year (`carbon_fixed`, mol C/m2/yr, GEN.2225) over the unit of the complexity index
+    (`life_power.unit_mol_c_m2_yr`), so 1 is the unit's and nothing is capped or taken as a share of a measured biosphere. Which class is the dominant one of a world is the one with the largest (GEN.889).
     """
-    if row.energy["source"] == "chemical":
-        from_heat = tuning.LIFE_NPP["chemosynthesis_share"] * life_supply.heat_share(values)
-        return energy_scale(values) * (min(from_heat, sealed_fuel_npp(values)) if ocean_oxygen.is_sealed(values) else from_heat)      # GEN.2074: the setting scales the fuel cap too
-    if not (found.get("_refuge_sunlit") or (values.get("hydrosphere") != "ice-covered ocean" and world.life_on_surface)):
-        return 0.0
-    teff = found.get("_teff_k")
-    ratio = 1.0 if not teff else star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"]
-    flux = max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0))
-    return flux * energy_scale(values) / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
+    return carbon_fixed(row, found, world, values) / life_power.unit_mol_c_m2_yr()
 
 
 def derived_quantities(values):

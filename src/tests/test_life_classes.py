@@ -165,11 +165,11 @@ def test_the_ammonia_and_the_silicon_of_a_body_are_worked_out_from_its_bulk_comp
 
 def test_a_stored_supply_replaces_the_one_worked_out_from_the_body():
     from planetgen.physics import life_supply
-    under_ice = world(hydrosphere="ice-covered ocean")
+    under_ice = world(hydrosphere="brine seep")
     derived = life_supply.supplies(under_ice)["h2_supply"]
     ref = life_classes.describe("3a").supplies[0]["ref"]
     worked_out = life_classes.score_classes(under_ice)["3a"]
-    stored = life_classes.score_classes(world(hydrosphere="ice-covered ocean", h2_supply=0.25))["3a"]
+    stored = life_classes.score_classes(world(hydrosphere="brine seep", h2_supply=0.25))["3a"]
     assert worked_out.placeholders == [] and stored.placeholders == []
     assert stored.likelihood == pytest.approx(worked_out.likelihood * min(1.0, 0.25 / ref) / min(1.0, derived / ref))
 
