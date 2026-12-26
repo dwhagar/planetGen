@@ -23,9 +23,9 @@ is rewritten with the swap.
 from planetgen.physics import constants, elements, species_thermo
 
 OXYGEN_CONSUMPTION_J_MOL = 4.19e5
-"""float: Heat released per mole of oxygen taken up by an organic fuel, J/mol (13.1 MJ per kg of oxygen, Huggett 1980, paper not yet registered; recalled; tier C; the constant of oxygen consumption calorimetry, within about 5 percent for nearly every organic fuel)."""
+"""float: Heat released per mole of oxygen taken up by an organic fuel, J/mol (13.1 MJ per kg of oxygen, Huggett 1980, paper not yet registered; recalled; stand-in FL3, tier C, tweak level L0; the constant of oxygen consumption calorimetry, within about 5 percent for nearly every organic fuel)."""
 LEAN_LIMIT_K = 1600.0
-"""float: The flame temperature under which a flame does not sustain itself, K (the limit flame temperature of hydrocarbon fuels, [R4332]; recalled; tier M, stand-in FL2, tweak level L0)."""
+"""float: The flame temperature under which a flame does not sustain itself, K (the limit flame temperature of hydrocarbon fuels, Zabetakis, paper not yet registered; recalled; tier M, stand-in FL2, tweak level L0)."""
 CAP_K = 2825.6
 """float: The flame temperature over which fire returns faster than fuel regrows, K: STAND-IN FL1, tier G, tweak level L3, the flame temperature of 35.5 kPa of oxygen in dinitrogen at 288 K by `flame_temperature_k` (no research gives the temperature; the diluent dependence is the physics of the module)."""
 AMBIENT_K = 288.0
