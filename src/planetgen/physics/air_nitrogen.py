@@ -27,18 +27,18 @@ from planetgen.physics.air_state import AIR, CORE, CRUST, MANTLE, OCEAN, Flux, T
 
 
 def _held(state, place, species, moles):
-    return min(max(moles, 0.0), state.get(place, species))
+    return min(max(moles, 0.0), state.held(place, species))
 
 
 def fixation_flux(state, n2_mol, place=AIR, name="nitrogen fixation"):
     """`n2_mol` of dinitrogen of `place` (air) reduced to ammonia of the ocean, with the water of the ocean giving the oxygen to the air: `N2 + 3 H2O -> 2 NH3 + 3/2 O2`, held to the nitrogen and the ocean water there is."""
-    moles = min(_held(state, place, "N2", n2_mol), state.get(OCEAN, "H2O") / 3.0)
+    moles = min(_held(state, place, "N2", n2_mol), state.held(OCEAN, "H2O") / 3.0)
     return Flux(name, (Term(place, "N2", -moles), Term(OCEAN, "H2O", -3.0 * moles), Term(OCEAN, "NH3", 2.0 * moles), Term(AIR, "O2", 1.5 * moles)))
 
 
 def nitrification_flux(state, n2_mol, name="nitrate from the air"):
     """`n2_mol` of dinitrogen made into nitric acid of the ocean by oxygen and water (lightning, photochemistry): `N2 + 5/2 O2 + H2O -> 2 HNO3`, held to the nitrogen, the oxygen (two and a half to one) and the ocean water there is."""
-    moles = min(_held(state, AIR, "N2", n2_mol), state.get(AIR, "O2") / 2.5, state.get(OCEAN, "H2O"))
+    moles = min(_held(state, AIR, "N2", n2_mol), state.held(AIR, "O2") / 2.5, state.held(OCEAN, "H2O"))
     return Flux(name, (Term(AIR, "N2", -moles), Term(AIR, "O2", -2.5 * moles), Term(OCEAN, "H2O", -moles), Term(OCEAN, "HNO3", 2.0 * moles)))
 
 
@@ -51,7 +51,7 @@ def burial_flux(state, species, moles, name="nitrogen burial"):
 def denitrification_flux(state, species, moles, name="denitrification"):
     """`moles` of ocean `species` returned to the air as dinitrogen: `2 NH3 + 3/2 O2 -> N2 + 3 H2O` or `4 HNO3 -> 2 N2 + 5 O2 + 2 H2O`, held to what the ocean has (and, for ammonia, the oxygen the air has)."""
     if species == "NH3":
-        moles = min(_held(state, OCEAN, "NH3", moles), state.get(AIR, "O2") / 0.75)
+        moles = min(_held(state, OCEAN, "NH3", moles), state.held(AIR, "O2") / 0.75)
         return Flux(name, (Term(OCEAN, "NH3", -moles), Term(AIR, "O2", -0.75 * moles), Term(AIR, "N2", 0.5 * moles), Term(OCEAN, "H2O", 1.5 * moles)))
     if species == "HNO3":
         moles = _held(state, OCEAN, "HNO3", moles)
