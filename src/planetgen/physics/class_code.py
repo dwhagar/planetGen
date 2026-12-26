@@ -78,6 +78,19 @@ DIGIT_HELP = (
 LIMIT_DOMAIN_WORDS = {"gravity": "its gravity", "air_amount": "the amount of air it holds"}
 """dict: How a digit-9 body's limiting domain (`class_fit.LIMIT_DOMAINS`) is named in a sentence (GEN.2072)."""
 
+DIGIT_HELP = (
+    (0, "the ideal (never written)", "the class's own conditions"),
+    (1, "too hot", "temperature only"),
+    (2, "too cold", "temperature only"),
+    (3, "too wet", "liquid cover only"),
+    (4, "too dry", "liquid cover only"),
+    (9, "limited by another domain", "its gravity or its air amount: the class fits only when those two are set aside"),
+)
+"""tuple: The rows of the class-code table of the help page (GEN.2072): `(digit, position, what differs from the ideal)`. Digits 5 to 8 (two positions at once) are reserved and not written yet, so they are not listed."""
+
+LIMIT_DOMAIN_WORDS = {"gravity": "its gravity", "air_amount": "the amount of air it holds"}
+"""dict: How a digit-9 body's limiting domain (`class_fit.LIMIT_DOMAINS`) is named in a sentence (GEN.2072)."""
+
 FIELDS = ("class_variant", "class_match", "runner_up_class", "runner_up_match", "class_fudge_values", "class_fudge_amount")
 """tuple: What a planet or a moon stores of this module, as `planets` and `moons` columns (GEN.1220, GEN.1207, GEN.1314): the digit, the match of the class, the runner-up and its match, the
 values that were fudged to fit the class (comma separated quantity names, NULL for a full fit) and the total move in widths of the fudge table (0 for a full fit)."""

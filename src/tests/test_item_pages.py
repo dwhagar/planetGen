@@ -536,7 +536,7 @@ def test_a_planet_with_life_lists_the_classes_it_supports_and_what_the_class_liv
     page = client.get(f"/object/{PLANET}").get_data(as_text=True)
     assert re.search(r"Conditions here suit <a [^>]*>Class 1a</a> life \(oxygenic light-eaters\) best, suitability 7 of 9", page)
     assert re.search(r"they also suit <a [^>]*>Class 2</a> \(anoxygenic light-eaters[^<]*, suitability 4 of 9\)\.", page)
-    assert re.search(r"Life here is <a [^>]*>Class 1a</a>, at the stage of small mobile animals \(animal grade A2\)\. Conditions here suit", page)
+    assert re.search(r"Life here is <a [^>]*>Class 1a</a>, at the stage of small mobile animals \(animal grade A2\)\.</li><li>Conditions here suit", page)
     glance = page.split('class="life-glance"')[1].split("</p>")[0]
     assert "Microbes: rare, stable, secure. Flora: occasional, declining, precarious. Fauna: rare, stable, secure. Conditions suit <a" in glance
     assert "Sentient" not in glance and "of 9" not in glance
@@ -613,8 +613,8 @@ def test_api51_a_planet_with_no_living_class_but_a_stored_air_history_has_the_ch
     page = client.get(f"/object/{PLANET}").get_data(as_text=True)
     block = page.split('id="life-and-air"')[1].split("</details>")[0]
     assert '<svg class="life-air-chart"' in block and block.count("<polyline") == 6, "a line for each of the six gases of the record"
-    assert "from the history stored with the world" in block and f"Mass extinctions (each killed at least {round(100.0 * life_ages.AGE_KILL_THRESHOLD)} percent of the species):" in block and "Flood basalt eruptions" in block
-    assert "stages of the life" not in block and 'class="life-air-ages"' in block
+    assert "from the history stored with the world" in block and f"(one that killed at least {round(100.0 * life_ages.AGE_KILL_THRESHOLD)} percent of the species)" in block and "Flood basalt eruptions" in block
+    assert "stages of the life" not in block and 'class="life-air-history"' in block and "<th scope=\"col\">Ended by</th>" in block
 
 
 def test_gen1108_the_page_draws_the_seven_bands_as_a_table_of_columns():

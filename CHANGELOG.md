@@ -2,6 +2,378 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5367+db292.gen150.api15] - 2026-12-26
+
+**Headline:** An update now restarts the job engine on the new code when the pull changed what it runs, and carries the drained runs on.
+
+### Changed
+- **The update restarts the engine only when it must.** `update.sh` stops the engine's unit after the runs are drained, starts it again before the update ends, and says in its last line whether it did; a pull of pages, notes or tests (`scripts/data/engine_unaffected_paths.txt`) leaves it running. The warm-up uses the running engine instead of starting one (OPS.435).
+- **`planetgen.cli.engine status`** says whether the engine is running.
+
+## [8.0.5366+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The life section of a planet page reads as lists and a table, prints its legend as it should, and says why plants, animals or sentient life are missing and whether they are still on their way.
+
+### Changed
+- The lead of the life section is one sentence a line (UX.353); the legend's stage and mass-extinction keys are no longer printed as markup text (UX.354: `marks` was escaped); the mass-extinction list and the ages-of-life list are one table of age, from, to, length, what ended it and the share killed (UX.355).
+- A world with life says, for each kind that is absent, whether it is still evolving and how long it has to go, whether the conditions outlast that, or why the stage does not give it (GEN.2073, `planet_layout.why_absent`).
+
+## [8.0.5365+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
+
+### Changed
+- `stored_phenomena._rogue_kind` is "Planet" for any rogue that is not a brown dwarf (GEN.2075, with GEN.2052); the type row writes the class code with its digit (`class_code.format_code`) as any other world's page does. The class itself was already stored on rogue planets by the one classing code; no second table.
+
+## [8.0.5364+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The class code's digit is explained: a table on the Classes page, pointers from the class pages, a `?` beside the code on a planet's page, and a digit-9 body says which domain limits it.
+
+### Changed
+- `/classes` has a "Class codes" table (digits 0 to 4 and 9, from `class_code.DIGIT_HELP`); the planet class page and the planet type page link to it (GEN.2072, Boss 12-16).
+- The first sentence of a planet or moon summary carries a `?` link beside the class code, and a digit-9 body says which of gravity and the amount of air the class code set aside (`class_fit.limiting_domains`).
+
+## [8.0.5363+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The event record has its table: five new kinds, a time on the body-age clock and the forecast of a fuse.
+
+### Added
+- Schema v292 (migration 0292, GEN.2141): `orbital_events` takes the kinds `impact`, `instability`, `flyby`, `hop` and `secular_peak`, the event's time on the body-age clock (`event_age_yr`) and the forecast of an event stored before it happens (`forecast_basis`, `forecast_horizon_yr`, `forecast_integrator`, `forecast_grid`), with an index on the age; `orbital_event_bodies.fate` takes `ejected`. No row changes; the writers of the new kinds follow in the clock and impact bundles.
+
+## [8.0.5362+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A chunked test runner that a restart of the cloud box does not undo.
+
+### Changed
+- **`scripts/chunked_test.py`** runs the suite in chunks (each area of `scripts/test.py`, then the browser tests), each as `scripts/test.py ... --resume --slot N` on a Redis slot of its own, and keeps a line for each chunk that finished. The same command after a restart skips the finished chunks and resumes the one in flight, so a restart costs only the tests that were in flight. `scripts/test.py` takes the failure log's path from `PLANETGEN_TEST_FAILURES_FILE` when it is set, so chunks side by side do not share one.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5361+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The CI jobs try the NLTK word list download again when its host answers 503, instead of failing the job.
+
+### Fixed
+- **Two shards of the full run (12-25) died at their first step**: the NLTK download answered 503 and the downloader's own "Retry?" question met an empty input. It is now tried up to 9 times with a longer wait each time.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5360+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every mass object answers where it will be, what it weighs, its Hill radius, its Roche limit and what point of mass it is.
+
+### Added
+- `MassObject.position_at(seconds)`, `mass_at`, `hill_radius_m` (at the axis or the pericentre), `roche_limit_m`, `gravity_source` (GEN.2186, GEN.2184): the questions every body answers the same way, from the smallest asteroid to the biggest black hole. They read the body's own state vector and its primary's pull (`kepler.universal_step`, `relations.hill_radius`, `relations.roche_limit`); nothing is drawn, nothing is stored and nothing in generation calls them yet. The three live Hill sites (`scatter`, `body_status`, `orbits`) move onto the one formula in the physics PR, which needs the paired census.
+
+## [8.0.5359+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A `planetgen sector` run with a huge `--num-sectors` shows its estimate at once, worked out from a sample, instead of running out of memory before it.
+
+### Fixed
+- GEN.2064: `planetgen sector --num-sectors N` handed its estimate one copy of its arguments for every sector, so a huge N ran out of memory before the estimate was shown: with 3 GB to work in, `--num-sectors 100000000 --estimate-only` ended in MemoryError after half a minute, and 1,000,000,000 at once, before the estimate could say the run would not fit on the disk. A run of more than 20,000 sectors is now estimated from 200 of them and scaled up, as a galaxy run of that size is; its sectors are alike, so the figures are the same, and the estimate says it was worked out from 200 sampled sectors. A run of up to 20,000 sectors is estimated as before.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5358+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A request for a phase quantity of no family is refused by name, and the Class M meter now draws at the galaxy's Life energy default.
+
+### Fixed
+- `planet_classes.quantity_entry` accepted `phase_<anything>` as a request quantity that nothing could meet (GEN.2057). It now refuses a phase quantity that names none of the five families (`phase_gate.FAMILIES`), and a request that names one gets the same message as any unknown quantity.
+
+### Changed
+- The `sunlike` sample of `scripts/class_census.py` that the Class M meter draws sets `LIFE_ENERGY` to `tuning.LIFE_ENERGY_DEFAULT` (+0.7), as a generated sector does (GEN.2088). The meter read 42.5 per 1,000 at energy 0 and about 51 at the default, so every later number now compares with the default's. Stored output does not change; the baseline is to be rerun once on the cloud box (a cloud job).
+
+## [8.0.5357+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now find their test galaxy: the warm-up job builds it as well as the browser job's.
+
+### Fixed
+- **The shards of the full run (12-25) found no shared test galaxy and timed out rebuilding it**: there are two galaxies (the browser job's tests build their own, every other file takes one through the `rich_galaxy` fixture) and the job that builds them in advance made only the first. It now builds both side by side, with a small test file for the second (`test_rich_galaxy_warmup.py`).
+
+**Generation affects:**
+- nothing (CI and test support only).
+
+## [8.0.5356+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The orbit integrators now have conservation, step-halving and eccentric close-pass tests, and the reason the fixed-step leapfrog is not enough is a test.
+
+### Added
+- `tests/test_integrator_robustness.py` (TEST.977): energy, angular momentum and the Laplace vector held over 2,000 steps of `kepler.universal_step` up to e = 0.999; one step against two halves and four quarters; a step forward and back through an eccentric periapsis; `state_kernel.step_many` against the universal step at e = 0.99; and a fixed-step leapfrog losing more than 1e-4 of its energy over an e = 0.99 orbit while the GEN.343 pass keeps it under 1e-8.
+
+## [8.0.5355+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The heaviest body is first and a change of parent moves nobody, in one place for every caller.
+
+### Added
+- `physics/system_chain.py` (GEN.581, GEN.583, the pure half of GEN.576): `primary_first` orders a group heaviest first (equal masses by identifier, the same answer in any listing order), `barycentre` and `offsets` give the mass-weighted centre and each body's state about it (exact sums in identifier order, the same bits in any order), `reparent` and `re_primary` re-express states about a new parent with no body moving, `orbits_about` hands each member's state to `orbit_value.Orbit` with the pair's central parameter, and `check` reads a group as a system. The four copies of the swap retire to it with the pair builder and `populate(host)` (B9, B10).
+
+## [8.0.5354+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A system can now be integrated through an encounter: host, siblings, moons and an outside perturber, with an IAS15-class adaptive integrator, the energy held and contact and Roche limits checked every step.
+
+### Added
+- `physics/perturbed_pass.py` (GEN.343): `integrate` runs the exact N-body problem in the host's frame (the host tide included) with the published IAS15 scheme written from the paper (15th-order Gauss-Radau, predictor-corrector, the step set from the size of `b6`), reruns at a tighter `EPSILON` when the energy drifts past the limit, ends at the first contact or Roche-limit crossing at its time (found on the step's own polynomial), and names its scheme (`INTEGRATOR`) for the fuses that GEN.2141 stores. `advance` takes the cheap clockwork (`kepler.universal_step`) when there is no perturber and no pair is near. Tests: the Radau nodes against the Legendre roots, a direct barycentric integration, energy and angular momentum, a head-on fall against the analytic cycloid, a far pass against the tidal impulse, one long step against thirty short ones, an e = 0.9 orbit. Nothing reads it yet (reader GEN.2160).
+
+## [8.0.5353+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The integrator no longer stalls when two bodies close: its step tolerance stays above the rounding floor of the positions.
+
+### Fixed
+- The IAS15-class pass (GEN.343) asked for an error smaller than the arithmetic could confirm once two bodies were within about 30,000 km of each other 1 AU from the origin, and its step shrank to nothing. The tolerance is now at least four times the rounding floor of the closest pair, so a close pass reaches its contact in a few hundred steps whatever the machine's rounding.
+- The new libraries sum with `detmath` (the same bits on every machine) instead of BLAS, `math.hypot` and `numpy.dot`, and convert masses with the unit registry.
+
+## [8.0.5352+db291.gen150.api15] - 2026-12-25
+
+**Headline:** What pulls on a body comes from one rule at every level, from a moon to a star system.
+
+### Added
+- `physics/gravity_sources.py` (GEN.2210, the gravity library of GEN.2209): `sources(root, body)` lists the point masses that pull on a body of a tree of groups, from its own host's members up the chain to the top (a member with members of its own is one point, each mass is counted once, the body's own members move with it), with the cell summaries of `gravity_tree` as extra points; `pull` sums them exactly through `gravity_field`. The propagator and the cluster state read it when the engine is wired (GEN.2208, GEN.2160).
+
+## [8.0.5351+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test now compares the exact bits of the closed-form Kepler step, the compiled kernel and the Wisdom-Holman map against a stored reference, so a machine whose math library differs is caught by name.
+
+### Added
+- `scripts/same_bits_probe.py` and `tests/test_same_bits.py` (GEN.2192): six closed-form cases (circular, Earth-like, a comet, near-parabolic, hyperbolic, many orbits) through `kepler.universal_step` and `state_kernel.step_many`, and 200 Wisdom-Holman steps of two giants, written as hexadecimal floats to `tests/data/same_bits_reference.json`. The test fails on the first differing case, holds the compiled kernel to the Python step at 1e-12 and checks a fresh interpreter gives the same bits. The reference was made on the build box; the other machines the project builds on (the GitHub runners) are what this is for, and a mismatch there is the finding, not a flaky test.
+
+## [8.0.5350+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The slow drift of an orbit's elements from a flattened primary, general relativity and a distant perturber is now a library of rates.
+
+### Added
+- `physics/secular_rates.py` (GEN.2191, the J2 pure half of GEN.2185 included): `j2_rates` (node and periapsis from the flattening), `gr_rates` (the periapsis advance, 43 arcseconds a century for Mercury), the test-particle Kozai quadrupole (`kozai_time_s`, `kozai_rates`, `advance_kozai`, `KOZAI_CRITICAL_DEG` of 39.2 degrees), `total_rates` and `advance_elements`. Tests: Mercury's 43 arcseconds, a sun-synchronous node turn of 0.9856 degrees a day, no J2 periapsis drift at the critical inclination, both Kozai integrals conserved, the eccentricity peak `sqrt(1 - 5/3 cos^2 i)` above the critical angle and none below it, the cube law of the Kozai time. Laplace-Lagrange stays in `secular_chain` until `System` takes it over; the Kozai octupole, galactic tide and body tides are later. Nothing reads it yet (reader GEN.2161).
+
+## [8.0.5349+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Two bodies of one parent can now be asked when they touch: a screen, a closest-approach sweep, a bisection on dense output and a horizon, with the answer a fuse record.
+
+### Added
+- `physics/orbit_path.py` (GEN.2193): the frozen Path record, the dense output of one propagator step. It reproduces its samples exactly, answers any time between them by cubic Hermite interpolation, and names its integrator and grid. `from_orbit` and `from_states` build it.
+- `physics/event_finder.py` (GEN.2190): `find` runs the crossing screen of `Orbit.crosses`, `closest_approach.first_hit` in chunks under the curvature cap, a bisection on the pair's relative state to a second, and the predictability horizon of `collision_screen`; it returns an `EventRecord` (kind collision, forecast basis `integrated` with its integrator and grid) or `None`. A body that a perturbed pass followed can stand in as a Path. `law_time` draws the seeded contact time that stands past the horizon. Tests: a known crossing found at the right time, a pass not missed at a large chunk, no-crossing and miss cases, a Path as a stand-in, the horizon and the seeded law. Nothing reads them yet (reader GEN.2160).
+
+## [8.0.5348+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A group of bodies that pull on each other but never pass close can now be followed by a symplectic Wisdom-Holman map on a fixed grid, at a fraction of the cost of the encounter pass.
+
+### Added
+- `physics/wisdom_holman.py` (GEN.2189, tier 2): the democratic heliocentric split (a Kepler orbit of each body through `state_kernel.step_many`, the host's reflex drift, and the mutual kick), `advance(host_mass, bodies, step_s, steps)` in whole steps of the group's own grid with no step ever shortened, `default_step_s` (a twentieth of the shortest period), `encounter_flag` (a pair inside three mutual Hill radii goes to the IAS15-class pass of GEN.343) and `energy`. Tests: the energy error stays under 1e-6 over 4,000 steps, agreement with `perturbed_pass` over sixty years, chunk invariance, the flag, and refusals. The interface that chooses a tier (`Propagator`) and the Path record come with GEN.2193 and the engine; nothing reads this yet (reader GEN.2159).
+
+## [8.0.5347+db291.gen150.api15] - 2026-12-25
+
+**Headline:** There is now one Orbit value for a body's orbit, with its elements, period, Hill reach, crossing test and regime all derived from the state vector.
+
+### Added
+- `physics/orbit_value.py` (GEN.2187, its first slice: the frozen value and its derived numbers, built before GEN.2141): a frozen `Orbit` holding the parent, the frame (host or barycentre), the central parameter, an epoch and the state vector. Elements are derived on demand (so no singular case at e near 0 or i near 0), `state_at` is the closed form through `kepler.universal_step` in either direction and refuses past `valid_until_s`, `track` and `crosses` reuse `collision_screen`, `regime` reuses the GEN.2138 classifier, and it can carry the GEN.2141 forecast. It never holds members and is never stored apart from the body's state. The five older orbit dataclasses are retired later, by file group, in the chain bundle. Nothing reads it yet (readers GEN.2141 and the engine, GEN.2159).
+
+## [8.0.5346+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One pure function gives a body's oblateness (J2), and what it does to a moon's orbit.
+
+### Added
+- `physics/oblateness.py` (GEN.2185): J2 and flattening from radius, mass, spin and make (an n = 1 polytrope for a giant: Jupiter 0.0155 against 0.0147 measured; Darwin-Radau for a body with a core: the Earth 1.05e-3 against 1.083e-3), the node and periapsis rates it gives an orbit, the Laplace radius and the Laplace plane's tilt, and the Kozai quench test. Generation reads it with GEN.2188.
+
+## [8.0.5345+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A patch of a cluster around a star can be drawn from the cluster's profile and integrated, and it keeps its energy and size.
+
+### Added
+- `physics/cluster_patch.py` (GEN.2181, cluster item K5, pure part): `n` equal-mass stars drawn from the Plummer profile of the cluster at its age from a seeded stream, a softened direct-summation pair force, and a kick-drift-kick leapfrog on a fixed grid. A hundred stars keep their energy to under a thousandth and their half-mass radius to a quarter over ten crossing times (tests). Nothing reads it yet; the forward run of GEN.2169 and the group integration of GEN.2160 are the rest.
+
+## [8.0.5344+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One encounter of a cluster star's stream can now be applied to a planet: ejected, escalated, kicked or left alone, by the same law the cluster unbinding already uses.
+
+### Added
+- `physics/flyby_effect.py` (GEN.2180, cluster item K4, pure part): the unbinding radius is the cross section of `cluster_unbinding`, so the stream inside it reproduces the survival law (a test holds it piece by piece of a history); a kick of `sqrt 2 - 1` times the circular speed at that radius falling as one over the impact parameter changes a distant planet's axis and eccentricity from a seeded orbital phase and direction; a perturber through the planetary system is escalated to the patch integration (GEN.2181). Nothing reads it yet; the update stage that writes the events is the rest of GEN.2180.
+
+### Fixed
+- `cluster_encounters.rate_per_myr` turned a speed in km/s into parsecs a Myr with the inverse factor (0.9778 where it is 1.0227), so a stream drawn under it was 4.4 percent short of the rate `cluster_unbinding` gives. Nothing stored read it yet.
+
+## [8.0.5343+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A cluster member can be moved in its cluster's own potential, and let go when the galaxy's tide takes it.
+
+### Added
+- `physics/cluster_orbits.py` (GEN.2179, cluster item K3, pure part): the Plummer potential of the cluster at its age (`cluster_state.cluster_at`), a kick-drift-kick leapfrog that holds a member's energy and angular momentum in a fixed potential, the Jacobi radius from the galactocentric rate, and `advance_member`, which stops a member at the age it passes that radius or the cluster dissolves. Nothing reads it yet; the update stage that moves stored positions is the rest of GEN.2179 and locks output.
+
+## [8.0.5342+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A cluster's state at any age and the encounters a star in it meets are now two pure libraries sharing one law.
+
+### Added
+- **Cluster state over time (GEN.2177).** `physics/cluster_state.py`: `cluster_at` gives a cluster's mass (from the stellar-evolution and disruption laws of `open_cluster_evolution`), half-mass radius, half-mass density and virial dispersion (the same functions `cluster_unbinding` uses), the number of stars, the half-mass relaxation time, core-collapse and mass-segregation times, the dissolution age and the regime (embedded, open, core collapsed, dissolving, dissolved). No draw.
+- **A deterministic encounter stream (GEN.2178).** `physics/cluster_encounters.py`: a Poisson stream of encounters (time, perturber mass, impact parameter, speed) for a cluster star over a span, with the rate `n pi b_max^2 V` read from the same history pieces as `cluster_unbinding`, seeded by cluster, star and epoch so a span read in pieces or in any order gives the same encounters; `survival_fraction` is `cluster_unbinding`'s own function. No stored value changes; the member's path (GEN.2179) and the encounter effects (GEN.2180) read them.
+
+## [8.0.5341+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The light a body gets over an orbit stage is now a series with durations, not one swing number.
+
+### Added
+- **A light series library (GEN.2172).** `physics/light_series.py`: the total flux from any number of stars over a Kepler orbit or a companion's orbit, with its minimum, mean and maximum, each star's share, the fraction of time over and under named thresholds, the closed-form flux of a pass, and a moon's shadow record behind its planet (the share by season, the longest dark span, the eclipse-season share, reusing `daylight`). A lone star gives today's value and a companion at 50 AU reproduces `insolation.companion_swing`. Pure, no stored value changes; GEN.2174 (climate and life by stage) and GEN.2176 (the stored shadow curve) read it.
+
+## [8.0.5340+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A wide pair's orbit can be carried forward from where it is, with the first time its pericentre falls low enough to unseat a planet.
+
+### Added
+- `physics/wide_node_drift.py` (GEN.2170, pure part): the angular-momentum random walk of `wide_node_history`, on a grid counted from the pair's birth with each step drawn from `(seed, node, step)` alone, so a span read in pieces gives exactly what the same span read whole gives. Reports the end state, the smallest pericentre and when, and the first time it fell under a limit. Nothing reads it yet; the orbit job and the close-approach path of GEN.2169 are the rest of GEN.2170.
+
+## [8.0.5339+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One forward run for the orbit update and the time-forward view, built as a pure library.
+
+### Added
+- `physics/forward_run.py` (GEN.2169): moves a group of bodies forward through the tier rule (closed form, Wisdom-Holman, IAS15), returns one path per body and the first contact or Roche event marked as a preview.
+- `propagator.Answer` now carries the event that ended an IAS15 span.
+
+### Fixed
+- The IAS15 step no longer stalls when two close planets far from the origin hit the rounding floor of their positions: a shortened step that does not cut the error is not shortened again.
+
+## [8.0.5338+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One rule now decides how far and by what a group of bodies is moved: closed form, secular rates, the Wisdom-Holman map, or the IAS15-class pass, and the answer names which.
+
+### Added
+- `physics/propagator.py` (GEN.2159, tier rule of the position query): `choose_tier` and `advance` over the Kepler step, `secular_rates` (carried from a hundredth of the secular time, stand-in T5), `wisdom_holman` for a flagged group on a grid of equal steps, and `perturbed_pass` for an encounter or an outside perturber. A group the map is stepping that comes inside three mutual Hill radii is handed the rest of its span, and the answer says `wisdom-holman+ias15` with its grid and steps, as every stored fuse must (Boss, 7:30 PM EST 12-21). Pure and deterministic; the orbit job that calls it is GEN.2160.
+
+## [8.0.5337+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every event the generator makes or predicts now has one record type: a kind, a time on the body-age clock, the bodies, the outcome numbers and, for a predicted event, how its time was found.
+
+### Added
+- `physics/event_record.py` (GEN.2141, the pure half): `EventRecord`, `EventBody` and `Forecast` with the nine kinds `db/orbital_events.py` writes plus impact, instability, flyby, hop and secular_peak. A fuse carries its forecast basis (`integrated`, naming the integrator and grid, or `law`, with its seed) and the horizon, and an integrated event must lie inside it. `check` refuses a record that does not hold together and `to_columns` names the columns the table will take. The table and its migration come with the first writer (B5), as the plan has it; nothing reads this yet (reader GEN.2143).
+
+## [8.0.5336+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A wide binary's pericentre now has a history law: a seeded walk driven by passing stars and the galactic tide.
+
+### Added
+- **A wide-node history law (GEN.2140).** `physics/wide_node_history.py`: for a node wider than 1,000 AU the scaled angular momentum random-walks over the system's age, with the passing-star time taken from the encounter-limit law the generator already carries and the galactic tide's time from the tidal stretch and the pair's mean motion; it returns the smallest pericentre reached and when. Seeded by the system seed and node id, pure, no stored value changes. A calibration test holds 30 to 60 percent of Sun-like systems with a companion at 1,000 to 30,000 AU to unseat an outer giant in 10 Gyr (the wide-binary planet-loss study); the step size (L2) is registered in the module's docstring. The generator wiring is GEN.2153.
+
+## [8.0.5335+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A planet or moon can now be labeled by the kind of orbit it holds, from S-type and P-type to chaotic band, marginal, hopper and unstable.
+
+### Added
+- `physics/orbit_regime.py` (GEN.2138): `classify(OrbitContext)` returns a `Regime(label, x, era_orbits)`. It reads the Holman and Wiegert S-type and circumbinary limits, the trojan stability test and the restricted three-body L1 gate, splits tadpole from horseshoe, and gives the chaotic band `X_LOW` to 1 of the limit an era length falling from 100 to 3 orbits. `X_LOW` (0.8) and `RETROGRADE_EDGE_FACTOR` (1.5) are fitted to the GEN.2139 N-body sample (`scripts/calibrate_binary_edges.py`, `docs/design/research/binary-edges-calibration.md`: retrograde edges 1.4 to 1.8 over the grid). Nothing reads it yet (reader GEN.2158).
+- `scripts/calibrate_binary_edges.py` (GEN.2139): the N-body sample (IAS15 through REBOUND, MEGNO) behind those two numbers. Its first run only reached 1.10 of the prograde limit and found every retrograde start stable, which is a lower bound, so the retrograde grid now runs to 2.8.
+
+## [8.0.5334+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A pure library now holds the restricted three-body problem: the Jacobi constant, the zero-velocity curve and the L1 gate.
+
+### Added
+- **A restricted three-body library (GEN.2137).** `physics/restricted_three_body.py`: the five Lagrange points (held to `static/systemgravity.js`'s convention), the effective potential and Jacobi constant, the forbidden region and its zero-velocity curve by ray walk, the L1 gate (`C < C_L1`, open when a thrown planet can cross to the other star's space) and the rotating-frame transform and its inverse. Pure, no stored value changes; the pair-frame diagram scene (GEN.2165) and the forecast overlay (GEN.2166) read it.
+
+## [8.0.5333+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A collision's outcome can now be applied to the stored bodies in one pure function.
+
+### Added
+- **Apply a collision outcome to stored bodies (GEN.2136).** `physics/collision_apply.py`: `apply` takes a `collision_outcome.resolve` result and the two stored bodies and returns the survivors (mass, radius, density, core kept whole, spin by angular momentum capped at breakup, air and ocean stripped by the share lost), the freed moons, whether the impact melts the product and restarts its clock, the new orbit about a primary, the debris and the event row. The stellar branch leaves one rejuvenated star and `reresolve_planet` sends each planet of both stars to kept, ejected or swallowed. No draw, no stored value changes; the giant impact (GEN.2147), impacts from objects (GEN.2151) and the update (GEN.2162) read it.
+
+## [8.0.5332+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The generator can now tell which bodies can reach which, how often and when, in one pure library.
+
+### Added
+- **The collision and crossing screen (GEN.2135).** `physics/collision_screen.py`: the orbit-crossing test by periapsis and apoapsis with the Hill extents, the close-approach classes by Hill and Roche units, intrinsic and gravity-focused cross-sections and the rate they give, the flyby cross-section fit for clusters scaled to field speeds, the hard or soft binary test, the cross-system node screen with a predictability horizon, and the field star-star collision rate. No draw, no stored value; the impactor choice (GEN.2151) and the orbital update (GEN.2160) read it. Reuses `closest_approach.sweep`.
+
+## [8.0.5331+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The ledger's feeding loops can be read: which close, their gain and sign, who competes for a species.
+
+### Added
+- `physics/life_loops.py` (GEN.2132, C5): the feeding links between the ledger's reactions, the loops they close with their gain and a sign the climate sets (1 until GEN.2094), the reactions that compete for a species, and the share of reactions in the biggest loop. Pure; nothing in generation reads it yet.
+
+## [8.0.5330+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A world's life flows can be checked for closure of carbon, nitrogen, sulfur, iron and charge, and its production can be carried up the food chain.
+
+### Added
+- `physics/life_flows.py` (GEN.2130 closure, GEN.2133 ladder): `species_balance` and `residuals` give the net of every species and element for a set of reaction fluxes against what leaves the cycle, with an acid-base pair as one pool; `ladder` and `steps_above` carry a production up the food chain at `TROPHIC_TRANSFER_EFFICIENCY` (0.10, a stand-in at tier T2, tweak L1). Nothing reads it yet; the class code that fills the fluxes is the rest of GEN.2129 and GEN.2130, which move output.
+
+## [8.0.5329+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The life ledger now closes its loops: every reaction product has an eater and every input a maker, or the loop is named open on purpose.
+
+### Added
+- Seven reactions in `life_ledger.json` (GEN.2128): fermentation to acetate and to hydrogen, acetate eaten with sulfate and with oxygen, ammonium to nitrite, elemental sulfur burned, and perchlorate reduced to chlorite. Each balances every element and the charge and carries its tier and tweak.
+- Closing tables in the same file: `aliases` (ammonia with ammonium, hydrogen sulfide with bisulfide, carbon dioxide with bicarbonate), `abiotic_supplies` (hydrogen, ferrous iron, carbon monoxide, acetylene, perchlorate and the acid, each naming its supply), `abiotic_reactions` (nitrous oxide photolysis, sulfur dioxide in a cloud with no oxygen, chloride made into perchlorate) and `open_by_design` (ferric iron).
+- `life_air.species_graph()` and `life_air.orphans()` (GEN.2127): who makes and who eats every species, and the report of products nobody eats and inputs nobody makes. `tests/test_life_ledger_cycles.py` holds the graph closed, keeps the open loops honest, and shows the orphans the audit found before the tables.
+
+### Changed
+- The loader refuses an alias that is not one proton or one hydroxide apart, an abiotic supply that is neither a supply of `life_supply.py` nor a ledger number, and an abiotic reaction that does not balance.
+- No world's output changes: the air still reads the class rows, not the new reactions.
+
+## [8.0.5328+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Gravity of many masses by one rule at every scale: a cell is a point mass, and a tree opens big to tiny.
+
+### Added
+- `physics/gravity_tree.py`: `summarize` and `merge` make a cell of space into one point mass (summed `mu`, centre of mass, edge), the record an unplanned cell stores for the pull of its contents; `build` and `field` read nested cells with one opening-angle rule from the galaxy down to a moon system (exact at `theta = 0`, the same bits in any source order); `cells_field` is the pull of stored cell summaries. Pure; the readers (sector integrator, galactic motion, the engine) follow in the engine bundle.
+
+## [8.0.5327+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The gravity field at any point can now be evaluated from the point masses: the pull, the potential and the tidal tensor with its largest eigenvalue.
+
+### Added
+- `physics/gravity_field.py` (GEN.198, with TEST.131): `evaluate(point, positions, mus, softening, scale, cell_m, theta, smooth)` returns the acceleration, potential, tidal tensor, its largest eigenvalue and the change of pull across the scale's movement threshold (read from `position.THRESHOLDS_M`). Plummer softening, near sources exact and distant cells aggregated by opening angle (`theta = 0` is exact), and a hook for the galaxy's smooth term (GEN.115). Tests: Newton to 1e-9, the tidal tensor of one mass, the Sun-Earth L1 and L2 near 1.5 million km as saddles, finite inside a softened source, the split against the exact sum, order independence. The galaxy rotation curve check waits for GEN.115. Nothing reads it yet (reader GEN.105).
+
+## [8.0.5326+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test that went red after the engine became a service is fixed.
+
+### Fixed
+- **A run started in a test was taken over mid-stage.** The suite's stand-in for asking a supervisor now leaves the engine's sign of life, as the claim to start one did before OPS.434.
+
+## [8.0.5325+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test process that finds no shared test galaxy now says which part of its key differs from the dump that was built.
+
+### Changed
+- **The shards of the full suite (12-25) still found no shared test galaxy and timed out rebuilding it, and nothing said why.** The key of the dump is now made of named parts, each dump keeps them beside it (`rich-<key>.parts.json`), and a process that finds none prints which parts differ (package, support files, datasets with the files that differ, settings, versions) to stderr.
+
+**Generation affects:**
+- nothing (test support only).
+
+## [8.0.5324+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The nightly CI run waits behind a full run in progress instead of cancelling it.
+
+### Fixed
+- **The nightly run cancelled a full suite 4 hours in (12-24)**: both are in one concurrency group and every newer run cancelled the older. A manual run still cancels an older one; the nightly run now queues behind it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5323+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The job engine is now a service that never stops for lack of work or for an error: `python -m planetgen.cli.engine run`, installed as `planetgen-engine.service`, and nothing in the web app or the command line starts it any more.
+
+### Changed
+- **The supervisor is `planetgen.cli.engine run` and no longer starts on demand or ends when idle.** A web request, a status poll or a command that finds no engine says "the engine is not running" (at most once a minute) and leaves its request on the ledger or the Redis list, which the engine serves when it is back. The detached start, the start claim and the five-minute idle exit are deleted (OPS.434).
+- **MySQL or Redis being down, loading or refusing connections no longer ends the engine.** One helper (`planetgen.queue.waitfor`: waits of 1s doubling to 1m, said in HMS) waits it out before the loop starts and in it; a turn of the loop that fails is said once and tried again (OPS.431, and the general form of OPS.433 item 2).
+- **systemd watches it.** The engine tells systemd it is ready, pings the watchdog after every turn that completed and reports its failing duties in `systemctl status`; `install.sh` and `update.sh` install `planetgen-engine.service` with the maintenance units. A second engine waits for the host's lock instead of exiting, and an engine waits while an update runs (the update starts its own for the cache warm-up).
+
+### Added
+- `examples/macos/org.planetgen.engine.plist` and a "job engine service" section in the deployment guides (Linux, macOS, Windows).
+
+## [8.0.5322+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.
+
+### Added
+- **`examples/systemd/planetgen-engine.service` and `planetgen-console.service`.** The engine unit restarts always, never gives up, has a watchdog, and does not stop when MySQL or Redis restart; the console unit serves the engine's live admin page on a socket for Apache to proxy. Neither is installed yet: OPS.434 and OPS.437 build what they run.
+- **`docs/design/operations/engine-fault-tolerance.md`:** the patterns chosen for the engine, what it already has, and the fault list its tests must cover.
+
+### Changed
+- **The Apache example** proxies `/engine/` to the console and sets `queue-timeout`, `deadlock-timeout`, `graceful-timeout` and `shutdown-timeout` on the mod_wsgi daemon, so a stuck daemon no longer holds the site for minutes.
+
 ## [8.0.5321+db291.gen150.api15] - 2026-12-25
 
 **Headline:** The update's Apache hint no longer spells out a copy command into the admin's site folder, which two guard tests forbid.

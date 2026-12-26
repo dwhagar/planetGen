@@ -812,6 +812,7 @@ Besides `planetgen`, these modules run on their own with `python3 -m`. Run them 
 | `python3 -m planetgen.cli.version_history` | Records the version key each galaxy database was updated under; `update.sh` runs it, and `planetgen versions` lists what it recorded. |
 | `python3 -m planetgen.cli.update_guard` | What `update.sh` runs to close the site and clear the machine before it changes anything (`begin --pid PID`, with `--yes` to cancel the running and queued work without asking), and to open the site again (`end --pid PID`, with `--failed` and `--step NAME` when the update failed); `status` says how the guard stands. |
 | `python3 -m planetgen.cli.engine run` | The job engine (OPS.434): the supervisor, run as a service (`planetgen-engine.service`, installed by `install.sh` and `update.sh`) or in a terminal on a machine without systemd. Nothing starts it on demand; it never ends for lack of work or for an error (MySQL or Redis down is waited out), waits while an update runs and while another engine holds the host's lock, tells systemd it is ready and pings its watchdog once per turn. `--url` names the Redis server. |
+| `python3 -m planetgen.cli.engine status` | Says whether the job engine is running and exits 0 when it is, 1 when it is not (OPS.435: what `update.sh` asks before it starts an engine of its own for the warm-up). `--url` names the Redis server. |
 
 ### tiles
 

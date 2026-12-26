@@ -1,5 +1,0 @@
-**Headline:** A cluster's state at any age and the encounters a star in it meets are now two pure libraries sharing one law.
-
-### Added
-- **Cluster state over time (GEN.2177).** `physics/cluster_state.py`: `cluster_at` gives a cluster's mass (from the stellar-evolution and disruption laws of `open_cluster_evolution`), half-mass radius, half-mass density and virial dispersion (the same functions `cluster_unbinding` uses), the number of stars, the half-mass relaxation time, core-collapse and mass-segregation times, the dissolution age and the regime (embedded, open, core collapsed, dissolving, dissolved). No draw.
-- **A deterministic encounter stream (GEN.2178).** `physics/cluster_encounters.py`: a Poisson stream of encounters (time, perturber mass, impact parameter, speed) for a cluster star over a span, with the rate `n pi b_max^2 V` read from the same history pieces as `cluster_unbinding`, seeded by cluster, star and epoch so a span read in pieces or in any order gives the same encounters; `survival_fraction` is `cluster_unbinding`'s own function. No stored value changes; the member's path (GEN.2179) and the encounter effects (GEN.2180) read them.

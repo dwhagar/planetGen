@@ -1,4 +1,0 @@
-**Headline:** Every event the generator makes or predicts now has one record type: a kind, a time on the body-age clock, the bodies, the outcome numbers and, for a predicted event, how its time was found.
-
-### Added
-- `physics/event_record.py` (GEN.2141, the pure half): `EventRecord`, `EventBody` and `Forecast` with the nine kinds `db/orbital_events.py` writes plus impact, instability, flyby, hop and secular_peak. A fuse carries its forecast basis (`integrated`, naming the integrator and grid, or `law`, with its seed) and the horizon, and an integrated event must lie inside it. `check` refuses a record that does not hold together and `to_columns` names the columns the table will take. The table and its migration come with the first writer (B5), as the plan has it; nothing reads this yet (reader GEN.2143).

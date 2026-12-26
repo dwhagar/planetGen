@@ -246,7 +246,7 @@ def life_class_view(row, readings=(), class_url=None):
     scores = {class_id: int(score) for class_id, score in (row.get("life_class_scores") or {}).items() if score}
     best, best_score = row.get("life_class_best"), row.get("life_class_best_score")
     living = row.get("life_class_id")
-    view = {"alongside": None, "supports": None, "also": [], "has": None, "words": None, "paragraph": None, "glance": None, "readings": [], "facts": [], "items": [], "why": []}
+    view = {"alongside": None, "supports": None, "also": [], "has": None, "words": None, "paragraph": None, "glance": None, "readings": [], "facts": [], "sentences": [], "why": []}
     if best and best_score:
         view["supports"] = f"Best suited to Class {best} life ({_short_name(best)}), suitability {best_score} of {LIFE_SCORE_MAX}."
     others = sorted(((class_id, score) for class_id, score in scores.items() if class_id != best), key=lambda pair: (-pair[1], pair[0]))
@@ -267,7 +267,7 @@ def life_class_view(row, readings=(), class_url=None):
     view["facts"] = _life_facts(row, living)
     view["alongside"] = _alongside(row, class_url)
     view["paragraph"] = _life_paragraph(view, best, best_score, living, row, others, class_url)
-    view["items"] = _life_items(view, best, best_score, living, row, others, class_url)       # UX.353: the same sentences as a list
+    view["sentences"] = _life_items(view, best, best_score, living, row, others, class_url)       # UX.353: the same sentences as a list
     view["why"] = why_absent(row, [reading if isinstance(reading, dict) else reading._asdict() for reading in readings])       # GEN.2073
     return view if any((view["supports"], view["also"], view["has"], view["words"], view["glance"], view["alongside"])) else None
 
