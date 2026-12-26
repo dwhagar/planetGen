@@ -45,7 +45,9 @@ import numpy
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-SETS = ("natural", "hab", "stars", "young", "youngforced", "capsoff", "sunlike", "mdwarf")
+from planetgen.util.format import format_duration_seconds  # noqa: E402
+
+SETS = ("natural", "normal", "hab", "stars", "young", "youngforced", "capsoff", "sunlike", "mdwarf")
 """tuple: The sample names `collect` takes (`jobs_for`)."""
 
 SOLAR_LUMINOSITY_W = 3.828e26
@@ -75,6 +77,9 @@ M_TYPES = ("M0V", "M1V", "M2V", "M3V", "M4V", "M5V")
 MDWARF_SEED = 40000
 MDWARF_COUNT = 300
 SUNLIKE_COUNT = 400
+SIZES = {"micro": 12, "mini": 250, "normal": 5000}
+"""dict: The system count of each size of the natural census (seeds 50000 up), each the start of the next, so a micro run is the first rows of a mini run."""
+NORMAL_SEED = 50000
 
 STAR_ATTRS = """type yerkes_class mass luminosity radius temperature age lifespan metallicity_fe_h snow_line_au disk_kind disk_inner_au disk_outer_au disk_mass_solar a_crit_au
 age_ceiling_gy initial_mass_sol""".split()
@@ -263,6 +268,8 @@ def jobs_for(name, count=None):
     if name == "natural":
         for base, count in ((1000, 300), (2000, 150), (3000, 150)):
             jobs += [("natural", base + i, {}) for i in range(count)]
+    elif name == "normal":
+        jobs += [("normal", NORMAL_SEED + i, {}) for i in range(count or SIZES["normal"])]
     elif name == "hab":
         for star, base in (("G2V", 4000), ("K3V", 5000), ("F5V", 6000), ("M2V", 7000)):
             count = {"G2V": 60, "K3V": 50}.get(star, 25)
@@ -338,9 +345,9 @@ class Progress:
 
     def line(self):
         elapsed = time.time() - self.started
-        eta = f", about {elapsed / self.done * (self.total - self.done) / 60:.0f} min left" if self.done else ""
+        eta = f", about {format_duration_seconds(elapsed / self.done * (self.total - self.done))} left" if self.done else ""
         return (f"{self.done} of {self.total} systems ({100.0 * self.done / max(1, self.total):.0f}%), {self.candidates} candidates, "
-                f"{self.class_m} Class M, {self.blue} Blue, {self.errors} errors, {elapsed / 60:.1f} min{eta}")
+                f"{self.class_m} Class M, {self.blue} Blue, {self.errors} errors, {format_duration_seconds(elapsed)}{eta}")
 
 
 def draw_sample(out, set_name, workers, count=None, every=25):
@@ -359,6 +366,7 @@ def draw_sample(out, set_name, workers, count=None, every=25):
                 if progress.done % every == 0:
                     print(progress.line(), flush=True)
     print("finished:", progress.line(), flush=True)
+    return progress.errors
 
 
 def collect(args):
@@ -369,7 +377,11 @@ def collect(args):
         FORCED = ForcedYoung()
         FORCED.install()
     CLASS_M = args.class_m
-    draw_sample(args.out, args.set, args.workers, args.count)
+    if args.size:
+        args.set, args.count = "normal", SIZES[args.size]
+    errors = draw_sample(args.out, args.set, args.workers, args.count)
+    if args.size and errors:
+        raise SystemExit(f"class_census: {errors} of {args.count} systems failed to generate (see the error lines of {args.out})")
 
 
 # ---------------------------------------------------------------------------------------------------------------- report
@@ -777,6 +789,7 @@ def main(argv=None):
     drawer.add_argument("--forced-young", action="store_true", help="every random primary star gets an age of 0.5 to 50 Myr")
     drawer.add_argument("--caps-off", choices=("all", "d34"), help="switch the pressure caps off in this process")
     drawer.add_argument("--class-m", choices=_tiers(), help="draw every system under this Class M abundance tier")
+    drawer.add_argument("--size", choices=tuple(SIZES), help="a size of the seeded natural census: micro 12 systems, mini 250, normal 5,000 (seeds 50000 up); exits 1 when any system fails to generate")
     drawer.add_argument("--count", type=int, help=f"systems of the sunlike sample (default {SUNLIKE_COUNT})")
     drawer.set_defaults(run=collect)
     reporter = sub.add_parser("report", help="print the tables of a directory of collected files")
