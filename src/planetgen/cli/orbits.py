@@ -131,6 +131,7 @@ from planetgen.db import dataversion
 from planetgen.cli.stage_progress import StageProgress
 from planetgen.util import joblog, log, logpaths, stagemark
 from planetgen.db.sector_paths import compute_sector_paths
+from planetgen.db import system_tracks
 from planetgen.db.store import (
     add_mysql_connection_args,
     advance_comet_orbits,
@@ -181,6 +182,7 @@ STAGES = (
     "Moving along galactic orbits",
     "Refreshing containment, nearest systems and locations",
     "Recomputing sector paths",
+    "Screening systems for crossing orbits",
 )
 """tuple: The stages of a run, in order, as the progress bar names them."""
 
@@ -290,6 +292,23 @@ def _update(args, config):
         dataversion.record(config.database, "orbits")
 
 
+def _screen_systems(conn, bar):
+    """
+    The crossing screen over every system that holds a planet, read only (no event is written yet): `({'systems', 'pairs', 'systems_with_pairs'}, skipped_rows)`.
+    """
+    ids = [row["star_system_id"] for row in conn.execute("SELECT DISTINCT star_system_id FROM planets ORDER BY star_system_id").fetchall()]
+    found = {"systems": 0, "pairs": 0, "systems_with_pairs": 0}
+    skipped = 0
+    for done, system_id in enumerate(ids, start=1):
+        pairs, left_out = system_tracks.screen_system(conn, system_id)
+        found["systems"] += 1
+        found["pairs"] += len(pairs)
+        found["systems_with_pairs"] += bool(pairs)
+        skipped += left_out
+        bar.detail("systems screened", done, len(ids))
+    return found, skipped
+
+
 def _run(conn, cancel, row_ceiling):
     """One orbital update on `conn`; from the first stage on it does not stop for a cancel (`_Cancel`)."""
     elapsed_years = get_orbit_update_elapsed_years(conn)
@@ -348,6 +367,9 @@ def _run(conn, cancel, row_ceiling):
             compute_sector_paths(conn, sector_id)
             bar.detail("sector paths", done, len(sectors))
         conn.commit()
+        # GEN.2160 first half: the crossing screen (GEN.2135) over every stored system, with the real count of systems and of crossing pairs on the bar.
+        bar.stage(_stage_label(5))
+        crossing, skipped = _screen_systems(conn, bar)
     summary = ", ".join(f"{counts[table]} {label}" for table, label in TABLE_LABELS.items())
     log.normal(f"Updated: {summary} (only what was due).")
     warning = budget.warning()
@@ -357,6 +379,8 @@ def _run(conn, cancel, row_ceiling):
         log.normal("Everything that was due fit under the row ceiling.")
     log.normal(f"Moved {motion['moved']} object(s) along their galactic orbits; {motion['refiled']} changed "
           f"sector. Refreshed nearest systems and containment; rewrote {after['locations']} location(s).")
+    log.normal(f"Screened {crossing['systems']:,} system(s) for crossing orbits: {crossing['pairs']:,} crossing pair(s) in {crossing['systems_with_pairs']:,} system(s)"
+               + (f"; {skipped:,} planet row(s) the screen could not read." if skipped else "."))
     log.normal(f"{after['entered_nebula']} object(s) entered a nebula and {after['left_nebula']} left one; "
           f"{after['entered_remnant']} entered a supernova remnant and {after['left_remnant']} left one.")
 
