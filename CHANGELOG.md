@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5396+db293.gen150.api15] - 2026-12-27
+
+**Headline:** The engine's two long kill tests stay off the hosted PR check, as the other long generation tests do.
+
+### Changed
+- `test_engine_kill_sectors.py` and `test_engine_kill_backfill.py` (each draws a galaxy three times with units killed, 25 minutes or more) ran past the 1,500 s limit on the hosted machines and crashed their workers, which also took the control database of a neighbouring test with them. They are listed in `scripts/data/hosted_skip.txt`; they still run in the full suite and on the lane machines.
+
 ## [8.0.5395+db293.gen150.api15] - 2026-12-27
 
 **Headline:** Space nothing has been built in now has a stored pull: one point mass for each 0.25 pc cell that holds a massive object.
