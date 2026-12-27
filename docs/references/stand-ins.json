@@ -84167,7 +84167,7 @@
           "tier": "T5",
           "tier_code": "T5",
           "tweak": "L0",
-          "unread": "GEN.2213",
+          "unread": null,
           "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
         },
         {
