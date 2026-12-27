@@ -53,13 +53,14 @@ class FitError(ValueError):
 class FitClass:
     """One class of the fit table: a letter, a kind, the air gate and the graded conditions."""
 
-    __slots__ = ("letter", "name", "kind", "air", "when", "alternatives", "note")
+    __slots__ = ("letter", "name", "kind", "air", "molten", "when", "alternatives", "note")
 
     def __init__(self, row):
         self.letter = row["letter"]
         self.name = row["name"]
         self.kind = row["kind"]
         self.air = row["air"]
+        self.molten = None if row["kind"] == planet_classes.GIANT else row.get("molten", False)     # GEN.2288: the molten gate; a terrestrial row that does not name it is false, a giant's is null
         self.when = tuple(row["when"])
         self.alternatives = tuple(tuple(conditions) for conditions in row.get("or", ()))     # GEN.1910: another way to be the class: a body fits the class by `when` or by any one of these lists, whichever needs the fewest values moved
         self.note = row.get("note", "")
@@ -77,6 +78,10 @@ def _load():
             raise FitError(f"class {cls.letter} ({cls.kind}) has no conditions of its own")
         if cls.kind == planet_classes.GIANT and cls.air is not None:
             raise FitError(f"class {cls.letter} ({cls.kind}): the air gate is null for giants")
+        if cls.kind == planet_classes.GIANT and "molten" in document["classes"][classes.index(cls)]:
+            raise FitError(f"class {cls.letter} ({cls.kind}): the molten gate is null for giants")
+        if cls.molten not in (None, True, False):
+            raise FitError(f"class {cls.letter} ({cls.kind}): the molten gate is true, false or null")
         if cls.air not in (None, True, False):
             raise FitError(f"class {cls.letter} ({cls.kind}): the air gate is true, false or null (a class that holds with or without an air)")
         for condition in (condition for conditions in (cls.when, *cls.alternatives) for condition in conditions):
@@ -214,8 +219,10 @@ def match(cls, found, relax=()):
 
 
 def passes_gates(cls, found):
-    """Whether the body is of the class's kind and, for a terrestrial class with an air gate, on the right side of it (a class with a null gate, X, holds with or without an air)."""
+    """Whether the body is of the class's kind, on the right side of the molten gate and, for a terrestrial class with an air gate, on the right side of it (a class with a null gate, X, holds with or without an air)."""
     if cls.kind != found["body_type"]:
+        return False
+    if cls.molten is not None and cls.molten != bool(found.get("lava_surface")):        # GEN.2288: only a molten body is the molten class, and a molten body is no other terrestrial class
         return False
     if cls.air is None:
         return True
