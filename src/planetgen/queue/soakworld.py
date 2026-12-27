@@ -106,7 +106,8 @@ class World:
         try:
             import redis
             return bool(redis.Redis.from_url(self.redis_url, socket_connect_timeout=1).ping())
-        except Exception:  # noqa: BLE001 -- any failure is "not yet"
+        except Exception as exc:  # noqa: BLE001 -- any failure is "not yet"
+            log.swallowed("queue.soakworld", "asking a private server", exc)
             return False
 
     def stop_redis(self, kill=False):
@@ -147,7 +148,8 @@ class World:
         try:
             self._mysql_connection().close()
             return True
-        except Exception:  # noqa: BLE001 -- any failure is "not yet"
+        except Exception as exc:  # noqa: BLE001 -- any failure is "not yet"
+            log.swallowed("queue.soakworld", "asking a private server", exc)
             return False
 
     def stop_mysql(self, kill=False):

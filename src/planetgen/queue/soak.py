@@ -22,6 +22,7 @@ import time
 from dataclasses import dataclass, field
 
 from planetgen.queue import faults, lightjobs, redisqueue, soakworld
+from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
 SUBMITTERS = ("ann", "ben", "cy")
@@ -140,7 +141,8 @@ def _run_light_job(world, job, say, deadline):
             if job_id is None:
                 job_id = lightjobs.add_job(connection, "planetgen.queue.api_jobs:run_command", [job.argv, None, None, 600, False], expected_seconds=5.0, url=world.redis_url)
             found = lightjobs.status(connection, job_id, ask=False)
-        except Exception:  # noqa: BLE001 -- Redis stopped by a fault: ask again in a moment
+        except Exception as exc:  # noqa: BLE001 -- Redis stopped by a fault: ask again in a moment
+            log.swallowed("queue.soak", "asking a light job's state", exc)
             time.sleep(1.0)
             continue
         if found is None:
@@ -181,7 +183,8 @@ def _ledger_counts(world):
     import pymysql
     try:
         connection = pymysql.connect(host="127.0.0.1", port=world.mysql_port, user="root", password="", database=soakworld.CONTROL_DATABASE, connect_timeout=2, cursorclass=pymysql.cursors.DictCursor)
-    except Exception:  # noqa: BLE001 -- a stopped server is a state the soak is meant to cause
+    except Exception as exc:  # noqa: BLE001 -- a stopped server is a state the soak is meant to cause
+        log.swallowed("queue.soak", "reading the engine ledger", exc)
         return {}
     try:
         with connection.cursor() as cursor:
@@ -194,7 +197,8 @@ def _ledger_counts(world):
             cursor.execute("SELECT id, waited FROM engine_jobs WHERE waited IS NOT NULL AND waited <> ''")
             waits = {row["id"]: row["waited"] for row in cursor.fetchall()}
         return {"states": states, "attempts": attempts, "finished_twice": twice, "waits": waits}
-    except Exception:  # noqa: BLE001 -- the tables may not exist yet
+    except Exception as exc:  # noqa: BLE001 -- the tables may not exist yet
+        log.swallowed("queue.soak", "counting the ledger", exc)
         return {}
     finally:
         connection.close()
@@ -211,6 +215,7 @@ def _galaxy_digest(world):
     try:
         return json.dumps(galaxy_digest.digest_of_galaxy(store.MySQLConfig(host="127.0.0.1", port=world.mysql_port, user="root", password="", database=soakworld.DATABASE)), sort_keys=True)
     except Exception as exc:  # noqa: BLE001 -- a galaxy that cannot be read is a mismatch the report names
+        log.swallowed("queue.soak", "reading the galaxy digest", exc)
         return f"unreadable: {type(exc).__name__}"
 
 
