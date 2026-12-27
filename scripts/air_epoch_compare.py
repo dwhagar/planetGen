@@ -70,13 +70,30 @@ def row_of(body, new=None):
     return row
 
 
+def epoch_partials(body):
+    """The final partials, Pa, of the epoch history of `body` (`air_epoch_body.history`), or `None` when the history cannot be made (the reason is kept in `failed`)."""
+    from planetgen.physics import air_epoch_body, air_state
+    setting, start_k = body.build.air_input[:2]
+    air = surface_air.solve(setting, start_k)
+    try:
+        state, _ = air_epoch_body.history(body, setting, air, body.build.air_input)
+    except (ValueError, air_state.LedgerError, ArithmeticError) as error:
+        failed[type(error).__name__] += 1
+        return None
+    return air_state.read(state, setting.gravity_m_s2, setting.radius_m).partial_pa
+
+
+failed = collections.Counter()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--seeds", type=int, nargs=2, default=(7100, 7130), metavar=("FIRST", "LAST"))
     parser.add_argument("--new", default=None, help="module:function giving the epoch history's final partials for a body")
+    parser.add_argument("--epoch", action="store_true", help="also run the epoch history of each body (air_epoch_body) and tabulate its dominant gas beside the present path's")
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
-    new = None
+    new = epoch_partials if args.epoch else None
     if args.new:
         module, name = args.new.split(":")
         new = getattr(importlib.import_module(module), name)
@@ -97,6 +114,13 @@ def main(argv=None):
         values = sorted(r[key] for r in rows if r[key] is not None)
         if values:
             lines.append(f"* {label}: median {values[len(values) // 2]:.3g}, 10th percentile {values[len(values) // 10]:.3g}, 90th {values[len(values) * 9 // 10]:.3g}, over {len(values)} bodies")
+    if new is not None:
+        new_dominant = collections.Counter(max(r["new"], key=r["new"].get) if r.get("new") else "failed" for r in rows)
+        lines += ["", "## Dominant gas of the epoch history's final air, and the pairs (present path, epoch history)", "", "| gas | bodies |", "|---|---|"]
+        lines += [f"| {gas} | {n} |" for gas, n in new_dominant.most_common()]
+        pairs = collections.Counter((r["dominant"], max(r["new"], key=r["new"].get) if r.get("new") else "failed") for r in rows)
+        lines += ["", "| present path | epoch history | bodies |", "|---|---|---|"] + [f"| {a} | {b} | {n} |" for (a, b), n in pairs.most_common()]
+        lines += ["", f"Histories that could not be made: {dict(failed)}"]
     unmodeled = collections.Counter(s for r in rows for s in r["unmodeled"])
     lines += ["", f"Elements the ledger does not carry yet (delivered, not modeled): {dict(unmodeled)}", ""]
     text = "\n".join(lines)
