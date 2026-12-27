@@ -1205,3 +1205,10 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2243 | Epoch-stepped air, slice E7: the swap (new epoch) | GEN.1745 | TODO, 2026-12-26 |
 | GEN.2244 | Epoch-stepped air, slice E8: measure and census | GEN.2243 | TODO, 2026-12-26 |
 | GEN.2245 | Epoch-stepped air, slice E9: docs and cleanup | GEN.2243 | TODO, 2026-12-26 |
+| GEN.2310 | Re-validate the system after bodies are added or removed late: promoted belt members, trojans, irregular moons and the habitable bar | none | TODO, 2026-12-27 |
+| TEST.986 | Read-only water, carbon and nitrogen inventory check on a stored census: list the bodies whose reservoirs do not close | none | TODO, 2026-12-27 |
+| GEN.2311 | Record the water, carbon and nitrogen reservoirs of a body as ledger entries where they are decided, and credit dropped bodies to the lost place | TEST.986, GEN.2243 | TODO, 2026-12-27 |
+| DOC.138 | Write the generation stage order from the code and add an order test | none | TODO, 2026-12-27 |
+| GEN.2312 | One definition of water's freezing and critical temperatures: replace the 34 literals of 273.15 and the 647.0 and 647.1 pair | none | TODO, 2026-12-27 |
+| TEST.987 | Extend the oxygen-edge guard to every class with an oxygen edge, fix the stale comment, and list every class gate quantity with its definition | none | TODO, 2026-12-27 |
+| TEST.988 | Guard the shared unit stream: only listed passes of the system build may move it | none | TODO, 2026-12-27 |

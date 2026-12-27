@@ -156,7 +156,7 @@ Status: the layer is built (<code>planetgen/util/logrecord.py</code>, <code>src/
 </tr>
 <tr>
 <td>A killed or crashed worker</td>
-<td>The parent writes it: the thread that waits for a detached worker (<code>redisqueue.start_detached</code>), RQ's work-horse handler (<code>units.horse_killed</code>) and <code>workers.reap_dead_jobs</code> say which process, its exit status or signal. A stop on purpose (SIGTERM, SIGINT, SIGHUP, the refusal during an update) is not an error.</td>
+<td>The parent writes it: RQ's work-horse handler (<code>units.horse_killed</code>) and <code>workers.reap_dead_jobs</code> say which process, its exit status or signal. A stop on purpose (SIGTERM, SIGINT, SIGHUP, the refusal during an update) is not an error.</td>
 </tr>
 <tr>
 <td>A failed step or command</td>

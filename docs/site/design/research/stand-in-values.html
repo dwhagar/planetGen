@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2143 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2147 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2116</td>
+<td>2120</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -210,12 +210,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T3</td>
-<td>146</td>
+<td>148</td>
 <td>83</td>
 <td>14</td>
 <td>10</td>
 <td>0</td>
-<td>253</td>
+<td>255</td>
 </tr>
 <tr>
 <td>T4</td>
@@ -228,12 +228,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T5</td>
-<td>124</td>
+<td>126</td>
 <td>30</td>
 <td>7</td>
 <td>1</td>
 <td>2</td>
-<td>164</td>
+<td>166</td>
 </tr>
 <tr>
 <td>T6</td>
@@ -273,12 +273,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>All</td>
-<td>1204</td>
+<td>1208</td>
 <td>457</td>
 <td>116</td>
 <td>295</td>
 <td>71</td>
-<td>2143</td>
+<td>2147</td>
 </tr>
 </tbody>
 </table></div>
@@ -24590,6 +24590,66 @@ main{padding:16px 16px 60px}}
 <td>the ocean share of measured or modelled Earth-like worlds (Boss asked for the source of the 20 percent)</td>
 <td>the land share of the habitable-zone model of the planet generator's water inventory</td>
 <td>Boss's number (95 percent for O, set 7:25 PM EST 2026-11-11, GEN.1570; the papers support only 'mostly dry, ocean plus continents, global ocean with at most islands'); earlier Boss's recollection (20 and 80 percent); GEN.1145: ocean share by tenths has a hole from 50 to 80 percent, so the lines sit in it GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the <code>or</code> lists of class M in <code>planet_class_fit.json</code>.</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>MC1</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid</td>
+<td>0.3 to 0.7 of the surface</td>
+<td>terrestrial bodies with a stored lava cover</td>
+<td>a molten share under 0.5 that a survey of lava worlds calls a magma ocean</td>
+<td>the molten share of a locked world from its day and night temperatures (GEN.2289)</td>
+<td>design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>MC2</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock</td>
+<td>linear to a power of 1.5</td>
+<td>a rock surface between its solidus and liquidus</td>
+<td>a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range</td>
+<td>a tabulated melting curve of the ground's rock</td>
+<td>design section 2; the real curve is not linear, which is why the tier is an educated guess</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>MC3</td>
+<td>P</td>
+<td>T3</td>
+<td>L0</td>
+<td>rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source</td>
+<td>0.3 to 0.5</td>
+<td>a rock surface between its solidus and liquidus</td>
+<td>a critical melt fraction read from the source that falls outside 0.3 to 0.5</td>
+<td>the value printed in the source once it is read</td>
+<td>design section 2; recalled from the magma-ocean literature, to be read before use</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>MC4</td>
+<td>P</td>
+<td>T3</td>
+<td>L0</td>
+<td>freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet</td>
+<td>1 Myr to 300 Myr by regime</td>
+<td>young rocky bodies with a surface under the runaway limit</td>
+<td>a magma ocean lifetime from a model run that differs by a factor of ten for the same flux</td>
+<td>the age from the stored heat balance of the epoch-stepped air</td>
+<td>design section 3; recalled and unverified</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
