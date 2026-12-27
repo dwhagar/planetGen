@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 25 | 12 | 1 | 0 | 271 |
-| T2 | 200 | 81 | 5 | 0 | 0 | 286 |
-| T3 | 146 | 83 | 13 | 10 | 0 | 252 |
+| T2 | 199 | 81 | 5 | 0 | 0 | 285 |
+| T3 | 146 | 83 | 14 | 10 | 0 | 253 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 124 | 30 | 7 | 1 | 2 | 164 |
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
 | T7 | 79 | 49 | 12 | 36 | 0 | 176 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1205 | 458 | 115 | 295 | 71 | 2144 |
+| All | 1204 | 458 | 116 | 295 | 71 | 2144 |
 
 ## How the labels were given
 
@@ -366,8 +366,8 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | TH1 | P | T2 | L0 | tidal_heating.ROCK_RIGIDITY_PA | 7e10, fixed | the solid mantle of a rocky body | a rigidity from the body's composition and temperature | the shear modulus of the mantle in PREM runs from 65 to 80 GPa (recalled) | predicted only | - | - |
 | TH2 | T | T5 | L0 | tidal_heating.rigid_k2 | rigidity only | a rocky body without a large liquid core | a layered Love number | the Love number of a homogeneous, incompressible elastic sphere, k2 = (3/2) / (1 + 19 mu / (2 rho g R)); it gives the Moon 0.021 against the observed 0.0242 | predicted only | - | - |
-| TH6 | P | T2 | L0 | tidal_heating.MELT_RANGE_K | 450, fixed | a mantle between its solidus and its liquidus | a melt range from the composition | the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled) | predicted only | - | - |
-| TH13 | T | T2 | L0 | tidal_heating.solidus_k | none: derived from the liquidus and TH6 | mantle pressures from 0 to 135 GPa, read at the middle of the mantle | a solidus from the composition of each body | the solidus is the liquidus of [R2857] (`tuning.INTERIOR_LIQUIDUS_*`, READ) less `MELT_RANGE_K` (TH6): 1,425 K at the surface, 4,271 K at the core-mantle boundary; one melting-curve set for the interior ceiling, the tide's melt fraction and the lava surface (GEN.1937; was a Simon-Glatzel curve through 1393 K at the surface, 2200 K at 10 GPa and 4180 K at 135 GPa, [R1952], recalled, tier T3, tweak L2) | predicted only | - | - |
+| TH6 | P | T2 | L0 | tidal_heating.MELT_RANGE_K | 450, fixed | a mantle between its solidus and its liquidus | a melt range from the composition | the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled); the liquidus is the sourced curve of [R2857] (`tuning.INTERIOR_LIQUIDUS_*`, READ) or the solidus plus this where that curve runs lower, about 10 to 60 GPa (GEN.1937) | predicted only | - | - |
+| TH13 | P | T3 | L2 | tidal_heating.SOLIDUS_SURFACE_K, SOLIDUS_PRESSURE_SCALE_GPA, SOLIDUS_EXPONENT | 1393 K, 2.2 GPa, 0.267 | mantle pressures from 0 to 135 GPa, read at the middle of the mantle | a solidus from the composition of each body | the solidus runs from 1393 K at the surface through 1750 K at 3 GPa and 2200 K at 10 GPa ([R1952], recalled) to 4180 K at the core-mantle boundary; the Simon-Glatzel curve fitted through the surface, 10 GPa and 135 GPa points gives 1750 K at 3 GPa without being fitted to it | predicted only | - | - |
 | TH8 | T | T6 | L0 | interior_heat.heat | constant, fixed | every body with a stored eccentricity | the eccentricity history | the tide is taken constant over the age at the stored eccentricity, though a planet that has circularised had more of it in the past | predicted only | - | - |
 | TH9 | T | T6 | L1 | interior_heat.heat | the two conditions | rocky bodies | a heat-pipe loss law with the eruption rate | a body whose tide is at least its own heat and leaves the mantle making more heat at the critical melt fraction than it can conduct is melt-limited: the melt erupts and carries out whatever is made, so the mantle holds the temperature of that melt fraction (the pipe has no capacity limit) and the tide is the rheology's there; the real pipe's flux is set by the eruption rate | predicted only | - | - |
 | TH10 | P | T3 | L0 | tidal_heating.GIANT_K2, GIANT_TIDAL_Q | 0.1 to 0.5 and 1e4 to 1e6 | gas giants | a Love number and Q from the interior model | a gas giant's Love number 0.3 and quality factor 1e5 (Jupiter k2 0.49 and Q 3e4 to 1e6, Saturn 0.39 and 1.8e4 from the motions of their moons; recalled) | predicted only | - | - |
