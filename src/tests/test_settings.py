@@ -309,6 +309,10 @@ NON_OPTION_VARIABLES = {
                           "a credential read at setup only, never stored in the settings file",
     "PLANETGEN_CONFIG_FILE": "the settings file's path when it is not `config.json` at the repo root (TEST.919, util/logpaths.py; the test suite sets it to an empty file in a "
                              "throwaway folder so no site's settings reach a test or a program a test starts; an install does not set it)",
+    "PLANETGEN_MEMORY_LIMIT_MB": "caps the memory the gate sees as the machine's, in MB, for one process (OPS.444, queue/memorygate.py; the engine soak sets it so its private "
+                                 "engine and jobs stay inside a share of the machine, not a site setting)",
+    "PLANETGEN_SUBMITTER": "names the soak submitter that started a one-off command (OPS.444, queue/soak.py; set by the soak only, not a site setting)",
+    "PLANETGEN_DATASET_BACKUP": "the folder a dataset download falls back to when its source is down (datasets/fetch.py; set by the setup scripts, not a site setting)",
     "PLANETGEN_ESA_PASSWORD": "the password of that ESA account (OPS.183); a credential, masked in every log (SEC.48), never stored in the settings file",
 }
 
