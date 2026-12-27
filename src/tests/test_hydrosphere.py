@@ -91,7 +91,7 @@ def _body(planet_class, temperature, pressure_pa, mass_earth=1.0, radius_km=6371
                   water_mass_fraction=log_uniform(*TEST_WATER_MASS_FRACTION[planet_class]),
                   gravity=mass_earth / (radius_km / 6371.0) ** 2, surface_temperature=temperature,
                   atmospheric_pressure=pressure_pa, is_moon=False, mantle_redox="intermediate",
-                  p_co2_kpa=0.04, p_so2_kpa=0.0, p_h2_kpa=0.0)
+                  p_co2_kpa=0.04, p_so2_kpa=0.0, p_h2_kpa=0.0, star=types.SimpleNamespace(age=4.6))
     fields.update(extra)
     return types.SimpleNamespace(**fold_air(fields))
 
