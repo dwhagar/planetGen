@@ -21,6 +21,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 
+from planetgen.db import login
 from planetgen.queue import faults, lightjobs, redisqueue, soakworld
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
@@ -182,7 +183,7 @@ def _ledger_counts(world):
     """What the private ledger holds now: jobs by state, the attempts that did not end `done`, units finished twice, and the reasons jobs wait. `{}` while the database does not answer."""
     import pymysql
     try:
-        connection = pymysql.connect(host="127.0.0.1", port=world.mysql_port, user="root", password="", database=soakworld.CONTROL_DATABASE, connect_timeout=2, cursorclass=pymysql.cursors.DictCursor)
+        connection = login.connect(host="127.0.0.1", port=world.mysql_port, user="root", password="", database=soakworld.CONTROL_DATABASE, connect_timeout=2, cursorclass=pymysql.cursors.DictCursor)
     except Exception as exc:  # noqa: BLE001 -- a stopped server is a state the soak is meant to cause
         log.swallowed("queue.soak", "reading the engine ledger", exc)
         return {}

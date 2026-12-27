@@ -18,9 +18,8 @@ import sys
 import time
 
 import psutil
-import pymysql
 
-from planetgen.db import store
+from planetgen.db import login, store
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
@@ -141,7 +140,7 @@ class World:
                 connection.close()
 
     def _mysql_connection(self):
-        return pymysql.connect(host="127.0.0.1", port=self.mysql_port, user="root", password="", connect_timeout=2)
+        return login.connect(host="127.0.0.1", port=self.mysql_port, user="root", password="", connect_timeout=2)
 
     def mysql_answers(self):
         """Whether the private MySQL answers a connection."""
