@@ -83,3 +83,18 @@ def test_the_saturation_settle_holds_water_vapor_at_its_saturation_pressure_over
         assert state.elements() == pytest.approx(_air_world().elements(), abs=1.0e-9 * 1.0e23)
     cold = air_epoch.saturation_settle(lambda age: 230.0, 9.8, 6.371e6)(_air_world())
     assert cold.get(AIR, "H2O") < 1.0e19 * 0.05, "a cold air condenses nearly all its water"
+
+
+def test_the_escape_law_takes_hydrogen_from_a_hot_air_far_faster_than_nitrogen_and_conserves_everything():
+    from planetgen.physics import air_integrator, air_loss
+    body = air_loss.Body(mass_kg=5.97e24, xuv_radius_m=6.9e6, exobase_radius_m=6.9e6, host_mass_kg=2.0e30, semi_major_axis_m=1.5e11)
+    law = air_epoch.escape_law(body, 9.8, 6.371e6, lambda age: 0.5 / (1.0 + age) ** 1.2, lambda age: 250.0)
+    state = _air_world()
+    state.add(AIR, "H2", 1.0e19)
+    records = air_integrator.run(state, [law], [0.0, 0.01, 0.5])
+    final = records[-1].state
+    lost = final.in_place(ledger.LOST)
+    assert lost.get("H2", 0.0) > 0.0
+    assert lost.get("H2", 0.0) / 1.0e19 > lost.get("N2", 0.0) / 1.4e20
+    assert final.elements() == pytest.approx(state.elements(), abs=1.0e-9 * 1.0e23)
+    assert air_epoch.exobase_density_m3(AirState(), 9.8, 6.371e6, 6.9e6, 1000.0) == 0.0

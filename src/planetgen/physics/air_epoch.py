@@ -15,7 +15,7 @@ compares the two paths and for the later slice that adds their species. Nothing 
 
 import math
 
-from planetgen.physics import air_fluxes, air_state, elements
+from planetgen.physics import air_fluxes, air_state, constants, elements
 from planetgen.physics.air_state import AIR, CRUST, MANTLE, OCEAN
 
 BAR_PA = 1.0e5
@@ -140,3 +140,50 @@ def saturation_settle(temperature_at, gravity_m_s2, radius_m, species="H2O"):
         return air_state.apply(state, air_fluxes.phase_flux(state, species, wanted_mol, OCEAN, AIR, "evaporation"))
 
     return settle
+
+
+def exobase_density_m3(state, gravity_m_s2, radius_m, exobase_radius_m, exobase_k):
+    """
+    The number density, m-3, at the exobase of the air of `state`: the surface number density `p / (k T)` carried up by the barometric law at the exobase temperature, `exp(-(r_exo - R) / H)`, `H = k T / (m g)` with `m` the air's mean
+    mass (an isothermal column: stand-in AE1, tier G, tweak level L3; the thermosphere model's own exobase solve, `thermosphere.exobase`, is the upgrade). 0 for no air.
+    """
+    gas = state.gas_moles()
+    total = math.fsum(gas.values())
+    if total <= 0.0:
+        return 0.0
+    mean_kg = math.fsum(value * elements.molar_mass(species) for species, value in gas.items()) / total / constants.AVOGADRO
+    area = 4.0 * math.pi * radius_m ** 2
+    surface_pa = total * mean_kg * constants.AVOGADRO * gravity_m_s2 / area
+    scale_m = constants.BOLTZMANN * exobase_k / (mean_kg * gravity_m_s2)
+    return surface_pa / (constants.BOLTZMANN * exobase_k) * math.exp(-(exobase_radius_m - radius_m) / scale_m)
+
+
+def escape_law(loss_body, gravity_m_s2, radius_m, xuv_at, mesopause_at):
+    """
+    The law of the star taking the air (`air_loss.escape`, the one per-species law of GEN.2213 and GEN.2204) at each step of the integrator: the star's XUV flux at the age (`xuv_at(age) -> W/m2`), the exobase temperature that flux
+    gives over the mesopause (`mesopause_at(age) -> K`, `thermosphere.exobase_temperature_k`, cooled by the air's own carbon dioxide) and the density the air has there (`exobase_density_m3`).
+    """
+    from planetgen.physics import air_loss, thermosphere
+
+    def law(state, years):
+        age = state.age_gyr or 0.0
+        gas = state.gas_moles()
+        total = math.fsum(gas.values())
+        if total <= 0.0:
+            return air_state.Flux("escape", ())
+        xuv = xuv_at(age)
+        mesopause = mesopause_at(age)
+        exobase = thermosphere.exobase_temperature_k(xuv / constants.EARTH_XUV_FLUX_W_M2, mesopause, gas.get("CO2", 0.0) / total)
+        step = air_loss.Step(years=years, xuv_w_m2=xuv, exobase_k=exobase, homopause_k=mesopause,
+                             exobase_density_m3=exobase_density_m3(state, gravity_m_s2, radius_m, loss_body.exobase_radius_m, exobase))
+        return air_loss.escape(state, loss_body, step)
+
+    return law
+
+
+def photolysis_law(rate_per_yr_at):
+    """The law of water split by UV: `rate_per_yr_at(age)` of the air's water a year (`air_fluxes.photolysis_flux`)."""
+    def law(state, years):
+        return air_fluxes.photolysis_flux(state, rate_per_yr_at(state.age_gyr or 0.0) * years * state.get(AIR, "H2O"))
+
+    return law
