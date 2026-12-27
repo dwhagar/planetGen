@@ -157,7 +157,7 @@ Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE
 
 ## 11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)
 
-1. **Docs and registry (GEN.2218, built 12-26).** The design, rows GCL1 to GCL8 (section 6.353 of the registry; the design first called them GC1 to GC8, a name the cluster rows already hold), the pure module `physics/giant_composition.py`.
+1. **Docs and registry (GEN.2218, built 12-26).** The design, rows GCL1 to GCL8 (section 6.355 of the registry; the design first called them GC1 to GC8, a name the cluster rows already hold), the pure module `physics/giant_composition.py`.
 2. **Composition quantity and rows (GEN.2219).** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
 3. **Draw: regime from composition (GEN.2220).** Heavy mass first, `regime_of(Z_p)`, `_ice_giant` loses the metallic branch, tests that interior kind, regime and class agree. Epoch.
 4. **Atmosphere templates (GEN.2221).** GCL2 and GCL3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).

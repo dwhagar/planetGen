@@ -83901,8 +83901,8 @@
       "title": "Fiction-based values (F designations, Boss 12-19)"
     },
     {
-      "key": "6.353",
-      "number": "6.353",
+      "key": "6.355",
+      "number": "6.355",
       "rows": [
         {
           "burn_down": null,
@@ -83933,9 +83933,9 @@
             ]
           ],
           "id": "GCL1",
-          "key": "6.353:GCL1",
+          "key": "6.355:GCL1",
           "kind": "B",
-          "slug": "6-353-gcl1",
+          "slug": "6-355-gcl1",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -83971,9 +83971,9 @@
             ]
           ],
           "id": "GCL2",
-          "key": "6.353:GCL2",
+          "key": "6.355:GCL2",
           "kind": "B",
-          "slug": "6-353-gcl2",
+          "slug": "6-355-gcl2",
           "tier": "T1",
           "tier_code": "T1",
           "tweak": "L1",
@@ -84009,9 +84009,9 @@
             ]
           ],
           "id": "GCL3",
-          "key": "6.353:GCL3",
+          "key": "6.355:GCL3",
           "kind": "B",
-          "slug": "6-353-gcl3",
+          "slug": "6-355-gcl3",
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L1",
@@ -84047,9 +84047,9 @@
             ]
           ],
           "id": "GCL4",
-          "key": "6.353:GCL4",
+          "key": "6.355:GCL4",
           "kind": "P",
-          "slug": "6-353-gcl4",
+          "slug": "6-355-gcl4",
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L0",
@@ -84085,9 +84085,9 @@
             ]
           ],
           "id": "GCL5",
-          "key": "6.353:GCL5",
+          "key": "6.355:GCL5",
           "kind": "B",
-          "slug": "6-353-gcl5",
+          "slug": "6-355-gcl5",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -84123,9 +84123,9 @@
             ]
           ],
           "id": "GCL6",
-          "key": "6.353:GCL6",
+          "key": "6.355:GCL6",
           "kind": "B",
-          "slug": "6-353-gcl6",
+          "slug": "6-355-gcl6",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L3",
@@ -84161,9 +84161,9 @@
             ]
           ],
           "id": "GCL7",
-          "key": "6.353:GCL7",
+          "key": "6.355:GCL7",
           "kind": "B",
-          "slug": "6-353-gcl7",
+          "slug": "6-355-gcl7",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -84199,9 +84199,9 @@
             ]
           ],
           "id": "GCL8",
-          "key": "6.353:GCL8",
+          "key": "6.355:GCL8",
           "kind": "B",
-          "slug": "6-353-gcl8",
+          "slug": "6-355-gcl8",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -84209,7 +84209,7 @@
           "what": "class H, the rocky helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices under GCL6's line"
         }
       ],
-      "slug": "6-353-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
+      "slug": "6-355-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
       "title": "Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)"
     }
   ]

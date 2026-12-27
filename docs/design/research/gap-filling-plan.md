@@ -4991,7 +4991,7 @@ About a fifth of the cold classical bodies are binaries whose two members are al
 | PR4 | P | T7 | L0 | `small_body_pairs.DENSITY_RATIO` 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after) | 0.7 to 1.3 | cold classical pairs | measured densities of the two members of cold classical binaries that differ by more than 30 percent | none (the member's own makeup replaces it when the planet generator runs) | the members of a cold classical binary are the same colour, so alike in makeup [R5398]; the value is the plain no-difference choice and has no fit |
 <!-- dry-oxidation-standins:end -->
 
-### 6.353 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
+### 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
 
 What `physics/giant_composition.py` sets: a giant is class J, I or T by the heavy-element share of its whole mass, not by its mass (Boss, 12-26). Design `docs/design/composition/giant-classes-by-composition.md`, report `reports/giant-classes-composition-2026-12-26/`. The rows GCL7 and GCL8 are registered ahead of their module: classes H and P are built with the atmosphere loss law (GEN.2224) and are empty until it lands.
 
