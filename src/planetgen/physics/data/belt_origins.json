@@ -4,18 +4,21 @@
   "causes": {
     "gap": {
       "kind": "formation",
+      "join_text": "It also takes in the leftover of a planet that never grew beside it, where the chain of planets skips from {inner_neighbour_au:.3g} AU to {outer_neighbour_au:.3g} AU, with no planet's orbit between.",
       "label": "gap in the planet chain",
       "fields": ["inner_neighbour_au", "outer_neighbour_au", "inner_au", "outer_au"],
       "text": "The leftover of a planet that never grew here: the chain of planets skips from {inner_neighbour_au:.3g} AU to {outer_neighbour_au:.3g} AU, and the solids between stayed small."
     },
     "tail": {
       "kind": "formation",
+      "join_text": "It also takes in the unfinished end of the planet chain, where planets stopped forming past {inner_neighbour_au:.3g} AU, with no planet's orbit between.",
       "label": "unfinished tail of the planet chain",
       "fields": ["inner_neighbour_au", "inner_au", "outer_au"],
       "text": "The unfinished end of the planet chain: planets stopped forming past {inner_neighbour_au:.3g} AU, and the solids out to {outer_au:.3g} AU never grew into one."
     },
     "snow-line-bump": {
       "kind": "formation",
+      "join_text": "It also takes in the solids that piled up at the snow line, {snow_line_au:.3g} AU when the system formed.",
       "label": "solids piled up at the snow line",
       "fields": ["snow_line_au", "inner_au", "outer_au"],
       "text": "Solids piled up at the snow line, which stood at {snow_line_au:.3g} AU when the system formed, and never finished growing.",
@@ -24,12 +27,14 @@
     },
     "outer-disk": {
       "kind": "formation",
+      "join_text": "It also takes in the cold leftover of the disk past {inner_au:.3g} AU, with no planet's orbit between.",
       "label": "cold leftover beyond the last giant",
       "fields": ["inner_au", "outer_au"],
       "text": "The cold leftover of the disk past {inner_au:.3g} AU: the solids were too sparse and the orbits too slow to build a planet."
     },
     "collisional-debris": {
       "kind": "formation",
+      "join_text": "It also takes in the rubble of a collision between large bodies near {event_au:.3g} AU.",
       "label": "rubble of a collision",
       "fields": ["inner_au", "outer_au", "event_au"],
       "text": "The rubble of a collision between large bodies near {event_au:.3g} AU, still spread along their orbit."

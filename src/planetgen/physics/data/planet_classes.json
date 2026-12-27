@@ -4,11 +4,10 @@
   "status": "the conditions of every class are its row of physics/data/planet_class_fit.json (GEN.1207: the best-fit classifier); a row here gives only the name, the phrase, the sentence and the basis of a class (GEN.1432: the phrase is what a body's page says after \"It is\"; the sentence is a class page's own words and holds no number, because the page lists the conditions from that file under it). Every number marked design is a planetGen default refitted by the class sweep, not a measured constant",
   "reserve": [
     "H",
-    "O",
     "P",
     "R"
   ],
-  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free.",
+  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free. GEN.2288 (Boss, 6:53 PM EST 12-26): O is the molten world class.",
   "quantities": {
     "mass_earth": {
       "label": "mass",
@@ -135,6 +134,10 @@
     "volcanic_heat": {
       "label": "interior heat enough to melt rock (1 when it is)",
       "note": "1 when the interior's heat flow, with the tide's, is at least the middle of the volcanism floor of the ground (GEN.1617)"
+    },
+    "lava_surface": {
+      "label": "a molten surface (1 when lava covers at least half of it)",
+      "note": "1 when the stored surface liquid is a lava (basalt, rhyolite, komatiite or peridotite melt, or a magma ocean) covering at least half of the surface (GEN.2288, stand-in MC1)"
     }
   },
   "rows": [
@@ -193,6 +196,14 @@
       "kind": "t",
       "sentence": "A volcanic world: air with a high share of sulfur dioxide, the mark of outgassing from volcanoes, over an interior hot enough to melt rock and resurface the ground.",
       "basis": "design: 3 percent sulfur dioxide, which no non-volcanic mixture reaches, and an interior heat that melts rock (GEN.1617)"
+    },
+    {
+      "letter": "O",
+      "name": "Molten world",
+      "phrase": "a molten world whose surface is liquid rock",
+      "kind": "t",
+      "sentence": "A molten world: its surface is an ocean of liquid rock, over half of it melted, under no air or an air of rock vapor and the gases the melt gave up. No life holds on it.",
+      "basis": "design: the stored surface liquid is a lava covering at least half of the surface (GEN.2288, stand-in MC1); the melting itself is the liquidus of the ground's rock in surface_liquids.json"
     },
     {
       "letter": "N",
