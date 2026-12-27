@@ -83899,6 +83899,714 @@
       ],
       "slug": "6-350-fiction-based-values-f-designations-boss-12-19",
       "title": "Fiction-based values (F designations, Boss 12-19)"
+    },
+    {
+      "key": "6.352",
+      "number": "6.352",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.APATITE_ACTIVATION_J_MOL 34.7e3: the activation energy of apatite dissolution"
+            ],
+            [
+              "The range it moves in",
+              "30 to 40 kJ/mol"
+            ],
+            [
+              "Where it holds",
+              "2 < pH < 5.5, 25 to 55 C"
+            ],
+            [
+              "What would show it wrong",
+              "a laboratory apatite rate whose temperature slope is outside 30 to 40 kJ/mol"
+            ],
+            [
+              "What replaces it",
+              "the Guidry and Mackenzie table, read first-hand"
+            ],
+            [
+              "Evidence",
+              "Hao et al. (Archean phosphorus cycle manuscript, NASA NTRS) Eq. 1 citing Guidry and Mackenzie; the dissertation abstract gives 8.3 kcal/mol (the same). Read through a summary, to be checked in the PDF"
+            ]
+          ],
+          "id": "PSP1",
+          "key": "6.352:PSP1",
+          "kind": "P",
+          "slug": "6-352-psp1",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.APATITE_ACTIVATION_J_MOL 34.7e3: the activation energy of apatite dissolution"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.APATITE_H_ORDER 0.81: the order of the dissolution in H+"
+            ],
+            [
+              "The range it moves in",
+              "0.7 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "2 < pH < 5.5"
+            ],
+            [
+              "What would show it wrong",
+              "a rate against pH slope outside 0.7 to 0.9"
+            ],
+            [
+              "What replaces it",
+              "the same table"
+            ],
+            [
+              "Evidence",
+              "the same source; the rate is flat for 5.5 < pH < 8.5 (dissertation abstract), outside the law's range"
+            ]
+          ],
+          "id": "PSP2",
+          "key": "6.352:PSP2",
+          "kind": "P",
+          "slug": "6-352-psp2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.APATITE_H_ORDER 0.81: the order of the dissolution in H+"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.REFERENCE_RATE_MOL_M2_S 2e-9: the apatite rate at 25 C and pH 4, mol per square meter per second"
+            ],
+            [
+              "The range it moves in",
+              "1e-9 to 4e-9"
+            ],
+            [
+              "Where it holds",
+              "natural fluorapatite, pH 3 to 5"
+            ],
+            [
+              "What would show it wrong",
+              "a laboratory fluorapatite rate at pH 4 and 25 C outside 1e-9 to 4e-9"
+            ],
+            [
+              "What replaces it",
+              "a hydroxyapatite or igneous apatite rate table"
+            ],
+            [
+              "Evidence",
+              "read: Chairat and others, kinetics and mechanism of natural fluorapatite dissolution at 25 C, pH 3 to 12 (mixed-flow reactors): log r -8.33 at pH 3.7, -8.75 at pH 4.5, fit r = 6.61e-6 a(H+)^0.9 (read through a summary). Hao et al. print only relative rates"
+            ]
+          ],
+          "id": "PSP3",
+          "key": "6.352:PSP3",
+          "kind": "P",
+          "slug": "6-352-psp3",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.REFERENCE_RATE_MOL_M2_S 2e-9: the apatite rate at 25 C and pH 4, mol per square meter per second"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.HENRY_CO2_MOL_L_BAR 10^-1.47 and CARBONIC_K1 10^-6.35: the acidity of water in balance with CO2, [H+] = sqrt(K_H K1 p)"
+            ],
+            [
+              "The range it moves in",
+              "none (chemistry)"
+            ],
+            [
+              "Where it holds",
+              "25 C, first dissociation only"
+            ],
+            [
+              "What would show it wrong",
+              "a measured pH of CO2-saturated water differing by more than 0.1"
+            ],
+            [
+              "What replaces it",
+              "the temperature-dependent constants"
+            ],
+            [
+              "Evidence",
+              "textbook values, recalled, not opened; Hao et al. use [H+] proportional to sqrt(pCO2)"
+            ]
+          ],
+          "id": "PSP4",
+          "key": "6.352:PSP4",
+          "kind": "P",
+          "slug": "6-352-psp4",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.HENRY_CO2_MOL_L_BAR 10^-1.47 and CARBONIC_K1 10^-6.35: the acidity of water in balance with CO2, [H+] = sqrt(K_H K1 p)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.APATITE_MOLAR_VOLUME_M3_MOL 504.3 g/mol over 3190 kg/m3 (fluorapatite)"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "fluorapatite"
+            ],
+            [
+              "What would show it wrong",
+              "a mineral table that differs by more than 2 percent"
+            ],
+            [
+              "What replaces it",
+              "a read mineral table"
+            ],
+            [
+              "Evidence",
+              "mineral data, recalled, not opened"
+            ]
+          ],
+          "id": "PSP5",
+          "key": "6.352:PSP5",
+          "kind": "P",
+          "slug": "6-352-psp5",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.APATITE_MOLAR_VOLUME_M3_MOL 504.3 g/mol over 3190 kg/m3 (fluorapatite)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.STREAM_POWER_AREA_EXPONENT 0.5 and STREAM_POWER_SLOPE_EXPONENT 1: the stream power law E = k (rho g)^1.5 (qA)^m S^n"
+            ],
+            [
+              "The range it moves in",
+              "m 0.3 to 0.7, n 0.7 to 2"
+            ],
+            [
+              "Where it holds",
+              "bedrock rivers"
+            ],
+            [
+              "What would show it wrong",
+              "a measured m or n outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "Whipple and Tucker and the Whipple table"
+            ],
+            [
+              "Evidence",
+              "form from Whipple (read: shear stress law, tau^(3/2) scaling, the exponents follow from the hydraulics); typical values recalled"
+            ]
+          ],
+          "id": "PSP6",
+          "key": "6.352:PSP6",
+          "kind": "P",
+          "slug": "6-352-psp6",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.STREAM_POWER_AREA_EXPONENT 0.5 and STREAM_POWER_SLOPE_EXPONENT 1: the stream power law E = k (rho g)^1.5 (qA)^m S^n"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the erosion coefficient of a body's rock is not measured outside Earth rivers (published values span four orders of magnitude); it only sets the capacity where the capacity is under the uplift"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.STREAM_POWER_COEFFICIENT 1e-9: the rock's erosion constant in SI units"
+            ],
+            [
+              "The range it moves in",
+              "1e-11 to 1e-7"
+            ],
+            [
+              "Where it holds",
+              "only where capacity is under the uplift (dry, flat or tiny bodies)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured incision law of the body's rock that puts the capacity under the uplift on a wet world"
+            ],
+            [
+              "What replaces it",
+              "a rock strength to coefficient scaling"
+            ],
+            [
+              "Evidence",
+              "hand set; Whipple: published coefficients vary over four orders of magnitude (Stock and Montgomery)"
+            ]
+          ],
+          "id": "PSP7",
+          "key": "6.352:PSP7",
+          "kind": "P",
+          "slug": "6-352-psp7",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.STREAM_POWER_COEFFICIENT 1e-9: the rock's erosion constant in SI units"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.FRICTION_ANGLE_DEG 33: the steepest slope of regolith, independent of gravity"
+            ],
+            [
+              "The range it moves in",
+              "30 to 40"
+            ],
+            [
+              "Where it holds",
+              "granular regolith"
+            ],
+            [
+              "What would show it wrong",
+              "a hillslope limit that scales with gravity"
+            ],
+            [
+              "What replaces it",
+              "a measured threshold slope"
+            ],
+            [
+              "Evidence",
+              "recalled (Montgomery and Brandon); Whipple says only that hillslopes saturate at slope stability thresholds"
+            ]
+          ],
+          "id": "PSP8",
+          "key": "6.352:PSP8",
+          "kind": "P",
+          "slug": "6-352-psp8",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.FRICTION_ANGLE_DEG 33: the steepest slope of regolith, independent of gravity"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.ROCK_COMPRESSIVE_STRENGTH_PA 2e8: the strength that caps relief at sigma/(rho g)"
+            ],
+            [
+              "The range it moves in",
+              "1e8 to 4e8"
+            ],
+            [
+              "Where it holds",
+              "crustal rock"
+            ],
+            [
+              "What would show it wrong",
+              "a body whose tallest relief exceeds the cap by a factor of two"
+            ],
+            [
+              "What replaces it",
+              "a relief limit from crustal flow"
+            ],
+            [
+              "Evidence",
+              "physics argument (Melosh style), recalled"
+            ]
+          ],
+          "id": "PSP9",
+          "key": "6.352:PSP9",
+          "kind": "P",
+          "slug": "6-352-psp9",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.ROCK_COMPRESSIVE_STRENGTH_PA 2e8: the strength that caps relief at sigma/(rho g)"
+        },
+        {
+          "burn_down": [
+            "replace",
+            "GEN.2230",
+            "L3, the uplift reference is the Earth's order of continental denudation; the plate tectonics item (a plate speed and shortening model from the interior model) replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.MOBILE_LID_UPLIFT_REFERENCE_M_S 0.1 mm a year at 0.087 W/m2 heat flow, rising as the square of the heat flow. EARTH-ANCHORED"
+            ],
+            [
+              "The range it moves in",
+              "0.03 to 0.5 mm a year; exponent 1 to 2"
+            ],
+            [
+              "Where it holds",
+              "plate-tectonic bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a plate-speed and collision model that gives the land another uplift at the same heat flow"
+            ],
+            [
+              "What replaces it",
+              "a plate speed and shortening model"
+            ],
+            [
+              "Evidence",
+              "the order of continental denudation (recalled); the square is plate speed in boundary layer theory (recalled)"
+            ]
+          ],
+          "id": "PSP10",
+          "key": "6.352:PSP10",
+          "kind": "P",
+          "slug": "6-352-psp10",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.MOBILE_LID_UPLIFT_REFERENCE_M_S 0.1 mm a year at 0.087 W/m2 heat flow, rising as the square of the heat flow. EARTH-ANCHORED"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.SOIL_PRODUCTION_MAX_M_S 0.2 mm a year, SOIL_PRODUCTION_DEPTH_M 0.4 m, MINIMUM_REGOLITH_M 0.01 m: the soil production P0 exp(-h/h0) that balances the denudation"
+            ],
+            [
+              "The range it moves in",
+              "P0 0.05 to 0.5 mm a year; h0 0.2 to 0.8 m"
+            ],
+            [
+              "Where it holds",
+              "soil mantled rock"
+            ],
+            [
+              "What would show it wrong",
+              "a measured soil production law outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the soil production literature, read"
+            ],
+            [
+              "Evidence",
+              "recalled (Heimsath et al.), not opened; the rind is a grain-scale guess"
+            ]
+          ],
+          "id": "PSP11",
+          "key": "6.352:PSP11",
+          "kind": "P",
+          "slug": "6-352-psp11",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.SOIL_PRODUCTION_MAX_M_S 0.2 mm a year, SOIL_PRODUCTION_DEPTH_M 0.4 m, MINIMUM_REGOLITH_M 0.01 m: the soil production P0 exp(-h/h0) that balances the denudation"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.APATITE_GRAIN_RADIUS_M 5e-5: the radius of accessory apatite grains"
+            ],
+            [
+              "The range it moves in",
+              "1e-5 to 2e-4"
+            ],
+            [
+              "Where it holds",
+              "crustal rock"
+            ],
+            [
+              "What would show it wrong",
+              "a measured grain size distribution of the body's rock"
+            ],
+            [
+              "What replaces it",
+              "the body's own rock composition"
+            ],
+            [
+              "Evidence",
+              "recalled grain sizes of granitic accessory apatite"
+            ]
+          ],
+          "id": "PSP12",
+          "key": "6.352:PSP12",
+          "kind": "P",
+          "slug": "6-352-psp12",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.APATITE_GRAIN_RADIUS_M 5e-5: the radius of accessory apatite grains"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.EQUILIBRIUM_P_MOL_M3 1e-3: the dissolved phosphorus a runoff holds in balance with apatite (the runoff cap)"
+            ],
+            [
+              "The range it moves in",
+              "1e-4 to 1e-1"
+            ],
+            [
+              "Where it holds",
+              "weakly acid runoff"
+            ],
+            [
+              "What would show it wrong",
+              "a solubility calculation of apatite in the runoff that falls outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the apatite log K read with its reaction (Hao et al. Table 1)"
+            ],
+            [
+              "Evidence",
+              "physics argument; nudged down from 1e-2 so the Earth analog lies in the Hao et al. band (the band is a validation, not an anchor); the log K values were printed without their reactions in the fetch"
+            ]
+          ],
+          "id": "PSP13",
+          "key": "6.352:PSP13",
+          "kind": "P",
+          "slug": "6-352-psp13",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.EQUILIBRIUM_P_MOL_M3 1e-3: the dissolved phosphorus a runoff holds in balance with apatite (the runoff cap)"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the reactive share of detrital apatite in seawater is not measured for other solvents; the Earth range is the only bracket"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.PARTICLE_REACTIVE_SHARE 0.1: the share of unreleased apatite that arrives reactive"
+            ],
+            [
+              "The range it moves in",
+              "0.05 to 0.2"
+            ],
+            [
+              "Where it holds",
+              "particulate phosphorus in the sea"
+            ],
+            [
+              "What would show it wrong",
+              "a measured reactive share of detrital apatite outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "a mineral solubility route"
+            ],
+            [
+              "Evidence",
+              "Hao et al. Table 2 (detrital P is the largest and least certain term)"
+            ]
+          ],
+          "id": "PSP14",
+          "key": "6.352:PSP14",
+          "kind": "P",
+          "slug": "6-352-psp14",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.PARTICLE_REACTIVE_SHARE 0.1: the share of unreleased apatite that arrives reactive"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.MARTIN_EXPONENT 0.858 and EXPORT_REFERENCE_DEPTH_M 100: the share of export reaching depth z"
+            ],
+            [
+              "The range it moves in",
+              "b 0.7 to 1.0"
+            ],
+            [
+              "Where it holds",
+              "open ocean"
+            ],
+            [
+              "What would show it wrong",
+              "a sediment trap profile outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "a read Martin et al. and a sinking speed model (Stokes, with gravity)"
+            ],
+            [
+              "Evidence",
+              "Martin et al., recalled, not opened"
+            ]
+          ],
+          "id": "PSP15",
+          "key": "6.352:PSP15",
+          "kind": "P",
+          "slug": "6-352-psp15",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.MARTIN_EXPONENT 0.858 and EXPORT_REFERENCE_DEPTH_M 100: the share of export reaching depth z"
+        },
+        {
+          "burn_down": [
+            "replace",
+            "GEN.2131",
+            "L4, the organic burial scale is fitted to the modern Earth's share; the sedimentation and redox burial model of the life cycles item replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.ORGANIC_BURIAL_SCALE 6 and MAXIMUM_ORGANIC_SHARE 0.5: the organic burial share = scale times the Martin share. EARTH-ANCHORED"
+            ],
+            [
+              "The range it moves in",
+              "scale 2 to 10"
+            ],
+            [
+              "Where it holds",
+              "oceans of 1 to 6 km"
+            ],
+            [
+              "What would show it wrong",
+              "a sedimentation and redox burial model that gives another share"
+            ],
+            [
+              "What replaces it",
+              "the sedimentation and redox model"
+            ],
+            [
+              "Evidence",
+              "fitted to 23 of 92 Gmol a year (Watson et al., read) over the Martin share at 4 km; the one Earth fit of the law"
+            ]
+          ],
+          "id": "PSP16",
+          "key": "6.352:PSP16",
+          "kind": "P",
+          "slug": "6-352-psp16",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.ORGANIC_BURIAL_SCALE 6 and MAXIMUM_ORGANIC_SHARE 0.5: the organic burial share = scale times the Martin share. EARTH-ANCHORED"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.C_TO_P_BURIAL 250: the C to P ratio of buried organic matter"
+            ],
+            [
+              "The range it moves in",
+              "106 to 1000"
+            ],
+            [
+              "Where it holds",
+              "marine burial"
+            ],
+            [
+              "What would show it wrong",
+              "a measured burial ratio outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "a ratio rule with the phosphorus stress"
+            ],
+            [
+              "Evidence",
+              "Redfield 106 (Kipp and Stuekeen, read), 400 to 1000 for stressed cells (read); 250 is the preferential regeneration figure, recalled"
+            ]
+          ],
+          "id": "PSP17",
+          "key": "6.352:PSP17",
+          "kind": "P",
+          "slug": "6-352-psp17",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.C_TO_P_BURIAL 250: the C to P ratio of buried organic matter"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "nutrient_supply.METEORITIC_P_MASS_FRACTION 1e-3: the phosphorus share of chondritic dust"
+            ],
+            [
+              "The range it moves in",
+              "5e-4 to 2e-3"
+            ],
+            [
+              "Where it holds",
+              "any surface"
+            ],
+            [
+              "What would show it wrong",
+              "a measured composition of the body's infall"
+            ],
+            [
+              "What replaces it",
+              "the body's own infall composition"
+            ],
+            [
+              "Evidence",
+              "Lodders, recalled, not opened"
+            ]
+          ],
+          "id": "PSP18",
+          "key": "6.352:PSP18",
+          "kind": "P",
+          "slug": "6-352-psp18",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": "GEN.2131",
+          "what": "nutrient_supply.METEORITIC_P_MASS_FRACTION 1e-3: the phosphorus share of chondritic dust"
+        }
+      ],
+      "slug": "6-352-stand-ins-of-the-phosphorus-supply-law-nutrient-supply-gen-2131",
+      "title": "Stand-ins of the phosphorus supply law (nutrient supply, GEN.2131)"
     }
   ]
 }
