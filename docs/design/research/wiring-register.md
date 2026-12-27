@@ -238,3 +238,22 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.air_integrator | by design | the implicit stepping of the epoch-stepped air; the swap (slice E7 of the epoch-stepped air design, GEN.2243 once TODO files it, which replaces `by design` here) calls `run` for every body with an air |
 | module | planetgen.physics.air_life | by design | the life coupling of the epoch-stepped air (a class's carbon fixed as gas changes); the swap (slice E7 of the epoch-stepped air design, GEN.2243 once TODO files it, which replaces `by design` here) builds a biosphere's laws from the energy thread's `class_flux` |
 | module | planetgen.physics.flame_limit | by design | the oxygen limit of fire from flame temperature for any diluent; the swap (slice E7 of the epoch-stepped air design, GEN.2243 once TODO files it, which replaces `by design` here) replaces `mixture_oxygen.BIOTIC_O2_PRESSURE_MAX_PA` and rewrites `test_oxygen_edge_clear_of_cap.py` |
+| module | planetgen.physics.nutrient_supply | GEN.2131 | the phosphorus supply law is built ahead of its reader: the life energy build's `life_power.class_flux` (PR 7997 and 8000) takes the oxygen source from it once GEN.2131 wires it |
+| row | 6.352:PSP1 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP2 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP3 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP4 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP5 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP6 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP7 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP8 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP9 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP10 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP11 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP12 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP13 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP14 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP15 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP16 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP17 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP18 | GEN.2131 | the constant is read by `nutrient_supply` only, which waits for its reader (see the module's row) |
