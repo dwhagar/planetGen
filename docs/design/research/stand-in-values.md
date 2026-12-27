@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2143 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2147 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2116 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2120 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 233 | 25 | 12 | 1 | 0 | 271 |
 | T2 | 199 | 81 | 5 | 0 | 0 | 285 |
-| T3 | 146 | 83 | 14 | 10 | 0 | 253 |
+| T3 | 148 | 83 | 14 | 10 | 0 | 255 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
-| T5 | 124 | 30 | 7 | 1 | 2 | 164 |
+| T5 | 126 | 30 | 7 | 1 | 2 | 166 |
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
 | T7 | 79 | 49 | 12 | 36 | 0 | 176 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1204 | 457 | 116 | 295 | 71 | 2143 |
+| All | 1208 | 457 | 116 | 295 | 71 | 2147 |
 
 ## How the labels were given
 
@@ -2336,6 +2336,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 | CL5 | D | T1 | L0 | planet_classes.json class P: temperature_k lt 273.15 at the top (every mean surface below freezing is glaciated; was 210 K) | none (the freezing point of water) | terrestrial bodies with air | not applicable (a definition) | not applicable | the freezing point of water at 1 bar; Boss 6:57 PM EDT 10-30 GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the `or` lists of class M in `planet_class_fit.json`. | predicted only | - | - |
 | CL7 | P | T9 | L1 | planet_classes.json class E (the deep-frozen world, was the retired wet reducing E): temperature_k lt 233.15 (-40 C), and class P from there up to 273.15 K | 213 to 253 K | terrestrial bodies with air | a measured change of the surface (ice behaviour, a habitable subsurface ocean) between 233 K and 253 K | the lines of the habitability index for cold | Boss's decision, 7:06 PM EDT 10-30 (P ends at -40 C); GEN.1143 and GEN.29 find most air-bearing bodies are cold, with a median near 125 K for the old Q bodies | predicted only | - | - |
 | CL6 | P | T6 | L0 | planet_class_fit.json class O: ocean_fraction min 0.95 (GEN.1570; was 0.8, and 0.9 before that) and class M: ocean_fraction lt 0.95; class H: ocean_fraction lt 0.2 (was 0.15), unchanged by GEN.1570; M is 0.2 to 0.95 (the cover is the liquid sea since GEN.1567) | O 0.9 to 0.97; H 0.1 to 0.25 | terrestrial bodies with air | the ocean share of measured or modelled Earth-like worlds (Boss asked for the source of the 20 percent) | the land share of the habitable-zone model of the planet generator's water inventory | Boss's number (95 percent for O, set 7:25 PM EST 2026-11-11, GEN.1570; the papers support only 'mostly dry, ocean plus continents, global ocean with at most islands'); earlier Boss's recollection (20 and 80 percent); GEN.1145: ocean share by tenths has a hole from 50 to 80 percent, so the lines sit in it GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the `or` lists of class M in `planet_class_fit.json`. | predicted only | - | - |
+| MC1 | P | T5 | L0 | class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid | 0.3 to 0.7 of the surface | terrestrial bodies with a stored lava cover | a molten share under 0.5 that a survey of lava worlds calls a magma ocean | the molten share of a locked world from its day and night temperatures (GEN.2289) | design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A | predicted only | - | - |
+| MC2 | P | T5 | L0 | melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock | linear to a power of 1.5 | a rock surface between its solidus and liquidus | a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range | a tabulated melting curve of the ground's rock | design section 2; the real curve is not linear, which is why the tier is an educated guess | predicted only | - | - |
+| MC3 | P | T3 | L0 | rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source | 0.3 to 0.5 | a rock surface between its solidus and liquidus | a critical melt fraction read from the source that falls outside 0.3 to 0.5 | the value printed in the source once it is read | design section 2; recalled from the magma-ocean literature, to be read before use | predicted only | - | - |
+| MC4 | P | T3 | L0 | freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read | 1 Myr to 300 Myr by regime | young rocky bodies with a surface under the runaway limit | a magma ocean lifetime from a model run that differs by a factor of ten for the same flux | the age from the stored heat balance of the epoch-stepped air | design section 3; recalled and unverified | predicted only | - | - |
 
 ## 6.105 Stand-ins of the field dispersal
 
