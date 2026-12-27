@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5391+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The phosphorus supply law is built as pure functions (`physics/nutrient_supply.py`, not wired yet): rock P from uplift, stream power capacity, apatite kinetics and the runoff cap, to the oxygen that buried phosphorus supports.
+
+### Changed
+
+- `physics/nutrient_supply.py` with 18 registered stand-ins (PSP1 to PSP18, plan section 6.352) and `test_nutrient_supply.py`. Two stand-ins are Earth-anchored and say so (PSP10, PSP16); the apatite rate prefactor PSP3 is NOT READ (Hao et al. print relative rates only).
+- Wiring register rows naming GEN.2131 as the reader (the life energy build).
+
 ## [8.0.5390+db292.gen150.api15] - 2026-12-27
 
 **Headline:** TODO now carries the seven items the algorithm tightening audit confirmed (GEN.2310, GEN.2311, GEN.2312, TEST.986, TEST.987, TEST.988, DOC.138).
