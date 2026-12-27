@@ -6634,6 +6634,51 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.2229 Docs, stand-ins and tests of the life power budget**
   Boss, 3:18 PM EST 12-26. Registry PW1 to PW9 (6.351), `docs/design/habitability/life-power.md`, `test_life_power.py`, `test_sealed_fuel.py`, `test_carbon_burial.py`. Values marked recalled need a read pass before they are called verified.
   Version 8.1. Owner: Life energy thread.
+- [ ] **GEN.2237 Epoch-stepped air, slice E1: state and ledger**
+  Slice E1 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). `air_state.py`: the reservoir dataclass, the element and electron ledger, the conservation test (atoms and electrons per flux), gas table readings. No flux yet Output change: none. Depends on: none. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: none.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2238 Epoch-stepped air, slice E2: flux library, no coupling**
+  Slice E2 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). each flux of 4.2 as a function of the body and the step state, each checked against the end-state of the present path on 200 generated systems (outgassing, delivery, escape per species, photochemistry, weathering, oxidative weathering, reductant flux). The Earth identities are listed and replaced here, each with its stand-in Output change: none (tests). Depends on: E1, GEN.2204 loss design. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2204.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2239 Epoch-stepped air, slice E3: nitrogen and argon**
+  Slice E3 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). the N cycle fluxes (fixation, burial, denitrification, nitrogen escape) as functions of the class fluxes of GEN.2228, and the time-resolved 40Ar source with the primordial noble gas inheritance Output change: none (module). Depends on: E2, GEN.2228. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2228.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2240 Epoch-stepped air, slice E4: the integrator**
+  Slice E4 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). adaptive implicit stepping, quasi-steady fast species, events as pulses, determinism, cost target; replaces the `gas_trajectory` of GEN.1745 2b and runs beside the present end-only path for comparison Output change: none (comparison harness). Depends on: E2, E3. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: none.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2241 Epoch-stepped air, slice E5: life coupling**
+  Slice E5 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). classes' fluxes read the epoch state's activities and give back gas changes (the interface of section 7), including the life stages beginning when reagents and energy exist Output change: none. Depends on: E4, GEN.2225 to 2228. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2225, GEN.2225.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2242 Epoch-stepped air, slice E6: oxygen limit from flame physics**
+  Slice E6 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). the flame criterion for any diluent; decouple the Class M oxygen edge from it; rewrite the guard test Output change: none until E8. Depends on: E4 (GEN.2240). One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2240.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2243 Epoch-stepped air, slice E7: the swap (new epoch)**
+  Slice E7 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). the final step of the history is the stored air; the end-only paths (`life._build_oxygen`, `life_air.apply_gases`, the backwards `air_history`, the Earth levelling, the cycle-share dial) are removed with no shim; class assigned last; storage of the history and API Output change: **yes: new epoch**; later slices may add more. Depends on: E4 to E6, GEN.1745 4, 2203. One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.1745.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2244 Epoch-stepped air, slice E8: measure and census**
+  Slice E8 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). pair the new epoch's dominant-gas table with E0's; re-read Class M tiers; fix what the checks (section 12) find Output change: report. Depends on: E7 (GEN.2243). One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2243.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
+- [ ] **GEN.2245 Epoch-stepped air, slice E9: docs and cleanup**
+  Slice E9 of docs/design/composition/epoch-stepped-air.md section 11 (plan for Boss's approval, 12-26; nothing built). Docs, stand-ins in GEN.725, release note, test cleanup Output change: none. Depends on: E7 (GEN.2243). One thread at a time. Moves stored output only in E7 (the new epoch, which needs Boss's go); no census is run for the design (Boss, 12-26).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the life energy build (GEN.2225 to GEN.2229), in slice order E0 to E9. Prerequisites: GEN.2243.
+  Filed by the coordinator (Boss, 3:18 PM EST 12-26, the epoch-stepped coupled air model design, PR 7989).
+
 - [ ] **GEN.2158 Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5)**
 
 - [ ] **DB.155 The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights**
