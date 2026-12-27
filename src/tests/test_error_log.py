@@ -14,12 +14,10 @@ import re
 import signal
 import subprocess
 import sys
-import threading
-import time
 
 import pytest
 
-from planetgen.queue import api_jobs, redisqueue, units
+from planetgen.queue import api_jobs
 from planetgen.util import joblog, log, logpaths, logrecord
 from tests.test_api import client  # noqa: F401 -- the web app over a throwaway database
 
@@ -177,51 +175,6 @@ def test_a_fatal_signal_leaves_a_traceback_in_the_error_log(tmp_path):
     result = _python(code.replace("import os, signal", "import os, signal, time"), tmp_path)
     assert result.returncode == -signal.SIGSEGV
     assert "Fatal Python error: Segmentation fault" in (tmp_path / "error.log").read_text()
-
-
-# --- a worker or a work horse that was killed or crashed, written by the parent ---------------------------------------
-
-def _start(code, tmp_path):
-    proc = redisqueue.start_detached([sys.executable, "-c", code, "--burst", "planetgen-test-queue"], str(tmp_path))
-    deadline = time.monotonic() + 20
-    thread = next((t for t in threading.enumerate() if t.name == f"planetgen-worker-{proc.pid}"), None)
-    if thread is not None:                       # a reaper that has already ended has already written its line
-        thread.join(max(0.1, deadline - time.monotonic()))
-    return proc
-
-
-def test_a_worker_killed_by_a_signal_is_logged_by_its_parent_with_the_signal(folder):
-    proc = _start("import os, signal; os.kill(os.getpid(), signal.SIGKILL)", folder)
-    lines = _lines(folder)
-    assert len(lines) == 1 and f"Worker process {proc.pid} " in lines[0] and "was killed by SIGKILL" in lines[0] and "status=-9" in lines[0]
-
-
-def test_a_worker_that_crashed_is_logged_with_its_exit_status(folder):
-    _start("import sys; sys.exit(3)", folder)
-    assert "exited with status 3" in "\n".join(_lines(folder))
-
-
-@pytest.mark.parametrize("code", ["pass", "import sys; sys.exit(75)", "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"])
-def test_a_worker_that_ended_well_or_was_asked_to_stop_is_not_an_error(folder, code):
-    _start(code, folder)
-    assert _lines(folder) == []
-
-
-class _NoClaims:
-    """A Redis stand-in for a worker that held no claim on the memory gate (PERF.254 reads the claims table when a horse is killed)."""
-
-    def hget(self, key, field):
-        return None
-
-    def sismember(self, key, member):
-        return False
-
-
-class _Job:
-    id = "job-1"
-    func_name = "planetgen.queue.units.something_else"
-    args = ()
-    connection = _NoClaims()
 
 
 def test_a_decoded_wait_status_is_the_exit_status_or_minus_the_signal():

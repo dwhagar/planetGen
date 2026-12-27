@@ -3,7 +3,7 @@
 """
 Queue workers and supervisors a test run left behind (TEST.393).
 
-A test that starts a real supervisor or a process of the old queue worker kind (`redisqueue.start_detached`) (`supervisor.ensure_started`, which every check run and every
+A test that starts a real supervisor or a process of the old queue worker kind (`supervisor.ensure_started`, which every check run and every
 submit starts when none answers) starts them in a session of their
 own so that they outlive the process that started them; one that is stopped part way (a test past its time limit, a
 phase the runner stopped, a pytest worker that was killed) never reaches the code that tells them to stop, and each keeps
