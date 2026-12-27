@@ -7,7 +7,7 @@
     "P",
     "R"
   ],
-  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free.",
+  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free. GEN.2288 (Boss, 6:53 PM EST 12-26): O is the molten world class.",
   "quantities": {
     "mass_earth": {
       "label": "mass",
