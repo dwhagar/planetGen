@@ -388,3 +388,4 @@ The test fails when a row at L3 or L4 has no line (so a new hand-tuned constant 
 | 6.352:PSP10 | replace | GEN.2230 | L3, the uplift reference is the Earth's order of continental denudation; the plate tectonics item (a plate speed and shortening model from the interior model) replaces it |
 | 6.352:PSP14 | no data | - | the reactive share of detrital apatite in seawater is not measured for other solvents; the Earth range is the only bracket |
 | 6.352:PSP16 | replace | GEN.2131 | L4, the organic burial scale is fitted to the modern Earth's share; the sedimentation and redox burial model of the life cycles item replaces it |
+| 6.355:GCL6 | replace | GEN.2223 | the rocky-giant ice line (a tenth of the heavy-element mass) is set from the paired census of the giant classes, which replaces it with the share the census gives |

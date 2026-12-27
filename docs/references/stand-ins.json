@@ -84955,7 +84955,11 @@
           "what": "the old class T, the gas dwarf (mass under 10 Earth masses), is retired into I: a class has no mass edge, the kind gate is the floor (GIANT_CORE_CRITICAL_MASS_EARTH, 9)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "replace",
+            "GEN.2223",
+            "the rocky-giant ice line (a tenth of the heavy-element mass) is set from the paired census of the giant classes, which replaces it with the share the census gives"
+          ],
           "fields": [
             [
               "What it is",
