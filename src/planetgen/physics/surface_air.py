@@ -955,6 +955,8 @@ def _solve(setting, start_temperature_k):
     """dict: What one step leaves to the next besides the temperature and the pressure it ends on (the water left over the ground, the flips of the ocean, the recipe kept from
     `FREEZE_AFTER`, the share of the sulfur that is oxidized, the escape pressure, and the carbon sink of the latest step for the life stage's second balance, GEN.1309 A), so a step can be
     run from a copy of it (GEN.1718)."""
+    aloft_memo = starlight_aloft.Reuse() if not setting.giant else starlight_aloft          # GEN.1964: a ground body's deposit is reused between near-identical airs (`starlight_aloft.Reuse`); a giant's is asked every time, as before
+
     def evaluate(temperature, ln_pressure, step, st, last):
         """One step of the fixed point from `temperature` and `ln_pressure`, with what the steps before left in `st` (which it updates): `("air", air)` when the air ends here (airless),
         `("stalled", None)` when the equilibrium of the gas stalls, and `("stepped", (mixture, partials, pressure, temperature, warming, condensed_kg, ocean, haze, albedo, ceiling_k, subject))`."""
@@ -1052,7 +1054,7 @@ def _solve(setting, start_temperature_k):
         if (setting.giant or (new_pressure >= starlight_aloft.THICK_AIR_PA and partials.get("H2O", 0.0) < tuning.ENVELOPE_WATER_SHARE * new_pressure)) and absorbed_w_m2 > 0.0:
             # GEN.1964: a body with ground under a thick air (starlight_aloft.THICK_AIR_PA) takes the same share aloft (a steam-dominated air is left out: its table and its steady states are the GEN.1910 and GEN.2099 ones), GEN.1717: a body with no ground has no surface to take the starlight the air's own gases took on the way down (the near-infrared bands of its water, methane and
             # ammonia), so that share is deposited where it was taken, with the haze's
-            taken = starlight_aloft.combine(aloft_share, aloft_pressure_pa, starlight_aloft.of_air(partials, setting.gravity_m_s2, setting.star_temperature_k, temperature))
+            taken = starlight_aloft.combine(aloft_share, aloft_pressure_pa, aloft_memo.of_air(partials, setting.gravity_m_s2, setting.star_temperature_k, temperature))
             aloft_share, aloft_pressure_pa = taken.share, taken.pressure_pa or aloft_pressure_pa
         aloft_share = aloft_share * absorbed_w_m2 / radiated_w_m2
         warming = atmosphere_state.greenhouse_warming(partials, setting.gravity_m_s2, radiated_w_m2, aloft_share, aloft_pressure_pa)
