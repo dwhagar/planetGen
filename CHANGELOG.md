@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5397+db293.gen150.api15] - 2026-12-27
+
+**Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.
+
+### Added
+- `planetgen engine soak` (`--quick` for minutes, the default for hours): a private Redis, MySQL and engine, the same real jobs run twice (left alone, and with a seeded schedule of faults: a job killed, the engine killed, Redis and MySQL restarted, an update-style drain), the results compared with the undisturbed run, and a written report that names each fault, the work redone, any unit finished twice and the memory gate's holds.
+- `PLANETGEN_MEMORY_LIMIT_MB` makes the engine's memory gate see a smaller machine, so an operator (or the soak) can keep the engine to part of a shared box.
+
+### Changed
+- The galaxy digest the engine's kill tests use moved from the tests into the product (`planetgen/db/galaxy_digest.py`) so the soak compares galaxies with the same code.
+
 ## [8.0.5396+db293.gen150.api15] - 2026-12-27
 
 **Headline:** The engine's two long kill tests stay off the hosted PR check, as the other long generation tests do.
