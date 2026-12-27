@@ -275,3 +275,60 @@ def test_a_world_with_earths_air_and_a_region_too_hot_is_never_named_a_carbon_di
     # a world that really is nearly a carbon dioxide world keeps G as its nearest: the move is within one width of the edge
     near = body(surface_temperature_k=288.0, band3_mean_k=345.0, band4_mean_k=345.0, share_co2=0.18)
     assert cf.classify(near).letter == "G"
+
+
+# --- GEN.2288: the molten class O and its hard gate ---------------------------------------------
+
+LAVA = dict(surface_liquid="basalt_melt", surface_liquid_fraction=1.0)
+
+
+def _molten(**changes):
+    """A hot body of 1,600 K under a thick CO2 air with a lava surface: the body the N row would take without the gate."""
+    values = dict(CASES_O_AIR, **changes)
+    return values
+
+
+CASES_O_AIR = body(surface_temperature_k=1600.0, atmospheric_pressure_pa=1.0e6, hydrosphere="dry", ocean_fraction=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=1000.0, **LAVA)
+
+
+def test_the_molten_gate_is_true_for_class_o_alone_false_for_every_other_terrestrial_row_and_null_for_giants():
+    assert [c.letter for c in cf.CLASSES if c.molten is True] == ["O"]
+    assert all(c.molten is None for c in cf.CLASSES if c.kind == "g")
+    assert all(c.molten is False for c in cf.CLASSES if c.kind == "t" and c.letter != "O")
+    assert "O" not in pc.RESERVE and pc.describe("O").name == "Molten world"
+
+
+def test_a_lava_surface_is_class_o_whatever_its_air_and_never_the_hot_air_classes():
+    air = _molten()
+    assert pc.classify(air) == "O" and cf.best_class(air)[:2] == ("O", 1.0)
+    assert pc.classify(dict(air, surface_temperature_k=1600.0, atmospheric_pressure_pa=0.0)) == "O"      # no air: not S, C or D
+    thin = body(surface_temperature_k=2000.0, atmospheric_pressure_pa=5000.0, hydrosphere="dry", ocean_fraction=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=5.0,
+                gravity_g=1.4, **LAVA)
+    assert pc.classify(thin) == "O"                                                                    # not Z
+    sulfur = _molten(share_so2=0.2, internal_heat_flux_w_m2=0.09)
+    assert pc.classify(sulfur) == "O"                                                                  # a sulfur air over lava is O, not A
+    for letter in "ACDNQSZ":
+        found = cf.found_of(air)
+        assert not any(cf.passes_gates(c, found) for c in cf.CLASSES if c.letter == letter), letter
+
+
+def test_a_body_with_no_lava_is_never_class_o_and_half_the_surface_is_the_line():
+    for values in (CASES_O_AIR_COOL, dict(_molten(), surface_liquid=None, surface_liquid_fraction=None), dict(_molten(), surface_liquid="water")):
+        assert pc.classify(values) != "O"
+    assert pc.classify(_molten(surface_liquid_fraction=0.5)) == "O"
+    assert pc.classify(_molten(surface_liquid_fraction=0.49)) != "O"
+    assert pc.classify(dict(_molten(surface_liquid_fraction=0.3), surface_liquid_2="peridotite_magma", surface_liquid_2_fraction=0.3)) == "O"      # the cover is the sum of the lavas
+
+
+CASES_O_AIR_COOL = body(surface_temperature_k=700.0, atmospheric_pressure_pa=9e6, hydrosphere="vapor", ocean_fraction=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=8800.0)
+
+
+def test_io_a_cool_body_resurfaced_by_volcanism_with_patches_of_lava_stays_class_a():
+    io = dict(CASES["A"], surface_liquid="basalt_melt", surface_liquid_fraction=0.02)
+    assert pc.classify(io) == "A" and pc.classify(CASES["A"]) == "A"
+
+
+def test_no_life_class_holds_on_a_lava_surface():
+    from planetgen.physics import life_classes
+    scores = life_classes.score_classes(_molten())
+    assert life_classes.best(scores) is None
