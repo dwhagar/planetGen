@@ -228,6 +228,25 @@ def test_rows_left_running_by_a_supervisor_that_ended_are_handed_out_again_once_
     assert one.recover() == [], "looked for once in RECOVER_SECONDS"
 
 
+def test_a_unit_a_stop_of_the_engine_left_waiting_is_handed_out_again_unless_its_run_is_held(control):
+    """OPS.438: the soak found a run begun just before an engine restart standing for good: the stopped unit was `waiting`, which only Retry held (a held run's) hands out."""
+    run = _ready(control, count=1)
+    (unit,) = [row["id"] for row in control.execute("SELECT id FROM engine_jobs WHERE run_id = ? AND item_key <> ''", (run,)).fetchall()]
+    ledger.begin_attempt(control, unit, pid=2 ** 22 + 1)
+    ledger.end_running(control, unit, "lost", error_kind=ledger.STOPPED, error_text="stopped")
+    ledger.set_job_state(control, unit, "waiting")
+    control.commit()
+    one = _launcher(control, FakeForker())
+    one.recover()
+    assert _state(control, run) == [("0", "ready", 1)], "its run is live: it goes again"
+    ledger.set_job_state(control, unit, "waiting")
+    control.execute("UPDATE engine_runs SET state = 'held' WHERE id = ?", (run,))
+    control.commit()
+    one.recovered_at = None
+    one.recover()
+    assert _state(control, run) == [("0", "waiting", 1)], "a held run's unit waits for Retry held"
+
+
 def test_a_job_whose_template_is_still_being_built_stays_ready_and_is_handed_out_when_it_is_up(control):
     run = _ready(control, count=1)
 
