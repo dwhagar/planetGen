@@ -309,6 +309,8 @@ NON_OPTION_VARIABLES = {
                           "a credential read at setup only, never stored in the settings file",
     "PLANETGEN_CONFIG_FILE": "the settings file's path when it is not `config.json` at the repo root (TEST.919, util/logpaths.py; the test suite sets it to an empty file in a "
                              "throwaway folder so no site's settings reach a test or a program a test starts; an install does not set it)",
+    "PLANETGEN_DATASET_BACKUP": "a folder (or https address) holding kept copies of the downloaded datasets and the NLTK words corpus, tried when a source is down "
+                                "(datasets/fetch.py, scripts/backup_datasets.py); read at setup only, so it is no setting of a running site",
     "PLANETGEN_ESA_PASSWORD": "the password of that ESA account (OPS.183); a credential, masked in every log (SEC.48), never stored in the settings file",
 }
 
