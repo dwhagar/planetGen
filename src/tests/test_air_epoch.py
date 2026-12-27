@@ -33,3 +33,20 @@ def test_the_late_accretion_is_an_event_that_lands_in_the_air_at_its_age():
 def test_no_inventory_gives_an_empty_state():
     state, pulses, unmodeled = air_epoch.formation_state(MANTLE_KG, {}, None)
     assert state.moles == {} and pulses == [] and unmodeled == {}
+
+
+def test_the_outgassing_law_gives_the_air_its_volatiles_as_the_heat_is_released_and_conserves_everything():
+    import math
+    from planetgen.physics import air_integrator, surface_pressure
+    state, _, _ = air_epoch.formation_state(MANTLE_KG, INVENTORY, None)
+    scale = surface_pressure.PROCESSING_ENERGY_J_PER_KG * MANTLE_KG
+    released = lambda age: 3.0 * scale * (1.0 - math.exp(-age / 1.5))
+    law = air_epoch.outgassing_law(released, MANTLE_KG, {"H": 0.3, "C": 0.5, "N": 0.2, "Ar": 0.6})
+    records = air_integrator.run(state, [law], [0.0, 0.1, 1.0, 4.5])
+    final = records[-1].state
+    shares = 1.0 - math.exp(-3.0 * (1.0 - math.exp(-4.5 / 1.5)))
+    assert final.get(AIR, "CO2") / state.get(MANTLE, "CO2") == pytest.approx(0.5 * shares, rel=0.02)
+    assert final.get(AIR, "H2O") / state.get(MANTLE, "H2O") == pytest.approx(0.3 * shares, rel=0.02)
+    assert records[1].state.get(AIR, "CO2") < records[2].state.get(AIR, "CO2") < final.get(AIR, "CO2"), "the air fills as the heat comes out"
+    assert final.elements() == pytest.approx(state.elements(), abs=1.0e-9 * MANTLE_KG)
+    assert final.get(MANTLE, "S") == state.get(MANTLE, "S"), "sulfur stays until its gases are carried"

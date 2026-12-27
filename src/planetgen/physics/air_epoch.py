@@ -61,3 +61,37 @@ def formation_state(mantle_kg, inventory, late=None):
 def late_event(pulses, age_gyr, place=AIR):
     """The `(age_gyr, Flux)` event of the integrator for the late accretion `pulses` of `formation_state`, delivered to `place` at `age_gyr`."""
     return age_gyr, air_fluxes.delivery_flux(dict(pulses), place=place, name="late accretion")
+
+
+OUTGASSED_SPECIES = {"H": "H2O", "C": "CO2", "N": "N2", "Ar": "Ar"}
+"""dict: The mantle species the outgassing law gives the air, by the element whose efficiency sets the share (the species `PER_ATOM_SPECIES` delivered them as). Sulfur stays in the mantle until the ledger carries its gases and the speciation of the melt (slice E7b, second part)."""
+
+
+def outgassing_law(released_by, mantle_kg, efficiencies):
+    """
+    The law of the mantle giving its volatiles to the air as the interior carries heat out: at a step from age `a` to `a + dt` each species moves the share
+    `(s(a + dt) - s(a)) / (1 - s(a))` of what the mantle still holds, `s(t) = eps (1 - exp(-released(t) / (mantle_kg x processing energy)))` (`surface_pressure.degassed_share`, the processing energy's level is the
+    stand-in the Earth anchor list names), `eps` the element's efficiency of the present path (`surface_air.Air.constants`). The age is the one the integrator sets on the state (`AirState.age_gyr`).
+
+    Args:
+        released_by (callable): `age_gyr -> J`, the heat the interior has carried out by then (`interior_heat.released_by(body, age)`).
+        mantle_kg (float): The mantle's mass (`Setting.mantle_kg`).
+        efficiencies (dict): Element -> efficiency, 0 to 1.
+    """
+    from planetgen.physics import surface_pressure
+
+    def share(age_gyr):
+        return surface_pressure.degassed_share(released_by(age_gyr), mantle_kg)
+
+    def law(state, years):
+        start = state.age_gyr or 0.0
+        before, after = share(start), share(start + years / 1.0e9)
+        terms = []
+        for symbol, species in OUTGASSED_SPECIES.items():
+            fraction = efficiencies.get(symbol, 0.0) * (after - before) / (1.0 - efficiencies.get(symbol, 0.0) * before)
+            moved = state.held(MANTLE, species) * min(max(fraction, 0.0), 1.0)
+            if moved > 0.0:
+                terms += [air_state.Term(MANTLE, species, -moved), air_state.Term(AIR, species, moved)]
+        return air_state.Flux("outgassing", tuple(terms))
+
+    return law
