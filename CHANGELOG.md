@@ -2,6 +2,30 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5393+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The ten tables that hold objects with mass now have one place that says which columns they share, ready for the one core table and three profile tables.
+
+### Added
+- `db/kind_columns.py` (GEN.565, DB.74 slices 1 and 2): reads the columns of the stars, planets, moons, belts, comets, black holes, neutron stars, rogue planets, interstellar comets and asteroid fields from the schema and says which names three or more of them hold (368), which a kind of every family holds (36, the core table's candidates), and the one name two kinds declare with two types (`planet_class`, to settle before the split). `read` and `select_list` ask for a kind's columns by name and fail on a misspelling before the database does; `home` says which table holds a column (the kind table itself until the migration). No schema or stored value changes; the migration is DB.74's third slice.
+
+## [8.0.5392+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The design for one gravity core for orbit, motion, tilt, spin and tides is written and its work is filed.
+
+### Changed
+
+The design for one gravity core for orbit, motion, tilt, spin and tides is in `docs/design/orbits/unified-gravity-core.md`, with its items GEN.2293 to GEN.2308, TEST.983, TEST.984 and DOC.136 filed in the roadmap.
+
+## [8.0.5391+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The phosphorus supply law is built as pure functions (`physics/nutrient_supply.py`, not wired yet): rock P from uplift, stream power capacity, apatite kinetics and the runoff cap, to the oxygen that buried phosphorus supports.
+
+### Changed
+
+- `physics/nutrient_supply.py` with 18 registered stand-ins (PSP1 to PSP18, plan section 6.352) and `test_nutrient_supply.py`. Two stand-ins are Earth-anchored and say so (PSP10, PSP16); the apatite rate prefactor PSP3 is NOT READ (Hao et al. print relative rates only).
+- Wiring register rows naming GEN.2131 as the reader (the life energy build).
+
 ## [8.0.5390+db292.gen150.api15] - 2026-12-27
 
 **Headline:** TODO now carries the seven items the algorithm tightening audit confirmed (GEN.2310, GEN.2311, GEN.2312, TEST.986, TEST.987, TEST.988, DOC.138).

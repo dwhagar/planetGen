@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2166 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2170 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2139 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2143 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 25 | 12 | 1 | 0 | 271 |
-| T2 | 204 | 81 | 5 | 0 | 0 | 290 |
+| T2 | 205 | 81 | 5 | 0 | 0 | 291 |
 | T3 | 155 | 83 | 14 | 10 | 0 | 262 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
-| T5 | 126 | 30 | 7 | 1 | 2 | 166 |
-| T6 | 265 | 152 | 47 | 90 | 8 | 562 |
+| T5 | 127 | 30 | 7 | 1 | 2 | 167 |
+| T6 | 267 | 152 | 47 | 90 | 8 | 564 |
 | T7 | 79 | 49 | 12 | 37 | 0 | 177 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 46 | 259 |
-| All | 1220 | 460 | 116 | 298 | 72 | 2166 |
+| All | 1224 | 460 | 116 | 298 | 72 | 2170 |
 
 ## How the labels were given
 
@@ -3808,6 +3808,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 | predicted only | - | no data |
 | F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 | predicted only | - | no data |
 | F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 | predicted only | - | no data |
+
+## 6.353 Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AL1 | P | T6 | L0 | `air_loss.LAMBDA_BLOWOFF` 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid | 2 to 3 | any air with an XUV-heated exobase | a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3 | a Parker wind solution with the XUV heating profile | the blow-off value of the isothermal Parker wind (recalled, not opened) | predicted only | GEN.2213 | - |
+| AL2 | P | T2 | L0 | `air_loss.CROSSOVER_DRAG` 1: the share of the crossover-mass drag law a heavier species gets, `F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)` | 0.5 to 1 | a light species flowing through a heavier one | a model of H and He escape from a hot Neptune that gives helium a different share | the law read in the source | the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened) | predicted only | GEN.2213 | - |
+| AL3 | P | T5 | L0 | `air_loss.ENERGY_EFFICIENCY` 0.15: the share of the absorbed XUV that lifts gas (the registered `thermosphere.ENERGY_LIMITED_EFFICIENCY`, not a second value) | 0.1 to 0.3 | XUV-heated thermospheres | a measured mass loss of a hot planet outside the bracket | the efficiency by regime | [R1280, R4637]; the value is the one the thermosphere model already registers | predicted only | - | - |
+| AL4 | P | T6 | L0 | `air_loss.LAMBDA_FLOW` 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as `exp(-(lambda / 10)^2)` | 6 to 15 | atmospheres and envelopes with an XUV-heated exobase | a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival | a hydrodynamic model of the heated thermosphere by composition | argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's `lambda^2 exp(-lambda)` fall | predicted only | GEN.2213 | - |
 
 ## 6.352 Stand-ins of the phosphorus supply law (nutrient supply, GEN.2131)
 
