@@ -2,6 +2,26 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5384+db292.gen150.api15] - 2026-12-27
+
+**Headline:** TODO now carries the nine epoch-stepped air slices (GEN.2237 to GEN.2245) that PR 7989's design planned.
+
+### Changed
+- TODO: filed GEN.2237 to GEN.2245 (slices E1 to E9 of the epoch-stepped coupled air model: state and ledger, flux library, nitrogen and argon, integrator, life coupling, oxygen limit from flame physics, the swap to a new epoch, measure and census, docs and cleanup).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5383+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Three tests and the test preflight now give the code the inputs it asks for.
+
+### Fixed
+- **`test_hydrosphere`** and **`test_clathrate_wiring`** build their stand-in bodies with a star of age 4.6 Gyr, because the standing of surface ice reads the star's age and refuses a body with none. The test preflight takes an empty `PLANETGEN_TEST_MYSQL_PASSWORD` as a password (a stock MySQL has none, as in CI), so `test_progress_log` and `test_redis_cleanup`, which run `scripts/test.py`, no longer exit 2.
+
+**Generation affects:**
+- nothing (tests only).
+
 ## [8.0.5382+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries three job-engine bugs found by the first soak runs (OPS.446, OPS.447, OPS.448).
