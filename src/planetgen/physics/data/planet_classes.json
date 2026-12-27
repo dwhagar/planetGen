@@ -134,32 +134,42 @@
     "volcanic_heat": {
       "label": "interior heat enough to melt rock (1 when it is)",
       "note": "1 when the interior's heat flow, with the tide's, is at least the middle of the volcanism floor of the ground (GEN.1617)"
+    },
+    "heavy_element_fraction": {
+      "label": "heavy-element share of the body's mass",
+      "percent": true,
+      "note": "every element heavier than helium, core and envelope, over the whole mass (GEN.2219; `giant_composition.heavy_element_fraction`, from the stored bulk fractions); a giant at half or more is an ice giant or a rocky giant, under half a gas giant"
+    },
+    "ice_share_of_heavy": {
+      "label": "ice share of the heavy elements",
+      "percent": true,
+      "note": "the water and the other ices over the heavy elements of the whole body (GEN.2219; `giant_composition.ice_share_of_heavy`): about a half for Uranus and Neptune, nearly none for a giant that formed inside its star's snow line"
     }
   },
   "rows": [
     {
       "letter": "T",
-      "name": "Gas dwarf",
-      "phrase": "a gas dwarf: a solid interior of rock, metal, and some ice under an air of mostly hydrogen and helium, thick on most",
+      "name": "Rocky giant",
+      "phrase": "a rocky giant: a core of rock and iron with few ices under a thin hydrogen and helium envelope",
       "kind": "g",
-      "sentence": "A gas dwarf: lighter than the ice giants. It has a solid interior of rock, metal, and some ice under a thick hydrogen and helium envelope, and no surface to stand on.",
-      "basis": "design: 10 Earth masses, the lower edge of the ice giants' range; the sweep finds no better cut"
+      "sentence": "A rocky giant: most of its mass is rock and iron with few ices, under a thin hydrogen and helium envelope. It is a mega-Earth or a hot Neptune that formed inside its star's snow line, and it has no surface to stand on.",
+      "basis": "design (GEN.2219, Boss 12-26: the letter T, freed when the gas dwarf was folded into the ice giants, is reused): heavy elements half of the mass or more, ices under a tenth of them (`giant_composition.ROCKY_ICE_SHARE`, registry row GCL6, set from the census)"
     },
     {
       "letter": "I",
       "name": "Ice giant",
-      "phrase": "an ice giant: a thick hydrogen and helium envelope over an interior of rock, metal, and the ices its disk gave it",
+      "phrase": "an ice giant: a core of rock and ice under a thin hydrogen, helium and methane envelope, with no layer of metallic hydrogen",
       "kind": "g",
-      "sentence": "An ice giant: between a gas dwarf and a gas giant in mass, a thick hydrogen and helium envelope over rock, metal, and ices.",
-      "basis": "design: 35 Earth masses, the cut that misplaces fewest of the drawn ice and gas giants (15 percent; their mass ranges overlap from 30 to 60); the envelope share of GEN.428 replaces it at the cut-over"
+      "sentence": "An ice giant: a core of rock, metal and ices under a thin hydrogen and helium envelope, with no layer of metallic hydrogen. It runs from the gas dwarfs of a few Earth masses to Neptune and beyond, and it has no surface to stand on.",
+      "basis": "design (GEN.2219, Boss 12-26: one composition number decides, not the mass): heavy elements half of the mass or more and ices a tenth of them or more (`giant_composition.HEAVY_LINE`, registry row GCL1); the old gas dwarf, class T, is folded in (GCL5)"
     },
     {
       "letter": "J",
       "name": "Gas giant",
-      "phrase": "a gas giant, mostly hydrogen and helium",
+      "phrase": "a gas giant, mostly hydrogen and helium over a layer of metallic hydrogen",
       "kind": "g",
-      "sentence": "A gas giant: the heaviest of the giants, mostly hydrogen and helium.",
-      "basis": "design: the rest of the giants"
+      "sentence": "A gas giant: more than half of its mass is hydrogen and helium, over a layer of metallic hydrogen, and it has no surface to stand on.",
+      "basis": "design (GEN.2219, Boss 12-26: one composition number decides, not the mass): hydrogen and helium over half of the mass, heavy elements under it (`giant_composition.HEAVY_LINE`, registry row GCL1)"
     },
     {
       "letter": "D",

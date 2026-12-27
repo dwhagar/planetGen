@@ -7,16 +7,20 @@
   "classes": [
     {
       "letter": "T",
-      "name": "Gas dwarf",
+      "name": "Rocky giant",
       "kind": "g",
       "air": null,
       "when": [
         {
-          "quantity": "mass_earth",
-          "lt": 10.0
+          "quantity": "heavy_element_fraction",
+          "min": 0.5
+        },
+        {
+          "quantity": "ice_share_of_heavy",
+          "lt": 0.1
         }
       ],
-      "note": "a giant under 10 Earth masses"
+      "note": "a giant whose heavy elements are half of its mass or more and whose ices are under a tenth of them (GEN.2219; rows GCL1 and GCL6): the rocky giant, the old gas dwarf's letter reused"
     },
     {
       "letter": "I",
@@ -25,15 +29,15 @@
       "air": null,
       "when": [
         {
-          "quantity": "mass_earth",
-          "min": 10.0
+          "quantity": "heavy_element_fraction",
+          "min": 0.5
         },
         {
-          "quantity": "mass_earth",
-          "lt": 35.0
+          "quantity": "ice_share_of_heavy",
+          "min": 0.1
         }
       ],
-      "note": "10 to 35 Earth masses"
+      "note": "a giant whose heavy elements are half of its mass or more and whose ices are a tenth of them or more (GEN.2219; rows GCL1 and GCL6), the old gas dwarfs among them (GCL5)"
     },
     {
       "letter": "J",
@@ -42,11 +46,11 @@
       "air": null,
       "when": [
         {
-          "quantity": "mass_earth",
-          "min": 35.0
+          "quantity": "heavy_element_fraction",
+          "lt": 0.5
         }
       ],
-      "note": "35 Earth masses or more"
+      "note": "a giant whose heavy elements are under half of its mass: hydrogen and helium over half (GEN.2219; row GCL1)"
     },
     {
       "letter": "D",

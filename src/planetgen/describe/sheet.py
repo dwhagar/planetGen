@@ -934,7 +934,7 @@ def missing(kind, stored):
 
 
 GIANT_CLASSES = frozenset("IJT")
-"""frozenset: The planet classes that are giants (ice giant, gas giant, gas dwarf): no surface, a deep envelope."""
+"""frozenset: The planet classes that are giants (ice giant, gas giant, rocky giant): no surface, a deep envelope."""
 
 NEGLIGIBLE_TIDE_ECCENTRICITY = 1e-12
 """float: The eccentricity below which a body's tide heat is taken as nil and is not stored (`interior_heat.update_heat`): the heat goes as the

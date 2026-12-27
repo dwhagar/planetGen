@@ -36,9 +36,19 @@ def put_kpa(values, gas, kpa):
     values[atmosphere.GAS_FIELD] = air
 
 
+def giant_fractions(heavy_share, ice_share):
+    """The stored bulk fractions of a giant whose heavy elements are `heavy_share` of its mass and ices `ice_share` of them (GEN.2219): a rock and iron core, ices, and an envelope of no heavy elements of its own."""
+    ices = heavy_share * ice_share
+    return {"metal_mass_fraction": 0.2 * (heavy_share - ices), "rock_mass_fraction": 0.8 * (heavy_share - ices), "water_mass_fraction": 0.8 * ices,
+            "ice_mass_fraction": 0.2 * ices, "envelope_mass_fraction": 1.0 - heavy_share, "envelope_z_fraction": 0.0}
+
+
 def body(**changes):
-    """Earth's stored conditions with `changes`; a `mass_earth` change sets the mass, `share_<gas>` a gas's partial pressure."""
+    """Earth's stored conditions with `changes`; a `mass_earth` change sets the mass, `share_<gas>` a gas's partial pressure; a giant's `heavy_share` and `ice_share` (default 0.2 and 0.3) its composition."""
     values = dict(EARTH)
+    heavy, ices = changes.pop("heavy_share", 0.2), changes.pop("ice_share", 0.3)
+    if changes.get("body_type") == "g":
+        values.update(giant_fractions(heavy, ices))
     for name, value in changes.items():
         if name == "mass_earth":
             values["mass_kg"] = value * constants.EARTH_MASS_TO_KG
@@ -68,8 +78,8 @@ def no_oxygen(**changes):
 
 
 CASES = {
-    "T": body(body_type="g", mass_earth=6.0),
-    "I": body(body_type="g", mass_earth=20.0),
+    "T": body(body_type="g", mass_earth=6.0, heavy_share=0.9, ice_share=0.02),
+    "I": body(body_type="g", mass_earth=20.0, heavy_share=0.9, ice_share=0.5),
     "J": body(body_type="g", mass_earth=300.0),
     "D": airless(mass_earth=0.01, roundness_ratio=3.0),
     "S": airless(mass_earth=3.0, gravity_g=1.4),

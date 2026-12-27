@@ -38,7 +38,7 @@ from types import SimpleNamespace
 import os
 from collections.abc import Mapping
 
-from planetgen.physics import atmosphere, constants, elements, planet_type, unit_registry as units
+from planetgen.physics import atmosphere, constants, elements, giant_composition, planet_type, unit_registry as units
 from planetgen.util.wordlist import join_words
 
 _kg_to_mearth = units.converter("kg", "Mearth")
@@ -94,6 +94,9 @@ def values_from_body(body):
         "aquifer_depth_km": getattr(body, "aquifer_depth_km", None),
         "aquifer_thickness_km": getattr(body, "aquifer_thickness_km", None),
         "ice_mass_fraction": getattr(body, "ice_mass_fraction", None),
+        "metal_mass_fraction": getattr(body, "metal_mass_fraction", None),      # GEN.2219: a giant's class is named by its heavy-element share, from the bulk fractions
+        "rock_mass_fraction": getattr(body, "rock_mass_fraction", None),
+        "envelope_z_fraction": getattr(body, "envelope_z_fraction", None),
         "surface_liquid_ammonia_wt": getattr(body, "surface_liquid_ammonia_wt", None),
     }
     for field in LIQUID_CLASS_FIELDS:         # GEN.1617: the liquids a body holds at its surface, which classes U, Y and X test, and the heat that classes A tests
@@ -114,8 +117,8 @@ def quantities(values):
     if mass_kg is None:
         raise ClassError("the body has no mass")
     pressure = values.get("atmospheric_pressure_pa") or 0.0
-    # GEN.1323: a rocky body under a real hydrogen-helium envelope (the transitional type, `planet_type`: a sub-Neptune) is judged by the giant classes, the gas dwarf and
-    # the ice giant, which are the classes of a core under an envelope; a body with a thin air of its own (under `TERRESTRIAL_MAX_ENVELOPE`) stays a rocky class
+    # GEN.1323: a rocky body under a real hydrogen-helium envelope (the transitional type, `planet_type`: a sub-Neptune) is judged by the giant classes (the rocky giant T, the ice giant I and the gas giant J, GEN.2219), which are the classes of a core under
+    # an envelope; a body with a thin air of its own (under `TERRESTRIAL_MAX_ENVELOPE`) stays a rocky class
     if body_type == TERRESTRIAL and (values.get("envelope_mass_fraction") or 0.0) >= planet_type.TERRESTRIAL_MAX_ENVELOPE:
         body_type = GIANT
     found = {
@@ -135,9 +138,19 @@ def quantities(values):
         partial_pa = atmosphere.partial_kpa(values, gas) * 1000.0
         found[f"share_{gas}"] = min(1.0, partial_pa / pressure) if pressure > 0.0 else 0.0
     found["reducing_share"] = found["share_ch4"] + found["share_h2"]
+    found.update(_giant_composition(values))
     found["o2_partial_pa"] = atmosphere.partial_kpa(values, "o2") * 1000.0       # GEN.1321: breathable oxygen is a pressure, not a share
     found["co2_partial_pa"] = atmosphere.partial_kpa(values, "co2") * 1000.0     # GEN.1321: so is the carbon dioxide of the oxygen-water classes
     return found
+
+
+def _giant_composition(values):
+    """`heavy_element_fraction` and `ice_share_of_heavy` (GEN.2219, `giant_composition`) from the stored bulk fractions; both `None` for a body with no composition stored."""
+    parts = [values.get(name) for name in ("metal_mass_fraction", "rock_mass_fraction", "water_mass_fraction", "ice_mass_fraction", "envelope_mass_fraction")]
+    if any(part is None for part in parts):
+        return {"heavy_element_fraction": None, "ice_share_of_heavy": None}
+    parts.append(values.get("envelope_z_fraction"))
+    return {"heavy_element_fraction": giant_composition.heavy_share(*parts), "ice_share_of_heavy": giant_composition.ice_share(*parts)}
 
 
 class Class:
