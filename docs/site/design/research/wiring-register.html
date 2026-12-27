@@ -423,7 +423,11 @@ main{padding:16px 16px 60px}}
 | module | planetgen.physics.air_nitrogen | by design | the nitrogen sinks and the argon clock of the epoch-stepped air; the swap adds them to a body's laws (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
 | module | planetgen.physics.air_integrator | by design | the implicit stepping of the epoch-stepped air; the swap calls <code>run</code> for every body with an air (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
 | module | planetgen.physics.air_life | by design | the life coupling of the epoch-stepped air (a class's carbon fixed as gas changes); the swap builds a biosphere's laws from the energy thread's <code>class_flux</code> (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
-| module | planetgen.physics.flame_limit | by design | the oxygen limit of fire from flame temperature for any diluent; the swap replaces <code>mixture_oxygen.BIOTIC_O2_PRESSURE_MAX_PA</code> and rewrites <code>test_oxygen_edge_clear_of_cap.py</code> (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |</p>
+| module | planetgen.physics.flame_limit | by design | the oxygen limit of fire from flame temperature for any diluent; the swap replaces <code>mixture_oxygen.BIOTIC_O2_PRESSURE_MAX_PA</code> and rewrites <code>test_oxygen_edge_clear_of_cap.py</code> (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_loss | GEN.2213 | the one per-species air-loss law (star pull, hydrodynamic outflow, Jeans) is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) calls <code>escape</code> per step from <code>air_epoch.laws</code>, and GEN.2204 replaces the d1 to d5 draw rows with it |
+| row | 6.353:AL1 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
+| row | 6.353:AL2 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
+| row | 6.353:AL4 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |</p>
 
 </main>
 </div>
