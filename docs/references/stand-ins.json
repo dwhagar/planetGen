@@ -54153,6 +54153,158 @@
           "tweak": "L0",
           "unread": null,
           "what": "planet_class_fit.json class O: ocean_fraction min 0.95 (GEN.1570; was 0.8, and 0.9 before that) and class M: ocean_fraction lt 0.95; class H: ocean_fraction lt 0.2 (was 0.15), unchanged by GEN.1570; M is 0.2 to 0.95 (the cover is the liquid sea since GEN.1567)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.7 of the surface"
+            ],
+            [
+              "Where it holds",
+              "terrestrial bodies with a stored lava cover"
+            ],
+            [
+              "What would show it wrong",
+              "a molten share under 0.5 that a survey of lava worlds calls a magma ocean"
+            ],
+            [
+              "What replaces it",
+              "the molten share of a locked world from its day and night temperatures (GEN.2289)"
+            ],
+            [
+              "Evidence",
+              "design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A"
+            ]
+          ],
+          "id": "MC1",
+          "key": "6.128:MC1",
+          "kind": "P",
+          "slug": "6-128-mc1",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock"
+            ],
+            [
+              "The range it moves in",
+              "linear to a power of 1.5"
+            ],
+            [
+              "Where it holds",
+              "a rock surface between its solidus and liquidus"
+            ],
+            [
+              "What would show it wrong",
+              "a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range"
+            ],
+            [
+              "What replaces it",
+              "a tabulated melting curve of the ground's rock"
+            ],
+            [
+              "Evidence",
+              "design section 2; the real curve is not linear, which is why the tier is an educated guess"
+            ]
+          ],
+          "id": "MC2",
+          "key": "6.128:MC2",
+          "kind": "P",
+          "slug": "6-128-mc2",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "a rock surface between its solidus and liquidus"
+            ],
+            [
+              "What would show it wrong",
+              "a critical melt fraction read from the source that falls outside 0.3 to 0.5"
+            ],
+            [
+              "What replaces it",
+              "the value printed in the source once it is read"
+            ],
+            [
+              "Evidence",
+              "design section 2; recalled from the magma-ocean literature, to be read before use"
+            ]
+          ],
+          "id": "MC3",
+          "key": "6.128:MC3",
+          "kind": "P",
+          "slug": "6-128-mc3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet"
+            ],
+            [
+              "The range it moves in",
+              "1 Myr to 300 Myr by regime"
+            ],
+            [
+              "Where it holds",
+              "young rocky bodies with a surface under the runaway limit"
+            ],
+            [
+              "What would show it wrong",
+              "a magma ocean lifetime from a model run that differs by a factor of ten for the same flux"
+            ],
+            [
+              "What replaces it",
+              "the age from the stored heat balance of the epoch-stepped air"
+            ],
+            [
+              "Evidence",
+              "design section 3; recalled and unverified"
+            ]
+          ],
+          "id": "MC4",
+          "key": "6.128:MC4",
+          "kind": "P",
+          "slug": "6-128-mc4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet"
         }
       ],
       "slug": "6-128-stand-ins-of-the-class-lines-of-the-train-6-epoch",

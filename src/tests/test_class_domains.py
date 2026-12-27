@@ -54,7 +54,7 @@ def test_the_oxygen_water_family_has_the_ranges_of_the_design():
     by_letter = {cls.letter: cls for cls in class_fit.CLASSES if cls.kind == "t"}
     for letter in "MZUY":
         assert letter in by_letter, letter
-    assert not set("HOP") & set(by_letter) and "R" in by_letter      # GEN.2084: retired into M; GEN.2195: the hothouse class is R again
+    assert not set("HP") & set(by_letter) and "R" in by_letter and "O" in by_letter      # GEN.2084: retired into M; GEN.2195: the hothouse class is R again; GEN.2288: O is the molten class
     thermal = [c for c in domains.matrix(by_letter["M"])["thermal"]]
     assert {"quantity": "temperature_k", "min": 275.0} in thermal and {"quantity": "temperature_k", "lt": 305.0} in thermal
     alternatives = by_letter["M"].alternatives      # the old P, H and O, in that order
