@@ -235,5 +235,4 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.air_loss | GEN.2213 | the one per-species air-loss law (star pull, hydrodynamic outflow, Jeans) is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) calls `escape` per step from `air_epoch.laws`, and GEN.2204 replaces the d1 to d5 draw rows with it |
 | row | 6.353:AL1 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL2 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
-| row | 6.353:AL3 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL4 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |

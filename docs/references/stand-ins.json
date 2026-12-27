@@ -84051,6 +84051,166 @@
       ],
       "slug": "6-350-fiction-based-values-f-designations-boss-12-19",
       "title": "Fiction-based values (F designations, Boss 12-19)"
+    },
+    {
+      "key": "6.353",
+      "number": "6.353",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3"
+            ],
+            [
+              "Where it holds",
+              "any air with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3"
+            ],
+            [
+              "What replaces it",
+              "a Parker wind solution with the XUV heating profile"
+            ],
+            [
+              "Evidence",
+              "the blow-off value of the isothermal Parker wind (recalled, not opened)"
+            ]
+          ],
+          "id": "AL1",
+          "key": "6.353:AL1",
+          "kind": "P",
+          "slug": "6-353-al1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 1"
+            ],
+            [
+              "Where it holds",
+              "a light species flowing through a heavier one"
+            ],
+            [
+              "What would show it wrong",
+              "a model of H and He escape from a hot Neptune that gives helium a different share"
+            ],
+            [
+              "What replaces it",
+              "the law read in the source"
+            ],
+            [
+              "Evidence",
+              "the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened)"
+            ]
+          ],
+          "id": "AL2",
+          "key": "6.353:AL2",
+          "kind": "P",
+          "slug": "6-353-al2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3"
+            ],
+            [
+              "Where it holds",
+              "XUV-heated thermospheres"
+            ],
+            [
+              "What would show it wrong",
+              "a measured mass loss of a hot planet outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the efficiency by regime"
+            ],
+            [
+              "Evidence",
+              "[R1280, R4637]; the value is the one the thermosphere model already registers"
+            ]
+          ],
+          "id": "AL3",
+          "key": "6.353:AL3",
+          "kind": "P",
+          "slug": "6-353-al3",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+            ],
+            [
+              "The range it moves in",
+              "6 to 15"
+            ],
+            [
+              "Where it holds",
+              "atmospheres and envelopes with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival"
+            ],
+            [
+              "What replaces it",
+              "a hydrodynamic model of the heated thermosphere by composition"
+            ],
+            [
+              "Evidence",
+              "argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's lambda^2 exp(-lambda) fall"
+            ]
+          ],
+          "id": "AL4",
+          "key": "6.353:AL4",
+          "kind": "P",
+          "slug": "6-353-al4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+        }
+      ],
+      "slug": "6-353-stand-ins-of-the-one-air-loss-law-star-pull-hydrodynamic-outflow-jeans-escape-per-species-gen-2213-and-gen-2204",
+      "title": "Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)"
     }
   ]
 }
