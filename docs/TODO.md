@@ -6867,6 +6867,86 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned (the thread "Merge adjacent asteroid belts into one" opens the PR). Plan order: bundle B3 (small bodies and belts), a bug found live; paired census and epoch. Prerequisites: none.
   Filed by the coordinator (relayed by another thread, 8:52 PM EST 12-21, Boss's rule of 12-22).
 
+- [ ] **GEN.2293 Unified gravity core for orbit, motion, tilt, spin and tides: one code path (umbrella)**
+  Boss, 6:01 PM EST 12-26: "every time we determine orbital path, vector of motion, axial tilt, rotational speed and tides we're calling the same robust gravitational code", in the gravity library, the mass object or the orbit type; code for one kind may sit on top but calls that core; every point of mass, stars included, carries rotation and tilt; tilt and spin fully gravitational with tides for every substance from liquid rock to metallic hydrogen (no Earth anchoring). Design note docs/design/orbits/unified-gravity-core.md. Children: GEN.2294 to GEN.2308, TEST.983, TEST.984, DOC.136. The idea: all five are readings of the tidal tensor of the other masses at a body along its orbit (`gravity_field.evaluate`), the body's spin and figure, and its complex Love number per frequency; sources come from `sources(host, scale)` (GEN.2210).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2209, GEN.2210.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2294 Every point of mass carries a spin state and a figure; one writer; a guard test lists every subclass**
+  `MassObject` holds the angular velocity (axis and rate) and a `Figure` (principal moments over M R^2, principal-axis orientation, J2, C22, relaxed or frozen); the moment factor comes from the body's layer stack, not the per-kind table of `tidal_spin.moment_factor`. One `set_spin` is the only writer: the 11 writers of `rotation_period_hours`, the 17 of the axis and the 8 of `axial_tilt_deg` (planet, star, comet, rogue, compact remnant, system, planets, spin, venus_spin) become calls to it; `axial_tilt_deg` is derived (`axial_tilt_from_state`). Stars, belt members, comets, rogues, remnants and small bodies all have it. Done: TEST.983 fails on any subclass saved without a spin record and on any write outside `set_spin`; stored numbers do not change.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.565.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2295 Tidal forcing along an orbit: the tidal tensor of all sources sampled over the beat period, in the body frame, as Fourier lines**
+  New `physics/tidal_forcing.py`: `E(t)` from `gravity_field` at the body, rotated with its spin, lines (frequency, 3x3 amplitude); no truncation in eccentricity, inclination or tilt. `tide_sources.g3`, `g6`, `rate_rad_s` and `kepler_mean_inverse_cube` are rebuilt from it and then deleted. Done: tests show the lines equal the closed forms for a circular and an eccentric two-body orbit and for the two-circle coplanar mean (`2 E(m) / (pi (a + b) (a - b)^2)`), and the same call serves a moon, a planet and a star in a pair.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2210 (an explicit source list of the same shape until it lands), GEN.198.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2296 Body response: a complex Love number per frequency from the body's layer stack, every substance from liquid rock to ice VII**
+  New `physics/body_response.py`: the radial viscoelastic equations of a self-gravitating compressible layered sphere (Takeuchi-Saito, propagator matrix) with each layer's complex rigidity: cold rock and ice (`tidal_rheology.rock_response`, `ice_response`), mush (rigidity falling with melt), liquid rock, liquid iron and FeS cores, water and ammonia-water oceans, high-pressure ice. Limits that must match to rounding: one homogeneous layer equals `tidal_rheology`; shell on ocean equals `icy_tide` (`h2 / (1 + h2 Lambda)`). Retires the five Love number sites (`tidal_rheology` callers, `icy_tide`, `heavy_liquid_tide`, `ocean_tides._love_k2`, `tidal_heating`). Layers are built by per-kind code from the existing interior structure; no Earth value is an input.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2294, GEN.1937.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2297 Giants and stars: frequency-dependent dynamical tide for fluid bodies, metallic hydrogen and dilute cores**
+  A body with no solid layer has k2 from its structure and dissipates by inertial waves in the convective envelope, gravity waves at a radiative-convective boundary and, with a dilute or fuzzy core, resonance locking (Ogilvie and Lin 2004; Ogilvie 2014; Fuller, Luan and Quataert 2016). First build: inertial waves plus a registered stand-in for the excitation efficiency (GEN.725, tier educated guess from inferred physics, L1). Retires the fixed k2 and Q of a gas giant in `tidal_heating` and the convective Q' of `star_pair_tides`. Moves output: rides the paired epoch.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2296.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2298 One torque: the conservative figure torque and the dissipative line sum from the tidal tensor, with power and the reaction on the orbit**
+  New `physics/rotation_dynamics.py`: `torque(body, lines)` returns the torque on the spin, the power (the tidal heat) and the equal and opposite torque and energy change on the orbit (da, de, di by the Gauss equations of `secular_rates`). Adds the m=1 lines (obliquity damping) and several sources in one call. Done: for a scalar spin on a circular orbit it equals `spin_torques.gravitational_torque` and `tidal_heating.peale_power_w`, and for synchronous eccentric orbits Peale's eccentricity tide, to rounding (tests); newly gives `spin_torques.py:44` its obliquity.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2295, GEN.2296.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2299 Port the spin and moon-orbit callers onto the core torque**
+  `spin_torques`, `body_spin`, `moon_orbits`, `moon_history`, `venus_spin`'s gravitational part call `rotation_dynamics`; the constant-Q formulas, the scalar spin evolution and the private drift formula are deleted. The thermal tide of an atmosphere stays (it is not gravity) as one more torque added to the sum. Moves output; paired census and epoch.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2298.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2300 Port tidal heating, circularisation, ocean tides and star-pair tides onto the core**
+  `tidal_heating`, `interior_heat._tide_w` and `eccentricity_tide_w`, `icy_tide.flux_from_tide`, `ocean_tides`, `rogue_moons.circularisation_flux_w_m2`, `envelope_capture.tidal_q_prime`, `super_puff` tidal luminosity, `star_pair_tides` (tide, spin, alignment, apsidal precession of the tidal bulges) read the core's power, lines and Love numbers; each private k2, Q or `1/d^3` is deleted. Moves output; paired census and epoch.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2298.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2301 Spin vector dynamics: the orbit-averaged Euler equation with the star, moons, planets and tide; tilt by tiers (adiabatic, Cassini, integrated), chaos from the integration**
+  Replace `planets.settle_obliquity`'s linear precession constant and its draw from the flagged zone with the averaged equation `dL/dt = N_fig + N_tide + N_impact` driven by the secular modes of the system (`secular_chain`, Kozai in `secular_rates`). Tier 0 adiabatic (`obliquity_variation.analyse` stays as the flag), tier 2 integrated in a numba kernel with steps of a twentieth of the fastest precession; the min, max and chaotic share are kept (`obliquity_min_deg`, `obliquity_max_deg`). Validation, not tuning: moonless Earth 0 to 85 degrees, Earth with the Moon 21.5 to 24.5, Mars chaotic (Laskar, Joutel and Robutel 1993; Lissauer, Barnes and Chambers 2012). Moves output.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2298, GEN.2294.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2302 Tilt history from moon formation, moon recession, capture and every impact as a vector**
+  A moon-forming impact leaves a spin vector from the angular momentum sum (`giant_tilt.tilt_deg` generalised to every impact, `impact_spin` draws the vector and not only a rate) and a moon plane in the new equator (`impact_satellites`); the moons then enter the spin equation at each epoch of `moon_history` (recession, capture, loss) instead of the final precession constant, so the Moon's recession passes Earth-like planets through their resonance and a moonless planet never does. Moves output.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2301.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2303 Cassini states of locked and resonant bodies from the same equation**
+  `cassini_state.mode_tilt_rad` becomes the fixed point of the averaged equation of GEN.2301 (state 1 and state 2, the figure frozen or relaxed from GEN.2294), with the tidal approach to it; `settle_moon_tilts` and `locked_tilt_deg` call it; the private relation and the quadrature-sum of modes are retired. Checks: Mercury 2.04 arcmin from its figure and inclination, the Moon's 1.54 degrees. Moves output.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2301.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2304 Multi-axis spin: free rotation (tumbling) of bodies whose own damping time exceeds their age**
+  Boss asked whether to go to multi-axis spin; decision card, option 1: store the spin vector and the principal moments for every body and integrate Euler's equations (a quaternion for the orientation) only where the damping time `tau ~ mu Q / (rho K3^2 R^2 omega^3)` (Burns and Safronov 1973), computed from `body_response` and the size, exceeds the age; no size cutoff by hand; planets, moons and stars never tumble by the same test. The spin vector of a tumbling body is then not constant in space. Moves output for small bodies.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2294, GEN.2296.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2305 Stars and compact remnants as full spinning points of mass: figure, response to their planets and companions, tilt as data**
+  A star gets a figure from its structure (moment factor, J2 from its spin), receives the tide of its planets and companions through the core (hot Jupiters spin up or slow their stars), keeps magnetic braking and gyrochronology in `spin`; compact remnants keep their birth angular momentum as a vector (neutron star, white dwarf, black hole a*). `star_pair_tides.spin_state` is retired. Moves output.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2297, GEN.2300.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2306 Motion callers: every place-at-time and vector of motion through `position_at` and the propagator; no private period, Hill or Roche**
+  The eight movers (`MassObject.advance`, `body_state.advance`, `store.advance_orbital_phases`, `store.advance_comet_orbits`, `Comet.update_orbital_state`, `system_tree.node_relative_au`, `body_positions.positions_at`, the JS twin) and the 15 Hill, 6 Roche limit, 3 Roche lobe, 8 period and 4 periapsis definitions are retired by B9, B10 and GEN.2159 to GEN.2163; this item is the check that the spin, tilt and tide code calls them and owns none, and the reaction of a tide on the orbit entering the secular tier. TEST.983 holds it.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2209, GEN.2159, GEN.2186, GEN.2187.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2307 Paired census and epoch for the unified gravity core, on Boss's word after the 8.1 build**
+  One run for GEN.2297, GEN.2299 to GEN.2305: the census report names, per change, how many worlds moved class, tilt, day length and locked state and the physical cause; the epoch is numbered at merge. Not run until Boss says go.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2297, GEN.2299, GEN.2300, GEN.2301, GEN.2302, GEN.2303, GEN.2304, GEN.2305.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **GEN.2308 Retire the modules the core replaces**
+  After the ports: `settle_obliquity` draw, `chaotic_tilt`, `cassini_state` private theory, `tide_sources` geometry, `spin_torques` constants, `body_spin`, `heavy_liquid_tide` k2, the per-kind moment table; the registry rows they carried move to the new modules (GEN.725); the dead-code audit (SEC.33 rules) finds none left.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2307.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**
@@ -10105,6 +10185,16 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-26): the CI thread. Plan order: after the CI fixes. Prerequisites: none.
   Filed by the coordinator (Boss, 12-26, from the census size design). No generator change: tests and scripts only, no epoch.
 
+- [ ] **TEST.983 Guard tests: one writer of spin, no private period, Hill, Roche, Love number or tidal geometry outside the core**
+  AST tests over `src/planetgen`: every `MassObject` subclass is saved with a spin record; no assignment to `rotation_period_hours`, `spin_axis_*` or `axial_tilt_deg` outside `set_spin`; no new definition of orbital period, mean motion, Hill radius, Roche limit, k2 or `1/d^3` mean outside `Orbit`, `body_response`, `tidal_forcing` and the relations layer (the existing definitions are listed and fall as their items land).
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2294.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
+- [ ] **TEST.984 Validation of the core against published bodies, never tuned to them**
+  Outputs checked, not inputs: Love numbers of the Moon, Io, Europa, Mars, Jupiter and Saturn from their structures; Earth tilt with and without the Moon (Laskar et al. 1993; Lissauer et al. 2012); Mercury's Cassini tilt; Uranus from a giant impact; limits equal to the old closed forms. Failures are findings, filed as bugs.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2296, GEN.2301.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
+
 ## USR: User accounts
 
 - [ ] **USR.1 User accounts**
@@ -11773,6 +11863,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Boss, 12-19: every tweak, fictional or fringe, appears in the real docs. Generate one page from the stand-in registry (after GEN.2104 adds the columns) that lists each fiction (F1 to F6 and later) and fringe (F1 to F35) row with its rung, absurdity index, tier, tweak level, source and item. Until then the tables in docs/design/habitability/earth-assumption-removal-plan.md and class-m-obstacles-and-fix-ranking.md are the register.
   Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 14 fiction setting and references (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2104.
   Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **DOC.136 Docs: the unified gravity core (design note, module map, how to add a body kind)**
+  `docs/design/orbits/unified-gravity-core.md` stays current as slices land; `gravity-library.md` and `tidal-chain.md` point to it; the architecture map lists `tidal_forcing`, `body_response` and `rotation_dynamics`.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2293.
+  Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
 ## POP: Population and politics
 
