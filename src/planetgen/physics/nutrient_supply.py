@@ -41,7 +41,7 @@ REFERENCE_TEMPERATURE_K = 298.15
 """float: The temperature of the reference rate, K (laboratory standard)."""
 
 REFERENCE_PH = 4.0
-"""float: The acidity of the reference rate (inside the order's range; a water in balance with about 0.3 bar of CO2)."""
+"""float: The acidity of the reference rate (inside the order's range; a water in balance with about 0.3 bar of CO2; stand-in PSP3, tier T2, tweak L0)."""
 
 REFERENCE_RATE_MOL_M2_S = 2.0e-9
 """float: The apatite dissolution rate at `REFERENCE_TEMPERATURE_K` and `REFERENCE_PH`, mol per square meter of grain surface per second. READ in the mixed-flow reactor rates of natural fluorapatite at 25 C (Chairat, Schott, Oelkers,
@@ -58,15 +58,15 @@ APATITE_MOLAR_VOLUME_M3_MOL = 504.3e-3 / 3190.0
 """float: The molar volume of fluorapatite, Ca5(PO4)3F: molar mass 504.3 g/mol over a density of 3190 kg/m3 (mineral data, recalled; stand-in PSP5, tier T2, tweak L0)."""
 
 SECONDS_PER_YEAR = 3.15576e7
-"""float: Seconds in a Julian year."""
+"""float: Seconds in a Julian year (derived: 365.25 days of 86400 s)."""
 
 PHOSPHORUS_MOLAR_MASS_KG_MOL = 30.974e-3
-"""float: The molar mass of phosphorus, kg/mol (IUPAC)."""
+"""float: The molar mass of phosphorus, kg/mol (measured, IUPAC)."""
 
 # --- relief and erosion (PSP6 to PSP9) -----------------------------------------------------------------------------------
 
 WATER_DENSITY_KG_M3 = 1000.0
-"""float: The density of the runoff, kg/m3 (liquid water; a body whose rivers are another liquid passes its own density)."""
+"""float: The density of the runoff, kg/m3 (measured, liquid water; a body whose rivers are another liquid passes its own density)."""
 
 STREAM_POWER_AREA_EXPONENT = 0.5
 """float: `m` of the stream power law `E = k (rho g)^1.5 (q A)^m S^n` (the usual 0.5; recalled, not opened; stand-in PSP6, tier T3, tweak L0)."""
@@ -88,7 +88,7 @@ MOBILE_LID_UPLIFT_REFERENCE_M_S = 1.0e-4 / SECONDS_PER_YEAR
 """float: The mean uplift of a plate-tectonic body's land at the reference heat flow, m/s (0.1 mm a year). EARTH-ANCHORED: the order of the denudation of the continents; replaced by a plate speed model (stand-in PSP10, tier T7, tweak L3)."""
 
 MOBILE_LID_HEAT_FLUX_REFERENCE_W_M2 = 0.087
-"""float: The reference mantle heat flow of the uplift rate above, W/m2 (the Earth's mean surface heat flow, recalled)."""
+"""float: The reference mantle heat flow of the uplift rate above, W/m2 (the Earth's mean surface heat flow, recalled; stand-in PSP10, tier T7, tweak L3)."""
 
 MOBILE_LID_HEAT_EXPONENT = 2.0
 """float: Plate speed rises as the square of the heat flow in boundary layer theory (recalled; stand-in PSP10, tier T7, tweak L0)."""
