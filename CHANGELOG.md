@@ -2,6 +2,25 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5390+db292.gen150.api15] - 2026-12-27
+
+**Headline:** TODO now carries the seven items the algorithm tightening audit confirmed (GEN.2310, GEN.2311, GEN.2312, TEST.986, TEST.987, TEST.988, DOC.138).
+
+### Changed
+- TODO: filed GEN.2310 (re-validate the system after late additions and removals), TEST.986 (read-only water, carbon and nitrogen inventory check), GEN.2311 (reservoirs as ledger entries), DOC.138 (stage order document and test), GEN.2312 (one definition of water's freezing and critical temperatures), TEST.987 (oxygen-edge guard for every class and the gate table) and TEST.988 (unit-stream guard for the late passes).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5389+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Four tests that went red when the engine became a service now test what the engine does today.
+
+### Fixed
+- The command-line math check test starts the engine it needs, as the other tests that run commands do.
+- The tests of the old detached-worker reaper (`redisqueue.start_detached`, removed with the detached spawn) are deleted, and the two docs that named it are corrected.
+- The warm-up test expects what PR 7941 made the rule: a warm-up is refused while a generation run holds the machine.
+
 ## [8.0.5388+db292.gen150.api15] - 2026-12-27
 
 **Headline:** Belts that share a border, or that no planet's orbit separates, are now one belt.
