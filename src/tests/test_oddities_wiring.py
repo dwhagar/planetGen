@@ -506,11 +506,11 @@ def _planet_at(star_type, distance_au, seed, force=(), dial=None, mass_earth=1.0
 
 
 def test_a_locked_planet_with_a_thin_air_loses_it_to_its_dark_side_and_is_left_airless():
-    # TEST.956: a pinned draw key, no run-time search. The key is the one a scan of keys 0 to 89 at 0.30 au found (GEN.2044, GEN.2023, GEN.2015): at 0.12 au a locked M3V planet holds its air (a nitrogen air of
-    # 26 to 560 kPa stands far over the 150 to 600 Pa the night side holds as ice, and a carbon dioxide one of 170 to 330 kPa over its 29 to 82 kPa), so no key of 400 collapses there; at the cool edge, 0.30 au, key 29 draws a
+    # TEST.956: a pinned draw key, no run-time search. The key is the first one of a scan of keys 0 to 250 at 0.30 au that did (GEN.2044, GEN.2023, GEN.2015; the physics of PR 7971 moved the draws, GEN.1937, GEN.1928): at 0.12 au a locked M3V planet holds its air (a nitrogen air of
+    # 26 to 560 kPa stands far over the 150 to 600 Pa the night side holds as ice, and a carbon dioxide one of 170 to 330 kPa over its 29 to 82 kPa), so no key of 400 collapses there; at the cool edge, 0.30 au, key 113 draws a
     # 598 Pa nitrogen air that freezes onto the dark side (the same draws with the lever off keep it). The draws behind a key move with every change to the generator: when this fails, scan the keys again and pin the next.
-    forced = _planet_at("M3V", 0.30, "w19-M3V-29", force=("W19",))
-    kept = _planet_at("M3V", 0.30, "w19-M3V-29", dial=0.0)
+    forced = _planet_at("M3V", 0.30, "w19-M3V-113", force=("W19",))
+    kept = _planet_at("M3V", 0.30, "w19-M3V-113", dial=0.0)
     assert forced.oddities == ("W19",) and forced.atmospheric_pressure == 0.0
     assert kept.oddities == () and kept.atmospheric_pressure > 0.0
 
