@@ -13,9 +13,13 @@ The elements the ledger does not carry (chlorine and fluorine, the halogens `mix
 compares the two paths and for the later slice that adds their species. Nothing reads this module yet.
 """
 
-from planetgen.physics import air_fluxes, air_state, elements
-from planetgen.physics.air_state import AIR, MANTLE
+import math
 
+from planetgen.physics import air_fluxes, air_state, elements
+from planetgen.physics.air_state import AIR, CRUST, MANTLE, OCEAN
+
+BAR_PA = 1.0e5
+"""float: Pascals in a bar (defined: the SI definition of the bar)."""
 PER_ATOM_SPECIES = {"H": ("H2O", 0.5), "C": ("CO2", 1.0), "N": ("N2", 0.5), "S": ("S", 1.0), "Ar": ("Ar", 1.0)}
 """dict: The species each carried element is delivered as and the moles of it per mole of atoms (water holds two hydrogen atoms, dinitrogen two nitrogen atoms; chemistry). Oxygen comes with the water and carbon dioxide and is not separate."""
 ATOMS_PER_100_G_TO_MOL = 10.0
@@ -95,3 +99,44 @@ def outgassing_law(released_by, mantle_kg, efficiencies):
         return air_state.Flux("outgassing", tuple(terms))
 
     return law
+
+
+def column_pa(moles, gravity_m_s2, radius_m, species):
+    """The pressure, Pa, that `moles` of `species` put on a sphere of `radius_m` at `gravity_m_s2`: `p = n m g / (4 pi R^2)`."""
+    return moles * elements.molar_mass(species) * gravity_m_s2 / (4.0 * math.pi * radius_m ** 2)
+
+
+def seed_crust_silicate(state, calcium_silicate_mol):
+    """The state with `calcium_silicate_mol` of weatherable calcium silicate in the crust (from outside the ledger: the rock the body was made of; its amount is the caller's, from the crust's mass and calcium content)."""
+    return air_state.apply(state, air_fluxes.delivery_flux({"CaSiO3": calcium_silicate_mol}, place=CRUST, name="crust silicate"))
+
+
+def weathering_law(temperature_at, absorbed_flux_at, land_area_m2, gravity_m_s2, radius_m, lambda_scale=1.0):
+    """
+    The law of silicate weathering at the temperature of the step: `air_fluxes.silicate_weathering_flux` at the GP20 rate for the temperature (`temperature_at(age_gyr)`, K, from the anchored path of `air_history.temperatures`), the
+    starlight absorbed there (`absorbed_flux_at(age_gyr)`, W/m2) and the carbon dioxide pressure the air's own carbon dioxide puts on the surface (`pco2` in bar). No Earth identity and no net burial share.
+    """
+    def law(state, years):
+        age = state.age_gyr or 0.0
+        pco2_bar = column_pa(state.get(AIR, "CO2"), gravity_m_s2, radius_m, "CO2") / BAR_PA
+        return air_fluxes.silicate_weathering_flux(state, temperature_at(age), pco2_bar, absorbed_flux_at(age), land_area_m2, years, lambda_scale)
+
+    return law
+
+
+def saturation_settle(temperature_at, gravity_m_s2, radius_m, species="H2O"):
+    """
+    The fast-species hold of vapor at saturation (`air_integrator.run`'s `settle`): after each step the vapor of `species` over its saturation pressure at the step's temperature (`surface_air.saturation_limit_pa`) condenses to the ocean,
+    and the ocean evaporates into an air under it, so the vapor stands at the saturation or at what the ocean has.
+    """
+    from planetgen.physics import surface_air
+
+    def settle(state):
+        limit = surface_air.saturation_limit_pa(species, temperature_at(state.age_gyr or 0.0))
+        held = column_pa(state.get(AIR, species), gravity_m_s2, radius_m, species)
+        wanted_mol = (limit - held) / column_pa(1.0, gravity_m_s2, radius_m, species)
+        if wanted_mol < 0.0:
+            return air_state.apply(state, air_fluxes.phase_flux(state, species, -wanted_mol, AIR, OCEAN, "condensation"))
+        return air_state.apply(state, air_fluxes.phase_flux(state, species, wanted_mol, OCEAN, AIR, "evaporation"))
+
+    return settle

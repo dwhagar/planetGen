@@ -5,7 +5,7 @@
 import pytest
 
 from planetgen.physics import air_epoch, air_state as ledger
-from planetgen.physics.air_state import AIR, DELIVERED, MANTLE
+from planetgen.physics.air_state import AIR, DELIVERED, MANTLE, AirState
 
 INVENTORY = {"H": 2.0e-2, "C": 1.0e-3, "N": 5.0e-5, "S": 3.0e-4, "Ar": 2.0e-8, "Cl": 4.0e-5}
 MANTLE_KG = 4.0e24
@@ -50,3 +50,36 @@ def test_the_outgassing_law_gives_the_air_its_volatiles_as_the_heat_is_released_
     assert records[1].state.get(AIR, "CO2") < records[2].state.get(AIR, "CO2") < final.get(AIR, "CO2"), "the air fills as the heat comes out"
     assert final.elements() == pytest.approx(state.elements(), abs=1.0e-9 * MANTLE_KG)
     assert final.get(MANTLE, "S") == state.get(MANTLE, "S"), "sulfur stays until its gases are carried"
+
+
+def _air_world():
+    state = AirState()
+    for species, moles in (("N2", 1.4e20), ("O2", 3.8e19), ("CO2", 2.0e18), ("H2O", 1.0e19)):
+        state.add(AIR, species, moles)
+    state.add(ledger.OCEAN, "H2O", 7.0e22)
+    return air_epoch.seed_crust_silicate(state, 1.0e21)
+
+
+def test_the_weathering_law_buries_air_carbon_as_carbonate_faster_when_warm_and_conserves_everything():
+    from planetgen.physics import air_integrator
+    def run(temperature):
+        law = air_epoch.weathering_law(lambda age: temperature, lambda age: 238.0, 1.5e14, 9.8, 6.371e6)
+        records = air_integrator.run(_air_world(), [law], [0.0, 1.0e-6, 3.0e-6])
+        return records[-1].state
+    warm, cold = run(300.0), run(270.0)
+    assert warm.get(AIR, "CO2") < cold.get(AIR, "CO2") < 2.0e18
+    assert warm.get(ledger.CRUST, "CaCO3") == pytest.approx(2.0e18 - warm.get(AIR, "CO2"), rel=1e-6)
+    start = _air_world()
+    assert warm.elements() == pytest.approx(start.elements(), abs=1.0e-9 * 1.0e23)
+
+
+def test_the_saturation_settle_holds_water_vapor_at_its_saturation_pressure_over_a_warm_and_over_a_cold_surface():
+    from planetgen.physics import surface_air
+    for temperature in (280.0, 330.0):
+        settle = air_epoch.saturation_settle(lambda age: temperature, 9.8, 6.371e6)
+        state = settle(_air_world())
+        held = air_epoch.column_pa(state.get(AIR, "H2O"), 9.8, 6.371e6, "H2O")
+        assert held == pytest.approx(surface_air.saturation_limit_pa("H2O", temperature), rel=1e-6)
+        assert state.elements() == pytest.approx(_air_world().elements(), abs=1.0e-9 * 1.0e23)
+    cold = air_epoch.saturation_settle(lambda age: 230.0, 9.8, 6.371e6)(_air_world())
+    assert cold.get(AIR, "H2O") < 1.0e19 * 0.05, "a cold air condenses nearly all its water"
