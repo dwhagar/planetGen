@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2155 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2173 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2128 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2146 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 26 | 12 | 1 | 0 | 272 |
-| T2 | 199 | 82 | 5 | 0 | 0 | 286 |
-| T3 | 148 | 83 | 14 | 10 | 0 | 255 |
+| T2 | 204 | 82 | 5 | 0 | 0 | 291 |
+| T3 | 155 | 83 | 14 | 10 | 0 | 262 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 126 | 30 | 7 | 1 | 2 | 166 |
-| T6 | 269 | 150 | 47 | 90 | 8 | 564 |
-| T7 | 80 | 49 | 12 | 36 | 0 | 177 |
+| T6 | 269 | 152 | 47 | 91 | 8 | 567 |
+| T7 | 80 | 49 | 12 | 37 | 0 | 178 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
-| T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1213 | 459 | 116 | 296 | 71 | 2155 |
+| T9 | 57 | 22 | 8 | 126 | 46 | 259 |
+| All | 1225 | 461 | 116 | 299 | 72 | 2173 |
 
 ## How the labels were given
 
@@ -3807,6 +3807,29 @@ The tier says how good the source of a number is; the **evidence status** says w
 | F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 | predicted only | - | no data |
 | F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 | predicted only | - | no data |
 | F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 | predicted only | - | no data |
+
+## 6.352 Stand-ins of the phosphorus supply law (nutrient supply, GEN.2131)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PSP1 | P | T2 | L0 | `nutrient_supply.APATITE_ACTIVATION_J_MOL` 34.7e3: the activation energy of apatite dissolution | 30 to 40 kJ/mol | 2 < pH < 5.5, 25 to 55 C | a laboratory apatite rate whose temperature slope is outside 30 to 40 kJ/mol | the Guidry and Mackenzie table, read first-hand | Hao et al. (Archean phosphorus cycle manuscript, NASA NTRS) Eq. 1 citing Guidry and Mackenzie; the dissertation abstract gives 8.3 kcal/mol (the same). Read through a summary, to be checked in the PDF | predicted only | GEN.2131 | - |
+| PSP2 | P | T2 | L0 | `nutrient_supply.APATITE_H_ORDER` 0.81: the order of the dissolution in H+ | 0.7 to 0.9 | 2 < pH < 5.5 | a rate against pH slope outside 0.7 to 0.9 | the same table | the same source; the rate is flat for 5.5 < pH < 8.5 (dissertation abstract), outside the law's range | predicted only | GEN.2131 | - |
+| PSP3 | P | T2 | L0 | `nutrient_supply.REFERENCE_RATE_MOL_M2_S` 2e-9: the apatite rate at 25 C and pH 4, mol per square meter per second | 1e-9 to 4e-9 | natural fluorapatite, pH 3 to 5 | a laboratory fluorapatite rate at pH 4 and 25 C outside 1e-9 to 4e-9 | a hydroxyapatite or igneous apatite rate table | read: Chairat and others, kinetics and mechanism of natural fluorapatite dissolution at 25 C, pH 3 to 12 (mixed-flow reactors): log r -8.33 at pH 3.7, -8.75 at pH 4.5, fit r = 6.61e-6 a(H+)^0.9 (read through a summary). Hao et al. print only relative rates | predicted only | GEN.2131 | - |
+| PSP4 | P | T2 | L0 | `nutrient_supply.HENRY_CO2_MOL_L_BAR` 10^-1.47 and `CARBONIC_K1` 10^-6.35: the acidity of water in balance with CO2, [H+] = sqrt(K_H K1 p) | none (chemistry) | 25 C, first dissociation only | a measured pH of CO2-saturated water differing by more than 0.1 | the temperature-dependent constants | textbook values, recalled, not opened; Hao et al. use [H+] proportional to sqrt(pCO2) | predicted only | GEN.2131 | - |
+| PSP5 | P | T2 | L0 | `nutrient_supply.APATITE_MOLAR_VOLUME_M3_MOL` 504.3 g/mol over 3190 kg/m3 (fluorapatite) | none | fluorapatite | a mineral table that differs by more than 2 percent | a read mineral table | mineral data, recalled, not opened | predicted only | GEN.2131 | - |
+| PSP6 | P | T3 | L0 | `nutrient_supply.STREAM_POWER_AREA_EXPONENT` 0.5 and `STREAM_POWER_SLOPE_EXPONENT` 1: the stream power law E = k (rho g)^1.5 (qA)^m S^n | m 0.3 to 0.7, n 0.7 to 2 | bedrock rivers | a measured m or n outside the bracket | Whipple and Tucker and the Whipple table | form from Whipple (read: shear stress law, tau^(3/2) scaling, the exponents follow from the hydraulics); typical values recalled | predicted only | GEN.2131 | - |
+| PSP7 | P | T9 | L3 | `nutrient_supply.STREAM_POWER_COEFFICIENT` 1e-9: the rock's erosion constant in SI units | 1e-11 to 1e-7 | only where capacity is under the uplift (dry, flat or tiny bodies) | a measured incision law of the body's rock that puts the capacity under the uplift on a wet world | a rock strength to coefficient scaling | hand set; Whipple: published coefficients vary over four orders of magnitude (Stock and Montgomery) | predicted only | GEN.2131 | no data |
+| PSP8 | P | T3 | L0 | `nutrient_supply.FRICTION_ANGLE_DEG` 33: the steepest slope of regolith, independent of gravity | 30 to 40 | granular regolith | a hillslope limit that scales with gravity | a measured threshold slope | recalled (Montgomery and Brandon); Whipple says only that hillslopes saturate at slope stability thresholds | predicted only | GEN.2131 | - |
+| PSP9 | P | T6 | L1 | `nutrient_supply.ROCK_COMPRESSIVE_STRENGTH_PA` 2e8: the strength that caps relief at sigma/(rho g) | 1e8 to 4e8 | crustal rock | a body whose tallest relief exceeds the cap by a factor of two | a relief limit from crustal flow | physics argument (Melosh style), recalled | predicted only | GEN.2131 | - |
+| PSP10 | P | T7 | L3 | `nutrient_supply.MOBILE_LID_UPLIFT_REFERENCE_M_S` 0.1 mm a year at 0.087 W/m2 heat flow, rising as the square of the heat flow. EARTH-ANCHORED | 0.03 to 0.5 mm a year; exponent 1 to 2 | plate-tectonic bodies | a plate-speed and collision model that gives the land another uplift at the same heat flow | a plate speed and shortening model | the order of continental denudation (recalled); the square is plate speed in boundary layer theory (recalled) | predicted only | GEN.2131 | replace (GEN.2230) |
+| PSP11 | P | T3 | L0 | `nutrient_supply.SOIL_PRODUCTION_MAX_M_S` 0.2 mm a year, `SOIL_PRODUCTION_DEPTH_M` 0.4 m, `MINIMUM_REGOLITH_M` 0.01 m: the soil production P0 exp(-h/h0) that balances the denudation | P0 0.05 to 0.5 mm a year; h0 0.2 to 0.8 m | soil mantled rock | a measured soil production law outside the bracket | the soil production literature, read | recalled (Heimsath et al.), not opened; the rind is a grain-scale guess | predicted only | GEN.2131 | - |
+| PSP12 | P | T3 | L0 | `nutrient_supply.APATITE_GRAIN_RADIUS_M` 5e-5: the radius of accessory apatite grains | 1e-5 to 2e-4 | crustal rock | a measured grain size distribution of the body's rock | the body's own rock composition | recalled grain sizes of granitic accessory apatite | predicted only | GEN.2131 | - |
+| PSP13 | P | T6 | L1 | `nutrient_supply.EQUILIBRIUM_P_MOL_M3` 1e-3: the dissolved phosphorus a runoff holds in balance with apatite (the runoff cap) | 1e-4 to 1e-1 | weakly acid runoff | a solubility calculation of apatite in the runoff that falls outside the bracket | the apatite log K read with its reaction (Hao et al. Table 1) | physics argument; nudged down from 1e-2 so the Earth analog lies in the Hao et al. band (the band is a validation, not an anchor); the log K values were printed without their reactions in the fetch | predicted only | GEN.2131 | - |
+| PSP14 | P | T6 | L3 | `nutrient_supply.PARTICLE_REACTIVE_SHARE` 0.1: the share of unreleased apatite that arrives reactive | 0.05 to 0.2 | particulate phosphorus in the sea | a measured reactive share of detrital apatite outside the bracket | a mineral solubility route | Hao et al. Table 2 (detrital P is the largest and least certain term) | predicted only | GEN.2131 | no data |
+| PSP15 | P | T3 | L0 | `nutrient_supply.MARTIN_EXPONENT` 0.858 and `EXPORT_REFERENCE_DEPTH_M` 100: the share of export reaching depth z | b 0.7 to 1.0 | open ocean | a sediment trap profile outside the bracket | a read Martin et al. and a sinking speed model (Stokes, with gravity) | Martin et al., recalled, not opened | predicted only | GEN.2131 | - |
+| PSP16 | P | T9 | L4 | `nutrient_supply.ORGANIC_BURIAL_SCALE` 6 and `MAXIMUM_ORGANIC_SHARE` 0.5: the organic burial share = scale times the Martin share. EARTH-ANCHORED | scale 2 to 10 | oceans of 1 to 6 km | a sedimentation and redox burial model that gives another share | the sedimentation and redox model | fitted to 23 of 92 Gmol a year (Watson et al., read) over the Martin share at 4 km; the one Earth fit of the law | predicted only | GEN.2131 | replace (GEN.2131) |
+| PSP17 | P | T3 | L0 | `nutrient_supply.C_TO_P_BURIAL` 250: the C to P ratio of buried organic matter | 106 to 1000 | marine burial | a measured burial ratio outside the bracket | a ratio rule with the phosphorus stress | Redfield 106 (Kipp and Stuekeen, read), 400 to 1000 for stressed cells (read); 250 is the preferential regeneration figure, recalled | predicted only | GEN.2131 | - |
+| PSP18 | P | T3 | L0 | `nutrient_supply.METEORITIC_P_MASS_FRACTION` 1e-3: the phosphorus share of chondritic dust | 5e-4 to 2e-3 | any surface | a measured composition of the body's infall | the body's own infall composition | Lodders, recalled, not opened | predicted only | GEN.2131 | - |
 
 ## 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
 
