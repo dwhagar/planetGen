@@ -855,6 +855,10 @@ galaxy_cell_gravity = sa.Table(
     sa.Column('center_x_mpc', mysql.DOUBLE(), nullable=False),
     sa.Column('center_y_mpc', mysql.DOUBLE(), nullable=False),
     sa.Column('center_z_mpc', mysql.DOUBLE(), nullable=False),
+    sa.Column('compact_mass_solar', mysql.DOUBLE(), nullable=False),
+    sa.Column('compact_center_x_mpc', mysql.DOUBLE(), nullable=True),
+    sa.Column('compact_center_y_mpc', mysql.DOUBLE(), nullable=True),
+    sa.Column('compact_center_z_mpc', mysql.DOUBLE(), nullable=True),
     sa.Column('epoch_unix', mysql.DOUBLE(), nullable=False),
     mysql_engine="InnoDB",
 )

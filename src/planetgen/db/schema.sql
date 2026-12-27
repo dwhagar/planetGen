@@ -2011,7 +2011,7 @@ CREATE TABLE IF NOT EXISTS galaxy_block_light_parts (
 
 -- galaxy_cell_gravity (v293, DB.155): the point mass of every 0.25 pc cell (`cell_key`, the Morton key of `galaxy/cellkey.py` that the object tables hold as a generated column) that holds at least one massive object
 -- nothing was built from: a scattered neutron star, black hole or other massive phenomenon not yet built, and a bright star no system was built around (`db/cell_gravity.py`). A row holds the
--- `source_count` and the count of each kind, the summed `mass_solar`, the mass-weighted center (`center_*_mpc`) and the `epoch_unix` the row holds at. A generated sector keeps its own full
+-- `source_count` and the count of each kind, the summed `mass_solar`, the mass-weighted center (`center_*_mpc`), the mass and center of its neutron stars and black holes alone (`compact_*`, NULL center when there are none) and the `epoch_unix` the row holds at. A generated sector keeps its own full
 -- tables and its objects leave the cell. Derived data, no foreign key; the scatter rows are not changed.
 CREATE TABLE IF NOT EXISTS galaxy_cell_gravity (
     cell_key             BIGINT UNSIGNED NOT NULL,
@@ -2023,6 +2023,10 @@ CREATE TABLE IF NOT EXISTS galaxy_cell_gravity (
     center_x_mpc         DOUBLE NOT NULL,
     center_y_mpc         DOUBLE NOT NULL,
     center_z_mpc         DOUBLE NOT NULL,
+    compact_mass_solar   DOUBLE NOT NULL,
+    compact_center_x_mpc DOUBLE NULL,
+    compact_center_y_mpc DOUBLE NULL,
+    compact_center_z_mpc DOUBLE NULL,
     epoch_unix           DOUBLE NOT NULL,
     PRIMARY KEY (cell_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

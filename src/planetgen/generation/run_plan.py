@@ -4163,7 +4163,8 @@ def block_lights_skip(args, skips):
         return None
     conn = store.get_connection(store.mysql_config_from_args(args))
     try:
-        return "the scatters stand and the block light totals hold every pre-placed object" if block_lights.totals_current(conn) else None
+        return ("the scatters stand and the block light totals hold every pre-placed object"
+                if block_lights.totals_current(conn) and cell_gravity.present(conn) else None)      # GEN.2207: the stage also makes the cell gravity table
     finally:
         conn.close()
 

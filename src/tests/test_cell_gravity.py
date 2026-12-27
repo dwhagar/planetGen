@@ -67,6 +67,12 @@ def test_a_cell_is_the_mass_weighted_point_of_its_unbuilt_members(cells):
             (8.0 * 3000.0 + 10.0 * 3000.0 + 1.4 * (3000.0 + NEAR)) / 19.4]
     assert [row["center_x_mpc"], row["center_y_mpc"], row["center_z_mpc"]] == pytest.approx(want, rel=1e-12)
     assert row["epoch_unix"] == EPOCH
+    assert row["compact_mass_solar"] == pytest.approx(10.0 + 1.4, rel=1e-12)       # the black hole and the neutron star, not the star
+    assert row["compact_center_x_mpc"] == pytest.approx((10.0 * (1000.0 + 2 * NEAR) + 1.4 * 1000.0) / 11.4, rel=1e-12)
+    summary = cell_gravity.compact_summary_of(row)
+    assert summary.count == 2 and summary.mu == pytest.approx(constants.G * 11.4 * constants.SOLAR_MASS_TO_KG, rel=1e-12)
+    far = found[int(cellkey.cell_key(-700.0, 100.0, 20.0))]
+    assert far["compact_mass_solar"] == 0.0 and far["compact_center_x_mpc"] is None and cell_gravity.compact_summary_of(far) is None
 
 
 def test_a_member_with_no_mass_adds_no_row_and_no_count(cells):
@@ -156,5 +162,20 @@ def test_clearing_the_bright_stars_leaves_the_phenomenon_cells_only(cells):
         assert conn.execute("SELECT COUNT(*) AS n FROM bright_stars").fetchone()["n"] == 0
         assert _current(conn)
         assert conn.execute("SELECT COUNT(*) AS n FROM galaxy_cell_gravity").fetchone()["n"] == 2
+    finally:
+        conn.close()
+
+
+def test_the_table_is_present_exactly_when_an_unbuilt_massive_object_waits(cells):
+    """GEN.2207: a table never made for a scatter that exists fails, so the stage that makes it is not skipped; a table whole passes."""
+    config, _found = cells
+    conn = store.get_connection(config)
+    try:
+        assert cell_gravity.present(conn)
+        conn.execute("DELETE FROM galaxy_cell_gravity")
+        conn.commit()
+        assert not cell_gravity.present(conn)
+        cell_gravity.rebuild(conn, EPOCH)
+        assert cell_gravity.present(conn)
     finally:
         conn.close()
