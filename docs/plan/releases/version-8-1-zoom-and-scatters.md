@@ -1196,3 +1196,12 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.446 | (bug) A one-off run that starts just before the engine is killed is never taken over by the next engine | OPS.444 | TODO, 2026-12-26 |
 | OPS.447 | (bug) A command running when Redis stops dies with a raw redis ConnectionError traceback instead of waiting | OPS.444 | TODO, 2026-12-26 |
 | OPS.448 | (bug) After a MySQL restart the engine logs a rollback InterfaceError over and over and the hand-out of jobs stalls | OPS.444 | TODO, 2026-12-26 |
+| GEN.2237 | Epoch-stepped air, slice E1: state and ledger | none | TODO, 2026-12-26 |
+| GEN.2238 | Epoch-stepped air, slice E2: flux library, no coupling | GEN.2204 | TODO, 2026-12-26 |
+| GEN.2239 | Epoch-stepped air, slice E3: nitrogen and argon | GEN.2228 | TODO, 2026-12-26 |
+| GEN.2240 | Epoch-stepped air, slice E4: the integrator | none | TODO, 2026-12-26 |
+| GEN.2241 | Epoch-stepped air, slice E5: life coupling | GEN.2225, GEN.2225 | TODO, 2026-12-26 |
+| GEN.2242 | Epoch-stepped air, slice E6: oxygen limit from flame physics | GEN.2240 | TODO, 2026-12-26 |
+| GEN.2243 | Epoch-stepped air, slice E7: the swap (new epoch) | GEN.1745 | TODO, 2026-12-26 |
+| GEN.2244 | Epoch-stepped air, slice E8: measure and census | GEN.2243 | TODO, 2026-12-26 |
+| GEN.2245 | Epoch-stepped air, slice E9: docs and cleanup | GEN.2243 | TODO, 2026-12-26 |
