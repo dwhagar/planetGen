@@ -54153,6 +54153,158 @@
           "tweak": "L0",
           "unread": null,
           "what": "planet_class_fit.json class O: ocean_fraction min 0.95 (GEN.1570; was 0.8, and 0.9 before that) and class M: ocean_fraction lt 0.95; class H: ocean_fraction lt 0.2 (was 0.15), unchanged by GEN.1570; M is 0.2 to 0.95 (the cover is the liquid sea since GEN.1567)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.7 of the surface"
+            ],
+            [
+              "Where it holds",
+              "terrestrial bodies with a stored lava cover"
+            ],
+            [
+              "What would show it wrong",
+              "a molten share under 0.5 that a survey of lava worlds calls a magma ocean"
+            ],
+            [
+              "What replaces it",
+              "the molten share of a locked world from its day and night temperatures (GEN.2289)"
+            ],
+            [
+              "Evidence",
+              "design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A"
+            ]
+          ],
+          "id": "MC1",
+          "key": "6.128:MC1",
+          "kind": "P",
+          "slug": "6-128-mc1",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock"
+            ],
+            [
+              "The range it moves in",
+              "linear to a power of 1.5"
+            ],
+            [
+              "Where it holds",
+              "a rock surface between its solidus and liquidus"
+            ],
+            [
+              "What would show it wrong",
+              "a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range"
+            ],
+            [
+              "What replaces it",
+              "a tabulated melting curve of the ground's rock"
+            ],
+            [
+              "Evidence",
+              "design section 2; the real curve is not linear, which is why the tier is an educated guess"
+            ]
+          ],
+          "id": "MC2",
+          "key": "6.128:MC2",
+          "kind": "P",
+          "slug": "6-128-mc2",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "a rock surface between its solidus and liquidus"
+            ],
+            [
+              "What would show it wrong",
+              "a critical melt fraction read from the source that falls outside 0.3 to 0.5"
+            ],
+            [
+              "What replaces it",
+              "the value printed in the source once it is read"
+            ],
+            [
+              "Evidence",
+              "design section 2; recalled from the magma-ocean literature, to be read before use"
+            ]
+          ],
+          "id": "MC3",
+          "key": "6.128:MC3",
+          "kind": "P",
+          "slug": "6-128-mc3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read"
+            ],
+            [
+              "The range it moves in",
+              "1 Myr to 300 Myr by regime"
+            ],
+            [
+              "Where it holds",
+              "young rocky bodies with a surface under the runaway limit"
+            ],
+            [
+              "What would show it wrong",
+              "a magma ocean lifetime from a model run that differs by a factor of ten for the same flux"
+            ],
+            [
+              "What replaces it",
+              "the age from the stored heat balance of the epoch-stepped air"
+            ],
+            [
+              "Evidence",
+              "design section 3; recalled and unverified"
+            ]
+          ],
+          "id": "MC4",
+          "key": "6.128:MC4",
+          "kind": "P",
+          "slug": "6-128-mc4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read"
         }
       ],
       "slug": "6-128-stand-ins-of-the-class-lines-of-the-train-6-epoch",
@@ -84723,6 +84875,166 @@
           "fields": [
             [
               "What it is",
+              "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3"
+            ],
+            [
+              "Where it holds",
+              "any air with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3"
+            ],
+            [
+              "What replaces it",
+              "a Parker wind solution with the XUV heating profile"
+            ],
+            [
+              "Evidence",
+              "the blow-off value of the isothermal Parker wind (recalled, not opened)"
+            ]
+          ],
+          "id": "AL1",
+          "key": "6.353:AL1",
+          "kind": "P",
+          "slug": "6-353-al1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 1"
+            ],
+            [
+              "Where it holds",
+              "a light species flowing through a heavier one"
+            ],
+            [
+              "What would show it wrong",
+              "a model of H and He escape from a hot Neptune that gives helium a different share"
+            ],
+            [
+              "What replaces it",
+              "the law read in the source"
+            ],
+            [
+              "Evidence",
+              "the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened)"
+            ]
+          ],
+          "id": "AL2",
+          "key": "6.353:AL2",
+          "kind": "P",
+          "slug": "6-353-al2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3"
+            ],
+            [
+              "Where it holds",
+              "XUV-heated thermospheres"
+            ],
+            [
+              "What would show it wrong",
+              "a measured mass loss of a hot planet outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the efficiency by regime"
+            ],
+            [
+              "Evidence",
+              "[R1280, R4637]; the value is the one the thermosphere model already registers"
+            ]
+          ],
+          "id": "AL3",
+          "key": "6.353:AL3",
+          "kind": "P",
+          "slug": "6-353-al3",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+            ],
+            [
+              "The range it moves in",
+              "6 to 15"
+            ],
+            [
+              "Where it holds",
+              "atmospheres and envelopes with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival"
+            ],
+            [
+              "What replaces it",
+              "a hydrodynamic model of the heated thermosphere by composition"
+            ],
+            [
+              "Evidence",
+              "argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's lambda^2 exp(-lambda) fall"
+            ]
+          ],
+          "id": "AL4",
+          "key": "6.353:AL4",
+          "kind": "P",
+          "slug": "6-353-al4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+        }
+      ],
+      "slug": "6-353-stand-ins-of-the-one-air-loss-law-star-pull-hydrodynamic-outflow-jeans-escape-per-species-gen-2213-and-gen-2204",
+      "title": "Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)"
+    },
+    {
+      "key": "6.355",
+      "number": "6.355",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "giant_composition.HEAVY_LINE 0.5: a giant whose heavy elements are this share of its whole mass or more is an ice giant (class I or T), under it a gas giant (class J). The same line as giant_interior.ICE_GIANT_ENVELOPE_LIMIT, planet_type.GAS_MIN_ENVELOPE (PT2) and bulk_structure.GIANT_ENVELOPE_FRACTION: one constant read from the first"
             ],
             [
@@ -84747,9 +85059,9 @@
             ]
           ],
           "id": "GCL1",
-          "key": "6.353:GCL1",
+          "key": "6.355:GCL1",
           "kind": "B",
-          "slug": "6-353-gcl1",
+          "slug": "6-355-gcl1",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -84785,9 +85097,9 @@
             ]
           ],
           "id": "GCL2",
-          "key": "6.353:GCL2",
+          "key": "6.355:GCL2",
           "kind": "B",
-          "slug": "6-353-gcl2",
+          "slug": "6-355-gcl2",
           "tier": "T1",
           "tier_code": "T1",
           "tweak": "L1",
@@ -84823,9 +85135,9 @@
             ]
           ],
           "id": "GCL3",
-          "key": "6.353:GCL3",
+          "key": "6.355:GCL3",
           "kind": "B",
-          "slug": "6-353-gcl3",
+          "slug": "6-355-gcl3",
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L1",
@@ -84861,9 +85173,9 @@
             ]
           ],
           "id": "GCL4",
-          "key": "6.353:GCL4",
+          "key": "6.355:GCL4",
           "kind": "P",
-          "slug": "6-353-gcl4",
+          "slug": "6-355-gcl4",
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L0",
@@ -84899,9 +85211,9 @@
             ]
           ],
           "id": "GCL5",
-          "key": "6.353:GCL5",
+          "key": "6.355:GCL5",
           "kind": "B",
-          "slug": "6-353-gcl5",
+          "slug": "6-355-gcl5",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -84937,9 +85249,9 @@
             ]
           ],
           "id": "GCL6",
-          "key": "6.353:GCL6",
+          "key": "6.355:GCL6",
           "kind": "B",
-          "slug": "6-353-gcl6",
+          "slug": "6-355-gcl6",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L3",
@@ -84975,9 +85287,9 @@
             ]
           ],
           "id": "GCL7",
-          "key": "6.353:GCL7",
+          "key": "6.355:GCL7",
           "kind": "B",
-          "slug": "6-353-gcl7",
+          "slug": "6-355-gcl7",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -85013,9 +85325,9 @@
             ]
           ],
           "id": "GCL8",
-          "key": "6.353:GCL8",
+          "key": "6.355:GCL8",
           "kind": "B",
-          "slug": "6-353-gcl8",
+          "slug": "6-355-gcl8",
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
@@ -85023,7 +85335,7 @@
           "what": "class H, the rocky helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices under GCL6's line"
         }
       ],
-      "slug": "6-353-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
+      "slug": "6-355-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
       "title": "Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)"
     }
   ]

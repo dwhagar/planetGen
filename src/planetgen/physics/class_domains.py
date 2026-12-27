@@ -51,6 +51,8 @@ PHASE_PREFIX = "phase_"
 SEA_COVER_MIN = 0.005
 """float: STAND-IN CL1 (GEN.1617, T9, L3): the least share of the surface that a sea of methane or ethane covers for a body to hold the seas class U names. Titan's lakes and seas cover 1.6
 percent of it [R1857], and `surface_liquid_world.SURFACE_SHARE_OF_ICE` is tuned to that; a third of Titan's cover is a body whose seas are more than a lake or two."""
+MOLTEN_COVER_MIN = 0.5
+"""float: STAND-IN MC1 (GEN.2287, T5, L0; design docs/design/habitability/molten-world-class.md): the least share of the surface that a lava covers for a body to be the molten class O: the point where more of the surface is liquid than solid."""
 
 METHANE_ETHANE_SEAS = ("methane", "ethane")
 """tuple: The liquids of `surface_liquids` that are the seas of class U."""
@@ -61,7 +63,7 @@ QUANTITY_DOMAIN = {
     "ocean_fraction": "water", "water_mass_fraction": "water", "relative_humidity": "water", "groundwater_present": "water",
     "hottest_region_k": "regional", "coldest_region_k": "regional", "day_temperature_k": "day", "night_temperature_k": "night",
     "wet_bulb_c": "wet_bulb", "reducing_share": "air_chemistry", "o2_partial_pa": "air_chemistry", "co2_partial_pa": "air_chemistry", "ammonia_water_mass_fraction": "water",
-    "heavy_element_fraction": "structure", "ice_share_of_heavy": "structure", "sea_methane_ethane": "water", "acid_pool": "water", "ammonia_ocean": "water", "water_envelope": "water", "volcanic_heat": "structure",
+    "heavy_element_fraction": "structure", "ice_share_of_heavy": "structure", "sea_methane_ethane": "water", "acid_pool": "water", "ammonia_ocean": "water", "water_envelope": "water", "volcanic_heat": "structure", "lava_surface": "thermal",
 }
 """dict: The domain of each quantity of the fit table that is not a gas share (`share_<gas>` is air chemistry, `phase_<family>` is the phase gate)."""
 
@@ -162,6 +164,7 @@ def liquid_quantities(values):
     * `acid_pool`: liquid sulfuric acid lies at the ground (class Y; the stored `surface_liquid_acid_layer` is `pool`; a body with no layer has no acid).
     * `ammonia_ocean`: the liquid of the surface or under its lid holds ammonia (class X; a stored `surface_liquid_ammonia_wt`, which a liquid water ocean and the ammonia-water solution both store).
     * `water_envelope`: the body is a water world with a supercritical envelope (class X, GEN.1910; `water_envelope`).
+    * `lava_surface`: a lava (`surface_liquid_world.LAVA_IDS`) covers at least `MOLTEN_COVER_MIN` of the surface (class O, GEN.2288; the stored `surface_liquid` and `surface_liquid_fraction`, read as they are stored).
     * `volcanic_heat`: the heat that flows out of the interior, with the tide's, is at least the middle of the range the ground's volcanism gate draws its floor from
       (`surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2`), so the rock melts and resurfaces (class A; reused from the ground, not a second rule).
     """
@@ -172,6 +175,7 @@ def liquid_quantities(values):
         "acid_pool": 1.0 if values.get("surface_liquid_acid_layer") == surface_liquid_world.POOL_LAYER else 0.0,
         "ammonia_ocean": 1.0 if values.get("surface_liquid_ammonia_wt") is not None else 0.0,
         "water_envelope": 1.0 if water_envelope(values) else 0.0,
+        "lava_surface": 1.0 if _cover_of(values, surface_liquid_world.LAVA_IDS) >= MOLTEN_COVER_MIN else 0.0,
         "volcanic_heat": 1.0 if heat >= surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2 else 0.0,
     }
 

@@ -2,7 +2,7 @@
   "title": "Planet and moon classes as percent matches: every class's own positive conditions (GEN.1205)",
   "version": 2,
   "status": "physics/class_fit.py loads and checks it with fudge_table.json (GEN.1313); the best-fit classifier (GEN.1207) and the fudge rule (GEN.1314) read it.",
-  "how": "A class is described by its own conditions; no row relies on an earlier row having said no. `air` is a hard gate (true: pressure 10 Pa or more; false: under 10 Pa; null: giants). `kind` t or g is a hard gate. Every condition is graded: membership 1 inside the edge and a linear fall to 0 across the shoulder beyond it; the shoulder of an edge is its width in fudge_table.json. A body takes the class that needs the fewest values moved to fit, then the smallest total move (in those widths), then the one with more conditions, then the letter; a class that needs a value moved past the cap tiers of class_fit.CAP_TIERS is not eligible.",
+  "how": "A class is described by its own conditions; no row relies on an earlier row having said no. `air` is a hard gate (true: pressure 10 Pa or more; false: under 10 Pa; null: giants). `kind` t or g is a hard gate. `molten` is a hard gate too (GEN.2288): true for O alone, false for every other terrestrial row (a row that does not name it), null for giants; a body is molten when its stored lava covers at least half of its surface (`lava_surface`). Every condition is graded: membership 1 inside the edge and a linear fall to 0 across the shoulder beyond it; the shoulder of an edge is its width in fudge_table.json. A body takes the class that needs the fewest values moved to fit, then the smallest total move (in those widths), then the one with more conditions, then the letter; a class that needs a value moved past the cap tiers of class_fit.CAP_TIERS is not eligible.",
   "gate_pressure_pa": 10.0,
   "classes": [
     {
@@ -111,6 +111,20 @@
         }
       ],
       "note": "sulfur dioxide 3 percent or more of the air, from a body whose interior heat (with the tide's) melts rock (GEN.1617: at least the middle of the volcanism floor of the ground, `surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2`)"
+    },
+    {
+      "letter": "O",
+      "name": "Molten world",
+      "kind": "t",
+      "air": null,
+      "molten": true,
+      "when": [
+        {
+          "quantity": "lava_surface",
+          "equals": 1.0
+        }
+      ],
+      "note": "the surface is liquid rock: a stored lava covering at least half of it (GEN.2288, stand-in MC1); holds with or without an air, and only a molten body can be it (the `molten` gate)"
     },
     {
       "letter": "N",

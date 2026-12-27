@@ -57,7 +57,7 @@ class _Iterate(AirState):
     """The state of a Newton iterate: `get` is the iterate (what a law's rate reads), `held` is the state at the start of the step (what a law may take from)."""
 
     def __init__(self, moles, start):
-        super().__init__(moles)
+        super().__init__(moles, start.age_gyr)
         self.start = start
 
     def held(self, place, species):
@@ -119,7 +119,7 @@ def step(state, laws, years):
             damping *= 0.5
         x = numpy.where([key[0] == air_state.DELIVERED for key in keys], x + damping * correction, numpy.maximum(x + damping * correction, 0.0))
         if float(numpy.max(numpy.abs(damping * correction) / scale)) < NEWTON_TOLERANCE:
-            return AirState(dict(_with(state, keys, x).moles)), iteration
+            return AirState(dict(_with(state, keys, x).moles), state.age_gyr), iteration
     raise StepError(f"the step of {years:.6g} yr did not converge in {MAX_NEWTON} iterations")
 
 
@@ -136,10 +136,20 @@ def _largest_change(before, after):
     return worst
 
 
+def _magnitudes(state):
+    """The sum of the absolute atoms of each element over all places: the size a conservation error is measured against (the totals themselves are near zero when everything came from `DELIVERED`)."""
+    total = {}
+    for (_, species), value in state.moles.items():
+        for symbol, count in air_state.atoms(species).items():
+            total[symbol] = total.get(symbol, 0.0) + abs(count * value)
+    return total
+
+
 def _conserved(before, after, tolerance=air_state.BALANCE_TOLERANCE):
     a, b = before.elements(), after.elements()
+    size_a, size_b = _magnitudes(before), _magnitudes(after)
     for symbol in set(a) | set(b):
-        if abs(b.get(symbol, 0.0) - a.get(symbol, 0.0)) > tolerance * max(abs(a.get(symbol, 0.0)), abs(b.get(symbol, 0.0)), 1.0):
+        if abs(b.get(symbol, 0.0) - a.get(symbol, 0.0)) > tolerance * max(size_a.get(symbol, 0.0), size_b.get(symbol, 0.0), 1.0):
             return False
     size = max(math.fsum(abs(v * air_state.reducing_equivalents(k[1])) for k, v in state.moles.items()) for state in (before, after))
     return abs(after.electrons() - before.electrons()) <= tolerance * max(size, 1.0)
@@ -168,6 +178,7 @@ def run(state, laws, ages_gyr, events=(), settle=None, first_step_yr=None):
             cut = [event for event in pending if now < event[0] <= now + years / 1.0e9]
             if cut:
                 years = cut[0][0] * 1.0e9 - now * 1.0e9
+            current.age_gyr = now
             try:
                 after, iterations = step(current, laws, years)
             except StepError:
@@ -189,6 +200,7 @@ def run(state, laws, ages_gyr, events=(), settle=None, first_step_yr=None):
                 after = air_state.apply(after, cut[0][1])
                 pending.remove(cut[0])
             current = after
+            current.age_gyr = now
             if change < MAX_RELATIVE_CHANGE / 10.0:
                 trial = years * GROWTH
         now = target

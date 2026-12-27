@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2172 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2180 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2145 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2153 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 26 | 12 | 1 | 0 | 272 |
-| T2 | 204 | 82 | 5 | 0 | 0 | 291 |
-| T3 | 153 | 83 | 13 | 10 | 0 | 259 |
+| T2 | 205 | 82 | 5 | 0 | 0 | 292 |
+| T3 | 155 | 83 | 13 | 10 | 0 | 261 |
 | T4 | 101 | 17 | 11 | 27 | 15 | 171 |
-| T5 | 124 | 30 | 7 | 1 | 2 | 164 |
-| T6 | 269 | 152 | 47 | 92 | 8 | 568 |
+| T5 | 127 | 30 | 7 | 1 | 2 | 167 |
+| T6 | 271 | 152 | 47 | 92 | 8 | 570 |
 | T7 | 80 | 50 | 12 | 37 | 0 | 179 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 46 | 259 |
-| All | 1222 | 463 | 115 | 300 | 72 | 2172 |
+| All | 1230 | 463 | 115 | 300 | 72 | 2180 |
 
 ## How the labels were given
 
@@ -2337,6 +2337,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 | CL5 | D | T1 | L0 | planet_classes.json class P: temperature_k lt 273.15 at the top (every mean surface below freezing is glaciated; was 210 K) | none (the freezing point of water) | terrestrial bodies with air | not applicable (a definition) | not applicable | the freezing point of water at 1 bar; Boss 6:57 PM EDT 10-30 GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the `or` lists of class M in `planet_class_fit.json`. | predicted only | - | - |
 | CL7 | P | T9 | L1 | planet_classes.json class E (the deep-frozen world, was the retired wet reducing E): temperature_k lt 233.15 (-40 C), and class P from there up to 273.15 K | 213 to 253 K | terrestrial bodies with air | a measured change of the surface (ice behaviour, a habitable subsurface ocean) between 233 K and 253 K | the lines of the habitability index for cold | Boss's decision, 7:06 PM EDT 10-30 (P ends at -40 C); GEN.1143 and GEN.29 find most air-bearing bodies are cold, with a median near 125 K for the old Q bodies | predicted only | - | - |
 | CL6 | P | T6 | L0 | planet_class_fit.json class O: ocean_fraction min 0.95 (GEN.1570; was 0.8, and 0.9 before that) and class M: ocean_fraction lt 0.95; class H: ocean_fraction lt 0.2 (was 0.15), unchanged by GEN.1570; M is 0.2 to 0.95 (the cover is the liquid sea since GEN.1567) | O 0.9 to 0.97; H 0.1 to 0.25 | terrestrial bodies with air | the ocean share of measured or modelled Earth-like worlds (Boss asked for the source of the 20 percent) | the land share of the habitable-zone model of the planet generator's water inventory | Boss's number (95 percent for O, set 7:25 PM EST 2026-11-11, GEN.1570; the papers support only 'mostly dry, ocean plus continents, global ocean with at most islands'); earlier Boss's recollection (20 and 80 percent); GEN.1145: ocean share by tenths has a hole from 50 to 80 percent, so the lines sit in it GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the `or` lists of class M in `planet_class_fit.json`. | predicted only | - | - |
+| MC1 | P | T5 | L0 | class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid | 0.3 to 0.7 of the surface | terrestrial bodies with a stored lava cover | a molten share under 0.5 that a survey of lava worlds calls a magma ocean | the molten share of a locked world from its day and night temperatures (GEN.2289) | design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A | predicted only | - | - |
+| MC2 | P | T5 | L0 | melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock | linear to a power of 1.5 | a rock surface between its solidus and liquidus | a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range | a tabulated melting curve of the ground's rock | design section 2; the real curve is not linear, which is why the tier is an educated guess | predicted only | - | - |
+| MC3 | P | T3 | L0 | rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source | 0.3 to 0.5 | a rock surface between its solidus and liquidus | a critical melt fraction read from the source that falls outside 0.3 to 0.5 | the value printed in the source once it is read | design section 2; recalled from the magma-ocean literature, to be read before use | predicted only | - | - |
+| MC4 | P | T3 | L0 | freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read | 1 Myr to 300 Myr by regime | young rocky bodies with a surface under the runaway limit | a magma ocean lifetime from a model run that differs by a factor of ten for the same flux | the age from the stored heat balance of the epoch-stepped air | design section 3; recalled and unverified | predicted only | - | - |
 
 ## 6.105 Stand-ins of the field dispersal
 
@@ -3835,7 +3839,16 @@ The tier says how good the source of a number is; the **evidence status** says w
 | PSP17 | P | T3 | L0 | `nutrient_supply.C_TO_P_BURIAL` 250: the C to P ratio of buried organic matter | 106 to 1000 | marine burial | a measured burial ratio outside the bracket | a ratio rule with the phosphorus stress | Redfield 106 (Kipp and Stuekeen, read), 400 to 1000 for stressed cells (read); 250 is the preferential regeneration figure, recalled | predicted only | GEN.2131 | - |
 | PSP18 | P | T3 | L0 | `nutrient_supply.METEORITIC_P_MASS_FRACTION` 1e-3: the phosphorus share of chondritic dust | 5e-4 to 2e-3 | any surface | a measured composition of the body's infall | the body's own infall composition | Lodders, recalled, not opened | predicted only | GEN.2131 | - |
 
-## 6.353 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
+## 6.353 Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AL1 | P | T6 | L0 | `air_loss.LAMBDA_BLOWOFF` 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid | 2 to 3 | any air with an XUV-heated exobase | a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3 | a Parker wind solution with the XUV heating profile | the blow-off value of the isothermal Parker wind (recalled, not opened) | predicted only | GEN.2213 | - |
+| AL2 | P | T2 | L0 | `air_loss.CROSSOVER_DRAG` 1: the share of the crossover-mass drag law a heavier species gets, `F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)` | 0.5 to 1 | a light species flowing through a heavier one | a model of H and He escape from a hot Neptune that gives helium a different share | the law read in the source | the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened) | predicted only | GEN.2213 | - |
+| AL3 | P | T5 | L0 | `air_loss.ENERGY_EFFICIENCY` 0.15: the share of the absorbed XUV that lifts gas (the registered `thermosphere.ENERGY_LIMITED_EFFICIENCY`, not a second value) | 0.1 to 0.3 | XUV-heated thermospheres | a measured mass loss of a hot planet outside the bracket | the efficiency by regime | [R1280, R4637]; the value is the one the thermosphere model already registers | predicted only | GEN.2213 | - |
+| AL4 | P | T6 | L0 | `air_loss.LAMBDA_FLOW` 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as `exp(-(lambda / 10)^2)` | 6 to 15 | atmospheres and envelopes with an XUV-heated exobase | a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival | a hydrodynamic model of the heated thermosphere by composition | argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's `lambda^2 exp(-lambda)` fall | predicted only | GEN.2213 | - |
+
+## 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

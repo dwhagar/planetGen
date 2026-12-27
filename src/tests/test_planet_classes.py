@@ -85,6 +85,8 @@ CASES = {
     "S": airless(mass_earth=3.0, gravity_g=1.4),
     "C": airless(mass_earth=0.2, gravity_g=0.3),
     "A": body(share_so2=0.2, p_o2_kpa=0.0, internal_heat_flux_w_m2=0.09),
+    "O": body(surface_temperature_k=1600.0, atmospheric_pressure_pa=1.0e6, hydrosphere="dry", ocean_fraction=0.0, share_so2=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0,
+              p_co2_kpa=1000.0, surface_liquid="basalt_melt", surface_liquid_fraction=1.0),      # GEN.2288: a lava surface under a thick CO2 air, which would be N without the gate
     "N": body(atmospheric_pressure_pa=9e6, surface_temperature_k=700.0, hydrosphere="vapor", ocean_fraction=0.0,
               p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=8800.0),
     "Q": body(atmospheric_pressure_pa=2e5, surface_temperature_k=500.0, hydrosphere="vapor", ocean_fraction=0.0,
