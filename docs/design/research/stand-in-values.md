@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2143 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2151 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,23 +42,23 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2116 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2124 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
 
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
-| T1 | 233 | 25 | 12 | 1 | 0 | 271 |
-| T2 | 199 | 81 | 5 | 0 | 0 | 285 |
+| T1 | 233 | 26 | 12 | 1 | 0 | 272 |
+| T2 | 199 | 82 | 5 | 0 | 0 | 286 |
 | T3 | 146 | 83 | 14 | 10 | 0 | 253 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 124 | 30 | 7 | 1 | 2 | 164 |
-| T6 | 265 | 150 | 47 | 89 | 8 | 559 |
-| T7 | 79 | 49 | 12 | 36 | 0 | 176 |
+| T6 | 269 | 150 | 47 | 90 | 8 | 564 |
+| T7 | 80 | 49 | 12 | 36 | 0 | 177 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 125 | 45 | 257 |
-| All | 1204 | 457 | 116 | 295 | 71 | 2143 |
+| All | 1209 | 459 | 116 | 296 | 71 | 2151 |
 
 ## How the labels were given
 
@@ -3803,3 +3803,16 @@ The tier says how good the source of a number is; the **evidence status** says w
 | F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 | predicted only | - | no data |
 | F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 | predicted only | - | no data |
 | F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 | predicted only | - | no data |
+
+## 6.353 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GCL1 | B | T6 | L0 | `giant_composition.HEAVY_LINE` 0.5: a giant whose heavy elements are this share of its whole mass or more is an ice giant (class I or T), under it a gas giant (class J). The same line as `giant_interior.ICE_GIANT_ENVELOPE_LIMIT`, `planet_type.GAS_MIN_ENVELOPE` (PT2) and `bulk_structure.GIANT_ENVELOPE_FRACTION`: one constant read from the first | 0.3 to 0.7 | giants of 1 to 4000 Earth masses | a giant with half hydrogen and helium that has no metallic hydrogen layer, or a giant of Uranus's make with one | a structure model that gives the metallization depth from the hydrogen mass and names the line | the gap the Solar System leaves between Saturn (heavy elements 0.2 to 0.3, recalled) and Uranus (0.8 to 0.9, READ [R1896]); the line is the design's stand-in (PT2, Boss) | predicted only | - | - |
+| GCL2 | B | T1 | L1 | `giant_composition.ENRICHMENT[GAS]` 3 to 10 times the star's heavy elements: the envelope of a gas giant, log-uniform, replacing the old 1 to 8 | 2 to 12 | giants with an atmosphere of Jupiter's or Saturn's make | a measured carbon-to-hydrogen of a gas giant outside the range at its star's metallicity | a law of enrichment with the planet's mass and formation | Jupiter 4.0 +- 1.0 and Saturn 9.0 +- 0.3 in carbon over hydrogen against the Sun (READ in the design's section 3, Galileo probe and Cassini) | predicted only | - | - |
+| GCL3 | B | T2 | L1 | `giant_composition.ENRICHMENT[ICE]` 20 to 100 times: the envelope of an ice giant, log-uniform, replacing the old 5 to 30. The lower end is the old stand-in's, kept for a lighter hot Neptune (the widest range wins) | 10 to 150 | giants with an atmosphere of Uranus's or Neptune's make | a measured carbon-to-hydrogen of an ice giant under 10 or over 150 | an enrichment law from the ice accreted | Uranus and Neptune 80 +- 20 (READ, design section 3); the lower half is the old stand-in | predicted only | - | - |
+| GCL4 | P | T7 | L0 | `giant_composition.metallic_layer_allowed`: an ice giant never has a layer of metallic hydrogen, a gas giant always does | none (a rule) | ice giants | a shell model that gives an ice giant's envelope base over the metallization pressure (40 GPa) | the structure model of GEN.1974 | inferred from the models of Uranus and Neptune (READ): the envelope base of Neptune is near 25 GPa by a shell estimate (P = G M M_env / (4 pi R^4)) | predicted only | - | - |
+| GCL5 | B | T6 | L0 | the old class T, the gas dwarf (mass under 10 Earth masses), is retired into I: a class has no mass edge, the kind gate is the floor (`GIANT_CORE_CRITICAL_MASS_EARTH`, 9) | none | giants under 10 Earth masses | a body of 5 Earth masses with a thin envelope that the composition line names J | the composition line, GCL1 | Boss, 12-26 (card option 2) | predicted only | - | - |
+| GCL6 | B | T6 | L3 | `giant_composition.ROCKY_ICE_SHARE` 0.1: a giant with ices under this share of its heavy-element mass is a rocky giant (class T, the letter reused), at or over it an ice giant (class I). Set from the census (GEN.2223) | 0.05 to 0.3 | giants with heavy elements at or over the line | a census where the T bodies hold ices, or the I bodies none | the share the paired census gives | Uranus and Neptune hold about a half; a giant that formed inside the snow line gets no ices (`giant_draw._ice_shares`); the value is a stand-in | predicted only | - | - |
+| GCL7 | B | T6 | L0 | class P, the ice-rich helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices at or over GCL6's line | 0.4 to 0.6 | giants that lost hydrogen to their star | the loss law gives a helium share under the line for a giant that has lost most of its envelope | the helium share the built loss law gives | the helium history of a sub-Neptune ([R2839], recalled): a planet loses at least half its envelope to reach 0.4 | predicted only | - | - |
+| GCL8 | B | T6 | L0 | class H, the rocky helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices under GCL6's line | 0.4 to 0.6 | the same | the same | the same | the same | predicted only | - | - |

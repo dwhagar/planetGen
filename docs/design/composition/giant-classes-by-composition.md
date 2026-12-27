@@ -1,6 +1,6 @@
-# Giant classes I and J by composition, not mass (design, GEN.????)
+# Giant classes I and J by composition, not mass (design, GEN.2218 to GEN.2224)
 
-Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant. Awaiting his read of the whole. Nothing is built, no census was run. Item numbers are placeholders ("GEN.????") until the coordinator assigns them. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).
+Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant. Boss answered both cards. Items GEN.2218 to GEN.2224. Slice 1 and the pure module `physics/giant_composition.py` are built (12-26); no census was run. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).
 
 ## 1. The order
 
@@ -137,14 +137,14 @@ Boss chose to build envelope loss above 20 Earth masses (hot Jupiters can become
 
 | New row | What | Tier | Tweak |
 |---|---|---|---|
-| GC1 | I against J line: hydrogen and helium half the mass (same value as PT2 and `ICE_GIANT_ENVELOPE_LIMIT`; one constant) | T6 | L0 |
-| GC2 | J envelope enrichment 3 to 10 times the star's Z | T1 (Jupiter and Saturn C/H, READ) | L1 |
-| GC3 | I envelope enrichment 20 to 100 times | T2 | L1 |
-| GC4 | Ice giants have no metallic hydrogen layer | T7 (inferred from Uranus and Neptune models, READ) | L0 |
-| GC5 | Old class T retired into I: no mass edge at 10 (the kind gate is the floor) | T6 | L0 |
-| GC7 | New class P, the ice-rich helium giant: helium over half of the envelope, ices over the line | T6 | L0 |
-| GC8 | New class H, the rocky helium giant: helium over half, ices under the line | T6 | L0 |
-| GC6 | New class T, the rocky giant: ices under about a tenth of the heavy-element mass | T6 | L3 (set from the census) |
+| GCL1 | I against J line: hydrogen and helium half the mass (same value as PT2 and `ICE_GIANT_ENVELOPE_LIMIT`; one constant) | T6 | L0 |
+| GCL2 | J envelope enrichment 3 to 10 times the star's Z | T1 (Jupiter and Saturn C/H, READ) | L1 |
+| GCL3 | I envelope enrichment 20 to 100 times | T2 | L1 |
+| GCL4 | Ice giants have no metallic hydrogen layer | T7 (inferred from Uranus and Neptune models, READ) | L0 |
+| GCL5 | Old class T retired into I: no mass edge at 10 (the kind gate is the floor) | T6 | L0 |
+| GCL7 | New class P, the ice-rich helium giant: helium over half of the envelope, ices over the line | T6 | L0 |
+| GCL8 | New class H, the rocky helium giant: helium over half, ices under the line | T6 | L0 |
+| GCL6 | New class T, the rocky giant: ices under about a tenth of the heavy-element mass | T6 | L3 (set from the census) |
 
 Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE_OF_HEAVY`, `HEAVY_FRACTION` (0.75 to 0.95; Uranus and Neptune measure 0.76 to 0.91, READ; keep).
 
@@ -157,12 +157,12 @@ Existing rows reused: `ICE_GIANT_ROCK_FRACTION_RANGE` (D4.4, open), `WATER_SHARE
 
 ## 11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)
 
-1. **Docs and registry (this PR).** The design, GC1 to GC5 rows.
-2. **Composition quantity and rows.** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
-3. **Draw: regime from composition.** Heavy mass first, `regime_of(Z_p)`, `_ice_giant` loses the metallic branch, tests that interior kind, regime and class agree. Epoch.
-4. **Atmosphere templates.** GC2 and GC3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).
-5. **Giant loss and class H** with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, `settle` for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.
-6. **Paired census, class sweep, golden** in the cloud, after the 8.1 build ends (Boss: no census yet).
+1. **Docs and registry (GEN.2218, built 12-26).** The design, rows GCL1 to GCL8 (section 6.353 of the registry; the design first called them GC1 to GC8, a name the cluster rows already hold), the pure module `physics/giant_composition.py`.
+2. **Composition quantity and rows (GEN.2219).** `heavy_element_fraction` in `planet_classes.json` quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.
+3. **Draw: regime from composition (GEN.2220).** Heavy mass first, `regime_of(Z_p)`, `_ice_giant` loses the metallic branch, tests that interior kind, regime and class agree. Epoch.
+4. **Atmosphere templates (GEN.2221).** GCL2 and GCL3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).
+5. **Giant loss and class H (GEN.2222, GEN.2224)** with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, `settle` for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.
+6. **Paired census, class sweep, golden (GEN.2223)** in the cloud, after the 8.1 build ends (Boss: no census yet).
 
 Slices 2 and 3 are sequential; 4 can be built beside 3.
 
