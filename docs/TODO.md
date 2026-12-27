@@ -6888,7 +6888,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
 - [ ] **GEN.2297 Giants and stars: frequency-dependent dynamical tide for fluid bodies, metallic hydrogen and dilute cores**
-  A body with no solid layer has k2 from its structure and dissipates by inertial waves in the convective envelope, gravity waves at a radiative-convective boundary and, with a dilute or fuzzy core, resonance locking (Ogilvie and Lin 2004; Ogilvie 2014; Fuller, Luan and Quataert 2016). First build: inertial waves plus a registered stand-in for the excitation efficiency (GEN.725, tier educated guess from inferred physics, L1). Retires the fixed k2 and Q of a gas giant in `tidal_heating` and the convective Q' of `star_pair_tides`. Moves output: rides the paired epoch.
+  A body with no solid layer has k2 from its structure and dissipates by inertial waves in the convective envelope, gravity waves at a radiative-convective boundary and, with a dilute or fuzzy core, resonance locking (sources to be registered in the reference list with the slice). First build: inertial waves plus a registered stand-in for the excitation efficiency (GEN.725, tier educated guess from inferred physics, L1). Retires the fixed k2 and Q of a gas giant in `tidal_heating` and the convective Q' of `star_pair_tides`. Moves output: rides the paired epoch.
   Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2296.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
@@ -6908,7 +6908,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
 - [ ] **GEN.2301 Spin vector dynamics: the orbit-averaged Euler equation with the star, moons, planets and tide; tilt by tiers (adiabatic, Cassini, integrated), chaos from the integration**
-  Replace `planets.settle_obliquity`'s linear precession constant and its draw from the flagged zone with the averaged equation `dL/dt = N_fig + N_tide + N_impact` driven by the secular modes of the system (`secular_chain`, Kozai in `secular_rates`). Tier 0 adiabatic (`obliquity_variation.analyse` stays as the flag), tier 2 integrated in a numba kernel with steps of a twentieth of the fastest precession; the min, max and chaotic share are kept (`obliquity_min_deg`, `obliquity_max_deg`). Validation, not tuning: moonless Earth 0 to 85 degrees, Earth with the Moon 21.5 to 24.5, Mars chaotic (Laskar, Joutel and Robutel 1993; Lissauer, Barnes and Chambers 2012). Moves output.
+  Replace `planets.settle_obliquity`'s linear precession constant and its draw from the flagged zone with the averaged equation `dL/dt = N_fig + N_tide + N_impact` driven by the secular modes of the system (`secular_chain`, Kozai in `secular_rates`). Tier 0 adiabatic (`obliquity_variation.analyse` stays as the flag), tier 2 integrated in a numba kernel with steps of a twentieth of the fastest precession; the min, max and chaotic share are kept (`obliquity_min_deg`, `obliquity_max_deg`). Validation, not tuning: moonless Earth 0 to 85 degrees, Earth with the Moon 21.5 to 24.5, Mars chaotic, the published full-study ranges, registered with the slice. Moves output.
   Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2298, GEN.2294.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
@@ -6923,7 +6923,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
 - [ ] **GEN.2304 Multi-axis spin: free rotation (tumbling) of bodies whose own damping time exceeds their age**
-  Boss asked whether to go to multi-axis spin; decision card, option 1: store the spin vector and the principal moments for every body and integrate Euler's equations (a quaternion for the orientation) only where the damping time `tau ~ mu Q / (rho K3^2 R^2 omega^3)` (Burns and Safronov 1973), computed from `body_response` and the size, exceeds the age; no size cutoff by hand; planets, moons and stars never tumble by the same test. The spin vector of a tumbling body is then not constant in space. Moves output for small bodies.
+  Boss asked whether to go to multi-axis spin; decision card, option 1: store the spin vector and the principal moments for every body and integrate Euler's equations (a quaternion for the orientation) only where the damping time `tau ~ mu Q / (rho K3^2 R^2 omega^3)`, computed from `body_response` and the size, exceeds the age; no size cutoff by hand; planets, moons and stars never tumble by the same test. The spin vector of a tumbling body is then not constant in space. Moves output for small bodies.
   Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2294, GEN.2296.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
@@ -10191,7 +10191,7 @@ clears each one.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
 - [ ] **TEST.984 Validation of the core against published bodies, never tuned to them**
-  Outputs checked, not inputs: Love numbers of the Moon, Io, Europa, Mars, Jupiter and Saturn from their structures; Earth tilt with and without the Moon (Laskar et al. 1993; Lissauer et al. 2012); Mercury's Cassini tilt; Uranus from a giant impact; limits equal to the old closed forms. Failures are findings, filed as bugs.
+  Outputs checked, not inputs: Love numbers of the Moon, Io, Europa, Mars, Jupiter and Saturn from their structures; Earth tilt with and without the Moon; Mercury's Cassini tilt; Uranus from a giant impact; limits equal to the old closed forms. Failures are findings, filed as bugs.
   Version 8.1. Owner (coordinator, 2026-12-26): unassigned (the thread "Unify gravity, spin, tilt and tides core" builds it). Plan order: the generator fixes, gravity work, after bundle B9 (GEN.2209, GEN.2210); the slices that move output wait for the one paired census and epoch (Boss: not before his word after the 8.1 build). Prerequisites: GEN.2296, GEN.2301.
   Filed by the unify-gravity thread (Boss, 6:01 PM EST 12-26).
 
