@@ -276,7 +276,7 @@ def start_when_free(conn, start, limit_seconds, ask, on_wait=None, kind=runrecor
     Args:
         start (dict): The arguments of `runrecord.start_run`, as JSON: the stages as dicts and `owner` the process that follows the run.
         limit_seconds (float): The longest to wait for the machine; 0 or less does not wait (the first `Busy` is raised).
-        ask (callable): `ask()` makes sure a supervisor is there to answer, called at every poll (the caller's `supervisor.ensure_started`; a test passes one turn of `RunStarts`).
+        ask (callable): `ask()` makes sure a supervisor is there to answer, called at every poll (the caller's `ask_supervisor`, which starts nothing, OPS.434; a test passes one turn of `RunStarts`).
         on_wait (callable, optional): `on_wait(holder, position)` each time the wait changes (the run that holds the
             machine, and the place among the waiting runs, 1 being next), and `on_wait(None, None)` once it is over.
         kind (str): The kind of run, to name the holder.
@@ -323,11 +323,11 @@ def start_when_free(conn, start, limit_seconds, ask, on_wait=None, kind=runrecor
             position = places.index(ticket) + 1 if ticket in places else 1
             if holder is None:
                 if clock() - free_since >= START_WAIT_SECONDS:
-                    raise NotStarted("nothing holds the machine, but no supervisor started the run in time; the supervisor may not be running (planetgen.cli.supervisor)")
+                    raise NotStarted("nothing holds the machine, but no supervisor started the run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
             else:
                 free_since = clock()
                 if not waits and clock() - now >= START_WAIT_SECONDS:
-                    raise NotStarted("no supervisor answered the ask for a run in time; the supervisor may not be running (planetgen.cli.supervisor)")
+                    raise NotStarted("no supervisor answered the ask for a run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
             if nested_guard and holder and runrecord.followed_here(conn, holder):
                 log.error("A run was started inside a run of the same process; where from:\n"
                                                      + "".join(traceback.format_stack(limit=25)))

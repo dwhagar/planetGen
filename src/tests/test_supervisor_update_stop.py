@@ -1,7 +1,7 @@
 """OPS.298: a supervisor stops for an update it is not part of, and stays for the update's own commands (`check-math`, `warm`)."""
 
 from planetgen.admin import updateguard
-from planetgen.cli import supervisor as cli
+from planetgen.cli import engine as cli
 
 
 def test_a_supervisor_outside_the_update_stops_when_one_runs(monkeypatch):

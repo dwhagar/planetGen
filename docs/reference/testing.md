@@ -97,6 +97,10 @@ test, which cost 0.66 s each on an idle machine.
 
 ### A database test that cannot reach MySQL fails the run (TEST.723)
 
+The cloud box restarts about every 40 minutes and kills what runs on it. `scripts/chunked_test.py run` runs the suite in chunks (each area of `scripts/test.py`, then the browser tests) one after the other, or `--parallel N` at once, each chunk on a Redis slot of its own (`test.py --slot`); it writes a line for each chunk that finished to `.test-chunks/<id>.jsonl`, and the same command after a restart skips the finished chunks and runs the one in flight with `--resume`, so a restart costs only the tests that were in flight. `scripts/chunked_test.py status` lists the chunks.
+
+**The seeded census with the tests.** `python scripts/class_census.py collect OUT.jsonl normal --size micro|mini|normal` draws the natural census of 12, 250 or 5,000 systems (seeds 50000 up, each size the start of the next), prints the running counts, and exits 1 when a system fails to generate. `scripts/census_gate.py plan --base REV` says which census a change needs: the micro census (about 3m) for a change to the generator's code or tests, the mini census (about 19m 22s) when a release note says the change alters what is generated (`generation-affects:` not `none`, or a `**Generation affects:**` list that does not start with "nothing"). `pr-tests.yml` runs it as the job `census`; `ci.yml` runs the micro census in every full suite.
+
 A database test needs a real MySQL server (`mysql_config`). When the server is down or refuses the login, the tests that need it used to skip, and a run could come back with hundreds of skips and no failure (a gate's report came back 317 skipped and was nearly read as a pass). With `PLANETGEN_REQUIRE_MYSQL` set, a test that skipped with "No MySQL test server reachable" is a failure instead, with the server's own message. Every command of `scripts/test.py` except `quick` (which runs no database test) sets it. A plain `pytest` run, and a contributor without MySQL, still skip.
 
 ### Generated files that conflict: `scripts/regenerate_generated.py` (TEST.721)

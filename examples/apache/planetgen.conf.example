@@ -211,8 +211,39 @@
     # needs; the system Python's packages are not used. The venv has to be
     # made from the Python mod_wsgi was built for (update.sh warns when it is
     # not). Change the path only together with PLANETGEN_VENV.
-    WSGIDaemonProcess planetgen-api processes=1 threads=5 request-timeout=60 python-home=/usr/local/planetgen/venv
     #
+    # The other limits keep a stuck daemon from holding the site (mod_wsgi's defaults are generous: a deadlocked daemon waits 300 s
+    # before it is restarted, and a request waits in the queue for ever):
+    #   queue-timeout=30      a request that waits 30 s for a free thread gets a 503 (not an endless wait behind stuck ones)
+    #   deadlock-timeout=60   the daemon is restarted when the Python interpreter is locked up for 60 s
+    #   graceful-timeout=20   a reload or restart lets requests that are running finish for up to 20 s ...
+    #   shutdown-timeout=5    ... and then the daemon is stopped after 5 s more
+    #   display-name          shows as `(wsgi:planetgen-api)` in `ps` and `top`
+    # Apache runs only the website. The job engine is a service of its own (planetgen-engine.service, examples/systemd), and
+    # nothing here starts it: `systemctl restart apache2` no longer touches a running job.
+    WSGIDaemonProcess planetgen-api processes=1 threads=5 request-timeout=60 queue-timeout=30 deadlock-timeout=60 graceful-timeout=20 shutdown-timeout=5 display-name=%{GROUP} python-home=/usr/local/planetgen/venv
+    #
+    # The engine console (planetgen-console.service, examples/systemd; built by OPS.437): the job engine's live admin page and its
+    # event stream, a small app of its own on a UNIX socket that only the web user can reach. Apache only proxies to it. It needs
+    # `a2enmod proxy proxy_http` (Apache 2.4.7 or later for the `unix:` form). mod_proxy translates a URL before mod_wsgi's
+    # WSGIScriptAlias below sees it, so /engine/ never reaches the Flask app. If the console is down, /engine/ answers 503 and the
+    # rest of the site is unaffected.
+    #
+    #   flushpackets=on   every chunk of the server-sent event stream is sent to the browser at once, not held in a buffer
+    #   timeout=3700      the stream may stay quiet up to an hour (the console sends a comment line every 15 s as a heartbeat; the
+    #                     browser reconnects with Last-Event-ID when a stream ends)
+    #   no-gzip           the stream is never compressed (compression buffers it)
+    <IfModule mod_proxy_http.c>
+        ProxyPass /engine/ unix:/run/planetgen-console/console.sock|http://localhost/engine/ flushpackets=on timeout=3700 retry=0
+        ProxyPassReverse /engine/ unix:/run/planetgen-console/console.sock|http://localhost/engine/
+        <Location /engine/>
+            SetEnv no-gzip 1
+            SetEnv proxy-sendchunked 1
+            ProxyPreserveHost On
+            RequestHeader set X-Forwarded-Proto expr=%{REQUEST_SCHEME}
+        </Location>
+    </IfModule>
+
     # Mounted at / (not /api): the same app serves the JSON API under /api
     # and the pages everywhere else. Replace an older `WSGIScriptAlias
     # /api ...` line with this one; don't keep both.
@@ -264,4 +295,4 @@
 #      daemon mode, as above, works with it). Debian/Ubuntu's apache2
 #      package may already have it on.
 #
-# Needs `a2enmod ssl rewrite http2` in addition to the modules enabled above.
+# Needs `a2enmod ssl rewrite http2` (and `proxy proxy_http` for the engine console) in addition to the modules enabled above.

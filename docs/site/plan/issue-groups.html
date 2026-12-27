@@ -63,7 +63,7 @@ main{padding:16px 16px 60px}}
 <p>Issue labels: <code>goal</code> marks a goal issue; one label per TODO ID (for example <code>GEN.250</code>) lets the issue list filter to an item's issue. Bugs also carry <code>bug</code>.</p>
 </li>
 <li>
-<p>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a thread is working an item of the goal right now), <code>queued for 8.1</code> and <code>paused until 8.1</code> (the goal's open items wait in a lane queue or for 8.1), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. The <code>lane:</code> labels were all deleted on 2026-12-20 (12:20 AM EST): every lane thread is closed (2026-12-15), so no issue carries one.</p>
+<p>Label upkeep (Boss, 9:18 AM EDT 2026-10-24): an item label stays on an issue only while the item is open; the TODO thread removes a label when the item is retired and deletes any label no issue carries. Process labels are <code>goal</code>, <code>in progress</code> (a thread is working an item of the goal right now), <code>queued for 8.1</code> (the goal holds an open 8.1 item), <code>paused until X.Y</code> (every open item of the goal is in version X.Y or later, X.Y being the earliest; added with the replan of 2026-12-23) and <code>not scheduled</code> (only <code>later</code> items), <code>bug</code>, <code>could not reproduce</code> and <code>needs more information</code>; <code>no-release</code> goes on docs-only pull requests. Every label has a colour and the process labels a description. The <code>lane:</code> labels were all deleted on 2026-12-20 (12:20 AM EST): every lane thread is closed (2026-12-15), so no issue carries one.</p>
 </li>
 <li>
 <p>An issue closes when every item in its row is done or dropped; the row stays so the reference page keeps its links.</p>
@@ -73,6 +73,15 @@ main{padding:16px 16px 60px}}
 </li>
 <li>
 <p>Sweep of 2026-12-20 (Boss, 12:20 AM EST): 16 goals whose items had all left the TODO list were closed (#1667, #1668, #1678, #1680, #1686, #1845, #3227, #3231, #3238, #3239, #3790, #4589, #4899, #5432, #5433, #5434); 13 goals (#7872 to #7884) were made for the 289 open items that had none; every open item now has its label on its goal; 605 labels of retired items, all <code>lane:</code> labels and <code>Needs Information</code> (a duplicate of <code>needs more information</code>) were deleted; the <code>queued for 8.1</code> and <code>paused until 8.1</code> labels were recomputed and <code>in progress</code> was cleared (no thread works an item now).</p>
+</li>
+<li>
+<p>Sweep of 2026-12-21 (coordinator, Boss): three goals made for the life-cycle, body-clock and impact, and multi-star orbit items filed that evening (#7913 to #7915); their item labels were created with the category colours.</p>
+</li>
+<li>
+<p>Replan of 2026-12-23 (Boss, 1:06 AM EST, option 1 on all seven cards; <a href="8-2-onward-bundles-2026-12-23.html">8-2-onward-bundles-2026-12-23.md</a>): the version labels of the 81 open goals were recomputed from each goal's earliest open item, so 39 goals that still said <code>queued for 8.1</code> or <code>paused until 8.1</code> while holding only 8.2 or later items now carry <code>paused until 8.2</code> to <code>paused until 9.4</code> or <code>not scheduled</code>; the retired and shipped ids (VIEW.2, VIEW.3, GEN.95, GEN.537, NAV.4, NAV.56, UX.144, MAP.416, 418, 420, 421, 422) already had no label, and VIEW.4, API.17, OPS.16 and OPS.17 got theirs on their old goals (#1693, #1683, #1687).</p>
+</li>
+<li>
+<p>Sweep of 2026-12-26 (Boss, 3:26 PM EST): two goals made, #7993 (the cap program, GEN.2258 and its children) and #7994 (air loss for every body and the giant classes by composition); GEN.2211, GEN.2212, TEST.979, TEST.980, OPS.444 and OPS.445 joined existing goals; 37 shipped items were retired and their labels removed from every goal.</p>
 </li>
 </ul>
 <div class="table"><table>
@@ -101,13 +110,13 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/7874">#7874</a></td>
 <td>open</td>
 <td>Job engine finds: supervisor, cancel, memory gate and queue</td>
-<td>OPS.296, OPS.307, OPS.308, OPS.309, OPS.310, OPS.313, OPS.315, OPS.317, OPS.318, OPS.338, OPS.343, OPS.351, OPS.352, OPS.353, OPS.354, OPS.358, OPS.359, OPS.362, OPS.363, OPS.364, OPS.367, OPS.368, OPS.371, OPS.372, OPS.373, OPS.374, OPS.375, OPS.376, OPS.377, OPS.378, OPS.379, OPS.380, OPS.381, OPS.382, OPS.384, OPS.385, OPS.388, OPS.389, OPS.393, OPS.402, OPS.407, OPS.408, OPS.410, OPS.411, OPS.412</td>
+<td>OPS.296, OPS.307, OPS.308, OPS.309, OPS.310, OPS.313, OPS.315, OPS.317, OPS.318, OPS.338, OPS.343, OPS.351, OPS.352, OPS.353, OPS.354, OPS.358, OPS.359, OPS.362, OPS.363, OPS.364, OPS.367, OPS.368, OPS.371, OPS.372, OPS.373, OPS.374, OPS.375, OPS.376, OPS.377, OPS.378, OPS.379, OPS.380, OPS.381, OPS.382, OPS.384, OPS.385, OPS.388, OPS.389, OPS.393, OPS.402, OPS.407, OPS.408, OPS.410, OPS.411, OPS.412, OPS.444, OPS.445, OPS.446, OPS.447, OPS.448</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7875">#7875</a></td>
 <td>open</td>
 <td>Stalled generation run, warm-up and slow generation (Boss, 12-18)</td>
-<td>OPS.299, OPS.300, OPS.413, OPS.414, OPS.415, OPS.416, OPS.419, OPS.420, PERF.287, PERF.289, PERF.299, PERF.301, PERF.302, PERF.303, PERF.304</td>
+<td>OPS.299, OPS.300, OPS.413, OPS.414, OPS.415, OPS.416, OPS.419, OPS.420, PERF.287, PERF.289, PERF.299, PERF.301, PERF.302, PERF.303, PERF.304, OPS.424, PERF.306, OPS.425, OPS.426, OPS.427, UX.371, OPS.428, OPS.429, OPS.430, OPS.431, OPS.432, OPS.433, OPS.434, OPS.435, OPS.436, OPS.437, OPS.438, OPS.439, OPS.440, OPS.441, OPS.442, OPS.443</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7876">#7876</a></td>
@@ -119,49 +128,67 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/7877">#7877</a></td>
 <td>open</td>
 <td>Tests: slow, red and flaky files, and the test tooling</td>
-<td>TEST.822, TEST.831, TEST.832, TEST.840, TEST.853, TEST.878, TEST.880, TEST.882, TEST.889, TEST.891, TEST.892, TEST.908, TEST.912, TEST.913, TEST.914, TEST.916, TEST.917, TEST.926, TEST.932, TEST.933, TEST.936, TEST.937, TEST.938, TEST.941, TEST.944, TEST.949, TEST.950, TEST.952, TEST.953, TEST.956, TEST.957, TEST.959, TEST.960, TEST.963, TEST.964, OPS.392</td>
+<td>TEST.822, TEST.831, TEST.832, TEST.840, TEST.853, TEST.878, TEST.880, TEST.882, TEST.889, TEST.891, TEST.892, TEST.908, TEST.912, TEST.913, TEST.914, TEST.916, TEST.917, TEST.926, TEST.932, TEST.933, TEST.936, TEST.937, TEST.938, TEST.941, TEST.944, TEST.949, TEST.950, TEST.952, TEST.953, TEST.956, TEST.957, TEST.959, TEST.960, TEST.963, TEST.964, OPS.392, TEST.979</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7878">#7878</a></td>
 <td>open</td>
 <td>GitHub CI: the hosted full suite, runner-image failures and the cloud setup script</td>
-<td>TEST.965, TEST.966, TEST.967, TEST.969, OPS.403, OPS.404, OPS.421</td>
+<td>TEST.965, TEST.966, TEST.967, TEST.969, OPS.403, OPS.404, OPS.421, OPS.423</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7879">#7879</a></td>
 <td>open</td>
 <td>Measure and rerun: Class M meter, air stack, life baseline and the paired lever harness</td>
-<td>TEST.968, TEST.970, TEST.971, TEST.972, TEST.973, TEST.974</td>
+<td>TEST.968, TEST.970, TEST.971, TEST.972, TEST.973, TEST.974, TEST.980</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7880">#7880</a></td>
 <td>open</td>
 <td>Class M air stack: frozen seas, carbon and weathering cycle, oxygen and the water budget</td>
-<td>GEN.1962, GEN.1964, GEN.1993, GEN.1994, GEN.2008, GEN.2012, GEN.2013, GEN.2014, GEN.2015, GEN.2016, GEN.2023, GEN.2026, GEN.2028, GEN.2029, GEN.2031, GEN.2033, GEN.2034, GEN.2037, GEN.2039, GEN.2040, GEN.2043, GEN.2044, GEN.2047, GEN.2078, GEN.2079, GEN.2085, GEN.2086, GEN.2087, GEN.2088, GEN.2097, GEN.2098, GEN.2099, GEN.2100, GEN.2102, GEN.2103, GEN.2125</td>
+<td>GEN.1962, GEN.1964, GEN.1993, GEN.1994, GEN.2008, GEN.2012, GEN.2013, GEN.2014, GEN.2015, GEN.2016, GEN.2023, GEN.2026, GEN.2028, GEN.2029, GEN.2031, GEN.2033, GEN.2034, GEN.2037, GEN.2039, GEN.2040, GEN.2043, GEN.2044, GEN.2047, GEN.2078, GEN.2079, GEN.2085, GEN.2086, GEN.2087, GEN.2088, GEN.2097, GEN.2098, GEN.2099, GEN.2100, GEN.2102, GEN.2103, GEN.2125, GEN.2212</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7881">#7881</a></td>
 <td>open</td>
 <td>Life from chemistry: removing the Earth assumptions, and the fiction setting</td>
-<td>GEN.1916, GEN.1917, GEN.1922, GEN.2073, GEN.2090, GEN.2091, GEN.2092, GEN.2093, GEN.2094, GEN.2095, GEN.2096, GEN.2104, GEN.2105, GEN.2106, GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126</td>
+<td>GEN.1916, GEN.1917, GEN.1922, GEN.2073, GEN.2090, GEN.2091, GEN.2092, GEN.2093, GEN.2094, GEN.2095, GEN.2096, GEN.2104, GEN.2105, GEN.2106, GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7882">#7882</a></td>
 <td>open</td>
 <td>Spin, tides, moons and giants: finds and fixes</td>
-<td>GEN.1928, GEN.1937, GEN.1973, GEN.1974, GEN.1982, GEN.2032, GEN.2063, GEN.2068, GEN.2071, GEN.2124</td>
+<td>GEN.1928, GEN.1937, GEN.1973, GEN.1974, GEN.1982, GEN.2032, GEN.2063, GEN.2068, GEN.2124, GEN.2202</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7883">#7883</a></td>
 <td>open</td>
 <td>Generator finds and small physics fixes (12-20 sweep)</td>
-<td>GEN.1840, GEN.1849, GEN.1850, GEN.1871, GEN.1927, GEN.1930, GEN.1951, GEN.1953, GEN.1958, GEN.1963, GEN.2004, GEN.2041, GEN.2057, GEN.2064, GEN.2070, GEN.2072, GEN.2075, GEN.2077</td>
+<td>GEN.1840, GEN.1849, GEN.1850, GEN.1871, GEN.1927, GEN.1930, GEN.1951, GEN.1953, GEN.1958, GEN.1963, GEN.2041, GEN.2057, GEN.2064, GEN.2070, GEN.2072, GEN.2075, GEN.2077, UX.365, UX.366, UX.367, GEN.2195, UX.368, GEN.2196, GEN.2201, UX.370, GEN.2211</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/7884">#7884</a></td>
 <td>open</td>
 <td>Documentation upkeep: comments pass, References page, spelling guard and Object ID example</td>
 <td>DOC.121, DOC.126, DOC.127, DOC.129, DOC.130, DOC.131</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7913">#7913</a></td>
+<td>open</td>
+<td>Life cycles: who feeds whom is computed, not assumed (Boss, 12-21)</td>
+<td>GEN.2127, GEN.2128, GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, GEN.2134, UX.364, TEST.975</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7914">#7914</a></td>
+<td>open</td>
+<td>Body clock, impacts and delivery: every body ages from its own formation and every impact is a generated event (Boss, 12-21)</td>
+<td>GEN.2135, GEN.2136, GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2197, GEN.2198, GEN.2199, GEN.2200, GEN.2168</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7915">#7915</a></td>
+<td>open</td>
+<td>Multi-star orbits: regimes, wide-pair history, the orbital update engine and the diagram (Boss, 12-21)</td>
+<td>GEN.2137, GEN.2138, GEN.2139, GEN.2140, GEN.2153, GEN.2158, GEN.2159, GEN.2160, GEN.2161, GEN.2162, GEN.2163, GEN.2164, GEN.2165, GEN.2166, GEN.2167, GEN.2169, GEN.2170, GEN.2171, GEN.2172, GEN.2173, GEN.2174, GEN.2176, GEN.2185, GEN.2186, GEN.2187, GEN.2188, GEN.2189, GEN.2190, GEN.2191, GEN.2192, GEN.2193, TEST.976, TEST.977, GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2183, GEN.2205</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/5428">#5428</a></td>
@@ -239,7 +266,7 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/4130">#4130</a></td>
 <td>open</td>
 <td>Asteroid belts that evolve: a ledger of individual bodies, giant clearing, grinding, star events, captured asteroid moons</td>
-<td>GEN.1062, GEN.1064, GEN.1066, GEN.1067, GEN.1068, GEN.1069, GEN.1070, GEN.1071, GEN.1072, GEN.1073, GEN.1076, GEN.1077, GEN.1079, GEN.1080, GEN.1082, GEN.1083, GEN.1084, GEN.1085, GEN.1086, GEN.1092, UX.240, GEN.1103, GEN.1104, GEN.1105, GEN.1106, GEN.1107, GEN.1119, GEN.1121, GEN.1123, GEN.1127, GEN.1128, GEN.1129, GEN.1134, TEST.499, TEST.498, GEN.1141, GEN.1151, GEN.1159, GEN.1161, GEN.1175, GEN.1178, GEN.1179, GEN.1201, GEN.1203, GEN.1231, GEN.1241, GEN.1247, GEN.1259, GEN.1261, GEN.1278, GEN.1308</td>
+<td>GEN.1062, GEN.1064, GEN.1066, GEN.1067, GEN.1068, GEN.1069, GEN.1070, GEN.1071, GEN.1072, GEN.1073, GEN.1076, GEN.1077, GEN.1079, GEN.1080, GEN.1082, GEN.1083, GEN.1084, GEN.1085, GEN.1086, GEN.1092, UX.240, GEN.1103, GEN.1104, GEN.1105, GEN.1106, GEN.1107, GEN.1119, GEN.1121, GEN.1123, GEN.1127, GEN.1128, GEN.1129, GEN.1134, TEST.499, TEST.498, GEN.1141, GEN.1159, GEN.1161, GEN.1175, GEN.1178, GEN.1179, GEN.1201, GEN.1203, GEN.1231, GEN.1241, GEN.1247, GEN.1259, GEN.1261, GEN.1278, GEN.1308</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/3790">#3790</a></td>
@@ -419,7 +446,7 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/2194">#2194</a></td>
 <td>open</td>
 <td>One recursive generation process for anything that can have something orbiting it: groups, stars, planets and moons (8.1)</td>
-<td>DB.73, DB.74, DB.75, GEN.550, GEN.553, GEN.554, GEN.555, GEN.556, GEN.557, GEN.558, GEN.559, GEN.560, GEN.564, GEN.565, GEN.566, GEN.580, TEST.239, TEST.240, UX.138, DB.94, DB.95, GEN.651, GEN.652, GEN.831</td>
+<td>GEN.2184, DB.73, DB.74, DB.75, GEN.550, GEN.553, GEN.554, GEN.555, GEN.556, GEN.557, GEN.558, GEN.559, GEN.560, GEN.564, GEN.565, GEN.566, GEN.580, TEST.239, TEST.240, UX.138, DB.94, DB.95, GEN.651, GEN.652, GEN.831, DB.154</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/2095">#2095</a></td>
@@ -467,7 +494,7 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/1955">#1955</a></td>
 <td>open</td>
 <td>Composition of every body, star and atmosphere, and the radiation that follows (9.0 headline with the atmosphere colour; building blocks in 8.1)</td>
-<td>DB.70, DOC.66, GEN.441, GEN.442, GEN.443, GEN.444, GEN.445, GEN.446, GEN.451, GEN.453, GEN.458, GEN.459, GEN.460, GEN.461, GEN.462, GEN.464, GEN.465, GEN.466, GEN.468, GEN.470, GEN.471, GEN.473, GEN.474, GEN.475, GEN.476, GEN.477, GEN.1001, GEN.478, GEN.480, GEN.481, GEN.482, GEN.483, GEN.484, GEN.485, GEN.486, GEN.487, GEN.488, GEN.489, GEN.490, GEN.491, GEN.492, GEN.493, GEN.494, GEN.495, GEN.496, GEN.497, GEN.498, GEN.499, GEN.501, GEN.503, GEN.504, GEN.505, GEN.506, GEN.507, GEN.508, GEN.509, GEN.510, GEN.511, GEN.512, GEN.513, GEN.514, GEN.515, GEN.516, GEN.517, GEN.518, GEN.519, GEN.520, GEN.521, GEN.522, GEN.523, GEN.524, GEN.525, TEST.211, TEST.212, TEST.214, TEST.215, GEN.595, GEN.457, GEN.590, GEN.641, GEN.642, GEN.650, GEN.651, GEN.652, GEN.659, GEN.632, DB.89, DOC.74, DOC.78, GEN.660, GEN.661, GEN.662, GEN.663, GEN.664, GEN.665, GEN.667, GEN.668, GEN.833, GEN.834, TEST.685, GEN.1355, GEN.1356, GEN.1357, GEN.1358, GEN.1359, GEN.1360, GEN.1361, GEN.1362, GEN.1363, GEN.1364, GEN.1365, GEN.1366, GEN.1367, GEN.1368, GEN.1369, GEN.1370, GEN.1371, GEN.1372, GEN.1373, GEN.1374, GEN.1375, GEN.1376, GEN.1377, GEN.1420, GEN.1421, GEN.1422, GEN.1423, GEN.1424, GEN.1425, GEN.1426, GEN.1427, GEN.1428, GEN.1429, GEN.1378, GEN.1379, GEN.1380, GEN.1381, GEN.1382, GEN.1383, TEST.686, GEN.1384, GEN.1395, GEN.1396</td>
+<td>DB.70, DOC.66, GEN.441, GEN.442, GEN.443, GEN.444, GEN.445, GEN.446, GEN.451, GEN.453, GEN.458, GEN.459, GEN.460, GEN.461, GEN.462, GEN.464, GEN.465, GEN.466, GEN.468, GEN.470, GEN.471, GEN.473, GEN.474, GEN.475, GEN.476, GEN.477, GEN.1001, GEN.478, GEN.480, GEN.481, GEN.482, GEN.483, GEN.484, GEN.485, GEN.486, GEN.487, GEN.488, GEN.489, GEN.490, GEN.491, GEN.492, GEN.493, GEN.494, GEN.495, GEN.496, GEN.497, GEN.498, GEN.499, GEN.501, GEN.503, GEN.504, GEN.505, GEN.506, GEN.507, GEN.508, GEN.509, GEN.510, GEN.511, GEN.512, GEN.513, GEN.514, GEN.515, GEN.516, GEN.517, GEN.518, GEN.519, GEN.520, GEN.521, GEN.522, GEN.523, GEN.524, GEN.525, TEST.211, TEST.212, TEST.214, TEST.215, GEN.595, GEN.457, GEN.590, GEN.641, GEN.642, GEN.650, GEN.651, GEN.652, GEN.659, GEN.632, DB.89, DOC.74, DOC.78, GEN.660, GEN.661, GEN.662, GEN.663, GEN.664, GEN.665, GEN.667, GEN.668, GEN.833, GEN.834, TEST.685, GEN.1355, GEN.1356, GEN.1357, GEN.1358, GEN.1359, GEN.1360, GEN.1361, GEN.1362, GEN.1363, GEN.1364, GEN.1365, GEN.1366, GEN.1367, GEN.1368, GEN.1369, GEN.1370, GEN.1371, GEN.1372, GEN.1373, GEN.1374, GEN.1375, GEN.1376, GEN.1377, GEN.1420, GEN.1421, GEN.1422, GEN.1423, GEN.1424, GEN.1425, GEN.1426, GEN.1427, GEN.1428, GEN.1429, GEN.1378, GEN.1379, GEN.1380, GEN.1381, GEN.1382, GEN.1383, TEST.686, GEN.1384, GEN.1395, GEN.1396, GEN.2204</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1846">#1846</a></td>
@@ -611,7 +638,7 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/1685">#1685</a></td>
 <td>open</td>
 <td>Performance guards, caches and benchmarks</td>
-<td>PERF.41, GEN.212, UX.136, PERF.137, DB.83, PERF.147, PERF.171, PERF.172, PERF.173, PERF.174, PERF.175, PERF.209, PERF.211, PERF.212, PERF.213, PERF.214, PERF.215, PERF.190, PERF.193, PERF.199, PERF.201, PERF.202, PERF.204, PERF.205, PERF.206, PERF.207, PERF.208, PERF.226, PERF.227, PERF.230, PERF.232, PERF.236, PERF.240, PERF.241, PERF.246</td>
+<td>PERF.41, GEN.212, UX.136, PERF.137, DB.83, PERF.147, PERF.171, PERF.172, PERF.173, PERF.174, PERF.175, PERF.209, PERF.211, PERF.212, PERF.213, PERF.214, PERF.215, PERF.190, PERF.193, PERF.199, PERF.201, PERF.202, PERF.204, PERF.205, PERF.206, PERF.207, PERF.208, PERF.226, PERF.227, PERF.230, PERF.232, PERF.236, PERF.240, PERF.241, PERF.246, DB.153</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1684">#1684</a></td>
@@ -671,7 +698,7 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/1675">#1675</a></td>
 <td>open</td>
 <td>Planet classes refactored around the habitability index</td>
-<td>GEN.27, GEN.28, GEN.29, GEN.33, GEN.90, GEN.91, GEN.92, GEN.145, GEN.146, GEN.350, GEN.351, GEN.352, GEN.353, GEN.354, GEN.356, GEN.597, GEN.639, GEN.643, GEN.644, GEN.645, GEN.647, GEN.648, GEN.649, GEN.653, GEN.654, GEN.655, GEN.656, GEN.657, GEN.658, DB.90, DB.91, DB.92, DB.93, DOC.76, TEST.301, GEN.666, GEN.681, GEN.682, GEN.683, GEN.684, GEN.685, GEN.687, GEN.688, GEN.689, GEN.690, GEN.701, GEN.758, TEST.314, TEST.315, GEN.1130, GEN.1144, GEN.1207, GEN.1208, GEN.1209, GEN.1211, GEN.1221, GEN.1250, GEN.1252, GEN.1253, GEN.1281, GEN.1298, GEN.1306, GEN.1307, GEN.1309, GEN.1320, GEN.1321, GEN.1330, GEN.1331, GEN.1333, GEN.1334, TEST.676, GEN.1339, GEN.1340, GEN.1342, GEN.1346</td>
+<td>GEN.27, GEN.28, GEN.29, GEN.33, GEN.90, GEN.91, GEN.92, GEN.145, GEN.146, GEN.350, GEN.351, GEN.352, GEN.353, GEN.354, GEN.356, GEN.597, GEN.639, GEN.643, GEN.644, GEN.645, GEN.647, GEN.648, GEN.649, GEN.653, GEN.654, GEN.655, GEN.656, GEN.657, GEN.658, DB.90, DB.91, DB.92, DB.93, DOC.76, TEST.301, GEN.666, GEN.681, GEN.682, GEN.683, GEN.684, GEN.685, GEN.687, GEN.688, GEN.689, GEN.690, GEN.701, GEN.758, TEST.314, TEST.315, GEN.1130, GEN.1144, GEN.1207, GEN.1208, GEN.1209, GEN.1211, GEN.1221, GEN.1250, GEN.1252, GEN.1253, GEN.1281, GEN.1298, GEN.1306, GEN.1307, GEN.1309, GEN.1320, GEN.1321, GEN.1330, GEN.1331, GEN.1333, GEN.1334, TEST.676, GEN.1339, GEN.1340, GEN.1342, GEN.1346, GEN.2203</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1674">#1674</a></td>
@@ -701,13 +728,13 @@ main{padding:16px 16px 60px}}
 <td><a href="https://github.com/dwhagar/planetGen/issues/1670">#1670</a></td>
 <td>open</td>
 <td>Gravity field and the gravity map</td>
-<td>GEN.115, GEN.198, GEN.199, MAP.167, MAP.168, MAP.169, MAP.170, API.24, UX.94, PERF.72, GEN.338, GEN.339, GEN.340, GEN.370, MAP.405, MAP.406, MAP.407, MAP.408</td>
+<td>GEN.115, GEN.198, GEN.199, MAP.167, MAP.168, MAP.169, MAP.170, API.24, UX.94, PERF.72, GEN.338, GEN.339, GEN.340, GEN.370, MAP.405, MAP.406, MAP.407, MAP.408, GEN.2207, GEN.2208, GEN.2209, GEN.2210, DB.155, MAP.443, TEST.978, DOC.132</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1669">#1669</a></td>
 <td>open</td>
 <td>Orbital update: solver, thresholds, collisions and the nightly ceiling</td>
-<td>GEN.105, GEN.109, GEN.110, GEN.111, GEN.112, GEN.360, GEN.362, GEN.363, GEN.139, GEN.140, GEN.143, GEN.197, ADM.36, TEST.130, GEN.290, GEN.291, GEN.292, GEN.293, DB.55, DB.56, GEN.335, GEN.336, GEN.337, GEN.341, GEN.342, GEN.343, GEN.344, GEN.345, GEN.346, GEN.347, GEN.334, GEN.374, TEST.200, TEST.201, TEST.129</td>
+<td>GEN.105, GEN.109, GEN.110, GEN.111, GEN.112, GEN.360, GEN.362, GEN.363, GEN.139, GEN.140, GEN.143, GEN.197, ADM.36, TEST.130, GEN.292, GEN.293, DB.55, DB.56, GEN.335, GEN.336, GEN.337, GEN.341, GEN.342, GEN.343, GEN.345, GEN.334, GEN.374, TEST.200, TEST.201, TEST.129</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/issues/1668">#1668</a></td>
@@ -1074,6 +1101,18 @@ main{padding:16px 16px 60px}}
 <td>open</td>
 <td>Fictional materials: a per-material inclusion setting with optional custom names, chosen at galaxy generation time (8.2)</td>
 <td>GEN.1408, GEN.1409, GEN.1410, DB.116, ADM.143, API.42, GEN.1411, GEN.1412, GEN.1413, DB.117, GEN.1414, GEN.1415, UX.293, ADM.144, ADM.145, ADM.146, ADM.147, ADM.155, API.49, API.50, TEST.699, DOC.110</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7993">#7993</a></td>
+<td>open</td>
+<td>Retire caps and Earth-tuned figures: the cap program (Boss, 12-26)</td>
+<td>GEN.2230, GEN.2231, GEN.2232, GEN.2233, GEN.2234, GEN.2235, GEN.2236, GEN.2246, GEN.2247, GEN.2248, GEN.2249, GEN.2250, GEN.2251, GEN.2252, GEN.2253, GEN.2254, GEN.2255, GEN.2256, GEN.2257, GEN.2258, GEN.2259, GEN.2260, GEN.2261, GEN.2262, GEN.2263, GEN.2264, GEN.2265, GEN.2266, GEN.2267, GEN.2268, GEN.2269, GEN.2270, GEN.2271, GEN.2272, GEN.2273, GEN.2274, GEN.2275, GEN.2276, GEN.2277, GEN.2278, GEN.2279, GEN.2280, GEN.2281, GEN.2282, GEN.2283, GEN.2284, GEN.2285, GEN.2286, DOC.133, DOC.134, DOC.135, TEST.982</td>
+</tr>
+<tr>
+<td><a href="https://github.com/dwhagar/planetGen/issues/7994">#7994</a></td>
+<td>open</td>
+<td>Air loss for every body and giant classes by composition (Boss, 12-26)</td>
+<td>GEN.2213, GEN.2214, GEN.2215, GEN.2216, GEN.2217, GEN.2218, GEN.2219, GEN.2220, GEN.2221, GEN.2222, GEN.2223, GEN.2224</td>
 </tr>
 </tbody>
 </table></div>

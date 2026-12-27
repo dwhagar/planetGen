@@ -23,6 +23,21 @@
       {%- endfor %}
     </tbody>
   </table></div>
+  {%- if code_rows %}
+  <h2 id="class-codes">Class codes</h2>
+  <p>A planet or moon class is written as a letter and a digit, such as <b>M2</b>. The letter names the family or the kind of body; the digit says where in the family the body sits, on one scale for every family. Digit 0 is the ideal and is never written, so a body of class M is written <b>M</b>. Searching for a letter finds all its digits.</p>
+  <div class="table-scroll" tabindex="0"><table>
+    <thead>
+      <tr><th scope="col">Digit</th><th scope="col">Position</th><th scope="col">What differs from the ideal</th></tr>
+    </thead>
+    <tbody>
+      {%- for row in code_rows %}
+      <tr><td>{{ row.digit }}</td><td>{{ row.position }}</td><td>{{ row.differs }}</td></tr>
+      {%- endfor %}
+    </tbody>
+  </table></div>
+  <p>Digit 9 names a limit, not a place on the scale: the body fits its class only when its gravity or its amount of air is set aside, and its own page says which of the two it is.</p>
+  {%- endif %}
   {%- if population %}
   <p class="inline-links">The galaxy's peoples:
     {%- for link in population %} <a href="{{ link.url }}">{{ link.label }}</a>{{ "," if not loop.last }}{% endfor %}</p>

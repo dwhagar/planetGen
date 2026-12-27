@@ -79,7 +79,7 @@ def test_off_and_a_broken_database_leave_the_readers_what_they_had(conn, monkeyp
 def test_a_change_is_logged_with_the_kind_old_new_samples_and_reason(conn, caplog):
     caplog.set_level(logging.INFO, logger="planetgen")
     profiletime.unit_seconds(conn, "link", token="r1", typed_seconds=20.0, read_rows=rows(*[40.0] * 5))
-    assert "expected unit seconds of unit:link was 20.0, now 25.0" in caplog.text and "5 samples" in caplog.text
+    assert "expected unit seconds of unit:link was 20s, now 25s" in caplog.text and "5 samples" in caplog.text
     (change,) = profileclaim.changes(conn)
     assert (change["what"], change["kind"], change["old"], change["samples"]) == ("expected unit seconds", "unit:link", 20.0, 5)
 
@@ -87,6 +87,14 @@ def test_a_change_is_logged_with_the_kind_old_new_samples_and_reason(conn, caplo
 def test_the_untimed_estimate_uses_the_profiles_unit_time_before_the_typed_one():
     assert roughtime.stage_seconds(8, 4) == 2 * roughtime.UNIT_SECONDS
     assert roughtime.stage_seconds(8, 4, unit_seconds=5.0) == 10.0
+
+
+def test_a_unit_is_timed_by_its_size_when_the_profile_knows_the_seconds_an_item_takes():
+    """OPS.424 (job-20261220-174625-033a): 15 big sectors guessed at the median unit of the samples, 2,286 s, took 13h 6m 42s each."""
+    guess = roughtime.stage_seconds(units=15, workers=2, unit_seconds=2286.0, cost=15 * 3000.0, item_seconds=15.7)
+    assert guess == 8 * 15.7 * 3000.0, "the unit's cost times the seconds an item takes, 8 rounds of 2 workers"
+    assert roughtime.stage_seconds(units=15, workers=2, unit_seconds=2286.0, cost=15 * 3000.0) == 8 * 2286.0, "no item figure: the median unit, as before"
+    assert roughtime.stage_seconds(units=15, workers=2, unit_seconds=2286.0, item_seconds=15.7) == 8 * 2286.0, "no cost: the median unit"
 
 
 def test_a_stage_carries_the_profiles_unit_time_to_the_eta():

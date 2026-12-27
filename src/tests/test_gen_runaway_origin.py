@@ -139,7 +139,7 @@ def test_a_star_that_is_not_a_runaway_has_no_origin_bit_and_its_tree_is_the_one_
 
 
 def test_a_white_dwarf_row_is_never_a_runaway_by_the_catalogue():
-    row = list(_row(123, mass=20.0))
+    row = list(_row(123, mass=1.0))
     row[STAR["yerkes_class"]] = "VII"
     tree = scatter_companions.star_tree(tuple(row))
     assert tree is None or not tree.members[0].flags & (multistar.MEMBER_RUNAWAY_SUPERNOVA

@@ -47,7 +47,7 @@ sector, 10 percent more with the margin. The horse alone showed 1,487 MB (reside
 worker beside it), and a count by that figure let 10 workers in where 5 fit a 16 GB host."""
 
 STAGE_MEMORY_SHARE = 0.5
-"""float: The share of the host's memory a stage's workers may take (less than `HOST_MEMORY_SHARE`): MySQL's buffer pool, Redis,
+"""float: The share of the host's memory the splitter sizes a stage's workers by (`stage_worker_cap`, `splitter.resources_now`; PERF.306: the launcher no longer holds a stage to it, the memory gate admits each unit by the claims held and what the host has free) (less than `HOST_MEMORY_SHARE`): MySQL's buffer pool, Redis,
 the web server and the kernel keep the rest, so a stage that grows past its figure is slowed, not killed. 50 percent of a 16 GB
 host in 700 MB workers is 11, in 2,100 MB ones 3, in 3,050 MB ones 2."""
 
@@ -69,10 +69,6 @@ STAGE_WORKER_MEMORY_MB = {
 command is one unit by nature (`CommandSpec.one_unit`) or inline, so one worker and nothing to limit. `one_unit` only exempts a command
 from the unit-length ceiling: a one-unit command that is cut into several units has a figure too (the block lights: the run of
 2026-11-08 held 15 workers at 15,128 MB of 15,992 MB with no figure and no cap)."""
-
-REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-"""str: The planetGen checkout, where the supervisor process is started (`supervisor._spawn`)."""
-
 
 def _physical_memory_bytes():
     """The host's memory in bytes, or `None` where the OS does not say."""

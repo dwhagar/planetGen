@@ -3749,7 +3749,7 @@ def test_galaxy_map_class_markers_are_off_until_chosen_one_class_at_a_time_and_c
     from planetgen import tuning
     # One button for each planet class there is (TEST.573: 19 since Class Q's retirement, GEN.1135; counted, not written down).
     assert group.locator('button[data-layer^="marker-class-"]').count() == len(tuning.PLANET_CLASSES)
-    assert all(group.locator(f'button[data-layer="marker-class-{letter}"]').get_attribute("aria-pressed") == "false" for letter in "KOGJ")
+    assert all(group.locator(f'button[data-layer="marker-class-{letter}"]').get_attribute("aria-pressed") == "false" for letter in "KMGJ")
     eden = next(s for s in WORLD_FIELD if s["name"] == "Fixture Eden")
     rock = next(s for s in BARREN_FIELD if s["name"] == "Fixture Rock")
     _fly_to_system(page, eden)
@@ -3776,7 +3776,7 @@ def test_galaxy_map_class_markers_are_off_until_chosen_one_class_at_a_time_and_c
     page.mouse.click(*spot)
     _expand_card(page)
     info = page.locator("#galaxymap3d-info").inner_text()
-    assert "2 class K worlds" in info and "1 class O world" in info, info
+    assert "2 class K worlds" in info and "1 class M world" in info, info
     _fly_to_system(page, rock)
     found = _markers_until(page, lambda entries: any(e["kind"] == "marker-class-G" for e in entries))
     assert [e["name"] for e in found if e["kind"] == "marker-class-G"] == ["Fixture Rock"], found

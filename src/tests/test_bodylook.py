@@ -49,6 +49,17 @@ def test_gas_giant_look_has_no_surface_fields_and_a_temperature_colour():
     assert cold["color"] != hot["color"]
 
 
+def test_a_rocky_world_under_a_deep_envelope_is_painted_as_an_envelope_top_not_a_ground():
+    for kind in ("transitional", "super-puff", "gas"):
+        look = bl.planet_look(_planet(planet_type=kind, surface_temperature_k=1355.0, hydrosphere="dry"))
+        assert look["body"] == "gas" and look["color"] == bl.giant_color(1355.0) and look["color"] != bl.land_color(1355.0)
+        assert not {"ocean", "hydro", "land", "roundness", "oceanColor", "veil"} & set(look)
+        assert bl.colour_account(look).startswith("Cloud-top color")
+    ground = bl.planet_look(_planet(planet_type="terrestrial"))
+    assert ground["body"] == "solid" and "ocean" in ground
+    assert bl.planet_look(_planet())["body"] == "solid"       # no stored type: an older row has a ground
+
+
 def test_land_colour_follows_temperature_bands():
     assert bl.land_color(100.0) == "#b8c4cc"
     assert bl.land_color(288.0) == "#a39070"
@@ -227,7 +238,7 @@ def _ground(**shares):
     return {f"ground_{name}_fraction": share for name, share in shares.items()}
 
 
-def _channels(hexcolour):
+def _ground_channels(hexcolour):
     return tuple(int(hexcolour[i:i + 2], 16) for i in (1, 3, 5))
 
 
@@ -238,7 +249,7 @@ def test_a_world_with_stored_ground_takes_the_lab_colour_of_its_land_not_the_tem
 
 
 def test_sulfur_land_is_yellow_and_the_lighter_rocks_are_lighter():
-    colours = {name: _channels(bl.planet_look(dict(_planet(), **_ground(**{name: 1.0})))["color"])
+    colours = {name: _ground_channels(bl.planet_look(dict(_planet(), **_ground(**{name: 1.0})))["color"])
                for name in ("sulfur", "basaltic", "anorthositic", "carbon")}
     red, green, blue = colours["sulfur"]
     assert red > blue and blue < 0.8 * green  # the 450 nm band of sulfur is far below the other two

@@ -49,6 +49,9 @@ from planetgen.util.format import format_byte_rate, format_bytes, format_duratio
 from planetgen.util.user_agent import user_agent
 
 CACHE_DIR_ENV = "PLANETGEN_DATA_DIR"
+BACKUP_ENV = "PLANETGEN_DATASET_BACKUP"
+"""str: The backup copy of the downloaded files (`scripts/backup_datasets.py`): a folder, or an https address the files are served under, each file by its plain name. When it is set a
+piece is asked for there first and from its own address and mirrors only when the backup does not have the right bytes, so a host that is down stops no setup and no test run. Unset: nothing changes."""
 """str: The environment variable that moves the cache folder."""
 
 DEFAULT_CACHE_DIR = "/var/cache/planetgen/datasets"
@@ -579,10 +582,28 @@ def _sha256_of_open(out):
     return digest.hexdigest()
 
 
+def backup_mirrors(piece):
+    """The backup copy of the piece as a tuple of zero or one `Mirror` (`BACKUP_ENV`); it is held to the piece's size and sha256 like every source."""
+    where = os.environ.get(BACKUP_ENV, "").strip()
+    if not where:
+        return ()
+    if where.startswith("https://"):
+        return (Mirror("the backup copy", url=where.rstrip("/") + "/" + piece.name),)
+
+    def read(_opener, _timeout):
+        try:
+            with open(os.path.join(where, piece.name), "rb") as handle:
+                return handle.read()
+        except FileNotFoundError as exc:
+            raise DownloadError(f"{piece.name} is not in the backup folder {where}") from exc
+
+    return (Mirror("the backup copy", get=read),)
+
+
 def _download(piece, path, opener, progress=None):
-    """Gets the piece from its own address and then from each mirror, in order, until one serves the right file (OPS.183); the log names the one that did. Raises the reasons of all
+    """Gets the piece from the backup copy when one is set (`BACKUP_ENV`), then from its own address and then from each mirror, in order, until one serves the right file (OPS.183); the log names the one that did. Raises the reasons of all
     of them when none does."""
-    sources = [None, *piece.mirrors]
+    sources = [*backup_mirrors(piece), None, *piece.mirrors]
     reasons = []
     for number, mirror in enumerate(sources):
         label = mirror.label if mirror else "its own address"
@@ -591,7 +612,7 @@ def _download(piece, path, opener, progress=None):
         except DownloadError as exc:
             reasons.append(f"{label}: {exc}")
             if number + 1 < len(sources):
-                log.warning(f"{piece.name}: {label} failed ({exc}); trying {sources[number + 1].label}.")
+                log.warning(f"{piece.name}: {label} failed ({exc}); trying {sources[number + 1].label if sources[number + 1] else 'its own address'}.")
             continue
         detail = ""
         if piece.describe:

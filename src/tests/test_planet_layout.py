@@ -248,3 +248,24 @@ def test_a_body_with_no_ground_says_its_numbers_are_at_the_reference_level():
     text = " ".join(planet_summary.summary_sentences("Puff", {**ROW, "planet_type": "transitional"}, VALUES))
     assert "its temperature at the 1 bar reference level is 288 K, the air at its reference level is 101 kPa, and gravity is 1 g." in text.replace("Its", "its")
     assert "at the surface" not in text
+
+
+def test_a_class_code_has_a_help_link_and_a_limited_body_names_its_limiting_domain():
+    """GEN.2072: the `?` beside the class code points to the code table, and a digit-9 body says which domain the class code sets aside."""
+    sentence = planet_summary.summary_sentences("Kepler b", ROW, VALUES, None, "/classes#class-codes")[0]
+    assert 'href="/classes#class-codes"' in sentence and ">?</a>" in sentence
+    assert "class-codes" not in planet_summary.summary_sentences("Kepler b", ROW, VALUES)[0]       # no link without the table's address
+    assert planet_summary._limit_sentence({**ROW, "class_variant": 0}) == ""
+
+
+def test_the_life_summary_is_a_list_of_sentences_and_the_missing_kinds_say_why():
+    """UX.353: the lead of the life section is one sentence a line; GEN.2073: each absent kind says whether it is still on its way or why it does not follow."""
+    view = planet_layout.life_class_view({**LIVING, "life_microbial": 8, "life_flora": 3}, READINGS)
+    assert len(view["sentences"]) == 2 and view["sentences"][0].startswith("Life here is Class 1a") and " ".join(view["sentences"]) == view["paragraph"]
+    row = {**LIVING, "life_system_age_gyr": 4.0, "life_age_multicellularity_gyr": 3.0, "life_age_technological_civilization_gyr": 9.0}
+    sentences = planet_layout.why_absent(row, READINGS)
+    assert sentences[0].startswith("No animals: its many-celled life has not become animals")       # the stage is reached, no animal grade
+    assert sentences[1].startswith("No sentient life yet: the life is still evolving and reaches technological civilization in about 5.0 billion years")
+    never = planet_layout.why_absent({**row, "life_age_technological_civilization_gyr": None}, READINGS)
+    assert never[1] == "No sentient life: the life's schedule never reaches technological civilization."
+    assert planet_layout.why_absent({**row, "life_class_id": None}, READINGS) == []

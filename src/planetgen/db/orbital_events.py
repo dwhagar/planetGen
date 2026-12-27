@@ -32,7 +32,7 @@ import math
 
 from planetgen.admin import activity_log
 from planetgen.galaxy import object_uid
-from planetgen.physics import closest_approach, collision_outcome, constants, vec3
+from planetgen.physics import closest_approach, collision_outcome, constants, event_record, vec3
 
 M_PER_KM = 1000.0
 """float: Meters in a kilometer."""
@@ -40,8 +40,8 @@ M_PER_KM = 1000.0
 M_PER_PC = constants.PARSEC_M
 """float: Meters in a parsec; the bodies of an event are stored in pc and km/s, the outcome works in meters and m/s."""
 
-EVENT_KINDS = ("collision", "merger", "split", "ejection", "capture", "unbind", "warning")
-"""tuple: The `kind` values `orbital_events` accepts (its check constraint)."""
+EVENT_KINDS = event_record.KINDS
+"""tuple: The `kind` values `orbital_events` accepts (its check constraint, v292): the seven of the collision table and the five of `physics/event_record.py` (GEN.2141)."""
 
 MERGER_CODES = ("merger", "graze_and_merge", "absorbed", "giant_merger", "stellar_merger")
 """tuple: The outcome codes in which the lighter body becomes part of the heavier: the event is a `merger` and the lighter body's fate is `absorbed`."""

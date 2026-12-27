@@ -209,6 +209,9 @@ sudo chmod 644 /Library/LaunchDaemons/org.planetgen.gunicorn.plist
 sudo launchctl bootstrap system /Library/LaunchDaemons/org.planetgen.gunicorn.plist
 curl -s http://127.0.0.1:8000/api/health
 </code></pre>
+<p>The job engine is its own daemon (OPS.434): after gunicorn, run
+<code>sudo cp /var/lib/planetGen/examples/macos/org.planetgen.engine.plist /Library/LaunchDaemons/</code>, then the same <code>chown</code>, <code>chmod 644</code> and
+<code>sudo launchctl bootstrap system /Library/LaunchDaemons/org.planetgen.engine.plist</code>. Without it nothing runs a generation job.</p>
 <p>Set <code>api_base_url</code> in <code>config.json</code> to <code>http://127.0.0.1:8000/api</code> here (gunicorn's own address); the update asks that address and no other.</p>
 <p>The plist runs <code>gunicorn --pythonpath /var/lib/planetGen/src/html wsgi:application</code> as <code>_www</code>, with one process and five threads (like
 Apache's daemon), on 127.0.0.1:8000, and restarts it if it exits.

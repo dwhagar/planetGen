@@ -5,6 +5,8 @@ The pre-gate quick lane (TEST.720): the checks that turned most PRs red this wee
     python scripts/pregate.py                     the lane against origin/main
     python scripts/pregate.py --base REF          against another base
     python scripts/pregate.py --no-tests          only the static checks (seconds)
+    python scripts/pregate.py --allow-no-fragment for a `no-release` PR: the release-note step does not ask for a note
+    python scripts/pregate.py --skip-release-note leave the release-note step to the check that owns it (release-note.yml)
     python scripts/pregate.py --workers 2         fewer test workers on a machine that is busy
     python scripts/pregate.py --list              the checks and the test files the lane runs
 
@@ -13,7 +15,9 @@ or `FAIL`, and the exit status is 1 when any failed:
 
 1. merges: the PR head merges with the base without a conflict (`git merge-tree`); when every conflicted file is a generated
    one, it names `scripts/regenerate_generated.py --resolve` as the repair.
-2. release-note: `bump_version.py --check-pr` (the note exists and is well formed).
+2. release-note: `bump_version.py --check-pr` (the note exists and is well formed). A `no-release` PR has no note by design (OPS.423):
+   run it with `--allow-no-fragment`. The pull request check of `pr-tests.yml` passes `--skip-release-note` instead, because the
+   `release-note.yml` check already makes this one check, reads the PR's `no-release` label and re-runs when the label changes.
 3. duplicate-definitions: no module-level `def` or `class` defined twice in a changed file (the second silently replaces the first;
    OPS.142 shadowed `_duration` of the Queue page this way). pyflakes' F811 is not used: it flags every pytest fixture import.
 4. ruff: undefined names and syntax errors (`F821`, `F822`, `F823`, `E9`) in the changed Python files.
@@ -118,6 +122,16 @@ def merged_generated_check(base):
             _run(["git", "worktree", "remove", "--force", str(work)])
 
 
+def release_note_check(base, allow_no_fragment=False):
+    """`bump_version.py --check-pr` against the base: (ok, the end of its output). A `no-release` PR passes `allow_no_fragment`, so it is
+    not asked for a note it is labelled not to have (OPS.423)."""
+    command = [sys.executable, "scripts/bump_version.py", "--check-pr", base]
+    if allow_no_fragment:
+        command.append("--allow-no-fragment")
+    note = _run(command)
+    return note.returncode == 0, (note.stdout + note.stderr)[-600:]
+
+
 def duplicate_definitions(files):
     """`['path: name at lines 91 and 332']` for each module-level def or class defined more than once in a changed file."""
     found = []
@@ -219,6 +233,9 @@ def main(argv=None):
     parser.add_argument("--no-tests", action="store_true", help="only the static checks")
     parser.add_argument("--workers", default="auto", help="pytest-xdist workers for the tests step (default auto)")
     parser.add_argument("--train", action="store_true", help="also the Train Manager's train fast set (slower: it holds database tests)")
+    parser.add_argument("--allow-no-fragment", action="store_true", help="a `no-release` PR: the release-note step does not require a note (OPS.423)")
+    parser.add_argument("--skip-release-note", action="store_true",
+                        help="leave the release-note step to release-note.yml, which reads the `no-release` label (used by pr-tests.yml)")
     parser.add_argument("--list", action="store_true", help="print the checks and the test files, run nothing")
     args = parser.parse_args(argv)
     changed = changed_files(args.base)
@@ -237,8 +254,11 @@ def main(argv=None):
             hint += "\nall generated: python scripts/regenerate_generated.py --resolve"
     results.append(step("merges with " + args.base, clean, hint))
 
-    note = _run([sys.executable, "scripts/bump_version.py", "--check-pr", args.base])
-    results.append(step("release-note", note.returncode == 0, (note.stdout + note.stderr)[-600:]))
+    if args.skip_release_note:
+        print("%-22s skipped (release-note.yml checks it and reads the no-release label)" % "release-note")
+    else:
+        ok, text = release_note_check(args.base, args.allow_no_fragment)
+        results.append(step("release-note", ok, text))
 
     dups = duplicate_definitions(changed)
     results.append(step("duplicate-definitions", not dups, "\n".join(dups)))

@@ -721,3 +721,12 @@ def test_supernova_remnant_radius_grows_with_age_and_shrinks_with_density():
         remnant.density_cm3 = 1.0
         remnant.radius_ly = sedov_taylor_radius_ly(remnant.age_years, remnant.density_cm3)
     assert young.radius_ly < old.radius_ly
+
+
+def test_a_stored_rogue_planet_is_a_planet_and_its_class_is_the_letter_and_the_digit():
+    """GEN.2075: the kind label no longer says Terrestrial for every chain-built rogue (it stores the GEN.1219 words), and the type row writes the class code with its digit."""
+    from planetgen.describe import stored_phenomena
+    assert stored_phenomena._rogue_kind({"planet_type": "gas", "mass_bin": "jupiter"}) == "Planet"
+    assert stored_phenomena._rogue_kind({"planet_type": "g", "mass_bin": "brown-dwarf"}) == "Brown Dwarf"
+    from planetgen.physics import class_code
+    assert class_code.format_code("F", 2) == "F2" and class_code.format_code("M", 0) == "M"

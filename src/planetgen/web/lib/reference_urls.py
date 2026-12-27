@@ -23,7 +23,8 @@ The address of an entry is `/references/<page>` and, for one entry on a page, `#
 * `speculative`: `/references/speculative`, with `#class-<id>` for one life class (`3a` gives `#class-3a`);
 * `gaps`: `/references/gaps`, with `#<area>` for one area;
 * `scorecard`: `/references/scorecard`, with `#<area>` for one area;
-* `about`: `/references/about`, credits and version (no id).
+* `about`: `/references/about`, credits and version (no id);
+* `inspirations`: `/references/inspirations`, the works that inspired the project (no id).
 
 `anchor(text)` is the one way an id becomes part of an address: lower case, every run of characters that is not a letter or a digit
 becomes one hyphen (`Surface Pressure` is `surface-pressure`). Standard library only.

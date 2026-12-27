@@ -43,13 +43,14 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../../" data-here="plan/releases/version-8-9-generate-anywhere.html"><a href="../../index.html">Site index</a></nav>
 <main>
-<h1 id="version-89-remote-build">Version 8.9: Remote build</h1><p class="meta">docs/plan/releases/version-8-9-generate-anywhere.md</p><details class="toc"><summary>On this page (13 headings)</summary><ul><li style="margin-left:0px"><a href="#goal">Goal</a></li><li style="margin-left:0px"><a href="#phase-1-upload-groundwork-and-recipes">Phase 1: Upload groundwork and recipes</a></li><li style="margin-left:14px"><a href="#upload-groundwork">Upload groundwork</a></li><li style="margin-left:14px"><a href="#recipes">Recipes</a></li><li style="margin-left:0px"><a href="#phase-2-remote-generation">Phase 2: Remote generation</a></li><li style="margin-left:14px"><a href="#remote-generation">Remote generation</a></li><li style="margin-left:14px"><a href="#resources-in-uploads">Resources in uploads</a></li><li style="margin-left:14px"><a href="#server-housekeeping-moved-from-82">Server housekeeping (moved from 8.2)</a></li><li style="margin-left:0px"><a href="#phase-3-backup-parts-and-restore">Phase 3: Backup parts and restore</a></li><li style="margin-left:14px"><a href="#control-database">Control database</a></li><li style="margin-left:14px"><a href="#parity-data">Parity data</a></li><li style="margin-left:0px"><a href="#phase-4-repair-from-backups-the-repair-page-and-proof">Phase 4: Repair from backups, the repair page and proof</a></li><li style="margin-left:14px"><a href="#repair-and-proof">Repair and proof</a></li></ul></details>
+<h1 id="version-89-remote-build">Version 8.9: Remote build</h1><p class="meta">docs/plan/releases/version-8-9-generate-anywhere.md</p><details class="toc"><summary>On this page (12 headings)</summary><ul><li style="margin-left:0px"><a href="#goal">Goal</a></li><li style="margin-left:0px"><a href="#phase-1-upload-groundwork-and-recipes">Phase 1: Upload groundwork and recipes</a></li><li style="margin-left:14px"><a href="#upload-groundwork">Upload groundwork</a></li><li style="margin-left:14px"><a href="#recipes">Recipes</a></li><li style="margin-left:0px"><a href="#phase-2-remote-generation">Phase 2: Remote generation</a></li><li style="margin-left:14px"><a href="#remote-generation">Remote generation</a></li><li style="margin-left:14px"><a href="#resources-in-uploads">Resources in uploads</a></li><li style="margin-left:14px"><a href="#server-housekeeping-moved-from-82">Server housekeeping (moved from 8.2)</a></li><li style="margin-left:0px"><a href="#phase-3-backup-parts-and-restore">Phase 3: Backup parts and restore</a></li><li style="margin-left:14px"><a href="#control-database">Control database</a></li><li style="margin-left:0px"><a href="#phase-4-repair-from-backups-the-repair-page-and-proof">Phase 4: Repair from backups, the repair page and proof</a></li><li style="margin-left:14px"><a href="#repair-and-proof">Repair and proof</a></li></ul></details>
 <p>Rebuilt on 2026-10-16 as a version map (Boss, 1:07 PM EDT: one version per headline, phases inside a version, blockers one phase earlier).
 <a href="../../TODO.html">docs/TODO.md</a> is the master file: it holds each item's full text, and its &quot;Plan: versions&quot; section indexes every version.
 This file gives the version's goal, its phases and each phase's build threads with every item's prerequisites in order. A phase holds independent threads: an item's blockers sit in the same thread (earlier in the list) or in an earlier phase. Where the two disagree, TODO.md wins; when an item ships, it leaves TODO.md and its row here is deleted in the same PR (the progress ledger keeps its version). Research notes and judgment calls are in <a href="../notes.html">notes.md</a>; the headlines and the ideas not yet filed are in <a href="../release-roadmap.html">release-roadmap.md</a>.</p>
 <p>Version: 8.9</p>
 <p>Status: approved by Boss (5:44 PM EST on 2026-11-05); paused until 8.1 is complete (Boss, 7:44 PM EDT 2026-10-22: the five cores work 8.1 only; nothing in this version is started or owned until then, except the gates already running for UX.140, UX.128 and NAV.17).</p>
 <h2 id="goal">Goal</h2>
+<p>Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 7): OPS.16 and OPS.17 (the daily maintenance run and its schedule) are restored in TODO.md and sit in the server housekeeping thread before OPS.55, which needs OPS.16; API.17 is restored with the upload chain.</p>
 <p>Boss (5:40 PM EST on 2026-11-05): the headline is &quot;Remote build&quot;. Remote generation: build a galaxy on a local machine, upload it through the API and have the server verify it, plus generate by recipe. Proposed by the TODO thread; not yet approved by Boss. Boss (2026-10-16, 11:26 PM EDT: &quot;Everything for 9.0 before splits between 9.1 and 8.9&quot;) also put here the backups and repair chain (ADM.91, phases 3 and 4). The sky data and research of the view from a planet moved to 8.2 as foundations of the view in 9.0 (Boss (5:44 PM EST on 2026-11-05), with P3 of the version proposal).</p>
 <h2 id="phase-1-upload-groundwork-and-recipes">Phase 1: Upload groundwork and recipes</h2>
 <p>The reservation, staging and download pieces and the recipe format.</p>
@@ -226,6 +227,18 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td></td>
 <td>Unused stored values audit (report of 10:33 PM EDT 2026-10-24), Boss 10:16 PM EDT: file each; chain PERF.195, Boss 10:35 PM EDT.</td>
 </tr>
+<tr>
+<td>OPS.16</td>
+<td>A daily maintenance script for Linux and macOS, with its lock helper</td>
+<td></td>
+<td>scripts/maintenance.sh and .ps1: positional update, delta merge, rotation; lock; optional OPS.15 check. Restored to TODO.md with the replan (card 7); moved from 8.3 to sit before OPS.55.</td>
+</tr>
+<tr>
+<td>OPS.17</td>
+<td>Install and update set up the daily maintenance schedule</td>
+<td>OPS.16</td>
+<td>Same scripts as OPS.7/OPS.8/OPS.13 (install/update, deploy-common), after them. Restored with the replan (card 7); moved from 8.3.</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="phase-3-backup-parts-and-restore">Phase 3: Backup parts and restore</h2>
@@ -254,17 +267,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Boss 2:00 PM EDT.</td>
 </tr>
 </tbody>
-</table></div>
-<h3 id="parity-data">Parity data</h3>
-<div class="table"><table>
-<thead>
-<tr>
-<th>ID</th>
-<th>Item</th>
-<th>Needs</th>
-<th>Note</th>
-</tr>
-</thead>
 </table></div>
 <h2 id="phase-4-repair-from-backups-the-repair-page-and-proof">Phase 4: Repair from backups, the repair page and proof</h2>
 <p>The repair of the galaxy from an archive, the one page for check, repair and restore, and the end-to-end test, guide and umbrella (moved from 9.0).</p>

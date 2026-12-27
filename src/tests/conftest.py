@@ -277,6 +277,9 @@ def pytest_collection_modifyitems(config, items):
     - `area_<name>`: the part of planetGen a file covers (`tests/areas.py`),
       by file name, so `-m area_web` picks the web tests without moving a file.
     """
+    for item in items:          # OPS.434: a test that needs a real engine and does not mark itself (`NEEDS_AN_ENGINE`)
+        if item.nodeid.endswith(NEEDS_AN_ENGINE):
+            item.add_marker(pytest.mark.usefixtures("ends_its_supervisor"))
     generation_refs = _generation_refs()
     for item in items:
         fixturenames = getattr(item, "fixturenames", ())
@@ -652,8 +655,8 @@ def queue_command_env():
 REAL_KEY_PREFIX = "planetgen"
 """str: The key prefix of the product (`runrecord.PREFIX` as the code has it). A process a test starts knows no other: the private prefix a test gets (`inline_queue`) is a patch in the test's own process."""
 
-SUPERVISOR_SIGNS = (f"{REAL_KEY_PREFIX}:supervisor:alive", f"{REAL_KEY_PREFIX}:supervisor:starting")
-"""tuple: The keys a real supervisor shows itself by (`supervisor.alive_key`, kept up at each turn, and `supervisor.starting_key`, the claim of whoever is starting one): what `_no_supervisor_outlives_its_test` reads."""
+SUPERVISOR_SIGNS = (f"{REAL_KEY_PREFIX}:supervisor:alive",)
+"""tuple: The key a real supervisor shows itself by (`supervisor.alive_key`, kept up at each turn): what `_no_supervisor_outlives_its_test` reads."""
 
 SUPERVISOR_GONE_SECONDS = 5.0
 """float: How long `stop_real_supervisors` waits to see the processes it killed gone."""
@@ -672,8 +675,8 @@ def _redis_database(url):
 
 def real_supervisors(url):
     """
-    The real supervisor processes that serve the test Redis database `url` names (TEST.881): each `python -m planetgen.cli.supervisor` whose command line names that database (`--url`), and each
-    that names none and has it as its `PLANETGEN_REDIS_URL` (a supervisor asked for with no url reads the environment: `supervisor.ensure_started(connection)`, as `held`, `warmstart` and the
+    The real supervisor processes that serve the test Redis database `url` names (TEST.881): each `python -m planetgen.cli.engine run` whose command line names that database (`--url`), and each
+    that names none and has it as its `PLANETGEN_REDIS_URL` (an engine started with no url reads the environment, as `held`, `warmstart` and the
     Queue page's poll call it; `stray_workers` reads command lines only and does not see that one). A process that ended meanwhile, or whose environment cannot be read, is not one. The machine's
     own database (0) has no test's supervisor: the answer for it is always empty.
 
@@ -706,7 +709,7 @@ def stop_real_supervisors(url):
     run does. Lifted from `tests/test_interrupted_galaxy_run.py` (`_stop_the_supervisor`, PR 7642) for every test that starts one (TEST.881).
 
     A command a test runs in a process of its own (`generate.py system`, `reset`, a galaxy run) asks for a supervisor, and the stand-in the suite puts in place of `supervisor._spawn` is only in the
-    test's process: a real one starts, detached, and outlives the test by `supervisor.IDLE_SECONDS` (five minutes) with the test's Redis database and the session's control database. Its
+    test's process: a real one starts, detached, and outlives the test (an engine never ends by itself) with the test's Redis database and the session's control database. Its
     `LostRuns` duty (OPS.284, every 30 s) then finds the runs of the tests that follow in that control database and not in Redis (each test keeps its keys under a prefix of its own), ends them as
     lost and cancels their ledger rows: the test's own record stays `running`, nothing is handed out any more, and its follower waits to the time limit (the 900 s of
     `test_a_run_goes_through_all_of_a_windowed_stage_one_window_after_another` in the gate of PR 7653).
@@ -752,15 +755,45 @@ def stop_real_supervisors(url):
 
 
 @pytest.fixture
-def ends_its_supervisor():
+def ends_its_supervisor(tmp_path, monkeypatch):
     """
-    TEST.881: for a test that runs a command in a process of its own which starts a real supervisor (a run asked for from another process is started by one, OPS.211): the supervisor ends with the
-    test, where it began (`stop_real_supervisors`), not five idle minutes later in the middle of the tests that follow. Nothing happens without Redis.
+    TEST.881, OPS.434: for a test that runs a command in a process of its own which asks for a run (`generate.py system`, a reset, a Generate page job): nothing starts the engine for it any more, so this
+    starts one, as a process (`planetgen.cli.engine run`, what `planetgen-engine.service` runs) on the test's Redis, with a state folder of its own so its lock is not the machine's, and waits for its sign of
+    life. It ends with the test, where it began, not in the middle of the tests that follow (`stop_real_supervisors`). Nothing happens without Redis.
     """
-    yield
+    import signal
+    import subprocess
+    import sys
+    import time
     url = os.environ.get("PLANETGEN_REDIS_URL")
+    process = None
+    if url:
+        state = tmp_path / "engine-state"
+        state.mkdir()
+        monkeypatch.setenv("PLANETGEN_STATE_DIR", str(state))
+        src = os.path.dirname(os.path.abspath(__file__)) + "/.."
+        process = subprocess.Popen([sys.executable, "-m", "planetgen.cli.engine", "run", "--url", url], cwd=src,
+                                   env={**os.environ, "PYTHONPATH": os.pathsep.join([src, *sys.path])})
+        deadline = time.monotonic() + 60
+        while time.monotonic() < deadline and not _supervisor_signs(url):
+            if process.poll() is not None:
+                break
+            time.sleep(0.2)
+    yield
+    if process is not None and process.poll() is None:
+        process.send_signal(signal.SIGTERM)
+        try:
+            process.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
     if url:
         stop_real_supervisors(url)
+
+
+NEEDS_AN_ENGINE = ("test_web_generate.py::test_generate_py_phenomenon_output_writes_a_file_and_no_database",)
+"""tuple: Tests that run a command in a process of its own which asks for a run and carry no `ends_its_supervisor` mark of their own, which `pytest_collection_modifyitems` gives them. Named here, not marked in their file: the pregate job
+of a pull request runs every test file the pull changed on a machine with no MySQL, and `tests/test_web_generate.py` needs one."""
 
 
 _sign_clients = {}
@@ -829,14 +862,27 @@ def _run_queue_inline(monkeypatch, request):
         yield
 
 
+def answer_the_ask(conn, url=None):
+    """
+    The suite's stand-in for `wrapper.ask_supervisor` (OPS.211): one turn of `supervisor.RunStarts`, here, at once. The ask also leaves the engine's sign of life for a minute, as the engine does at each turn: with
+    none, `runrecord.holder_is_dead` does not believe the run is watched (`supervised_key` counts only while a supervisor is up) and the next run takes the live one over; that ended the run of
+    `test_a_streamed_shell_run_estimates_from_a_sample_and_generates_every_sector` in the middle of its stage ("the run None before the stage was done"; before OPS.434 the claim to start one stood for it).
+    A sign with no process behind it is left as it is by `end_stray_supervisors`.
+    """
+    from planetgen.queue import runrecord, supervisor
+    key = runrecord.supervisor_alive_key()
+    conn.hset(key, mapping={"pid": os.getpid(), "stand_in": 1})
+    conn.expire(key, 60)
+    return supervisor.RunStarts(conn).turn()
+
+
 @pytest.fixture(autouse=True)
 def _no_test_starts_a_supervisor(monkeypatch):
-    """OPS.207: a submit, a status poll and the warm-up's start each call `supervisor.ensure_started`; in a test none of them starts the host's supervisor process.
+    """OPS.207: a submit, a status poll and the warm-up's start each call `supervisor.engine_is_running`, which starts nothing (OPS.434); in a test no supervisor process runs unless the test starts one.
     A test of the supervisor passes its own `start`. OPS.211: a run that asks to be started is started by one turn of `supervisor.RunStarts`, run in the test's own process."""
-    from planetgen.queue import supervisor, wrapper
-    monkeypatch.setattr(supervisor, "_spawn", lambda argv, on_exit=None: None)
+    from planetgen.queue import wrapper
     # OPS.211: a run asks the supervisor to start it; with none running, the ask is answered by one turn of the supervisor's duty, here, at once
-    monkeypatch.setattr(wrapper, "ask_supervisor", lambda conn, url: supervisor.RunStarts(conn).turn())
+    monkeypatch.setattr(wrapper, "ask_supervisor", answer_the_ask)
     monkeypatch.setattr(wrapper, "SUPERVISOR_WAIT_SECONDS", float("inf"))        # OPS.293: no supervisor is alive in a test, and a follower does not stop for that
     yield
 
@@ -845,10 +891,9 @@ def _no_test_starts_a_supervisor(monkeypatch):
 def _no_module_fixture_starts_a_supervisor():
     """The same, for the fixtures a module or the session makes (they set up before a test's own `monkeypatch`): a database a module generates with the CLI starts its run
     through the same turn of `supervisor.RunStarts`, and starts no supervisor process."""
-    from planetgen.queue import supervisor, wrapper
+    from planetgen.queue import wrapper
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(supervisor, "_spawn", lambda argv, on_exit=None: None)
-        patch.setattr(wrapper, "ask_supervisor", lambda conn, url: supervisor.RunStarts(conn).turn())
+        patch.setattr(wrapper, "ask_supervisor", answer_the_ask)
         patch.setattr(wrapper, "SUPERVISOR_WAIT_SECONDS", float("inf"))
         yield
 

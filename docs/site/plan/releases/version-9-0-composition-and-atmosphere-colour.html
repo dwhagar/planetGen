@@ -50,6 +50,7 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <p>Version: 9.0</p>
 <p>Status: paused until 8.1 is complete (its composition, radiation and colour work moved into 8.1 phases 5 to 11 on Boss's word, 5:48 PM EDT 2026-10-23; only the proofs and the headline stay here). Earlier note (Boss, 7:44 PM EDT 2026-10-22: the five cores work 8.1 only; nothing in this version is started or owned until then, except the gates already running for UX.140, UX.128 and NAV.17).</p>
 <h2 id="goal">Goal</h2>
+<p>Replanned on 2026-12-23 (Boss, 1:06 AM EST 12-23, replan card answers: card 7): VIEW.2 and VIEW.3 were split into VIEW.6 to VIEW.17 and retire as split; the headline VIEW.18 needs the two ends of the split (VIEW.14, VIEW.17). The eight shipped cloud and haze rows (MAP.416, 418, 420 to 422 and the others named in the replan) leave the version files.</p>
 <p>Boss (5:31 PM EST on 2026-11-05): 9.1 is folded into 9.0, so this version holds three things: the composition and atmosphere colour, the view from a planet (phase 2, with its sky data, research and dust model built in 8.2 as foundations) and the gravity map (finished in phase 3 from its foundations in 8.2, 8.3 and 8.5). The dynamic population and trade moved to 9.2 (Boss, 6:00 PM EST on 2026-11-05). The numbers 9.2 onward stay as they are.</p>
 <p>What every body, star and atmosphere is made of, worked out from real science, and what follows from it: the colour of the air and the radiation in the air and on the ground. Boss (2026-10-16, 11:25 PM EDT and 11:58 PM EDT): atmosphere composition and the composition of planets, moons, stars and everything is the joint headline of 9.0 with the atmosphere colour; every body has figures on its composition based on actual science, not made up where it can be avoided, and drawing the density first and filling in a fitting composition is as acceptable as deriving it. The atmosphere colour (sky colour and atmosphere colour are the same thing) is the absolute colour, not adapted to the star, and covers gas giants; it shows in the descriptions and replaces the planet colour on the maps. The atmospheric radiation (band transmission and the greenhouse effect from the mixture) and the surface radiation (the dose from the air's shielding and the ground's own composition) are derived the same way. Everything else is built before: the research, the designs and the data tables (the elements, the gases, the materials, the stars) are in 8.1 phases 1 and 2, the star composition function in 8.1 phase 3, and the generation and storage in 8.4 phases 1 to 4, so 9.0 holds the colour, the radiation and what shows them. A major version needs Boss's word. The master note is <a href="../../design/composition/composition-model.html">composition-model.md</a>; the atmosphere plan is <a href="../../design/composition/atmosphere-colour.html">atmosphere-colour.md</a>, based on <a href="../../design/composition/sky-colour-analysis.html">sky-colour-analysis.md</a>. The view from a planet and the gravity map are 9.1, and the backups and repair chain is 8.9 (Boss, 11:26 PM EDT).</p>
 <h2 id="phase-1-the-proofs-and-the-headline">Phase 1: The proofs and the headline</h2>
@@ -114,36 +115,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td></td>
 <td>Body rendering R4b; Boss's plan of 10:26 PM EDT 2026-10-23.</td>
 </tr>
-<tr>
-<td>MAP.416</td>
-<td>Census of cloud and haze data by class</td>
-<td>none</td>
-<td>Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1.</td>
-</tr>
-<tr>
-<td>MAP.418</td>
-<td>(bug) Cloud and haze colour come from the dominant condensate or haze material</td>
-<td>MAP.416</td>
-<td>Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1.</td>
-</tr>
-<tr>
-<td>MAP.420</td>
-<td>Coloured haze shell and limb, sized from tau_haze</td>
-<td>MAP.418</td>
-<td>Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1.</td>
-</tr>
-<tr>
-<td>MAP.421</td>
-<td>Giants get a haze and cloud-deck tint</td>
-<td>MAP.418</td>
-<td>Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1.</td>
-</tr>
-<tr>
-<td>MAP.422</td>
-<td>The info panel line says which of cloud and haze were drawn, and from what</td>
-<td>MAP.418</td>
-<td>Boss, 2026-11-09 (render report); haze and clouds need not be in 8.1.</td>
-</tr>
 </tbody>
 </table></div>
 <h3 id="resource-layer">Resource layer</h3>
@@ -185,12 +156,6 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Split from VIEW.2.</td>
 </tr>
 <tr>
-<td>VIEW.2</td>
-<td>A starmap seen from a planet. RESEARCH WITH BOSS FIRST</td>
-<td>VIEW.11, VIEW.12, VIEW.13, VIEW.14</td>
-<td></td>
-</tr>
-<tr>
 <td>VIEW.15</td>
 <td>Whole-sky PNG: Hammer-Aitoff projection, written with numpy and zlib, cached and served by the API</td>
 <td>VIEW.11, VIEW.12, VIEW.13</td>
@@ -215,15 +180,9 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>Body rendering R16; Boss's plan of 10:26 PM EDT 2026-10-23.</td>
 </tr>
 <tr>
-<td>VIEW.3</td>
-<td>Render the view as a PNG, with constellations</td>
-<td>VIEW.15, VIEW.16, VIEW.17</td>
-<td></td>
-</tr>
-<tr>
 <td>VIEW.18</td>
 <td>Headline of 9.0: the view from a planet, with its starmap, its picture and its constellations</td>
-<td>VIEW.2, VIEW.3</td>
+<td>VIEW.14, VIEW.17</td>
 <td>Headline of 9.0 (Boss, 11:42 PM EDT).</td>
 </tr>
 </tbody>

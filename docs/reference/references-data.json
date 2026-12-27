@@ -229972,6 +229972,33 @@
    "volume": "39",
    "year": 2004
   },
+  "10.1111/j.1945-5100.2005.tb00157.x": {
+   "authors": [
+    [
+     "COLLINS",
+     "G. S."
+    ],
+    [
+     "MELOSH",
+     "H. J."
+    ],
+    [
+     "MARCUS",
+     "R. A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1111/j.1945-5100.2005.tb00157.x",
+   "editors": [],
+   "journal": "M&PS",
+   "page": "817",
+   "publisher": "Wiley",
+   "src": "crossref",
+   "title": "Earth Impact Effects Program: A Web-based computer program for calculating the regional environmental consequences of a meteoroid impact on Earth",
+   "type": "journal-article",
+   "volume": "40",
+   "year": 2005
+  },
   "10.1111/j.1945-5100.2005.tb00395.x": {
    "authors": [
     [
@@ -290261,7 +290288,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5426,
+ "id_next": 5427,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -294333,6 +294360,7 @@
   "10.1111/j.1945-5100.2003.tb00305.x": "R0544",
   "10.1111/j.1945-5100.2004.tb00051.x": "R3534",
   "10.1111/j.1945-5100.2004.tb00337.x": "R0851",
+  "10.1111/j.1945-5100.2005.tb00157.x": "R5426",
   "10.1111/j.1945-5100.2005.tb00395.x": "R4625",
   "10.1111/j.1945-5100.2008.tb00694.x": "R0164",
   "10.1111/j.1945-5100.2009.tb01209.x": "R4079",

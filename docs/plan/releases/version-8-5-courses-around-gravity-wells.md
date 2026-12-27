@@ -20,7 +20,6 @@ The saved course record and its list, open and rename.
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
-| NAV.4 | Save a course |  | Per browser now; NAV.19 moves it into accounts in phase 3+. |
 | NAV.19 | Saved courses in the account (after USR.7) | USR.7 |  |
 | DB.111 | Storage for vessels and stations: the vessel table (Object ID, owner, name, kind, speed table entry, state, anchor, course id, departure and arrival time, finished legs) and the owner and free-point columns on facilities if it lacks them | NAV.4 |  |
 
@@ -28,7 +27,6 @@ The saved course record and its list, open and rename.
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
-| GEN.537 | Design the plan configuration: the boundaries of the sector plan, how far scatters go, which sector addresses are valid, and the two switches halo and satellite galaxies (both default off) |  | Boss, 2026-10-17, 4:48 PM EDT (two switches, plan configuration). |
 | GEN.538 | The plan configuration is the single source of the plan's boundaries, scatter reach and valid sector addresses: scatter and sector generation read it and never decide them | GEN.537, GEN.301 | Boss, 2026-10-17, 4:48 PM EDT (two switches, plan configuration). |
 | GEN.539 | The halo command: its own command that switches the halo on or off in the plan configuration (default off) and sets how far the halo reaches | GEN.538 | Boss, 2026-10-17, 4:48 PM EDT (two switches, plan configuration). |
 | GEN.540 | The satellite galaxies command: its own command that switches the satellite galaxies on or off in the plan configuration (default off), separate from the halo | GEN.538 | Boss, 2026-10-17, 4:48 PM EDT (two switches, plan configuration). |
@@ -53,7 +51,6 @@ Showing courses on the maps and bending them around keep-out spheres.
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
-| NAV.56 | Census of overlapping keep-out spheres in a generated galaxy |  | Research: decides the overlap policy. |
 
 ### Gravity layers on the Sector and System Maps (Boss, 5:14 PM EST on 2026-11-05)
 

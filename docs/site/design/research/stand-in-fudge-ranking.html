@@ -52,7 +52,7 @@ main{padding:16px 16px 60px}}
 <li><strong>Share</strong> is the share of the <em>variance</em> of a quantity that one stand-in makes (the movement of the quantity when the stand-in goes across its registered range, widened by the tier factor, clipped at half the gap between two class edges, squared). The shares of a quantity add to 100 percent.</li>
 <li><strong>Width falls by</strong> is <code>1 - sqrt(1 - share)</code>: how much the width of the quantity shrinks if that one stand-in were exact. It is the research payoff, and it is largest for the stand-in with the most share of the widest quantity.</li>
 <li><strong>Score</strong> is the unreliability score of the ranking report of 11-06: tier number minus one plus the tweak points (L0 0, L1 0.5, L2 1, L3 3, L4 4); 0 best, 12 worst. A stand-in with a high score and a high share is the one to research first; one with a high share and a low score has a source already, and the source's range is the thing to narrow.</li>
-<li>The sample is 40 systems of seed 20261108, 40 systems of seed 20262108, 40 systems of seed 20263108 (471 body passes) with the end stages of rocky planets and moons made again.</li>
+<li>The sample is 40 systems of seed 20261108, 40 systems of seed 20262108, 40 systems of seed 20263108 (2865 body passes) with the end stages of rocky planets and moons made again.</li>
 </ul>
 <h2 id="the-quantities-and-what-makes-their-width">The quantities and what makes their width</h2>
 <div class="table"><table>
@@ -70,30 +70,30 @@ main{padding:16px 16px 60px}}
 <tbody>
 <tr>
 <td>ammonia_water_mass_fraction</td>
-<td>0.01092</td>
+<td>0.004569</td>
 <td>plain</td>
 <td>measured</td>
-<td>3</td>
+<td>8</td>
 <td>0%</td>
-<td>OD1 (64%)</td>
+<td>PT1 (28%)</td>
 </tr>
 <tr>
 <td>co2_partial_pa</td>
-<td>2.749</td>
+<td>1.843</td>
 <td>ln of a ratio</td>
 <td>measured</td>
-<td>19</td>
+<td>18</td>
 <td>0%</td>
-<td>OD1 (41%)</td>
+<td>PT1 (30%)</td>
 </tr>
 <tr>
 <td>coldest_region_k</td>
-<td>4.696</td>
+<td>2.347</td>
 <td>plain</td>
 <td>measured</td>
-<td>30</td>
-<td>22%</td>
-<td>SAB2 (27%)</td>
+<td>15</td>
+<td>0%</td>
+<td>AM22 (32%)</td>
 </tr>
 <tr>
 <td>gravity_g</td>
@@ -106,12 +106,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>hottest_region_k</td>
-<td>10.22</td>
+<td>4.839</td>
 <td>plain</td>
 <td>measured</td>
-<td>30</td>
-<td>18%</td>
-<td>SAB2 (40%)</td>
+<td>15</td>
+<td>0%</td>
+<td>AM22 (28%)</td>
 </tr>
 <tr>
 <td>mass_earth</td>
@@ -124,98 +124,98 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>night_temperature_k</td>
-<td>4.497</td>
-<td>plain</td>
-<td>measured</td>
-<td>31</td>
-<td>23%</td>
-<td>SS7 (23%)</td>
-</tr>
-<tr>
-<td>o2_partial_pa</td>
-<td>0.2024</td>
-<td>ln of a ratio</td>
-<td>measured</td>
-<td>5</td>
-<td>0%</td>
-<td>OD1 (71%)</td>
-</tr>
-<tr>
-<td>ocean_fraction</td>
-<td>0.02593</td>
-<td>plain</td>
-<td>measured</td>
-<td>7</td>
-<td>0%</td>
-<td>PT1 (85%)</td>
-</tr>
-<tr>
-<td>pressure_pa</td>
-<td>0.4633</td>
-<td>ln of a ratio</td>
-<td>measured</td>
-<td>19</td>
-<td>0%</td>
-<td>PT1 (43%)</td>
-</tr>
-<tr>
-<td>reducing_share</td>
-<td>0.03823</td>
-<td>plain</td>
-<td>measured</td>
-<td>22</td>
-<td>0%</td>
-<td>PT1 (60%)</td>
-</tr>
-<tr>
-<td>share_ch4</td>
-<td>0.01114</td>
-<td>plain</td>
-<td>measured</td>
-<td>22</td>
-<td>0%</td>
-<td>DSC9 (23%)</td>
-</tr>
-<tr>
-<td>share_co2</td>
-<td>0.08434</td>
+<td>2.366</td>
 <td>plain</td>
 <td>measured</td>
 <td>15</td>
 <td>0%</td>
-<td>OD1 (43%)</td>
+<td>AM22 (31%)</td>
+</tr>
+<tr>
+<td>o2_partial_pa</td>
+<td>0.1394</td>
+<td>ln of a ratio</td>
+<td>measured</td>
+<td>7</td>
+<td>0%</td>
+<td>AM23 (44%)</td>
+</tr>
+<tr>
+<td>ocean_fraction</td>
+<td>0.01491</td>
+<td>plain</td>
+<td>measured</td>
+<td>4</td>
+<td>0%</td>
+<td>PT1 (78%)</td>
+</tr>
+<tr>
+<td>pressure_pa</td>
+<td>0.3139</td>
+<td>ln of a ratio</td>
+<td>measured</td>
+<td>11</td>
+<td>0%</td>
+<td>AM22 (29%)</td>
+</tr>
+<tr>
+<td>reducing_share</td>
+<td>0.02679</td>
+<td>plain</td>
+<td>measured</td>
+<td>19</td>
+<td>0%</td>
+<td>PT1 (35%)</td>
+</tr>
+<tr>
+<td>share_ch4</td>
+<td>0.005325</td>
+<td>plain</td>
+<td>measured</td>
+<td>16</td>
+<td>0%</td>
+<td>PT1 (27%)</td>
+</tr>
+<tr>
+<td>share_co2</td>
+<td>0.06351</td>
+<td>plain</td>
+<td>measured</td>
+<td>10</td>
+<td>0%</td>
+<td>PT1 (36%)</td>
 </tr>
 <tr>
 <td>share_so2</td>
-<td>0.001889</td>
+<td>0.003526</td>
 <td>plain</td>
 <td>measured</td>
-<td>8</td>
+<td>7</td>
 <td>0%</td>
-<td>MR1 (42%)</td>
+<td>PT1 (29%)</td>
 </tr>
 <tr>
 <td>temperature_k</td>
-<td>7.311</td>
+<td>3.864</td>
 <td>plain</td>
 <td>measured</td>
-<td>25</td>
-<td>0%</td>
+<td>21</td>
+<td>6%</td>
 <td>SAB2 (27%)</td>
 </tr>
 <tr>
 <td>wet_bulb_c</td>
-<td>6.245</td>
+<td>2.89</td>
 <td>plain</td>
 <td>measured</td>
-<td>31</td>
-<td>17%</td>
-<td>SAB2 (41%)</td>
+<td>15</td>
+<td>0%</td>
+<td>AM22 (28%)</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="the-stand-ins-largest-share-of-any-quantity-first">The stand-ins, largest share of any quantity first</h2>
-<p>Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 2013 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.</p>
+<p>Every stand-in that makes at least 1 percent of the variance of a class quantity (20 of the 2023 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -239,34 +239,34 @@ main{padding:16px 16px 60px}}
 <td>T9</td>
 <td>L0</td>
 <td>8</td>
-<td>ocean_fraction 85%</td>
-<td>62% of ocean_fraction</td>
-<td>ocean_fraction 85%, reducing_share 60%, pressure_pa 43%, share_co2 29%, o2_partial_pa 26%, share_ch4 21%, co2_partial_pa 19%, temperature_k 14%</td>
+<td>ocean_fraction 78%</td>
+<td>53% of ocean_fraction</td>
+<td>ocean_fraction 78%, share_co2 36%, reducing_share 35%, co2_partial_pa 30%, share_so2 29%, ammonia_water_mass_fraction 28%, share_ch4 27%, pressure_pa 26%, temperature_k 16%</td>
 <td>planet_type.TERRESTRIAL_MAX_ENVELOPE 0.002 (= <code>envelope_escape.BARE_BELOW</code>, row AM82; 0.005 until GEN.1710) ...</td>
 </tr>
 <tr>
 <td>2</td>
-<td>OD1</td>
-<td>6.72</td>
-<td>T6</td>
+<td>AM23</td>
+<td>6.7</td>
+<td>T7</td>
 <td>L0</td>
-<td>5</td>
-<td>o2_partial_pa 71%</td>
-<td>47% of o2_partial_pa</td>
-<td>o2_partial_pa 71%, ammonia_water_mass_fraction 64%, share_co2 43%, co2_partial_pa 41%, share_so2 35%, pressure_pa 23%, night_temperature_k 8%, coldest_region_k 7%, hottest_region_k 7%, wet_bulb_c 6%, reducing_share 3%, ocean_fraction 3%, temperature_k 3%, share_ch4 1%</td>
-<td>tuning.WEIRDNESS_DIAL 1.0, the multiplier on every oddity rate (0 turns every oddity off)</td>
+<td>6</td>
+<td>o2_partial_pa 44%</td>
+<td>25% of o2_partial_pa</td>
+<td>o2_partial_pa 44%, coldest_region_k 32%, night_temperature_k 31%, co2_partial_pa 30%, pressure_pa 29%, share_so2 29%, hottest_region_k 28%, share_co2 28%, wet_bulb_c 28%, ammonia_water_mass_fraction 27%, reducing_share 22%, share_ch4 11%, ocean_fraction 11%, temperature_k 10%</td>
+<td>mixture_escape.LOST_TOTAL</td>
 </tr>
 <tr>
 <td>3</td>
-<td>MR1</td>
-<td>6.219</td>
-<td>T4</td>
-<td>L1</td>
-<td>3.5</td>
-<td>share_so2 42%</td>
-<td>24% of share_so2</td>
-<td>share_so2 42%, co2_partial_pa 5%, share_co2 3%, hottest_region_k 3%, o2_partial_pa 2%, wet_bulb_c 2%, ocean_fraction 2%, coldest_region_k 2%, night_temperature_k 2%</td>
-<td>mantle_reservoirs.CAPACITY_FRACTION upper mantle 0.02 wt% (200 ppm): the top of the 50 to 200 ppm the upper ...</td>
+<td>AM22</td>
+<td>6.7</td>
+<td>T7</td>
+<td>L0</td>
+<td>6</td>
+<td>o2_partial_pa 41%</td>
+<td>23% of o2_partial_pa</td>
+<td>o2_partial_pa 41%, coldest_region_k 32%, night_temperature_k 31%, co2_partial_pa 30%, pressure_pa 29%, share_so2 29%, hottest_region_k 28%, share_co2 28%, wet_bulb_c 28%, ammonia_water_mass_fraction 27%, reducing_share 22%, share_ch4 11%, ocean_fraction 11%, temperature_k 10%</td>
+<td>mixture_escape.LOST_BELOW</td>
 </tr>
 <tr>
 <td>4</td>
@@ -275,190 +275,190 @@ main{padding:16px 16px 60px}}
 <td>T6</td>
 <td>L1</td>
 <td>5.5</td>
-<td>wet_bulb_c 41%</td>
-<td>23% of wet_bulb_c</td>
-<td>wet_bulb_c 41%, hottest_region_k 40%, temperature_k 27%, coldest_region_k 27%, night_temperature_k 10%, pressure_pa 5%, ocean_fraction 3%, co2_partial_pa 3%, reducing_share 2%, share_so2 1%</td>
+<td>wet_bulb_c 28%</td>
+<td>15% of wet_bulb_c</td>
+<td>wet_bulb_c 28%, hottest_region_k 28%, temperature_k 27%, coldest_region_k 13%, night_temperature_k 13%, o2_partial_pa 4%, share_co2 3%, pressure_pa 3%, reducing_share 2%, share_so2 2%, co2_partial_pa 1%</td>
 <td>albedo_color.WET_SHARE 0.5: the share of the ocean row's shift the wet range (ocean under cloud) takes</td>
 </tr>
 <tr>
 <td>5</td>
-<td>SS7</td>
-<td>6.91</td>
-<td>T7</td>
-<td>L3</td>
-<td>9</td>
-<td>night_temperature_k 23%</td>
-<td>12% of night_temperature_k</td>
-<td>night_temperature_k 23%, coldest_region_k 21%, hottest_region_k 18%, wet_bulb_c 17%</td>
-<td>regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical ...</td>
-</tr>
-<tr>
-<td>6</td>
-<td>DSC9</td>
-<td>6.213</td>
-<td>T6</td>
-<td>L2</td>
-<td>6</td>
-<td>share_ch4 23%</td>
-<td>12% of share_ch4</td>
-<td>share_ch4 23%, temperature_k 10%, co2_partial_pa 7%, reducing_share 3%</td>
-<td>disk_condensation.ENVELOPE_METAL_SHARE 0.06: the share of a giant's bulk heavy-element enrichment (f5) that ...</td>
-</tr>
-<tr>
-<td>7</td>
-<td>CC17</td>
-<td>6.22</td>
-<td>T5</td>
-<td>L0</td>
-<td>4</td>
-<td>share_so2 22%</td>
-<td>11% of share_so2</td>
-<td>share_so2 22%, share_co2 3%, ocean_fraction 2%, wet_bulb_c 1%, co2_partial_pa 1%, hottest_region_k 1%</td>
-<td>tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed ...</td>
-</tr>
-<tr>
-<td>8</td>
-<td>DSC8</td>
-<td>6.213</td>
-<td>T6</td>
-<td>L2</td>
-<td>6</td>
-<td>share_ch4 19%</td>
-<td>10% of share_ch4</td>
-<td>share_ch4 19%, temperature_k 7%</td>
-<td>disk_condensation.RECIPE_C_OVER_O_SPREAD_EXPONENT 0.5: the power of the ratio of f7 to its median that ...</td>
-</tr>
-<tr>
-<td>9</td>
-<td>AM70</td>
-<td>6.7</td>
-<td>T3</td>
-<td>L0</td>
-<td>2</td>
-<td>reducing_share 18%</td>
-<td>10% of reducing_share</td>
-<td>reducing_share 18%, night_temperature_k 12%, coldest_region_k 11%, co2_partial_pa 10%, pressure_pa 9%, hottest_region_k 9%, wet_bulb_c 8%, temperature_k 4%, ocean_fraction 3%, share_co2 1%</td>
-<td>thermosphere.COLLISION_CROSS_SECTION_M2</td>
-</tr>
-<tr>
-<td>10</td>
-<td>HZ2</td>
-<td>6.33</td>
-<td>T3</td>
-<td>L1</td>
-<td>2.5</td>
-<td>ammonia_water_mass_fraction 18%</td>
-<td>9% of ammonia_water_mass_fraction</td>
-<td>ammonia_water_mass_fraction 18%, temperature_k 9%, share_co2 3%, night_temperature_k 2%, coldest_region_k 2%, co2_partial_pa 2%, pressure_pa 2%, wet_bulb_c 2%, hottest_region_k 2%, reducing_share 1%</td>
-<td>aerosols.HAZE_FRACTAL_DIMENSION 2.0 (aggregates grown by cluster-cluster coagulation, 1.8 to 2.2; Titan's ...</td>
-</tr>
-<tr>
-<td>11</td>
-<td>SL2</td>
-<td>6.33</td>
-<td>T2</td>
-<td>L0</td>
-<td>1</td>
-<td>ammonia_water_mass_fraction 18%</td>
-<td>9% of ammonia_water_mass_fraction</td>
-<td>ammonia_water_mass_fraction 18%, temperature_k 3%, night_temperature_k 3%, coldest_region_k 2%, co2_partial_pa 2%, hottest_region_k 2%, wet_bulb_c 1%, share_co2 1%, pressure_pa 1%, reducing_share 1%</td>
-<td>stellar_library.FUV_OVER_XUV 1.12 (the far-ultraviolet 912 to 1700 A power of a star's chromosphere over its ...</td>
-</tr>
-<tr>
-<td>12</td>
 <td>DSC7</td>
 <td>6.213</td>
 <td>T3</td>
 <td>L2</td>
 <td>3</td>
-<td>share_ch4 16%</td>
-<td>8% of share_ch4</td>
-<td>share_ch4 16%, temperature_k 7%, reducing_share 2%</td>
+<td>share_ch4 19%</td>
+<td>10% of share_ch4</td>
+<td>share_ch4 19%, temperature_k 5%</td>
 <td>disk_condensation.RECIPE_C_OVER_O_MEDIAN 0.511 (worked out by <code>recipe_c_over_o_median</code> from the shape of f7) ...</td>
 </tr>
 <tr>
-<td>13</td>
-<td>DSC3</td>
+<td>6</td>
+<td>AM70</td>
+<td>6.7</td>
+<td>T3</td>
+<td>L0</td>
+<td>2</td>
+<td>ammonia_water_mass_fraction 17%</td>
+<td>9% of ammonia_water_mass_fraction</td>
+<td>ammonia_water_mass_fraction 17%, reducing_share 11%, pressure_pa 9%, night_temperature_k 7%, coldest_region_k 7%, wet_bulb_c 5%, hottest_region_k 5%, co2_partial_pa 3%, o2_partial_pa 2%, temperature_k 2%, share_ch4 2%, ocean_fraction 1%</td>
+<td>thermosphere.COLLISION_CROSS_SECTION_M2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>DSC8</td>
 <td>6.213</td>
-<td>T2</td>
-<td>L1</td>
-<td>1.5</td>
-<td>share_ch4 15%</td>
-<td>8% of share_ch4</td>
-<td>share_ch4 15%, temperature_k 5%, reducing_share 3%</td>
-<td>disk_condensation.REFRACTORY_CARBON_SHARE 0.5, REFRACTORY_LINE_K 500 and CO_PER_CO2 5: about half the carbon ...</td>
-</tr>
-<tr>
-<td>14</td>
-<td>IC1</td>
-<td>6.23</td>
 <td>T6</td>
-<td>L1</td>
-<td>5.5</td>
-<td>night_temperature_k 12%</td>
-<td>6% of night_temperature_k</td>
-<td>night_temperature_k 12%, wet_bulb_c 8%, coldest_region_k 8%, hottest_region_k 7%</td>
-<td>icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform ...</td>
+<td>L2</td>
+<td>6</td>
+<td>share_ch4 10%</td>
+<td>5% of share_ch4</td>
+<td>share_ch4 10%, temperature_k 5%</td>
+<td>disk_condensation.RECIPE_C_OVER_O_SPREAD_EXPONENT 0.5: the power of the ratio of f7 to its median that ...</td>
 </tr>
 <tr>
-<td>15</td>
+<td>8</td>
+<td>DSC9</td>
+<td>6.213</td>
+<td>T6</td>
+<td>L2</td>
+<td>6</td>
+<td>share_ch4 7%</td>
+<td>4% of share_ch4</td>
+<td>share_ch4 7%, temperature_k 5%</td>
+<td>disk_condensation.ENVELOPE_METAL_SHARE 0.06: the share of a giant's bulk heavy-element enrichment (f5) that ...</td>
+</tr>
+<tr>
+<td>9</td>
 <td>AM44</td>
 <td>6.7</td>
 <td>T4</td>
 <td>L0</td>
 <td>3</td>
-<td>share_co2 9%</td>
-<td>4% of share_co2</td>
-<td>share_co2 9%, co2_partial_pa 4%, night_temperature_k 4%, coldest_region_k 4%, hottest_region_k 3%, pressure_pa 2%, wet_bulb_c 2%, temperature_k 1%</td>
+<td>coldest_region_k 7%</td>
+<td>3% of coldest_region_k</td>
+<td>coldest_region_k 7%, night_temperature_k 6%, share_so2 6%, hottest_region_k 5%, o2_partial_pa 4%, wet_bulb_c 4%, share_ch4 3%, reducing_share 2%, pressure_pa 2%, temperature_k 2%, co2_partial_pa 2%, share_co2 1%</td>
 <td>impact_history.IMPACTOR_ESCAPE_COEFFICIENT</td>
 </tr>
 <tr>
-<td>16</td>
-<td>NEB6</td>
-<td>6.75</td>
-<td>T9</td>
-<td>L0</td>
-<td>8</td>
-<td>share_co2 5%</td>
-<td>2% of share_co2</td>
-<td>share_co2 5%, co2_partial_pa 5%, pressure_pa 4%, wet_bulb_c 4%, hottest_region_k 4%, night_temperature_k 3%, coldest_region_k 1%, temperature_k 1%</td>
-<td>nightside_collapse.COLLAPSED_BELOW_RETAINED 0.5: a world keeping under half its gas is called collapsed</td>
+<td>10</td>
+<td>DSC3</td>
+<td>6.213</td>
+<td>T2</td>
+<td>L1</td>
+<td>1.5</td>
+<td>share_ch4 6%</td>
+<td>3% of share_ch4</td>
+<td>share_ch4 6%, temperature_k 4%</td>
+<td>disk_condensation.REFRACTORY_CARBON_SHARE 0.5, REFRACTORY_LINE_K 500 and CO_PER_CO2 5: about half the carbon ...</td>
 </tr>
 <tr>
-<td>17</td>
+<td>11</td>
+<td>CC17</td>
+<td>6.22</td>
+<td>T5</td>
+<td>L0</td>
+<td>4</td>
+<td>share_so2 6%</td>
+<td>3% of share_so2</td>
+<td>share_so2 6%, o2_partial_pa 3%</td>
+<td>tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed ...</td>
+</tr>
+<tr>
+<td>12</td>
+<td>DSC5</td>
+<td>6.213</td>
+<td>T3</td>
+<td>L3</td>
+<td>5</td>
+<td>temperature_k 6%</td>
+<td>3% of temperature_k</td>
+<td>temperature_k 6%</td>
+<td>disk_condensation.NITROGEN_AS_N2 0.6 and NITROGEN_AS_SALTS 0.1; the rest ammonia hydrate</td>
+</tr>
+<tr>
+<td>13</td>
+<td>SS3</td>
+<td>6.246</td>
+<td>T6</td>
+<td>L0</td>
+<td>5</td>
+<td>coldest_region_k 4%</td>
+<td>2% of coldest_region_k</td>
+<td>coldest_region_k 4%, night_temperature_k 4%, wet_bulb_c 3%, hottest_region_k 2%</td>
+<td>a source with a share under <code>sky_suns.MIN_SHARE</code> = 1e-4 of the light is left out; moons, rogue planets and ...</td>
+</tr>
+<tr>
+<td>14</td>
+<td>SL2</td>
+<td>6.33</td>
+<td>T2</td>
+<td>L0</td>
+<td>1</td>
+<td>temperature_k 4%</td>
+<td>2% of temperature_k</td>
+<td>temperature_k 4%, share_co2 2%, coldest_region_k 1%, night_temperature_k 1%</td>
+<td>stellar_library.FUV_OVER_XUV 1.12 (the far-ultraviolet 912 to 1700 A power of a star's chromosphere over its ...</td>
+</tr>
+<tr>
+<td>15</td>
+<td>MR1</td>
+<td>6.219</td>
+<td>T4</td>
+<td>L1</td>
+<td>3.5</td>
+<td>o2_partial_pa 2%</td>
+<td>1% of o2_partial_pa</td>
+<td>o2_partial_pa 2%</td>
+<td>mantle_reservoirs.CAPACITY_FRACTION upper mantle 0.02 wt% (200 ppm): the top of the 50 to 200 ppm the upper ...</td>
+</tr>
+<tr>
+<td>16</td>
 <td>CA5</td>
 <td>6.199</td>
 <td>T6</td>
 <td>L0</td>
 <td>5</td>
-<td>pressure_pa 5%</td>
-<td>2% of pressure_pa</td>
-<td>pressure_pa 5%, night_temperature_k 3%, coldest_region_k 2%, hottest_region_k 1%</td>
+<td>pressure_pa 2%</td>
+<td>1% of pressure_pa</td>
+<td>pressure_pa 2%, co2_partial_pa 1%, night_temperature_k 1%, share_ch4 1%, coldest_region_k 1%</td>
 <td>cloud_albedo.LOCK_Q_OVER_K2 333 (Q 100, k2 0.3), LOCK_BIRTH_SPIN_HOURS 10 and MOMENT_FACTOR 0.4 (the estimate ...</td>
 </tr>
 <tr>
-<td>18</td>
-<td>SP6</td>
-<td>6.14</td>
-<td>T2</td>
+<td>17</td>
+<td>CA2</td>
+<td>6.253</td>
+<td>T6</td>
 <td>L0</td>
-<td>1</td>
-<td>night_temperature_k 5%</td>
-<td>2% of night_temperature_k</td>
-<td>night_temperature_k 5%, coldest_region_k 2%, wet_bulb_c 2%, hottest_region_k 1%</td>
-<td>tidal_spin.ROCKY_MOMENT_FACTOR, GIANT_MOMENT_FACTOR</td>
+<td>5</td>
+<td>co2_partial_pa 2%</td>
+<td>1% of co2_partial_pa</td>
+<td>co2_partial_pa 2%, reducing_share 1%, coldest_region_k 1%, night_temperature_k 1%, hottest_region_k 1%, wet_bulb_c 1%</td>
+<td>a comet's perihelion is read as the distance from the Sun at which it would be lit as much: the lit distance ...</td>
+</tr>
+<tr>
+<td>18</td>
+<td>SS6</td>
+<td>6.91</td>
+<td>T6</td>
+<td>L0</td>
+<td>5</td>
+<td>night_temperature_k 1%</td>
+<td>1% of night_temperature_k</td>
+<td>night_temperature_k 1%</td>
+<td>surface_cycle.PERIODIC_TOLERANCE 0.02 and MAX_PERIODIC_ORBITS 12 (the solar day may be stretched by 2 ...</td>
 </tr>
 <tr>
 <td>19</td>
-<td>DSC6</td>
+<td>DSC4</td>
 <td>6.213</td>
 <td>T3</td>
-<td>L2</td>
-<td>3</td>
-<td>temperature_k 5%</td>
-<td>2% of temperature_k</td>
-<td>temperature_k 5%</td>
-<td>disk_condensation.SULFUR_AS_H2S 0.3: the sulfur in H<sub>2</sub>S ice; the rest is troilite in the rock</td>
+<td>L1</td>
+<td>2.5</td>
+<td>temperature_k 1%</td>
+<td>1% of temperature_k</td>
+<td>temperature_k 1%</td>
+<td>disk_condensation.CH4_SHARE_OF_VOLATILE_CARBON 0.042: methane over methane plus CO plus CO<sub>2</sub> of comet 67P</td>
 </tr>
 <tr>
 <td>20</td>
@@ -467,70 +467,10 @@ main{padding:16px 16px 60px}}
 <td>T5</td>
 <td>L2</td>
 <td>5</td>
-<td>night_temperature_k 4%</td>
-<td>2% of night_temperature_k</td>
-<td>night_temperature_k 4%, coldest_region_k 3%, wet_bulb_c 1%</td>
+<td>coldest_region_k 1%</td>
+<td>1% of coldest_region_k</td>
+<td>coldest_region_k 1%, night_temperature_k 1%</td>
 <td>regional_temperature.TRANSPORT_X0 20, the air column in Earth's at which the air removes half of the pole to ...</td>
-</tr>
-<tr>
-<td>21</td>
-<td>RV1</td>
-<td>6.10</td>
-<td>T3</td>
-<td>L2</td>
-<td>3</td>
-<td>reducing_share 3%</td>
-<td>2% of reducing_share</td>
-<td>reducing_share 3%, share_ch4 3%, temperature_k 2%</td>
-<td>radius_valley loss (GEN.822): the hydro-based mass-loss rate of [R2512] integrated over the star's XUV ...</td>
-</tr>
-<tr>
-<td>22</td>
-<td>CA2</td>
-<td>6.253</td>
-<td>T6</td>
-<td>L0</td>
-<td>5</td>
-<td>ocean_fraction 3%</td>
-<td>1% of ocean_fraction</td>
-<td>ocean_fraction 3%, night_temperature_k 2%, coldest_region_k 2%, wet_bulb_c 2%, reducing_share 1%, hottest_region_k 1%</td>
-<td>a comet's perihelion is read as the distance from the Sun at which it would be lit as much: the lit distance ...</td>
-</tr>
-<tr>
-<td>23</td>
-<td>CC16</td>
-<td>6.22</td>
-<td>T6</td>
-<td>L2</td>
-<td>6</td>
-<td>share_co2 3%</td>
-<td>1% of share_co2</td>
-<td>share_co2 3%, co2_partial_pa 1%</td>
-<td>climate_branches.ICE_FREE_ABOVE_K 305, ICE_COVERED_BELOW_K 240 and ICE_FRACTION_EXPONENT 3 (the mean surface ...</td>
-</tr>
-<tr>
-<td>24</td>
-<td>CA3</td>
-<td>6.253</td>
-<td>T6</td>
-<td>L0</td>
-<td>5</td>
-<td>night_temperature_k 1%</td>
-<td>1% of night_temperature_k</td>
-<td>night_temperature_k 1%, coldest_region_k 1%, hottest_region_k 1%, wet_bulb_c 1%</td>
-<td>a star's spectrum and the comet's size do not change the distance: only the luminosity does</td>
-</tr>
-<tr>
-<td>25</td>
-<td>TM2</td>
-<td>6.25</td>
-<td>T2</td>
-<td>L1</td>
-<td>1.5</td>
-<td>night_temperature_k 1%</td>
-<td>1% of night_temperature_k</td>
-<td>night_temperature_k 1%</td>
-<td>moon_orbits.HILL_ESCAPE_FRACTION 0.4 (a moon pushed beyond this share of the planet's Hill radius is lost)</td>
 </tr>
 </tbody>
 </table></div>

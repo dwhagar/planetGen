@@ -21,6 +21,6 @@
       {%- endfor %}
     </tbody>
   </table></div>
-  <p><a href="{{ type_url }}">All {{ class_type.name|lower }}</a></p>
+  <p><a href="{{ type_url }}">All {{ class_type.name|lower }}</a>{% if codes_url %} · <a href="{{ codes_url }}">What the digit of a class code means</a>{% endif %}</p>
 </section>
 {% endblock %}

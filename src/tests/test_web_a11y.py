@@ -657,6 +657,32 @@ def _overflow(page):
                         if (out.length >= 5) break;
                     }
                 }
+                if (!out.length) {
+                    // Nothing sticks out of an unclipped parent in the page's own tree: look inside the components' shadow roots too (an
+                    // element there is not in `body *`), skipping what a scrolling or hidden parent clips, and name the five reaching furthest.
+                    const all = [];
+                    const walk = (root) => {
+                        for (const el of root.querySelectorAll("*")) {
+                            if (el.shadowRoot) walk(el.shadowRoot);
+                            const r = el.getBoundingClientRect();
+                            if (r.right <= view + 1) continue;
+                            let clipped = false;
+                            for (let up = el.parentNode; up && up !== document.body && up !== document; up = up.parentNode || up.host) {
+                                if (up.nodeType === 1 && getComputedStyle(up).overflowX !== "visible") { clipped = true; break; }
+                                if (up.nodeType === 11) up = up.host;
+                                if (!up) break;
+                            }
+                            if (clipped || getComputedStyle(el).position === "fixed") continue;
+                            all.push([r.right, el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") +
+                                (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\\s+/).join(".") : "") +
+                                " right=" + Math.round(r.right)]);
+                        }
+                    };
+                    walk(document);
+                    all.sort((x, y) => y[0] - x[0]);
+                    for (const item of all.slice(0, 5)) out.push(item[1]);
+                    if (!out.length) out.push("nothing reaches past " + view + " in the page or its components' shadow roots");
+                }
                 return out;
             }"""
         )
@@ -711,8 +737,13 @@ def test_page_is_accessible_and_fits(browser, axe_source, base_url, page_targets
 
         if SCREENSHOT_DIR:
             os.makedirs(SCREENSHOT_DIR, exist_ok=True)
-            page.screenshot(path=os.path.join(SCREENSHOT_DIR, f"{endpoint[4:]}-{viewport}-{scheme}.png"),
-                            full_page=True)
+            shot = os.path.join(SCREENSHOT_DIR, f"{endpoint[4:]}-{viewport}-{scheme}.png")
+            try:
+                page.screenshot(path=shot, full_page=True)
+            except sync_api.Error:
+                # Chromium cannot capture a page taller than 16,384 px ("clip dimensions are too large"): the picture is for people to look at,
+                # so a page that long gets its top screen instead of failing a test whose checks are the ones below.
+                page.screenshot(path=shot)
 
         problems += _overflow(page)
         problems += _axe_blocking(page, axe_source)

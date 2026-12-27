@@ -37,11 +37,43 @@ runs:
       shell: bash
       run: python -m pip install --upgrade pip && pip install -e ".[${{ inputs.extras }}]"
 
+    - name: Restore the backup copy of the datasets
+      # The datasets and the NLTK words corpus are kept in this repository's own private Actions cache by dataset-backup.yml (made from the upstream hosts, every file
+      # checked against the catalogue's sha256). Nothing is published: the cache is readable only by this repository's runs. A miss is fine, the hosts are asked as before.
+      id: dataset-backup
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/dataset-backup
+        key: dataset-backup-v1-none
+        restore-keys: dataset-backup-v1-
+
+    - name: Point setup at the backup copy
+      shell: bash
+      run: |
+        if [ -f "$RUNNER_TEMP/dataset-backup/MANIFEST.sha256" ]; then
+          echo "PLANETGEN_DATASET_BACKUP=$RUNNER_TEMP/dataset-backup" >> "$GITHUB_ENV"
+          echo "Backup copy restored: $(wc -l < "$RUNNER_TEMP/dataset-backup/MANIFEST.sha256") files"
+        else
+          echo "::warning::No backup copy of the datasets in the cache yet (run the Dataset backup workflow); the data hosts are asked directly."
+        fi
+
     - name: Pre-fetch the NLTK 'words' corpus
       # planetgen/names/wordlists.py checks nltk.data.find() before ever downloading; fetching here means a rate-limited
       # download never fails a test partway through.
       shell: bash
-      run: python -m nltk.downloader words
+      run: |
+        # The backup copy first (dataset-backup.yml): the corpus goes where nltk looks and no download is made.
+        if [ -n "$PLANETGEN_DATASET_BACKUP" ] && [ -f "$PLANETGEN_DATASET_BACKUP/nltk_words.zip" ]; then
+          mkdir -p "$HOME/nltk_data/corpora" && cp "$PLANETGEN_DATASET_BACKUP/nltk_words.zip" "$HOME/nltk_data/corpora/words.zip"
+          if python -c "import nltk; nltk.data.find('corpora/words')"; then exit 0; fi
+        fi
+        # The download host answers 503 now and then (12-25: two shards of a full run died on it), so it is tried again with a longer wait each time.
+        for attempt in 1 2 3 4 5 6 7 8; do
+          if python -m nltk.downloader words < /dev/null; then exit 0; fi
+          echo "NLTK download attempt $attempt failed; waiting before the next"
+          sleep $((attempt * 30))
+        done
+        python -m nltk.downloader words < /dev/null
 
     - name: Restore the star sampling tables kept by an earlier run
       # A cold first sector fill builds the bright-star tables (about 4 minutes on a lane, several times that on a hosted runner, TEST.936), which is
@@ -60,6 +92,10 @@ runs:
       with:
         path: ${{ runner.temp }}/datasets
         key: datasets-v1-${{ hashFiles('src/planetgen/datasets/**') }}
+        # A change to the datasets code changes the key, and the data hosts (warwick.ac.uk, mist.science) were down for hours on 12-23 and 12-24, so
+        # a cold fetch failed every job and the math check timed out at 30 minutes, which cancelled the whole run. The newest earlier copy is
+        # restored instead: the fetch below keeps every file it already has and gets only what is new.
+        restore-keys: datasets-v1-
 
     - name: Fetch the datasets the tests read
       if: ${{ inputs.datasets == 'true' }}
@@ -111,3 +147,21 @@ runs:
         else
           echo "No passwordless sudo: skipping Chromium's system libraries (install them once, see docs/reference/ci-runners.md)"
         fi
+        # The pages' font is `system-ui`, which is whatever the machine's default font is, and the layout tests (widths of the phone pages, the
+        # system map's controls, the info card's height) are written against Inter, the default of the machines they were written on. A runner
+        # whose default is wider fails them by a few pixels, so the runner gets Inter too and the log says which font answered.
+        if sudo -n true 2>/dev/null; then
+          sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq fonts-inter || echo "::warning::fonts-inter could not be installed; the layout tests may measure another font"
+        fi
+        # Installing it is not enough: the runner's own default (DejaVu Sans) still answers `system-ui` and `sans-serif`, so Inter goes first.
+        mkdir -p "$HOME/.config/fontconfig"
+        cat > "$HOME/.config/fontconfig/fonts.conf" <<'FONTS'
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+        <fontconfig>
+          <alias binding="same"><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+          <alias binding="same"><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+        </fontconfig>
+        FONTS
+        fc-cache -f >/dev/null 2>&1 || true
+        echo "Font for system-ui: $(fc-match system-ui) / sans-serif: $(fc-match sans-serif)"

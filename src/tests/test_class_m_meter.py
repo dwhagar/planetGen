@@ -96,8 +96,9 @@ def test_the_sunlike_sample_is_fixed(meter):
     census = sys.modules["class_census"]
     jobs = census.jobs_for("sunlike", 25)
     assert len(jobs) == 25
-    assert jobs[0] == ("sunlike", 30000, {"STAR_TYPE": "F7V"})
-    assert jobs[10] == ("sunlike", 30010, {"STAR_TYPE": "F7V"})
+    from planetgen import tuning
+    assert jobs[0] == ("sunlike", 30000, {"STAR_TYPE": "F7V", "LIFE_ENERGY": tuning.LIFE_ENERGY_DEFAULT})      # GEN.2088: the meter draws at the galaxy's Life energy default
+    assert jobs[10] == ("sunlike", 30010, {"STAR_TYPE": "F7V", "LIFE_ENERGY": tuning.LIFE_ENERGY_DEFAULT})
     assert jobs[9][2]["STAR_TYPE"] == "K2V"
     assert len(census.jobs_for("sunlike")) == 400
 

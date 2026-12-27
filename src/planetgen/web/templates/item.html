@@ -186,7 +186,8 @@
   {%- if planet.life or planet.life_class %}
   <h3 id="life-paragraph-heading">Life</h3>
   {%- if planet.life_class %}
-  {%- if planet.life_class.paragraph %}<p class="life-summary">{{ planet.life_class.paragraph }}</p>{% endif %}
+  {%- if planet.life_class.sentences %}<ul class="life-summary">{% for item in planet.life_class.sentences %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
+  {%- if planet.life_class.why %}<ul class="life-why">{% for sentence in planet.life_class.why %}<li>{{ sentence }}</li>{% endfor %}</ul>{% endif %}
   {%- if planet.life_class.readings %}
   <div class="table-scroll" tabindex="0"><table class="life-readings">
     <caption class="sr-only">Each kind of life on this {{ kind_label|lower }}</caption>
@@ -227,13 +228,12 @@
     {{ life_air.svg }}
     <ul class="life-air-legend">{{ life_air.legend }}{{ life_air.marks }}</ul>
     <ol class="life-air-stages">{% for stage in life_air.stages %}<li value="{{ stage.number }}">{{ stage.name }}, {{ stage.age }} Gyr</li>{% endfor %}</ol>
-    {%- if life_air.extinctions %}
-    <p class="sheet-help">Mass extinctions (each killed at least {{ life_air.extinction_floor }} of the species):</p>
-    <ul class="life-air-extinctions">{% for event in life_air.extinctions %}<li>{{ event.age }} Gyr: {{ event.cause }}, {{ event.killed }} of species</li>{% endfor %}</ul>
-    {%- endif %}
-    {%- if life_air.life_ages %}
-    <p class="sheet-help">The ages of life between them (each ended by a mass extinction, the last still going):</p>
-    <ol class="life-air-ages">{% for age in life_air.life_ages %}<li value="{{ age.number }}">{{ age.span }} Gyr{% if age.ended %}, ended by {{ age.ended }}{% endif %}</li>{% endfor %}</ol>
+    {%- if life_air.history_table.rows %}
+    <p class="sheet-help">The ages of life, each ended by a mass extinction (one that killed at least {{ life_air.extinction_floor }} of the species), the last still going:</p>
+    <table class="life-air-history">
+      <thead><tr>{% for head in life_air.history_table.header %}<th scope="col">{{ head }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in life_air.history_table.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
     {%- endif %}
     {%- if life_air.note %}<p class="sheet-help life-air-note">{{ life_air.note }}</p>{% endif %}
     {%- if life_air.makers %}

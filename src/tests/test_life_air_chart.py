@@ -93,3 +93,14 @@ def test_the_page_lists_only_the_mass_extinctions_and_the_ages_name_the_one_that
     assert [event["age"] for event in view["extinctions"]] == ["2.50", "3.00"] and view["svg"].count('class="life-air-event"') == 2
     assert view["extinction_floor"] == "60 percent"
     assert view["life_ages"][0]["ended"] == "the mass extinction at 2.50 Gyr" and view["life_ages"][1]["ended"] == ""
+
+
+def test_the_ages_of_life_and_the_extinctions_that_ended_them_are_one_table():
+    """UX.355: one row for each age of life (number, from, to, length, what ended it, the share killed) in place of two lists of repeated text."""
+    events = [{"age_gyr": 2.5, "cause": "impact", "kill_share": 0.7}]
+    ages = [{"number": 1, "start_gyr": 0.2, "end_gyr": 2.5, "cause": "impact", "kill_share": 0.7}, {"number": 2, "start_gyr": 2.5, "end_gyr": None, "cause": None, "kill_share": 0.0}]
+    table = life_air_chart.chart({**HISTORY, "events": events, "life_ages": ages}, "1a")["history_table"]
+    assert table["header"][0] == "Age of life" and len(table["rows"]) == 2
+    first, last = table["rows"]
+    assert first[:4] == ["1", "0.20", "2.50", "2.30"] and first[5] == "70 percent"
+    assert last[1:3] == ["2.50", "now"] and last[4] == "still going" and last[5] == ""

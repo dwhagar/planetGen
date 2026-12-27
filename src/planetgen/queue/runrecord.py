@@ -110,6 +110,8 @@ class Stage:
             (`stagetimes`), which `runeta` turns into a rate once the units are known (PERF.184).
         unit_seconds (float, optional): What the job profile says a unit of the stage's command takes on this machine (OPS.159, `profiletime`), which the untimed
             estimate (`roughtime`) uses in place of its typed 20 s.
+        item_seconds (float, optional): What the job profile says one item of the stage's command takes on this machine (OPS.424, `profiletime.item_seconds`). The untimed estimate multiplies it by the unit's cost once the stage is cut, so a
+            unit of a big sector is not taken for the median unit of the samples; `unit_seconds` stands where it is not known.
         workers (int): Workers the stage runs on, for the ETA's time constant.
         cap (int, optional): The most units of the stage that run at once, as the run was asked (`--workers`); none when it was not asked (the gate decides).
         row (dict, optional): The `generation_stage_runs` row the unit that completes the stage writes (PERF.106:
@@ -125,6 +127,7 @@ class Stage:
     prior_rate: float = None
     worker_rate: float = None
     unit_seconds: float = None
+    item_seconds: float = None
     workers: int = 1
     cap: int = None
     row: dict = None
@@ -223,6 +226,11 @@ def results_key(run_id, index):
 
 def progress_key(run_id, index):
     return _k("run", run_id, f"s{index}", "progress")
+
+
+def limit_key(run_id, index):
+    """The key of the words that say what holds the units of stage `index` back (`launcher.Launcher._publish_limits`): the stage's own limit and the gate's reason."""
+    return _k("run", run_id, f"s{index}", "limit")
 
 
 def gaps_key(run_id):
@@ -560,14 +568,9 @@ def supervisor_alive_key():
     return _k("supervisor", "alive")
 
 
-def supervisor_starting_key():
-    """The string a caller sets to say it is starting the supervisor."""
-    return _k("supervisor", "starting")
-
-
 def supervisor_is_up(conn):
-    """Whether a supervisor is alive or being started: its sign of life or the sign of a caller starting one is up (TEST.930: the mark `supervised_key` says a run is watched only while it is)."""
-    return bool(conn.exists(supervisor_alive_key(), supervisor_starting_key()))
+    """Whether a supervisor is alive: its sign of life is up (TEST.930: the mark `supervised_key` says a run is watched only while it is)."""
+    return bool(conn.exists(supervisor_alive_key()))
 
 
 def starter_is_gone(conn, run_id, state=None):
@@ -1013,6 +1016,8 @@ def log(conn, run_id, message, level="info", kind="log", now=None, **fields):
     if debug_log.debug_log_active():
         debug_log.trace(f"run {run_id}: {message} ({kind}" + "".join(f", {name}={value}" for name, value in fields.items()
                                                                   if value is not None) + ")", area="queue")
+    from planetgen.queue import events          # the engine's one stream (OPS.436) says it too, so a live page needs no run-by-run reading; events.py imports this file
+    events.emit(conn, "run." + kind, message, run_id=run_id, level=level, now=entry["t"])
     return _s(conn.xadd(events_key(run_id), entry, maxlen=EVENTS_MAXLEN, approximate=True))
 
 

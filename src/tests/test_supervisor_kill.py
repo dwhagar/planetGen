@@ -32,20 +32,17 @@ def host(redis_server, tmp_path, monkeypatch):
         conn = redisqueue.connect(redis_server)
 
         @staticmethod
-        def start(argv):
-            process = subprocess.Popen(argv, env=env, cwd=SRC)
+        def start():
+            """The engine as a process (what `planetgen-engine.service` runs); it ends with the test."""
+            process = subprocess.Popen([sys.executable, "-m", "planetgen.cli.engine", "run", "--url", redis_server], env=env, cwd=SRC)
             processes.append(process)
-            token = runrecord._s(Host.conn.get(supervisor.starting_key()))      # the claim `ensure_started` made for this start (its token carries the second it was made)
-
-            def release():          # what `supervisor._spawn` does through `redisqueue.start_detached(on_exit=...)` (OPS.251): the claim to be starting ends with the process it was made for
-                process.wait()
-                supervisor._release_claim(Host.conn, token)
-
-            threading.Thread(target=release, daemon=True).start()
+            return process
 
         @staticmethod
         def ask():
-            supervisor.ensure_started(Host.conn, redis_server, start=Host.start)
+            """The test's stand-in for systemd's `Restart=always`: starts the engine when none is alive and none was started that still runs (nothing in the product starts one, OPS.434)."""
+            if Host.supervisor_pid() is None and not any(process.poll() is None for process in processes):
+                Host.start()
 
         @staticmethod
         def supervisor_pid():
@@ -83,13 +80,16 @@ def _wait_until(check, seconds, what):
     raise AssertionError(f"{what} did not happen within {seconds} seconds")
 
 
-def test_a_real_supervisor_process_starts_the_run_that_asks_and_a_second_one_refuses_the_lock(host):
+def test_a_real_engine_starts_the_run_that_asks_and_a_second_one_waits_for_the_lock(host):
     run_id = runline.start_when_free(host.conn, _start("First"), 60, host.ask)
     assert runrecord.active_run(host.conn) == run_id
     pid = _wait_until(host.supervisor_pid, 10, "the supervisor's sign of life")
-    assert subprocess.run([sys.executable, "-m", "planetgen.cli.supervisor", "--url", host.url], cwd=SRC, env={**os.environ, "PYTHONPATH": SRC},
-                          capture_output=True, timeout=60, check=False).returncode == 0
-    assert host.supervisor_pid() == pid, "a second supervisor leaves the first the host"
+    second = host.start()
+    time.sleep(4)
+    assert second.poll() is None, "a second engine does not end: it waits for the host's lock (OPS.434)"
+    assert host.supervisor_pid() == pid, "a second engine leaves the first the host"
+    second.terminate()
+    assert second.wait(timeout=30) == 0, "and a stop request ends it cleanly while it waits"
     runrecord.finish_run(host.conn, run_id, "done")
 
 
@@ -117,7 +117,8 @@ def test_a_run_waiting_for_the_machine_is_started_by_the_next_supervisor_when_th
 def test_a_run_whose_starter_is_killed_is_carried_on_and_the_supervisor_says_so_once(host):
     code = ("import sys, time\nfrom planetgen.queue import runline, redisqueue, supervisor\nconn = redisqueue.connect(sys.argv[1])\n"
             "rid = runline.start_when_free(conn, {'title': 'Starter', 'stages': [{'key': 'mass', 'label': 'Mass'}]}, 60,\n"
-            "                              lambda: supervisor.ensure_started(conn, sys.argv[1]))\nprint(rid, flush=True)\ntime.sleep(600)\n")
+            "                              lambda: None)\nprint(rid, flush=True)\ntime.sleep(600)\n")
+    host.ask()
     starter = subprocess.Popen([sys.executable, "-c", code, host.url], stdout=subprocess.PIPE, text=True, cwd=SRC,
                                env={**os.environ, "PYTHONPATH": SRC, "PLANETGEN_STATE_DIR": os.environ["PLANETGEN_STATE_DIR"]})
     try:
@@ -142,7 +143,8 @@ def test_a_run_only_its_starter_uses_is_ended_at_once_when_its_starter_is_killed
     """TEST.930: the command that prints a system to its output was killed (a test's time limit) and its run stayed live: the supervisor ends it, so the next command is not refused for the minutes it would take."""
     code = ("import sys, time\nfrom planetgen.queue import runline, redisqueue, runrecord, supervisor\nconn = redisqueue.connect(sys.argv[1])\n"
             "rid = runline.start_when_free(conn, {'title': 'Starter', 'stages': [{'key': 'mass', 'label': 'Mass'}], 'starter_only': True, 'owner': runrecord.this_process()}, 60,\n"
-            "                              lambda: supervisor.ensure_started(conn, sys.argv[1]))\nprint(rid, flush=True)\ntime.sleep(600)\n")
+            "                              lambda: None)\nprint(rid, flush=True)\ntime.sleep(600)\n")
+    host.ask()
     starter = subprocess.Popen([sys.executable, "-c", code, host.url], stdout=subprocess.PIPE, text=True, cwd=SRC,
                                env={**os.environ, "PYTHONPATH": SRC, "PLANETGEN_STATE_DIR": os.environ["PLANETGEN_STATE_DIR"]})
     run_id = None

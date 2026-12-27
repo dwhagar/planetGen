@@ -43,10 +43,12 @@ def host(redis_server, tmp_path, monkeypatch):
     for key in conn.scan_iter(match="planetgen:*"):
         conn.delete(key)
 
-    def start(argv):
-        processes.append(subprocess.Popen(argv, env=env, cwd=SRC))
+    def ask(connection, url):
+        """The test's stand-in for systemd's `Restart=always` (OPS.434: nothing in the product starts the engine): starts one when none is alive and none that was started still runs."""
+        if not supervisor.is_alive(connection) and not any(process.poll() is None for process in processes):
+            processes.append(subprocess.Popen([sys.executable, "-m", "planetgen.cli.engine", "run", "--url", url or redis_server], env=env, cwd=SRC))
 
-    monkeypatch.setattr(wrapper, "ask_supervisor", lambda connection, url: supervisor.ensure_started(connection, url or redis_server, start=start))
+    monkeypatch.setattr(wrapper, "ask_supervisor", ask)
     yield conn
     pid = conn.hget(supervisor.alive_key(), "pid")
     if pid:

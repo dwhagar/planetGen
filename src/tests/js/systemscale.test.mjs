@@ -155,3 +155,34 @@ test("compressed, a planet round the inner pair of a triple is drawn outside the
   const away = Math.hypot(...placed["planet:1"].map((c, axis) => c - placed["node:0"][axis]));
   assert.ok(Math.abs(away - Math.hypot(...layout.place("node:0", [3 * AU_KM, 0, 0]))) < 1e-9, "placed about the pair's center");
 });
+
+test("a planet's pull moves its star about the true barycenter, drawn, and its planets go with it (GEN.2159)", () => {
+  // The first star of the massive wide pair holds a planet of its own: the star is moved by -share * the planet's drawn offset.
+  const massive = JSON.parse(JSON.stringify(F.orbitPositions.trees["massive wide"].scene));
+  for (const star of massive.stars) Object.assign(star, { kind: "star", radius_km: 695700 });
+  for (const planet of massive.planets) {
+    Object.assign(planet, { kind: "planet", radius_km: 69911 });
+    for (const moon of planet.moons) Object.assign(moon, { kind: "moon", radius_km: 1737 });
+  }
+  massive.comets = [];
+  massive.belts = [];
+  const heavy = massive.planets[0];
+  heavy.mass_kg = 2.0e29;      // a tenth of a solar mass, so the star's share is large enough to see
+  for (const mode of [S.MODE_TRUE, S.MODE_COMPRESSED]) {
+    const layout = S.createLayout(massive, mode);
+    const relative = P.relativeAt(massive, 3.1);
+    const placed = S.layoutPositions(layout, relative);
+    const offset = layout.place(relative[heavy.ref].around, relative[heavy.ref].rel);
+    const star = relative[heavy.orbit.around];
+    const expected = P.reflexOffset(star.mass_kg, [[heavy.mass_kg, offset]]);
+    const nominal = JSON.parse(JSON.stringify(relative));
+    nominal[heavy.ref].mass_kg = null;
+    const bare = S.layoutPositions(layout, nominal);
+    expected.forEach((c, axis) => {
+      assert.ok(Math.abs(placed[heavy.orbit.around][axis] - bare[heavy.orbit.around][axis] - c) <= Math.max(1e-9, Math.abs(c) * 1e-9), `${mode} star axis ${axis}`);
+      // the planet is the star's wobble further, so it keeps its true separation from the star
+      assert.ok(Math.abs((placed[heavy.ref][axis] - placed[heavy.orbit.around][axis]) - offset[axis]) <= Math.max(1e-9, Math.abs(offset[axis]) * 1e-9), `${mode} planet axis ${axis}`);
+    });
+    assert.ok(Math.hypot(...expected) > 0);
+  }
+});

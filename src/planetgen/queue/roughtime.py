@@ -51,7 +51,7 @@ def host_workers(cores=None, memory_bytes=None):
     return count
 
 
-def stage_seconds(units=None, workers=None, unit_seconds=None):
+def stage_seconds(units=None, workers=None, unit_seconds=None, cost=None, item_seconds=None):
     """
     The rough seconds a stage takes: `units` units of `UNIT_SECONDS` each over the workers that can work at once
     (`min(workers, units)`), or `UNKNOWN_STAGE_WORKER_SECONDS` over the workers when `units` is not known yet.
@@ -60,10 +60,15 @@ def stage_seconds(units=None, workers=None, unit_seconds=None):
         units (int, optional): The stage's units, `None` before it is expanded.
         workers (int, optional): The workers the stage runs on; default `host_workers()`.
         unit_seconds (float, optional): What the job profile says a unit of the stage takes on this machine (OPS.159, `profiletime.unit_seconds`); `UNIT_SECONDS` where it says nothing.
+        cost (float, optional): The stage's predicted cost, all units together, the items its units do (a sector stage: the expected systems).
+        item_seconds (float, optional): What the profile says one item takes (`profiletime.item_seconds`). With `cost` and `units` it gives the unit's time by its size, ahead of `unit_seconds`, which is the median
+            of units of every size (OPS.424: a median of 2,286 s for units that took 13h 6m 42s each, because the samples were small sectors).
     """
     workers = max(1, int(workers or host_workers()))
     if not units:
         return UNKNOWN_STAGE_WORKER_SECONDS / workers
+    if item_seconds and cost and cost > 0:
+        unit_seconds = item_seconds * cost / units
     return math.ceil(units / min(workers, units)) * (unit_seconds or UNIT_SECONDS)
 
 

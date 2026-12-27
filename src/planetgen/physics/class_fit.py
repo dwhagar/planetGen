@@ -367,6 +367,20 @@ def classify(body):
                           tuple(sorted(best.moves)), None if math.isinf(total) else total)
 
 
+def limiting_domains(body):
+    """
+    The domains that limit a body of class digit 9 (GEN.2072): of `LIMIT_DOMAINS`, the ones in which its class (the letter it was given with those domains set aside) still asks for a value the body does not have, as a tuple of
+    domain names in `LIMIT_DOMAINS` order; `()` for a body of any other digit.
+    """
+    found = _found(body)
+    result = classify(found)
+    if result.digit != LIMITED_DIGIT:
+        return ()
+    cls = next(c for c in CLASSES if c.letter == result.letter and c.kind == result.kind)
+    moved = {class_domains.domain_of(name) for name in moves_of(cls, found)}
+    return tuple(domain for domain in LIMIT_DOMAINS if domain in moved)
+
+
 def rule_words(cls, measure=None):
     """The conditions of a `FitClass` as a list of plain phrases (`planet_classes.condition_words`, which says what `measure` is)."""
     return [planet_classes.condition_words(condition, measure) for condition in cls.when]

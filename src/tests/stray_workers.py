@@ -27,8 +27,8 @@ from urllib.parse import urlsplit
 WORKER_COMMAND = "planetgen.cli.worker"
 """str: What every planetgen worker process has in its command line (`planetgen.queue.workers.WORKER_COMMAND`)."""
 
-SUPERVISOR_COMMAND = "planetgen.cli.supervisor"
-"""str: What every planetgen supervisor process has in its command line (`planetgen.queue.supervisor.supervisor_argv`)."""
+SUPERVISOR_COMMAND = "planetgen.cli.engine"
+"""str: What every planetgen supervisor process has in its command line (`python -m planetgen.cli.engine run`)."""
 
 COMMANDS = (WORKER_COMMAND, SUPERVISOR_COMMAND)
 """tuple: The processes a test leaves behind that this module ends."""

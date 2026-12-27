@@ -325,7 +325,8 @@ def preflight(environ, browser=True, say=print):
     loaded = load_profile(environ)
     if loaded:
         say(f"preflight: loaded {', '.join(loaded)} from {PROFILE}")
-    missing = [name for name in REQUIRED if not environ.get(name)]
+    # An empty password is a password (a stock MySQL in CI has none, PLANETGEN_TEST_MYSQL_PASSWORD=""); an empty user or Redis address is not set.
+    missing = [name for name in REQUIRED if (name not in environ if name == "PLANETGEN_TEST_MYSQL_PASSWORD" else not environ.get(name))]
     if missing:
         problems.append(f"{', '.join(missing)} not set (the tests would log in as the wrong account or skip); "
                         f"export them, they are written to {PROFILE} on a lane image")

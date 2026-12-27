@@ -2,6 +2,838 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5382+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries three job-engine bugs found by the first soak runs (OPS.446, OPS.447, OPS.448).
+
+### Changed
+- TODO: filed OPS.446 (a run started just before an engine kill is never taken over), OPS.447 (a Redis stop during a command ends in a raw traceback) and OPS.448 (after a MySQL restart the job hand-out stalls).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5381+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine has a live console of its own at /engine/, in a separate service, so it still shows when the site is down.
+
+### Added
+- `planetgen-console.service` and `planetgen.console`: a small web app that Apache proxies `/engine/` to. It uses the site's own admin login, shows the engine's health and duties and every live run with its real unit counts moving as units finish, lists what the engine did, polls the ledger when Redis is down, and offers Cancel and Retry held for a run.
+- install.sh and update.sh place the console's unit like the engine's, and update.sh restarts it after the site reloads.
+
+### Changed
+- The engine's event stream moved from the site (`/api/admin/work/events`) to the console (`/engine/events`), so open streams no longer use the site's five threads.
+
+## [8.0.5380+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO sweep of 12-26 gives every new item a goal issue: two new goals (#7993 the cap program, #7994 air loss and giant classes) and six items joined existing goals.
+
+### Changed
+- Issue groups: added #7993 and #7994 and moved GEN.2211, GEN.2212, TEST.979, TEST.980, OPS.444 and OPS.445 into existing goals; item labels on every goal now match the open items.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5379+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO now carries a plan to remove Earth-tuned numbers and then arbitrary, outdated and duplicate figures: GEN.2260 to GEN.2286, TEST.982 and DOC.134 and DOC.135 join the cap program (GEN.2258), with 37 shipped items retired.
+
+### Changed
+- TODO: filed GEN.2260 to GEN.2286 (from the Earth-tuned audit, the second-pass cap report, the tweak-level-3 walk and the soft-values report), TEST.982, DOC.134 and DOC.135, and the plan `docs/plan/cap-and-figure-retirement-plan-2026-12-26.md` (bundles P0 to P5; values Boss set on purpose stay).
+- TODO: retired 37 shipped items (GEN.198, GEN.343, GEN.581, GEN.583, GEN.2057, GEN.2064, GEN.2072, GEN.2073, GEN.2075, GEN.2088, GEN.2127, GEN.2128, GEN.2130, GEN.2133, GEN.2135 to GEN.2138, GEN.2140, GEN.2141, GEN.2172, GEN.2177, GEN.2178, GEN.2185, GEN.2189 to GEN.2193, GEN.2210, OPS.434 to OPS.436, TEST.977, UX.353 to UX.355).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5378+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Setup and the tests can restore every downloaded dataset from a backup copy, so a data host that is down stops no update and no CI run.
+
+### Changed
+
+- Setup and the tests can restore every downloaded dataset from a backup copy (`PLANETGEN_DATASET_BACKUP`, a folder or an https address) before asking the data host, so a host that is down stops no update and no CI run. `scripts/backup_datasets.py make|check DEST` makes and verifies the copy (every file held to the catalogue's size and sha256, `MANIFEST.sha256` written); the IR k-tables stay upstream only. The NLTK words corpus is restored from the same copy.
+
+## [8.0.5377+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO list gains the engine soak run and the census size presets.
+
+### Added
+- **TODO items OPS.444, OPS.445 and TEST.980.** The engine soak command, the soak on the 8.1 gate, and the census size presets (micro in every generator test, mini on output-changing PRs).
+
+## [8.0.5376+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the six build slices for giant classes I and J by composition (GEN.2218 to GEN.2224).
+
+### Changed
+- TODO: filed GEN.2218 to GEN.2224 (stand-in rows GC1 to GC7, composition rows with the old Class T folded into I and the letter T reused for a new rocky giant, regime drawn from the heavy-element share, Jupiter and Saturn against Uranus and Neptune air templates, the class ladder of the giant loss built with GEN.2213 and GEN.2204, the paired census, and a helium giant class).
+
+## [8.0.5375+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the air-loss items (GEN.2213 to GEN.2217) so any body with air can lose it to a close star.
+
+### Changed
+- TODO: filed GEN.2213 to GEN.2217 (one air-loss law for every body mass built with GEN.2204, Roche-lobe overflow, tidal spiral-in, wind and CME erosion, read-only audit of moons, small bodies and remnant hosts).
+
+## [8.0.5374+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A design note for an epoch-stepped coupled air model, so the dominant gas comes out of physics and not Earth's order.
+
+### Changed
+- **`docs/design/composition/epoch-stepped-air.md`** (new) and its row in `docs/design/README.md`: the state, fluxes, couplings, time stepping, cost, stored-output effect and slice plan for an air that is stepped through a body's epochs, including argon and other non-nitrogen dominant gases. Nothing is built.
+
+**Generation affects:**
+- nothing (documentation only).
+
+## [8.0.5373+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Two TODO items are filed: a cheaper starlight deposit for dense steam airs (GEN.2212) and a red damped-step test (TEST.979).
+
+### Changed
+
+- Filed GEN.2212 and TEST.979 in the TODO list.
+
+## [8.0.5372+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
+
+### Changed
+- TODO: filed GEN.2230 to GEN.2236 (plate tectonics from the interior model, the fire limit and Class M oxygen edge, flat life route shares, complexity thresholds and oxygen floors, recipe and range clamps, Earth-share inventories and locked-world greenhouse, hand caps on life scores).
+
+## [8.0.5371+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The full CI suite allows a hosted machine three times the time a lane machine gets.
+
+### Changed
+- **`ci.yml`** runs each shard's files with 4500 s a test and 16200 s a file (1500 and 5400 before), through the new `--test-limit` of `scripts/train_gate.py run` (default still 1500). The tests are unchanged and none is skipped; the limits only allow for the slower machine.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5370+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Pull requests that change the generator now run a small seeded census with the tests.
+
+### Changed
+- **`scripts/census_gate.py`** and `scripts/class_census.py collect ... --size micro|mini|normal`: the micro census (12 systems) runs for any change to the generator's code or tests, the mini census (250 systems) for any change whose release note says it alters what is generated. A system that fails to generate fails the check. The running counts print as before, with the times in hours, minutes and seconds. `pr-tests.yml` has the job `census`; `ci.yml` runs the micro census in every full suite.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5369+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine now writes a live event stream that a page can follow without missing anything after a reconnect.
+
+### Added
+- **The engine's event stream (OPS.436).** A capped Redis stream says what the engine does as it does it (supervisor acts, failing duties, every run log line, each finished unit), and `GET /api/admin/work/events` serves it as Server-Sent Events with replay after `Last-Event-ID`, a snapshot for a fresh page, a resync after a hole and a `down` event with a polling interval when Redis does not answer.
+
+### Changed
+- The Generate page's job stream and the new one write their events through one function (`util/sse.py`).
+
+## [8.0.5368+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Four tests that still named retired or changed things now match the code.
+
+### Fixed
+- **`test_system_interests`** builds its systems with class M instead of the retired class O; **`test_galaxy_shape_density_settings`** expects the arm contrast default of 0.7 that GEN.2085 set; **`test_web_browser_slow_pages`** expects "about 5s left" as the page writes it; **`test_no_sleep_in_commands`** lists the two pauses of the engine's wait to start and of the server-wait retry, both with their reasons.
+
+**Generation affects:**
+- nothing (tests only).
+
+## [8.0.5367+db292.gen150.api15] - 2026-12-26
+
+**Headline:** An update now restarts the job engine on the new code when the pull changed what it runs, and carries the drained runs on.
+
+### Changed
+- **The update restarts the engine only when it must.** `update.sh` stops the engine's unit after the runs are drained, starts it again before the update ends, and says in its last line whether it did; a pull of pages, notes or tests (`scripts/data/engine_unaffected_paths.txt`) leaves it running. The warm-up uses the running engine instead of starting one (OPS.435).
+- **`planetgen.cli.engine status`** says whether the engine is running.
+
+## [8.0.5366+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The life section of a planet page reads as lists and a table, prints its legend as it should, and says why plants, animals or sentient life are missing and whether they are still on their way.
+
+### Changed
+- The lead of the life section is one sentence a line (UX.353); the legend's stage and mass-extinction keys are no longer printed as markup text (UX.354: `marks` was escaped); the mass-extinction list and the ages-of-life list are one table of age, from, to, length, what ended it and the share killed (UX.355).
+- A world with life says, for each kind that is absent, whether it is still evolving and how long it has to go, whether the conditions outlast that, or why the stage does not give it (GEN.2073, `planet_layout.why_absent`).
+
+## [8.0.5365+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
+
+### Changed
+- `stored_phenomena._rogue_kind` is "Planet" for any rogue that is not a brown dwarf (GEN.2075, with GEN.2052); the type row writes the class code with its digit (`class_code.format_code`) as any other world's page does. The class itself was already stored on rogue planets by the one classing code; no second table.
+
+## [8.0.5364+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The class code's digit is explained: a table on the Classes page, pointers from the class pages, a `?` beside the code on a planet's page, and a digit-9 body says which domain limits it.
+
+### Changed
+- `/classes` has a "Class codes" table (digits 0 to 4 and 9, from `class_code.DIGIT_HELP`); the planet class page and the planet type page link to it (GEN.2072, Boss 12-16).
+- The first sentence of a planet or moon summary carries a `?` link beside the class code, and a digit-9 body says which of gravity and the amount of air the class code set aside (`class_fit.limiting_domains`).
+
+## [8.0.5363+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The event record has its table: five new kinds, a time on the body-age clock and the forecast of a fuse.
+
+### Added
+- Schema v292 (migration 0292, GEN.2141): `orbital_events` takes the kinds `impact`, `instability`, `flyby`, `hop` and `secular_peak`, the event's time on the body-age clock (`event_age_yr`) and the forecast of an event stored before it happens (`forecast_basis`, `forecast_horizon_yr`, `forecast_integrator`, `forecast_grid`), with an index on the age; `orbital_event_bodies.fate` takes `ejected`. No row changes; the writers of the new kinds follow in the clock and impact bundles.
+
+## [8.0.5362+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A chunked test runner that a restart of the cloud box does not undo.
+
+### Changed
+- **`scripts/chunked_test.py`** runs the suite in chunks (each area of `scripts/test.py`, then the browser tests), each as `scripts/test.py ... --resume --slot N` on a Redis slot of its own, and keeps a line for each chunk that finished. The same command after a restart skips the finished chunks and resumes the one in flight, so a restart costs only the tests that were in flight. `scripts/test.py` takes the failure log's path from `PLANETGEN_TEST_FAILURES_FILE` when it is set, so chunks side by side do not share one.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5361+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The CI jobs try the NLTK word list download again when its host answers 503, instead of failing the job.
+
+### Fixed
+- **Two shards of the full run (12-25) died at their first step**: the NLTK download answered 503 and the downloader's own "Retry?" question met an empty input. It is now tried up to 9 times with a longer wait each time.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5360+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every mass object answers where it will be, what it weighs, its Hill radius, its Roche limit and what point of mass it is.
+
+### Added
+- `MassObject.position_at(seconds)`, `mass_at`, `hill_radius_m` (at the axis or the pericentre), `roche_limit_m`, `gravity_source` (GEN.2186, GEN.2184): the questions every body answers the same way, from the smallest asteroid to the biggest black hole. They read the body's own state vector and its primary's pull (`kepler.universal_step`, `relations.hill_radius`, `relations.roche_limit`); nothing is drawn, nothing is stored and nothing in generation calls them yet. The three live Hill sites (`scatter`, `body_status`, `orbits`) move onto the one formula in the physics PR, which needs the paired census.
+
+## [8.0.5359+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A `planetgen sector` run with a huge `--num-sectors` shows its estimate at once, worked out from a sample, instead of running out of memory before it.
+
+### Fixed
+- GEN.2064: `planetgen sector --num-sectors N` handed its estimate one copy of its arguments for every sector, so a huge N ran out of memory before the estimate was shown: with 3 GB to work in, `--num-sectors 100000000 --estimate-only` ended in MemoryError after half a minute, and 1,000,000,000 at once, before the estimate could say the run would not fit on the disk. A run of more than 20,000 sectors is now estimated from 200 of them and scaled up, as a galaxy run of that size is; its sectors are alike, so the figures are the same, and the estimate says it was worked out from 200 sampled sectors. A run of up to 20,000 sectors is estimated as before.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5358+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A request for a phase quantity of no family is refused by name, and the Class M meter now draws at the galaxy's Life energy default.
+
+### Fixed
+- `planet_classes.quantity_entry` accepted `phase_<anything>` as a request quantity that nothing could meet (GEN.2057). It now refuses a phase quantity that names none of the five families (`phase_gate.FAMILIES`), and a request that names one gets the same message as any unknown quantity.
+
+### Changed
+- The `sunlike` sample of `scripts/class_census.py` that the Class M meter draws sets `LIFE_ENERGY` to `tuning.LIFE_ENERGY_DEFAULT` (+0.7), as a generated sector does (GEN.2088). The meter read 42.5 per 1,000 at energy 0 and about 51 at the default, so every later number now compares with the default's. Stored output does not change; the baseline is to be rerun once on the cloud box (a cloud job).
+
+## [8.0.5357+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now find their test galaxy: the warm-up job builds it as well as the browser job's.
+
+### Fixed
+- **The shards of the full run (12-25) found no shared test galaxy and timed out rebuilding it**: there are two galaxies (the browser job's tests build their own, every other file takes one through the `rich_galaxy` fixture) and the job that builds them in advance made only the first. It now builds both side by side, with a small test file for the second (`test_rich_galaxy_warmup.py`).
+
+**Generation affects:**
+- nothing (CI and test support only).
+
+## [8.0.5356+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The orbit integrators now have conservation, step-halving and eccentric close-pass tests, and the reason the fixed-step leapfrog is not enough is a test.
+
+### Added
+- `tests/test_integrator_robustness.py` (TEST.977): energy, angular momentum and the Laplace vector held over 2,000 steps of `kepler.universal_step` up to e = 0.999; one step against two halves and four quarters; a step forward and back through an eccentric periapsis; `state_kernel.step_many` against the universal step at e = 0.99; and a fixed-step leapfrog losing more than 1e-4 of its energy over an e = 0.99 orbit while the GEN.343 pass keeps it under 1e-8.
+
+## [8.0.5355+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The heaviest body is first and a change of parent moves nobody, in one place for every caller.
+
+### Added
+- `physics/system_chain.py` (GEN.581, GEN.583, the pure half of GEN.576): `primary_first` orders a group heaviest first (equal masses by identifier, the same answer in any listing order), `barycentre` and `offsets` give the mass-weighted centre and each body's state about it (exact sums in identifier order, the same bits in any order), `reparent` and `re_primary` re-express states about a new parent with no body moving, `orbits_about` hands each member's state to `orbit_value.Orbit` with the pair's central parameter, and `check` reads a group as a system. The four copies of the swap retire to it with the pair builder and `populate(host)` (B9, B10).
+
+## [8.0.5354+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A system can now be integrated through an encounter: host, siblings, moons and an outside perturber, with an IAS15-class adaptive integrator, the energy held and contact and Roche limits checked every step.
+
+### Added
+- `physics/perturbed_pass.py` (GEN.343): `integrate` runs the exact N-body problem in the host's frame (the host tide included) with the published IAS15 scheme written from the paper (15th-order Gauss-Radau, predictor-corrector, the step set from the size of `b6`), reruns at a tighter `EPSILON` when the energy drifts past the limit, ends at the first contact or Roche-limit crossing at its time (found on the step's own polynomial), and names its scheme (`INTEGRATOR`) for the fuses that GEN.2141 stores. `advance` takes the cheap clockwork (`kepler.universal_step`) when there is no perturber and no pair is near. Tests: the Radau nodes against the Legendre roots, a direct barycentric integration, energy and angular momentum, a head-on fall against the analytic cycloid, a far pass against the tidal impulse, one long step against thirty short ones, an e = 0.9 orbit. Nothing reads it yet (reader GEN.2160).
+
+## [8.0.5353+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The integrator no longer stalls when two bodies close: its step tolerance stays above the rounding floor of the positions.
+
+### Fixed
+- The IAS15-class pass (GEN.343) asked for an error smaller than the arithmetic could confirm once two bodies were within about 30,000 km of each other 1 AU from the origin, and its step shrank to nothing. The tolerance is now at least four times the rounding floor of the closest pair, so a close pass reaches its contact in a few hundred steps whatever the machine's rounding.
+- The new libraries sum with `detmath` (the same bits on every machine) instead of BLAS, `math.hypot` and `numpy.dot`, and convert masses with the unit registry.
+
+## [8.0.5352+db291.gen150.api15] - 2026-12-25
+
+**Headline:** What pulls on a body comes from one rule at every level, from a moon to a star system.
+
+### Added
+- `physics/gravity_sources.py` (GEN.2210, the gravity library of GEN.2209): `sources(root, body)` lists the point masses that pull on a body of a tree of groups, from its own host's members up the chain to the top (a member with members of its own is one point, each mass is counted once, the body's own members move with it), with the cell summaries of `gravity_tree` as extra points; `pull` sums them exactly through `gravity_field`. The propagator and the cluster state read it when the engine is wired (GEN.2208, GEN.2160).
+
+## [8.0.5351+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test now compares the exact bits of the closed-form Kepler step, the compiled kernel and the Wisdom-Holman map against a stored reference, so a machine whose math library differs is caught by name.
+
+### Added
+- `scripts/same_bits_probe.py` and `tests/test_same_bits.py` (GEN.2192): six closed-form cases (circular, Earth-like, a comet, near-parabolic, hyperbolic, many orbits) through `kepler.universal_step` and `state_kernel.step_many`, and 200 Wisdom-Holman steps of two giants, written as hexadecimal floats to `tests/data/same_bits_reference.json`. The test fails on the first differing case, holds the compiled kernel to the Python step at 1e-12 and checks a fresh interpreter gives the same bits. The reference was made on the build box; the other machines the project builds on (the GitHub runners) are what this is for, and a mismatch there is the finding, not a flaky test.
+
+## [8.0.5350+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The slow drift of an orbit's elements from a flattened primary, general relativity and a distant perturber is now a library of rates.
+
+### Added
+- `physics/secular_rates.py` (GEN.2191, the J2 pure half of GEN.2185 included): `j2_rates` (node and periapsis from the flattening), `gr_rates` (the periapsis advance, 43 arcseconds a century for Mercury), the test-particle Kozai quadrupole (`kozai_time_s`, `kozai_rates`, `advance_kozai`, `KOZAI_CRITICAL_DEG` of 39.2 degrees), `total_rates` and `advance_elements`. Tests: Mercury's 43 arcseconds, a sun-synchronous node turn of 0.9856 degrees a day, no J2 periapsis drift at the critical inclination, both Kozai integrals conserved, the eccentricity peak `sqrt(1 - 5/3 cos^2 i)` above the critical angle and none below it, the cube law of the Kozai time. Laplace-Lagrange stays in `secular_chain` until `System` takes it over; the Kozai octupole, galactic tide and body tides are later. Nothing reads it yet (reader GEN.2161).
+
+## [8.0.5349+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Two bodies of one parent can now be asked when they touch: a screen, a closest-approach sweep, a bisection on dense output and a horizon, with the answer a fuse record.
+
+### Added
+- `physics/orbit_path.py` (GEN.2193): the frozen Path record, the dense output of one propagator step. It reproduces its samples exactly, answers any time between them by cubic Hermite interpolation, and names its integrator and grid. `from_orbit` and `from_states` build it.
+- `physics/event_finder.py` (GEN.2190): `find` runs the crossing screen of `Orbit.crosses`, `closest_approach.first_hit` in chunks under the curvature cap, a bisection on the pair's relative state to a second, and the predictability horizon of `collision_screen`; it returns an `EventRecord` (kind collision, forecast basis `integrated` with its integrator and grid) or `None`. A body that a perturbed pass followed can stand in as a Path. `law_time` draws the seeded contact time that stands past the horizon. Tests: a known crossing found at the right time, a pass not missed at a large chunk, no-crossing and miss cases, a Path as a stand-in, the horizon and the seeded law. Nothing reads them yet (reader GEN.2160).
+
+## [8.0.5348+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A group of bodies that pull on each other but never pass close can now be followed by a symplectic Wisdom-Holman map on a fixed grid, at a fraction of the cost of the encounter pass.
+
+### Added
+- `physics/wisdom_holman.py` (GEN.2189, tier 2): the democratic heliocentric split (a Kepler orbit of each body through `state_kernel.step_many`, the host's reflex drift, and the mutual kick), `advance(host_mass, bodies, step_s, steps)` in whole steps of the group's own grid with no step ever shortened, `default_step_s` (a twentieth of the shortest period), `encounter_flag` (a pair inside three mutual Hill radii goes to the IAS15-class pass of GEN.343) and `energy`. Tests: the energy error stays under 1e-6 over 4,000 steps, agreement with `perturbed_pass` over sixty years, chunk invariance, the flag, and refusals. The interface that chooses a tier (`Propagator`) and the Path record come with GEN.2193 and the engine; nothing reads this yet (reader GEN.2159).
+
+## [8.0.5347+db291.gen150.api15] - 2026-12-25
+
+**Headline:** There is now one Orbit value for a body's orbit, with its elements, period, Hill reach, crossing test and regime all derived from the state vector.
+
+### Added
+- `physics/orbit_value.py` (GEN.2187, its first slice: the frozen value and its derived numbers, built before GEN.2141): a frozen `Orbit` holding the parent, the frame (host or barycentre), the central parameter, an epoch and the state vector. Elements are derived on demand (so no singular case at e near 0 or i near 0), `state_at` is the closed form through `kepler.universal_step` in either direction and refuses past `valid_until_s`, `track` and `crosses` reuse `collision_screen`, `regime` reuses the GEN.2138 classifier, and it can carry the GEN.2141 forecast. It never holds members and is never stored apart from the body's state. The five older orbit dataclasses are retired later, by file group, in the chain bundle. Nothing reads it yet (readers GEN.2141 and the engine, GEN.2159).
+
+## [8.0.5346+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One pure function gives a body's oblateness (J2), and what it does to a moon's orbit.
+
+### Added
+- `physics/oblateness.py` (GEN.2185): J2 and flattening from radius, mass, spin and make (an n = 1 polytrope for a giant: Jupiter 0.0155 against 0.0147 measured; Darwin-Radau for a body with a core: the Earth 1.05e-3 against 1.083e-3), the node and periapsis rates it gives an orbit, the Laplace radius and the Laplace plane's tilt, and the Kozai quench test. Generation reads it with GEN.2188.
+
+## [8.0.5345+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A patch of a cluster around a star can be drawn from the cluster's profile and integrated, and it keeps its energy and size.
+
+### Added
+- `physics/cluster_patch.py` (GEN.2181, cluster item K5, pure part): `n` equal-mass stars drawn from the Plummer profile of the cluster at its age from a seeded stream, a softened direct-summation pair force, and a kick-drift-kick leapfrog on a fixed grid. A hundred stars keep their energy to under a thousandth and their half-mass radius to a quarter over ten crossing times (tests). Nothing reads it yet; the forward run of GEN.2169 and the group integration of GEN.2160 are the rest.
+
+## [8.0.5344+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One encounter of a cluster star's stream can now be applied to a planet: ejected, escalated, kicked or left alone, by the same law the cluster unbinding already uses.
+
+### Added
+- `physics/flyby_effect.py` (GEN.2180, cluster item K4, pure part): the unbinding radius is the cross section of `cluster_unbinding`, so the stream inside it reproduces the survival law (a test holds it piece by piece of a history); a kick of `sqrt 2 - 1` times the circular speed at that radius falling as one over the impact parameter changes a distant planet's axis and eccentricity from a seeded orbital phase and direction; a perturber through the planetary system is escalated to the patch integration (GEN.2181). Nothing reads it yet; the update stage that writes the events is the rest of GEN.2180.
+
+### Fixed
+- `cluster_encounters.rate_per_myr` turned a speed in km/s into parsecs a Myr with the inverse factor (0.9778 where it is 1.0227), so a stream drawn under it was 4.4 percent short of the rate `cluster_unbinding` gives. Nothing stored read it yet.
+
+## [8.0.5343+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A cluster member can be moved in its cluster's own potential, and let go when the galaxy's tide takes it.
+
+### Added
+- `physics/cluster_orbits.py` (GEN.2179, cluster item K3, pure part): the Plummer potential of the cluster at its age (`cluster_state.cluster_at`), a kick-drift-kick leapfrog that holds a member's energy and angular momentum in a fixed potential, the Jacobi radius from the galactocentric rate, and `advance_member`, which stops a member at the age it passes that radius or the cluster dissolves. Nothing reads it yet; the update stage that moves stored positions is the rest of GEN.2179 and locks output.
+
+## [8.0.5342+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A cluster's state at any age and the encounters a star in it meets are now two pure libraries sharing one law.
+
+### Added
+- **Cluster state over time (GEN.2177).** `physics/cluster_state.py`: `cluster_at` gives a cluster's mass (from the stellar-evolution and disruption laws of `open_cluster_evolution`), half-mass radius, half-mass density and virial dispersion (the same functions `cluster_unbinding` uses), the number of stars, the half-mass relaxation time, core-collapse and mass-segregation times, the dissolution age and the regime (embedded, open, core collapsed, dissolving, dissolved). No draw.
+- **A deterministic encounter stream (GEN.2178).** `physics/cluster_encounters.py`: a Poisson stream of encounters (time, perturber mass, impact parameter, speed) for a cluster star over a span, with the rate `n pi b_max^2 V` read from the same history pieces as `cluster_unbinding`, seeded by cluster, star and epoch so a span read in pieces or in any order gives the same encounters; `survival_fraction` is `cluster_unbinding`'s own function. No stored value changes; the member's path (GEN.2179) and the encounter effects (GEN.2180) read them.
+
+## [8.0.5341+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The light a body gets over an orbit stage is now a series with durations, not one swing number.
+
+### Added
+- **A light series library (GEN.2172).** `physics/light_series.py`: the total flux from any number of stars over a Kepler orbit or a companion's orbit, with its minimum, mean and maximum, each star's share, the fraction of time over and under named thresholds, the closed-form flux of a pass, and a moon's shadow record behind its planet (the share by season, the longest dark span, the eclipse-season share, reusing `daylight`). A lone star gives today's value and a companion at 50 AU reproduces `insolation.companion_swing`. Pure, no stored value changes; GEN.2174 (climate and life by stage) and GEN.2176 (the stored shadow curve) read it.
+
+## [8.0.5340+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A wide pair's orbit can be carried forward from where it is, with the first time its pericentre falls low enough to unseat a planet.
+
+### Added
+- `physics/wide_node_drift.py` (GEN.2170, pure part): the angular-momentum random walk of `wide_node_history`, on a grid counted from the pair's birth with each step drawn from `(seed, node, step)` alone, so a span read in pieces gives exactly what the same span read whole gives. Reports the end state, the smallest pericentre and when, and the first time it fell under a limit. Nothing reads it yet; the orbit job and the close-approach path of GEN.2169 are the rest of GEN.2170.
+
+## [8.0.5339+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One forward run for the orbit update and the time-forward view, built as a pure library.
+
+### Added
+- `physics/forward_run.py` (GEN.2169): moves a group of bodies forward through the tier rule (closed form, Wisdom-Holman, IAS15), returns one path per body and the first contact or Roche event marked as a preview.
+- `propagator.Answer` now carries the event that ended an IAS15 span.
+
+### Fixed
+- The IAS15 step no longer stalls when two close planets far from the origin hit the rounding floor of their positions: a shortened step that does not cut the error is not shortened again.
+
+## [8.0.5338+db291.gen150.api15] - 2026-12-25
+
+**Headline:** One rule now decides how far and by what a group of bodies is moved: closed form, secular rates, the Wisdom-Holman map, or the IAS15-class pass, and the answer names which.
+
+### Added
+- `physics/propagator.py` (GEN.2159, tier rule of the position query): `choose_tier` and `advance` over the Kepler step, `secular_rates` (carried from a hundredth of the secular time, stand-in T5), `wisdom_holman` for a flagged group on a grid of equal steps, and `perturbed_pass` for an encounter or an outside perturber. A group the map is stepping that comes inside three mutual Hill radii is handed the rest of its span, and the answer says `wisdom-holman+ias15` with its grid and steps, as every stored fuse must (Boss, 7:30 PM EST 12-21). Pure and deterministic; the orbit job that calls it is GEN.2160.
+
+## [8.0.5337+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Every event the generator makes or predicts now has one record type: a kind, a time on the body-age clock, the bodies, the outcome numbers and, for a predicted event, how its time was found.
+
+### Added
+- `physics/event_record.py` (GEN.2141, the pure half): `EventRecord`, `EventBody` and `Forecast` with the nine kinds `db/orbital_events.py` writes plus impact, instability, flyby, hop and secular_peak. A fuse carries its forecast basis (`integrated`, naming the integrator and grid, or `law`, with its seed) and the horizon, and an integrated event must lie inside it. `check` refuses a record that does not hold together and `to_columns` names the columns the table will take. The table and its migration come with the first writer (B5), as the plan has it; nothing reads this yet (reader GEN.2143).
+
+## [8.0.5336+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A wide binary's pericentre now has a history law: a seeded walk driven by passing stars and the galactic tide.
+
+### Added
+- **A wide-node history law (GEN.2140).** `physics/wide_node_history.py`: for a node wider than 1,000 AU the scaled angular momentum random-walks over the system's age, with the passing-star time taken from the encounter-limit law the generator already carries and the galactic tide's time from the tidal stretch and the pair's mean motion; it returns the smallest pericentre reached and when. Seeded by the system seed and node id, pure, no stored value changes. A calibration test holds 30 to 60 percent of Sun-like systems with a companion at 1,000 to 30,000 AU to unseat an outer giant in 10 Gyr (the wide-binary planet-loss study); the step size (L2) is registered in the module's docstring. The generator wiring is GEN.2153.
+
+## [8.0.5335+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A planet or moon can now be labeled by the kind of orbit it holds, from S-type and P-type to chaotic band, marginal, hopper and unstable.
+
+### Added
+- `physics/orbit_regime.py` (GEN.2138): `classify(OrbitContext)` returns a `Regime(label, x, era_orbits)`. It reads the Holman and Wiegert S-type and circumbinary limits, the trojan stability test and the restricted three-body L1 gate, splits tadpole from horseshoe, and gives the chaotic band `X_LOW` to 1 of the limit an era length falling from 100 to 3 orbits. `X_LOW` (0.8) and `RETROGRADE_EDGE_FACTOR` (1.5) are fitted to the GEN.2139 N-body sample (`scripts/calibrate_binary_edges.py`, `docs/design/research/binary-edges-calibration.md`: retrograde edges 1.4 to 1.8 over the grid). Nothing reads it yet (reader GEN.2158).
+- `scripts/calibrate_binary_edges.py` (GEN.2139): the N-body sample (IAS15 through REBOUND, MEGNO) behind those two numbers. Its first run only reached 1.10 of the prograde limit and found every retrograde start stable, which is a lower bound, so the retrograde grid now runs to 2.8.
+
+## [8.0.5334+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A pure library now holds the restricted three-body problem: the Jacobi constant, the zero-velocity curve and the L1 gate.
+
+### Added
+- **A restricted three-body library (GEN.2137).** `physics/restricted_three_body.py`: the five Lagrange points (held to `static/systemgravity.js`'s convention), the effective potential and Jacobi constant, the forbidden region and its zero-velocity curve by ray walk, the L1 gate (`C < C_L1`, open when a thrown planet can cross to the other star's space) and the rotating-frame transform and its inverse. Pure, no stored value changes; the pair-frame diagram scene (GEN.2165) and the forecast overlay (GEN.2166) read it.
+
+## [8.0.5333+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A collision's outcome can now be applied to the stored bodies in one pure function.
+
+### Added
+- **Apply a collision outcome to stored bodies (GEN.2136).** `physics/collision_apply.py`: `apply` takes a `collision_outcome.resolve` result and the two stored bodies and returns the survivors (mass, radius, density, core kept whole, spin by angular momentum capped at breakup, air and ocean stripped by the share lost), the freed moons, whether the impact melts the product and restarts its clock, the new orbit about a primary, the debris and the event row. The stellar branch leaves one rejuvenated star and `reresolve_planet` sends each planet of both stars to kept, ejected or swallowed. No draw, no stored value changes; the giant impact (GEN.2147), impacts from objects (GEN.2151) and the update (GEN.2162) read it.
+
+## [8.0.5332+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The generator can now tell which bodies can reach which, how often and when, in one pure library.
+
+### Added
+- **The collision and crossing screen (GEN.2135).** `physics/collision_screen.py`: the orbit-crossing test by periapsis and apoapsis with the Hill extents, the close-approach classes by Hill and Roche units, intrinsic and gravity-focused cross-sections and the rate they give, the flyby cross-section fit for clusters scaled to field speeds, the hard or soft binary test, the cross-system node screen with a predictability horizon, and the field star-star collision rate. No draw, no stored value; the impactor choice (GEN.2151) and the orbital update (GEN.2160) read it. Reuses `closest_approach.sweep`.
+
+## [8.0.5331+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The ledger's feeding loops can be read: which close, their gain and sign, who competes for a species.
+
+### Added
+- `physics/life_loops.py` (GEN.2132, C5): the feeding links between the ledger's reactions, the loops they close with their gain and a sign the climate sets (1 until GEN.2094), the reactions that compete for a species, and the share of reactions in the biggest loop. Pure; nothing in generation reads it yet.
+
+## [8.0.5330+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A world's life flows can be checked for closure of carbon, nitrogen, sulfur, iron and charge, and its production can be carried up the food chain.
+
+### Added
+- `physics/life_flows.py` (GEN.2130 closure, GEN.2133 ladder): `species_balance` and `residuals` give the net of every species and element for a set of reaction fluxes against what leaves the cycle, with an acid-base pair as one pool; `ladder` and `steps_above` carry a production up the food chain at `TROPHIC_TRANSFER_EFFICIENCY` (0.10, a stand-in at tier T2, tweak L1). Nothing reads it yet; the class code that fills the fluxes is the rest of GEN.2129 and GEN.2130, which move output.
+
+## [8.0.5329+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The life ledger now closes its loops: every reaction product has an eater and every input a maker, or the loop is named open on purpose.
+
+### Added
+- Seven reactions in `life_ledger.json` (GEN.2128): fermentation to acetate and to hydrogen, acetate eaten with sulfate and with oxygen, ammonium to nitrite, elemental sulfur burned, and perchlorate reduced to chlorite. Each balances every element and the charge and carries its tier and tweak.
+- Closing tables in the same file: `aliases` (ammonia with ammonium, hydrogen sulfide with bisulfide, carbon dioxide with bicarbonate), `abiotic_supplies` (hydrogen, ferrous iron, carbon monoxide, acetylene, perchlorate and the acid, each naming its supply), `abiotic_reactions` (nitrous oxide photolysis, sulfur dioxide in a cloud with no oxygen, chloride made into perchlorate) and `open_by_design` (ferric iron).
+- `life_air.species_graph()` and `life_air.orphans()` (GEN.2127): who makes and who eats every species, and the report of products nobody eats and inputs nobody makes. `tests/test_life_ledger_cycles.py` holds the graph closed, keeps the open loops honest, and shows the orphans the audit found before the tables.
+
+### Changed
+- The loader refuses an alias that is not one proton or one hydroxide apart, an abiotic supply that is neither a supply of `life_supply.py` nor a ledger number, and an abiotic reaction that does not balance.
+- No world's output changes: the air still reads the class rows, not the new reactions.
+
+## [8.0.5328+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Gravity of many masses by one rule at every scale: a cell is a point mass, and a tree opens big to tiny.
+
+### Added
+- `physics/gravity_tree.py`: `summarize` and `merge` make a cell of space into one point mass (summed `mu`, centre of mass, edge), the record an unplanned cell stores for the pull of its contents; `build` and `field` read nested cells with one opening-angle rule from the galaxy down to a moon system (exact at `theta = 0`, the same bits in any source order); `cells_field` is the pull of stored cell summaries. Pure; the readers (sector integrator, galactic motion, the engine) follow in the engine bundle.
+
+## [8.0.5327+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The gravity field at any point can now be evaluated from the point masses: the pull, the potential and the tidal tensor with its largest eigenvalue.
+
+### Added
+- `physics/gravity_field.py` (GEN.198, with TEST.131): `evaluate(point, positions, mus, softening, scale, cell_m, theta, smooth)` returns the acceleration, potential, tidal tensor, its largest eigenvalue and the change of pull across the scale's movement threshold (read from `position.THRESHOLDS_M`). Plummer softening, near sources exact and distant cells aggregated by opening angle (`theta = 0` is exact), and a hook for the galaxy's smooth term (GEN.115). Tests: Newton to 1e-9, the tidal tensor of one mass, the Sun-Earth L1 and L2 near 1.5 million km as saddles, finite inside a softened source, the split against the exact sum, order independence. The galaxy rotation curve check waits for GEN.115. Nothing reads it yet (reader GEN.105).
+
+## [8.0.5326+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test that went red after the engine became a service is fixed.
+
+### Fixed
+- **A run started in a test was taken over mid-stage.** The suite's stand-in for asking a supervisor now leaves the engine's sign of life, as the claim to start one did before OPS.434.
+
+## [8.0.5325+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A test process that finds no shared test galaxy now says which part of its key differs from the dump that was built.
+
+### Changed
+- **The shards of the full suite (12-25) still found no shared test galaxy and timed out rebuilding it, and nothing said why.** The key of the dump is now made of named parts, each dump keeps them beside it (`rich-<key>.parts.json`), and a process that finds none prints which parts differ (package, support files, datasets with the files that differ, settings, versions) to stderr.
+
+**Generation affects:**
+- nothing (test support only).
+
+## [8.0.5324+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The nightly CI run waits behind a full run in progress instead of cancelling it.
+
+### Fixed
+- **The nightly run cancelled a full suite 4 hours in (12-24)**: both are in one concurrency group and every newer run cancelled the older. A manual run still cancels an older one; the nightly run now queues behind it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5323+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The job engine is now a service that never stops for lack of work or for an error: `python -m planetgen.cli.engine run`, installed as `planetgen-engine.service`, and nothing in the web app or the command line starts it any more.
+
+### Changed
+- **The supervisor is `planetgen.cli.engine run` and no longer starts on demand or ends when idle.** A web request, a status poll or a command that finds no engine says "the engine is not running" (at most once a minute) and leaves its request on the ledger or the Redis list, which the engine serves when it is back. The detached start, the start claim and the five-minute idle exit are deleted (OPS.434).
+- **MySQL or Redis being down, loading or refusing connections no longer ends the engine.** One helper (`planetgen.queue.waitfor`: waits of 1s doubling to 1m, said in HMS) waits it out before the loop starts and in it; a turn of the loop that fails is said once and tried again (OPS.431, and the general form of OPS.433 item 2).
+- **systemd watches it.** The engine tells systemd it is ready, pings the watchdog after every turn that completed and reports its failing duties in `systemctl status`; `install.sh` and `update.sh` install `planetgen-engine.service` with the maintenance units. A second engine waits for the host's lock instead of exiting, and an engine waits while an update runs (the update starts its own for the cache warm-up).
+
+### Added
+- `examples/macos/org.planetgen.engine.plist` and a "job engine service" section in the deployment guides (Linux, macOS, Windows).
+
+## [8.0.5322+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.
+
+### Added
+- **`examples/systemd/planetgen-engine.service` and `planetgen-console.service`.** The engine unit restarts always, never gives up, has a watchdog, and does not stop when MySQL or Redis restart; the console unit serves the engine's live admin page on a socket for Apache to proxy. Neither is installed yet: OPS.434 and OPS.437 build what they run.
+- **`docs/design/operations/engine-fault-tolerance.md`:** the patterns chosen for the engine, what it already has, and the fault list its tests must cover.
+
+### Changed
+- **The Apache example** proxies `/engine/` to the console and sets `queue-timeout`, `deadlock-timeout`, `graceful-timeout` and `shutdown-timeout` on the mod_wsgi daemon, so a stuck daemon no longer holds the site for minutes.
+
+## [8.0.5321+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The update's Apache hint no longer spells out a copy command into the admin's site folder, which two guard tests forbid.
+
+### Fixed
+- **test_deploy_scripts and test_update_guard (red on main since PR 7894)**: the health check's hint for a site that Apache does not mount printed `sudo cp ... sites-available/planetgen.conf`, which the tests that keep the scripts from writing the admin's Apache config read as a write. The hint now says in words which file goes to which folder.
+
+**Generation affects:**
+- nothing (deploy script message only).
+
+## [8.0.5320+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A `no-release` pull request no longer shows a red `release-note` line in the pre-gate check, because the note is checked once, by the check that reads the label.
+
+### Fixed
+- **Every `no-release` PR read red in `pregate` (OPS.423)**: the pre-gate ran `bump_version.py --check-pr` without `--allow-no-fragment`, so a docs-only PR labelled `no-release` failed its release-note step, though `release-note.yml` (which reads the label and re-runs when it changes) passed it. `scripts/pregate.py` now has `--allow-no-fragment` for an author's local run of such a PR and `--skip-release-note`, which the `pregate` job of `pr-tests.yml` passes, so the note is checked by the one check that knows the label. Tests in `test_pregate.py`.
+
+**Generation affects:**
+- nothing (test and CI tooling only).
+
+## [8.0.5319+db291.gen150.api15] - 2026-12-25
+
+**Headline:** The full-suite shards now load the shared test galaxy instead of timing out on a rebuild, and the class marker unit test uses class M.
+
+### Fixed
+- **test_js_unit (full run 12-24)**: the planet class marker test asked for the marker of class O, which has not existed since GEN.2084. It now uses class M.
+- **The 32 shards of the full run (12-24) did not find the shared test galaxy**: they set `PLANETGEN_WORKERS=1`, the job that builds the galaxy sets none, and the dump's key counted it as a generator setting, so about 60 galaxy tests each tried a 1h45m build under their 25 minute limit and timed out. The number of workers is now left out of the key.
+
+**Generation affects:**
+- nothing (test only).
+
+## [8.0.5318+db291.gen150.api15] - 2026-12-25
+
+**Headline:** Example systemd units for the job engine and its console, an Apache proxy for the console, tighter mod_wsgi limits, and the engine fault-tolerance research note.
+
+### Added
+- **`examples/systemd/planetgen-engine.service` and `planetgen-console.service`.** The engine unit restarts always, never gives up, has a watchdog, and does not stop when MySQL or Redis restart; the console unit serves the engine's live admin page on a socket for Apache to proxy. Neither is installed yet: OPS.434 and OPS.437 build what they run.
+- **`docs/design/operations/engine-fault-tolerance.md`:** the patterns chosen for the engine, what it already has, and the fault list its tests must cover.
+
+### Changed
+- **The Apache example** proxies `/engine/` to the console and sets `queue-timeout`, `deadlock-timeout`, `graceful-timeout` and `shutdown-timeout` on the mod_wsgi daemon, so a stuck daemon no longer holds the site for minutes.
+
+## [8.0.5317+db291.gen150.api15] - 2026-12-25
+
+**Headline:** A belt's oligarch mass now comes from the same disk the belt was drawn from, so a heavy-disk belt no longer turns into hundreds of tiny planets.
+
+### Fixed
+- **The oligarch mass of a belt ignored the disk's own scatter and planet spacing.** The belt's mass is drawn from the star's disk (scattered by 10 to a normal, up to 64 times the median), but the mass above which a belt member is made a planet (GEN.1561, `belt_planets.oligarch_cap_kg`) was worked out for the median disk. An isolation mass goes as the solids' surface density to the power 3/2, so the limit was low by a factor of about 500 and hundreds of belt members stood over it (one system held 194 planets of about a fifth of Ceres' mass). The limit now reads the star's architecture (`disk_scatter`, `separation`). No count is capped.
+
+## [8.0.5316+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The browser job now loads the shared test galaxy instead of rebuilding it for 17 minutes and being killed.
+
+### Fixed
+- **browser-a11y (full run 12-24) restored the shared test galaxy and still did not find it**: the job sets `PLANETGEN_A11Y_SCREENSHOTS`, the one that builds it does not, and the dump's key counted that variable as a generator setting. A variable that only says where screenshots go is now left out of the key, like the other machine variables.
+
+**Generation affects:**
+- nothing (test support only).
+
+## [8.0.5315+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The CI jobs start from the newest kept copy of the datasets when the exact one is gone, so a down data host no longer fails the run.
+
+### Fixed
+- **Two full runs (12-24) were cancelled in their first job**: a change to the datasets code changed the cache key, the cold fetch asked warwick.ac.uk and mist.science, both timed out for six rounds, and the math check hit its 30 minute limit, which skipped every other job. The datasets cache now has `restore-keys: datasets-v1-`, so the newest earlier copy is restored and the fetch (which keeps every file it has) only asks for what is new.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5314+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The shared test galaxy is built once, in a job of its own, and the 32 shards and the browser job load it.
+
+### Fixed
+- **Each of the 32 full-suite shards spent 78 minutes building the shared galaxy, was killed at its 4,500 s limit, and then timed out every file that needed it** (run 51471078723, 12-23: `test_fingerprint`, `test_deferred_sectors`, `test_nebula_field_table`, `test_generation_mix`, `test_web_browser_crumbs`, `test_redraw_rates`, `test_cellkey_motion`, `test_web_system_nav_row` and more). A new `rich-galaxy` job builds it once (up to 18,000 s) and saves it in the cache under a key of the source; `full-suite` and `browser-a11y` need it and load the dump, so their own warm-up steps are gone.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5313+db291.gen150.api15] - 2026-12-24
+
+**Headline:** Surface ice and the tidal lock estimate no longer take a made-up star age when a body has none.
+
+### Fixed
+- **`test_no_law_takes_the_rogue_reference_age_for_a_missing_one` was red on main** (CI 12-23): `hydrosphere._surface_ice_stands` (GEN.2029) and `runaway_history.is_locked` read `star.age or tuning.ROGUE_EARTH_REFERENCE_AGE_GY`, the silent 4.5 Gyr GEN.1956 removed from every other law. The ice law now reads `star_age.of_body` (a body with no age is refused, like the interior heat laws), and `is_locked` answers False for a star with no age, as its docstring already said for a body with no star, age or distance. The test's list of holders no longer demands that `rogue_surface` still holds the constant (GEN.1982 took it out); no other file may.
+
+**Generation affects:**
+- nothing for bodies that carry their star's age (all generated ones).
+
+## [8.0.5312+db291.gen150.api15] - 2026-12-24
+
+**Headline:** The fudge matrix is measured again on the current generator, so the class edges are no longer widened by a 7-epoch-old sample.
+
+### Changed
+- **The fudge matrix and table were remeasured** (`scripts/stand_in_sensitivity.py screen --frozen`, three seeds of 40 systems each, the 34 stand-ins the old matrix measured, then `scripts/build_fudge_table.py --assemble`). The old matrix was measured at generator epoch 143; the new one carries the current epoch, so `update.sh` no longer prints the "measured at generator epoch 143; 7 epochs since" line. Most class-edge widths came out narrower (mean temperature 7.3 K to 3.9 K, hottest region 10.2 K to 4.8 K, coldest region 4.7 K to 2.3 K, night 4.5 K to 2.4 K, wet bulb 6.2 C to 2.9 C, ocean cover 0.026 to 0.015, pressure 0.46 to 0.31 in ln, CO2 2.7 Pa to 1.8 Pa); sulfur dioxide share widened (0.0019 to 0.0035); gravity and mass are unmeasured and keep their widths. A body near a class edge can take a different class.
+- **The stand-in fudge ranking page** (`docs/design/research/stand-in-fudge-ranking.md`) was rebuilt from the new table.
+- **`test_an_old_matrix_is_reported_with_the_epochs_that_change_the_fill_stage`** no longer ages with the matrix: it sets the matrix epoch five epochs back instead of reading it.
+- **The pinned civilization worlds were replaced** (`tests/data/civilized_pins.json`, 39 and 648 to 609 and 801): with the new class edges neither old world got a species, so `test_the_same_world_gets_the_same_species_whatever_its_row_ids` failed; found with `python -m tests.civilized_pins refresh --hunt`.
+
+generation-affects: fill
+
+## [8.0.5311+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The CI runner puts Inter first for `system-ui`, and the map fixture's class O world is now class M.
+
+### Fixed
+- **Installing `fonts-inter` did not change the runner's font**: `system-ui` and `sans-serif` still answered DejaVu Sans (seen in the 12-23 log), so the layout tests still measured a wider font. The `test-env` action now writes a fontconfig file that puts Inter first and prints the answer.
+- **`test_galaxy_map_class_markers_are_off_until_chosen...` looked for class O**, which was folded into M (GEN.2084), so its button no longer exists. The fixture system Fixture Eden now holds a class M world in place of the class O one, and the test checks for M.
+
+**Generation affects:**
+- nothing (CI workflow and test fixture only).
+
+## [8.0.5310+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The CI browser jobs install the Inter font the layout tests were written against.
+
+### Fixed
+- **The browser layout tests failed on the hosted runner by a few pixels** (`/admin/stats` 405 px on a 390 px phone, the system map's Menu button over the 3D button, the map info card scrolling in a short window) while they pass on the machines they were written on. The pages use `system-ui`, which is Inter there and a wider font on the runner. The `test-env` action now installs `fonts-inter` with Chromium and prints which font `system-ui` resolves to. No test is loosened.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5309+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The accessibility test's overflow message now looks inside the page's components for what is too wide.
+
+### Changed
+- **The overflow message for `/admin/stats` on a phone listed only elements inside the page's scrolling tables** (all clipped, so not the cause of scrollWidth 405 > 390). When nothing unclipped sticks out, it now walks the components' shadow roots too, skips what a scrolling or hidden parent clips, and names the five elements reaching furthest right. No check is loosened.
+
+**Generation affects:**
+- nothing (test only).
+
+## [8.0.5308+db291.gen150.api15] - 2026-12-23
+
+**Headline:** Generate now always cancels a running cache warm-up instead of waiting on it (OPS.425).
+
+### Changed
+
+- A generation run now always cancels every cache warm-up: when a run is live or asking for the machine (a Generate job, an API job, a one-sector regenerate) the supervisor cancels each live or held warm-up through the normal cancel path (queued units end at once, running ones stop between two pieces and give their memory claim back) and says how many units it canceled and how many were done and kept. The warm-up does not start again while a generation run is live or waiting (one started by hand is refused), and the generation's own end warms the new galaxy; the changes a canceled automatic warm-up had taken are put back so none is forgotten.
+
+## [8.0.5307+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The accessibility test names the widest elements when a page is too wide but nothing visible sticks out.
+
+### Changed
+- **`test_web_a11y._overflow` returned an empty list for `/admin/stats` on a phone (scrollWidth 405 > 390).** When no unclipped element reaches past the screen, the message now lists the five elements reaching furthest right with their position and overflow, so the cause can be read from the log. No check is loosened.
+
+**Generation affects:**
+- nothing (test only).
+
+## [8.0.5306+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The time guess for a stage nothing has timed now scales with the size of its units.
+
+### Fixed
+- **The guess for an untimed stage took the median unit of earlier samples, whatever the size of this run's units** (OPS.424, job-20261220-174625-033a): it said 38m 6s for sector units that took 13h 6m 42s each. When the profile knows the seconds an item takes, the guess is that figure times the unit's predicted cost (`roughtime.stage_seconds`, `Stage.item_seconds`); the median unit stays where there is no item figure. Once a unit finishes, the run's own measured rate leads, as before. The guess only sets the stage's first ETA (`runeta`): it does not feed the memory gate or the fair-share scheduler, so it was not what held units back (PERF.306).
+- **The self-tuning line says durations as hours, minutes and seconds** (`expected unit seconds of unit:generate-neighborhood was 10m 2s, now 38m 6s`), not as bare numbers.
+
+generation-affects: none
+
+## [8.0.5305+db291.gen150.api15] - 2026-12-23
+
+**Headline:** A world with no solid surface now shows its envelope top in the sensor view, not a red rocky ground.
+
+### Fixed
+- **The sensor view painted a ground color and a rock-world limb glow on worlds under a deep envelope.** A sub-Neptune, gas dwarf or super-puff (stored `planet_type` with no ground) is now drawn like a giant: cloud-top color, gas bands and haze from its stored air, and the giant's limb glow. Drawing only; nothing stored changes.
+
+generation-affects: none
+
+## [8.0.5304+db291.gen150.api15] - 2026-12-23
+
+**Headline:** A generation stage runs as many units at once as the memory gate allows, not two.
+
+### Fixed
+- **The Neighborhood stage ran 2 of its 15 units at once for 13 hours** (PERF.306, job-20261220-174625-033a): the launcher held every stage to half the host's memory divided by the unit's worst-case figure (3,050 MB for a sector, so 2 on a 16 GB host) while 8 GB were free, 7 cores were idle and each worker held 1.8 GB. The launcher now holds a stage only to its run's own workers setting; what memory allows is the gate's to say, unit by unit, from the claims held.
+- **The stall line names what holds a stage back.** Its line now ends with `Held back: ...`: the stage's own limit, or the gate's reason for the units that wait (the supervisor writes it at every turn to Redis, `runrecord.limit_key`).
+
+generation-affects: none
+
+## [8.0.5303+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The stall line of a stage now counts the units that run, instead of reading 0 claims and 0 cores.
+
+### Fixed
+- **A stage's "no unit has finished" line and the Queue page's gate line counted the units the job engine runs as nothing.** The units are held by the supervisor, but the line read only the claims `memorygate.acquire` writes to Redis, so it said `0 claim(s) of the bulk lanes hold 0 B ... use 0 of 7 core(s)` and `no claim is held` while two or three workers held 1.8 GB each. The supervisor now publishes what its duties hold every turn (`memorygate.publish_engine`, expiring a minute after the last turn) and the line counts those claims too (`memorygate.all_holders`), so the memory, the cores and the biggest holders it names are the real ones. Generation-affects: none.
+generation-affects: none
+
+## [8.0.5302+db291.gen150.api15] - 2026-12-23
+
+**Headline:** Rocky and icy worlds now wear craters from their own impact history, fewer under thick air or on a resurfaced crust.
+
+### Added
+- **Craters on rendered bodies.** A solid world's look record carries `craters`, worked out from the Earth's own impact rules (the impact rate and size law of `air_events`, the lunar cratering chronology's flux over the body's age, scaled by its cross section) and turned into crater sizes by the the impact effects scaling [R5426] scaling (gravity, impact speed, ground density; simple and complex craters). The air stops small impactors (more the thicker it is), a plate tectonic crust keeps craters 0.3 Gyr, an ice-sealed ocean world 0.06 Gyr, a molten world none. `solidpaint.js` draws them from the body's own seed, so the same body shows the same scars at every picture size. Display only: nothing is stored and nothing generated changes.
+
+### Changed
+- **The old fixed crater speckle on airless worlds is gone**; a world's craters now come only from its impact history.
+
+generation-affects: none
+- **A body's craters follow where its impactors come from.** Each planet takes a source scale from its own system's belts and leftover planetesimals (the same late-supply rules the generator's late accretion uses: a giant between a belt and the body shields it, an outer belt with no giant feeds it), and a moon takes its planet's. Design: `docs/design/composition/impact-solving-all-bodies.md`, which also lays out the stored impact history and ice-shell breach for the 8.1 bundles B5 and B6.
+
+## [8.0.5301+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The linux-update job starts its migration test from the oldest schema that still exists, v130.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: it loaded `schema_v61.sql.gz`, which went when the migration history was re-baselined at v130 (DB.98), so the file was not there. Both steps that start from the oldest schema now use the v130 baseline and look for "is at schema v130".
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5300+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The 3D system map now draws every star and planet wobbling about the true barycenter.
+
+### Changed
+- **Stars, planets and close-pair centers move under the pull of what goes round them.** A star with planets, a planet with moons and a close pair with planets of its own are drawn displaced by `orbits.calculate_reflex_offset` (the function that stores each body's `reflex_offset_*`), so the star circles the barycenter and its planets and moons go with it, and separations stay the true ones. The browser (`orbitpositions.js` `reflexOffset`, `reflexShifts`; `systemscale.js` `layoutPositions`) and `body_positions.positions_at` (so course plans aim at the drawn place) are checked against each other. In the compressed view the pull is worked on the distances as drawn. A body with no stored mass pulls nothing. Generation-affects: none (no stored value changes).
+generation-affects: none
+
+## [8.0.5299+db291.gen150.api15] - 2026-12-23
+
+**Headline:** The Galaxy Map's class marker list and the browser accessibility screenshots match the current classes and page lengths.
+
+### Fixed
+- **The Galaxy Map's World classes menu listed 26 class markers; there are 22 planet classes.** `PLANET_CLASS_LETTERS` in `galaxymarkers.js` now holds the letters of `tuning.PLANET_CLASSES` (H, O, P and R were folded into M, GEN.2084), so no marker offers a class that no planet has (`test_galaxy_map_class_markers_are_off_until_chosen...`).
+- **The accessibility test failed on the two longest reference pages** (`references_papers_page`, `references_stand_ins`): Chromium cannot take a page picture taller than 16,384 px. The picture is only kept for people to look at, so a page that long now gets its top screen; every check on the page still runs.
+
+**Generation affects:**
+- nothing (map page and test only).
+
+## [8.0.5298+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job keeps the checkout path when it runs its steps as root.
+
+### Fixed
+- **linux-update stopped at "update.sh on a database that needs migrating"**: the root step read the old schema file from `$GITHUB_WORKSPACE`, which `sudo` dropped (`/src/tests/...: No such file`). The path is now in the preserved list for every root step.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5297+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The browser accessibility job gives the shared test galaxy three hours to build.
+
+### Fixed
+- **browser-a11y built its shared galaxy for 77 minutes, hit the 4,500 s limit and left no dump**, so every test after it waited on a dead lock or failed (5 failed, 644 errors). The build step now has 10,800 s and the job its 345-minute cap, so the dump is saved and the later steps load it.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5296+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The dependency audit ignores the one pillow advisory that has no fixed version yet.
+
+### Fixed
+- **The dependency-audit job failed on pillow 13.0.0 (CVE-2026-137940)**, which has no fixed release: 13.0.0 is the newest on PyPI. It is ignored by ID, as PYSEC-2026-3740 already is, on Boss's word (12-22, card); every other finding still fails the job. Revisit when pillow ships a fix.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5295+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job looks for the sentence the update really prints when nothing is new.
+
+### Fixed
+- **linux-update stopped at its last check of "update.sh with nothing new".** The update now runs through (the API address and the root environment are right), but the job looked for "Done. Nothing new was pulled."; the script says "Nothing new was pulled." (`update.sh`, a notice line). No change to the script.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5294+db291.gen150.api15] - 2026-12-22
+
+**Headline:** An asteroid belt's dots now stand out against the galaxy's glow in the 3D system view.
+
+### Changed
+- **Belt dots are brighter and sit on a dark halo (UX.369).** In the 3D system view a belt's dots were a dull tan 1.6 px point at 0.8 opacity and were lost against the pale glow of the galaxy's band. Each dot is now a pale warm 2.6 px core on a 5 px dark halo at 0.6 opacity (a trojan region's halo turns with its dots), so it reads against both the black sky and the glow. Only the drawing changes; the belt's points, positions and the sky are as before.
+
+**Generation affects:**
+- nothing (3D system view drawing only).
+
+## [8.0.5293+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The limit slider tests read the floor default the page really has and the time in the units the page says it in.
+
+### Fixed
+- **`test_web_browser_limit_sliders` had a stale default and a stale word.** The galaxy-wide luminosity floor is 18000 (`tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL`), so the core follows it at 19800, not 9900, and a core floor of 12000 is under it and warned of; and the full cell cost reads "2h 46m 40s", the form Boss asked for, not "hours". No product change.
+
+**Generation affects:**
+- nothing (a test only).
+
+## [8.0.5292+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update steps keep the API address they are given, and the browser job's database sits on the stock port.
+
+### Fixed
+- **The API address of PR 7921 never reached `update.sh`.** The steps already run as root, and the `sudo` inside them resets the environment, so the address was dropped before the script read it; the steps now run `bash ./update.sh` directly.
+- **The browser job's test galaxy hung where the full-suite shards built it.** The shards give their MySQL service the stock port, the browser job a random one, and the build's commands are the only difference left; the browser job now maps 3306 as well.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5291+db291.gen150.api15] - 2026-12-22
+
+**Headline:** The linux-update job names the API address the update now asks for, and the browser job warms its galaxy the way it runs.
+
+### Fixed
+- **linux-update stopped at stage 2 ("no API address is configured").** The update asks one address whether the site answers (OPS.86, no loopback default); the job sets `PLANETGEN_API_BASE_URL` to `http://127.0.0.1/api`, which the sudo steps keep by name. Nothing serves it there, so the probe warns and the update goes on, as the script says it will.
+- **The browser job's first test still ran 1020 s after a warm-up that took 77 s.** The warm-up now runs the same four files with the same settings, narrowed to that first page, so what differs between the two runs shows in its log.
+
+**Generation affects:**
+- nothing (CI workflow only).
+
+## [8.0.5290+db291.gen150.api15] - 2026-12-22
+
+**Headline:** Five reds that merges made without CI left on main are fixed: the new References page is classed for search engines, the Add sectors count uses the number rule, and three tests follow the code.
+
+### Fixed
+- **`test_every_web_page_is_classified_on_purpose`**: the References "Inspirations" page is in the indexing matrix with the other References pages.
+- **`test_a_script_does_not_round_or_group_a_measurement_itself`**: the Add sectors estimate (`generatesystems.js`) groups its count with `formatNumber` of `numberformat.js` instead of `toLocaleString`; the slider bar's four-digit rounding (`leversliders.js`) is listed as the form-field rounding it is.
+- **`test_every_writer_of_a_covered_table_is_accounted_for`**: `insert_belt_members` is listed as an INSERT the connection marks.
+- **`test_a_white_dwarf_row_is_never_a_runaway_by_the_catalogue`** builds a white dwarf of 1 solar mass, not an impossible 20, which the abundance table now refuses.
+
+**Generation affects:**
+- nothing (a page's search class, a count's grouping and tests).
+
 ## [8.0.5289+db291.gen150.api15] - 2026-12-22
 
 **Headline:** The archived lanes board is in American spelling again, which turns the spelling check green on every pull request.

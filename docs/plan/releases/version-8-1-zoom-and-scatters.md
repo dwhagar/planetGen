@@ -272,7 +272,6 @@ Moved into 8.1 from 8.4 phase 1 by Boss, 5:48 PM EDT 2026-10-23: build the entir
 
 | ID | Item | Needs | Note |
 |---|---|---|---|
-| GEN.583 | reparent: the state-preserving change of a body's parent, shared by re-primary at an event, an ejection, a capture and a merger | none |  |
 | GEN.582 | Origin and present-state split: fields marked origin or state in the Field table, the draw record held until validation finishes, and the zone and class re-run from the seed | none |  |
 | GEN.554 | Remnant counts follow from the mass function and the star formation history, with a kick step, and Boss's research densities become test targets | GEN.553 |  |
 
@@ -431,7 +430,6 @@ Boss accepted the physics fix plan (reports/physics-fix-plan-2026-10-24.md) and 
 | GEN.1103 | AsteroidField columns, radius derived from age, the field density leaving 0, registry text changed |  |  |
 | GEN.1086 | System map and pages for irregular moons (eccentric, inclined, retrograde orbits on the moon-orbit view, a body page per irregular) and the clearance ledger taking the irregular zone as occupied space |  |  |
 | TEST.660 | The moon class ranges are re-baselined with the real body counts after the last 8.1 train |  |  |
-| GEN.1151 | Lagrange trojans T3: whole planets and moons (Class M and Class J allowed by the mass rule) at L4 and L5 from the disc formation model only; no forced rate, the observed 5 percent upper bound (WR10) is a plausibility test only; folds in the weird-worlds W7 row | GEN.1150 | Trojans T3, epoch lock, train 8 or 9 |
 | TEST.492 | Census re-baseline for every oddity share and the prevalence suite rows (one pass after train 9) | GEN.1047 |  |
 
 ### Physics rectification: test health, constant audits and the star mass function
@@ -536,7 +534,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1664 | StarSystem.hosts (host, orbiters) becomes the one list, replacing planets, secondary_planets and member_planets (135 sites) and the 52 binary_type tests; store and load loop once | GEN.1656 | Lane 14, 2026-11-12. |
 | GEN.1706 | Calibrate the Class M tier dial values by census once the phase 1 bugs are fixed | GEN.1694-1698 | Class M and Blue thread, 2026-11-14. |
 | GEN.1727 | Check the lichen 256 K photosynthesis floor in the GEN.1724 report against its source paper before it is used as a refuge limit | none | research thread, 2026-11-14
-| GEN.1746 | Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page | GEN.1745, GEN.1740 | Lane 03, 2026-11-15 |
+| GEN.1746 | Air history events (flood basalts, impacts, snowballs) on a body-keyed random stream, mass extinctions, a life ages table, API and page | GEN.1745, GEN.1740, GEN.2142, GEN.2151 | Lane 03, 2026-11-15 |
 | GEN.1781 | Doubling methane cools hydrogen-rich airs | none | Lane 02, 2026-11-17 |
 | GEN.1803 | Heavy trace gases warm by their real band strengths | GEN.1621 | Lane 02, 2026-11-19 |
 | TEST.822 | Job-engine tests red on main pass again | none | TODO, 2026-11-22 |
@@ -619,10 +617,8 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
 | GEN.2051 | (bug) The further moons of large trans-Neptunian bodies sit outside every measured system | none | TODO, 2026-12-15 |
 | GEN.2052 | (bug) A rogue planet's kind label is always Terrestrial | none | TODO, 2026-12-15 |
-| GEN.2057 | (bug) A phase quantity of no family is accepted as a request and never met | none | TODO, 2026-12-15 |
 | GEN.2058 | The nahcolite and trona line in a drying brine is the sourced line, not a stand-in | none | TODO, 2026-12-15 |
 | GEN.2063 | (bug) A giant's planet-size captured moon crashes the build for parents over about 500 Earth masses | none | TODO, 2026-12-15 |
-| GEN.2064 | (bug) A huge sector run's estimate runs out of memory | none | TODO, 2026-12-15 |
 | GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | TODO, 2026-12-15 |
 | GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | TODO, 2026-12-15 |
 | GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | TODO, 2026-12-15 |
@@ -642,18 +638,11 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | API.62 | (bug) A polity's systems list sorts by name when order alone is given | none | TODO, 2026-12-15 |
 | UX.352 | (bug) The References pages mark a star's type, a page number and a suspended hyphen as formulas | none | TODO, 2026-12-15 |
 | GEN.2070 | (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries | none | TODO, 2026-12-18 |
-| GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | TODO, 2026-12-18 |
-| GEN.2072 | (bug) The class digit is not in the help | none | TODO, 2026-12-18 |
-| GEN.2073 | The life section says why a world has no animal, plant or sentient life | none | TODO, 2026-12-18 |
-| GEN.2075 | Rogue planets get a letter class like any other world | none | TODO, 2026-12-18 |
 | GEN.2076 | Planet Material slider: scales the material that accretes into the planets around a star | none | TODO, 2026-12-18 |
 | GEN.2077 | The first system of a run that makes more than one system is a large, bright star | none | TODO, 2026-12-18 |
 | GEN.2078 | (bug) Relative humidity clamps at 99 percent on a hot ocean world | none | TODO, 2026-12-18 |
 | GEN.2079 | (bug) Ocean pH and water activity ignore temperature and air | none | TODO, 2026-12-18 |
 | GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | TODO, 2026-12-18 |
-| UX.353 | (bug) The planet page life summary is a list written as a paragraph | none | TODO, 2026-12-18 |
-| UX.354 | (bug) The life detail legend shows raw HTML as text | none | TODO, 2026-12-18 |
-| UX.355 | (bug) The life history lists are 37 lines of repeated text | none | TODO, 2026-12-18 |
 | UX.356 | Admin option to override the generation lock-out on any section | none | TODO, 2026-12-18 |
 | UX.357 | (bug) The gas giant page prints rows of zero | none | TODO, 2026-12-18 |
 | UX.358 | (bug) Stellar energy received shows the usable share, not the starlight | none | TODO, 2026-12-18 |
@@ -684,21 +673,17 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2085 | Measure the Life energy default and the oxygen sink | none | TODO, 2026-12-19 |
 | GEN.2086 | Oxygen sink research: an age and crust-maturity factor on the reductant flux R | GEN.2085 | TODO, 2026-12-19 |
 | GEN.2087 | (bug) Carbon dioxide on class 3 worlds ends near zero | GEN.2028 | TODO, 2026-12-19 |
-| GEN.2088 | The Class M meter reads the galaxy's Life energy default | none | TODO, 2026-12-19 |
 | GEN.2089 | Reserved by the oxygen thread, never used | none | TODO, 2026-12-19 |
-| GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | TEST.971 | TODO, 2026-12-19 |
-| GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | TEST.971 | TODO, 2026-12-19 |
-| GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | TEST.971 | TODO, 2026-12-19 |
-| GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | TEST.971 | TODO, 2026-12-19 |
-| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | GEN.2028, GEN.2098, GEN.2099 | TODO, 2026-12-19 |
+| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | GEN.2028, GEN.2098, GEN.2099, GEN.2129, GEN.2130, GEN.2132 | TODO, 2026-12-19 |
 | GEN.2095 | Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30) | GEN.2094, GEN.2105 | TODO, 2026-12-19 |
-| GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974 | TODO, 2026-12-19 |
+| GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2131, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974 | TODO, 2026-12-19 |
 | GEN.2097 | Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate | GEN.2028 | TODO, 2026-12-19 |
 | GEN.2098 | Weatherability is a per-planet draw (fringe F2) | GEN.2028 | TODO, 2026-12-19 |
 | GEN.2099 | The weathering law follows land by a sourced exponent, not linearly | GEN.2028 | TODO, 2026-12-19 |
 | GEN.2100 | Water made in place and the Al-26 water budget (fringe F11, F12) | none | TODO, 2026-12-19 |
 | GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | GEN.2099 | TODO, 2026-12-19 |
 | GEN.2102 | Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25) | GEN.2038 | TODO, 2026-12-19 |
+| GEN.2202 | Lock state from physics for every body: birth spin, tidal despin with the body's own Q and the air tide, resonances and time since formation; the locked share is an output, no setting (replaces GEN.2071) | GEN.2102 | TODO, 2026-12-23 |
 | GEN.2103 | Day length gates the oxygen a mat exports (fringe F30) | GEN.2040 | TODO, 2026-12-19 |
 | GEN.2104 | Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index | none | TODO, 2026-12-19 |
 | GEN.2105 | The stability library: molecules, activation energies, half-lives, solvent and pH behaviour | GEN.2104 | TODO, 2026-12-19 |
@@ -715,10 +700,9 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2116 | An explicit chemosynthesis budget from Gibbs-energy flux (plan M8) | GEN.2105 | TODO, 2026-12-19 |
 | GEN.2117 | Life classes from chemistry triples: the class solver (plan M9) | GEN.2106, GEN.2107, GEN.2108, GEN.2115, GEN.2116 | TODO, 2026-12-19 |
 | GEN.2118 | Abiogenesis rate from precursor availability (plan M4) | GEN.2105 | TODO, 2026-12-19 |
-| GEN.2119 | Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) | GEN.2094 | TODO, 2026-12-19 |
 | GEN.2120 | Unusual energy sources in the library: vent light, radiolysis (plan N3) | GEN.2105 | TODO, 2026-12-19 |
 | GEN.2121 | Gravity, spin and shape change what a habitat can be (plan N4) | GEN.2069 | TODO, 2026-12-19 |
-| GEN.2122 | Periodic habitability around variable and dimming stars (plan N5) | GEN.2095 | TODO, 2026-12-19 |
+| GEN.2122 | Periodic habitability around variable and dimming stars (plan N5) | GEN.2095, GEN.2172 | TODO, 2026-12-19 |
 | GEN.2123 | Dependent and parasitic life, same-biosphere hosts only (plan N6) | GEN.2095 | TODO, 2026-12-19 |
 | GEN.2124 | (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed | none | TODO, 2026-12-19 |
 | GEN.2125 | (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K | none | TODO, 2026-12-19 |
@@ -728,6 +712,135 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | GEN.2028 | TODO, 2026-12-19 |
 | TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | GEN.2088 | TODO, 2026-12-19 |
 | TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | GEN.2117 | TODO, 2026-12-19 |
+| GEN.565 | The mass object core and its three family classes: StellarObject, PlanetaryObject and SmallBody, with state and parent as data, replace the nine kind classes | none | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| DB.74 | One generic insert and load driven by the column list, one registry of kind tables, and the shared core table with three profile tables | GEN.565 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.584 | The core's kinematic record: velocity, spin axis and rate, mass and epoch in the point, and the derived columns dropped | GEN.578, GEN.565 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.578 | The point class gets the local frame and the barycentre system frame, and the system anchor is no longer the nearest star | GEN.576 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.577 | Stored planet and moon states become the state of the barycentre of the body and its own members | GEN.576 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.576 | system(host): the one function that groups bodies by their parent link and returns the barycentre sums, the central object's offset and the valid-system check | GEN.565, GEN.315 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.555 | The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test | GEN.315, GEN.331, GEN.332, GEN.581, none | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.550 | Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system | none | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.556 | `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed | GEN.315, GEN.555, GEN.565, GEN.581 | Moved from 8.2 by Boss, 7:01 PM EST 12-21. |
+| GEN.109 | N-body influence from every object inside the largest nearby Hill sphere plus the galactic gradient, with a Hill-radius warning | GEN.343, GEN.2160 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.110 | Rogue planet collisions: asteroid fields, merged giants and new stars | GEN.2160, GEN.2136 | Moved from 8.3 by Boss, 7:01 PM EST 12-21. |
+| GEN.570 | Field declaration: every unit-valued field of the mass object classes declares its kind and native unit, and the one field table serves the serializer | GEN.565 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| GEN.575 | Sweep the mass object classes: the 35 unit-suffixed attributes and every quantity held under two units get one declared native unit | GEN.565, GEN.570 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| GEN.571 | Replace the ad-hoc unit conversions with the registry, by file group; the golden renews once at 8.1 |  | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| GEN.587 | Replace the hand-written relation sites with the relations module, by file group; the golden renews once at 8.1 |  | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| GEN.559 | Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity |  | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| TEST.239 | Tests for the unified chain: determinism by host, representation counts per kind and level, rogue and comet rates, derived remnant shares | GEN.554, GEN.558, GEN.559 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| DB.78 | Central-object offsets replace the wobble: the reflex_offset columns, calculate_reflex_offset, the SQL mirror and the nine binary position columns go | GEN.576 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| DB.153 | Drop the redundant secondary indexes of the phenomenon tables and the prefix duplicates elsewhere (migration only) | none | TODO, 2026-12-23 |
+| DB.154 | Drop the derivable columns of planets, moons and rogue_planets inside the DB.74 core-and-profile split | DB.74 | TODO, 2026-12-23 |
+| DB.155 | The cell gravity table: one point-mass record per occupied 0.25 pc cell of unplanned space, in the way of the stored block lights | GEN.198 | TODO, 2026-12-23 |
+| TEST.240 | Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own | GEN.565, DB.74 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| MAP.253 | Map and scene read the parent chain: systemscene, body_positions, the browser twin orbitpositions.js and the systemmap branches drop the three origin conventions | GEN.576, DB.78, GEN.577 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| DOC.71 | Docs for the System rule: database-schema.md, the system view in docs/design and the header of system_tree.py | GEN.576, DB.78, GEN.578 | Moved from 8.2 by Boss, 7:09 PM EST 12-21. |
+| GEN.339 | Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded |  | Split from GEN.115. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.115 | The galaxy's own gravity: a smooth disk, bulge and halo potential | GEN.339 | Model from Boss's "Computational Astrodynamics.md" (2026-10-07): bulge, disk and halo potential. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.212 | Galactic move in the orbital update as NumPy batches (3 to 4 times on the whole update) |  | Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.105 | Orbital updates | GEN.115, GEN.109, GEN.110, GEN.2160 | Parent of the orbital update work. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.292 | Run the orbital update for a stated span in one go from the command line (elapsed years) | GEN.2160 | Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.293 | Long-step rules for hypervelocity stars that leave the sector grid and for parabolic comets | GEN.2160 | Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.295 | Nebulae as point groups whose shape follows the orbital update (design and research) | GEN.109, GEN.292 | Boss 2026-10-16 1:01 AM EDT. Design only, no lane. Moved from 8.3 by Boss, 7:09 PM EST 12-21. |
+| GEN.199 | Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update | GEN.198 | Moved from 8.3 by the 8.1 plan rewrite, 7:20 PM EST 12-21 (the engine step reads it). |
+| GEN.2207 | Keep the cell gravity table in step: written at the scatter draw, rewritten when a sector is generated or deleted, never counted twice | DB.155, GEN.198 | TODO, 2026-12-23 |
+| GEN.2208 | The pull of the cells feeds the motion of stars and other objects: the propagator and the cluster state read the cell summaries as one more source | GEN.2207, GEN.198, GEN.2159, GEN.2160, GEN.2210 | TODO, 2026-12-23 |
+| MAP.443 | The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level | DB.155, GEN.2207, GEN.199, GEN.2210 | TODO, 2026-12-23 |
+| UX.365 | (bug) The class page lists only Class M's sweet spot and never the four alternatives (cold, dry, wet, hot), so a 335 K world reads "100 percent M" while the M page says 275 to 305 K | none | TODO, 2026-12-22 |
+| UX.366 | (bug) "Hours a person can be outside in a day" shows 24 hours as "1 day" on a locked world's terminator belt | none | TODO, 2026-12-22 |
+| UX.367 | (bug) The zone row calls the 1D inner habitable-zone edge "Hot Zone" while a locked world's sea is kept by the locked 3D limit | none | TODO, 2026-12-22 |
+| GEN.2195 | (bug) Bring back a hothouse class: worlds that fit Class M only by the hot-end list get a class letter of their own again, so M means the 275 to 305 K sweet spot | none | TODO, 2026-12-22 |
+| GEN.2203 | The class letter reads the finished body only: no stored fudge width, and the dials steer physical causes, never the label | GEN.684, GEN.688, GEN.2195, GEN.1706 | TODO, 2026-12-23 |
+| UX.368 | (bug) The class reference page and the planet page name the hothouse class: its list, its range and which end a body fits on, so M reads as the 275 to 305 K sweet spot | GEN.2195 | TODO, 2026-12-22 |
+| GEN.2196 | (bug) Adjacent asteroid belts merge into one belt | none | TODO, 2026-12-22 |
+| GEN.1228 | Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug) |  | Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B16). |
+| GEN.1850 | Bound bodies get peculiar velocities and non-circular galactic orbits | GEN.339 | TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B12). |
+| GEN.1930 | Stars and planets draw from separate streams in stage D |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.157 | The `neighbor_galaxies` table drawn from the seed (the real Local Group list is a test reference only, no shipped content) |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.1840 | The smallest ice mass scales with the star's mass |  | TODO, 2026-11-29 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2). |
+| GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world |  | TODO, 2026-12-04 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B2). |
+| GEN.1916 | Life's light is the surface light through the air and clouds | GEN.2111 | TODO, 2026-11-30 Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B8b). |
+| GEN.1917 | Pigment bands follow a measured absorption curve |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.1922 | Life's energy curve per metabolism and its energy by chemistry |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.1493 | The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed |  | Lane 06 finding in GEN.1453, 2026-11-09. Moved to 8.1 by Boss, 8:55 PM EST 12-22 (bundle B10). |
+| GEN.2211 | (bug) A low-metal disk draws a belt far heavier than its own isolation mass, so belt promotion floods the system with tiny planets (Idofupfis: 194 Class D planets of about 2e20 kg) |  | TODO, 2026-12-24 |
+| OPS.426 | Only one held warm-up can exist at a time | OPS.425 | TODO, 2026-12-23 |
+| OPS.427 | A warm-up retries when the /galaxy page answers 503 during a generation | OPS.425 | TODO, 2026-12-23 |
+| OPS.428 | (bug) The memory gate counts the unused part of every held claim as still to be taken, so units wait for memory the host has |  | TODO, 2026-12-24 |
+| OPS.429 | (bug) A claim's held figure is about half the worker's real size, and the unused part is counted twice against the host |  | TODO, 2026-12-24 |
+| OPS.430 | (bug) Claims are too big and self-tuning never learned them: neighborhood claims 2.7 GB and ends at 1.6 to 1.7 GB, the starting sector claims 4 GB and ends at 2.73 GB |  | TODO, 2026-12-24 |
+| OPS.431 | (bug) A Redis BusyLoadingError stops a run instead of being retried |  | TODO, 2026-12-24 |
+| OPS.432 | (bug) The starting-sector estimate was 8m and the unit took 3h 47m 53s |  | TODO, 2026-12-24 |
+| OPS.433 | (bug) A run killed by a restart of the machine, Redis or MySQL is ended as failed and waits for `finish-run`; the supervisor should carry it on by itself | OPS.431 | TODO, 2026-12-24 |
+| OPS.437 | A separate planetgen-console service is the engine's live admin page behind Apache (engine service, stage 3) | OPS.436 | TODO, 2026-12-24 |
+| OPS.438 | Prove the engine service: kill and restart matrix and soak (engine service, stage 4) | OPS.434, OPS.435 | TODO, 2026-12-24 |
+| OPS.439 | Optional: per-job cgroups and jobs that survive an engine restart (engine service, stage 5) | OPS.434, OPS.438 | TODO, 2026-12-24 |
+| OPS.443 | Name the count kinds so a count refresh can run as a job (before OPS.440) |  | TODO, 2026-12-24 |
+| OPS.440 | The count cache refresh is an engine light job, not a thread in the web process | OPS.434, OPS.443 | TODO, 2026-12-24 |
+| OPS.441 | Back up now runs as an engine job (a ledger run of kind backup), not inside the web request | OPS.434 | TODO, 2026-12-24 |
+| OPS.442 | The orbit, tile and smoke timers become scheduled engine runs (a Schedule duty with a stored catch-up table); the update timer stays in systemd | OPS.434, OPS.437 | TODO, 2026-12-24 |
+| UX.371 | (bug) The stage number is shown differently in the header, the run list and the log |  | TODO, 2026-12-23 |
+| GEN.2129 | Life cycles C2: gross and net carbon, the return flow of respiration and burial that depends on oxidant | GEN.2128, GEN.2098, GEN.2099, GEN.2039, TEST.971 | TODO, 2026-12-21 |
+| GEN.2131 | Life cycles C4: nutrients limit production and burial (phosphorus, nitrogen, iron) | GEN.2129, GEN.2094 | TODO, 2026-12-21 |
+| GEN.2132 | Life cycles C5: loop signs, gain and the connectivity of each world's species graph | GEN.2129, GEN.2130 | TODO, 2026-12-21 |
+| GEN.2134 | Headline of the life cycles: who feeds whom is computed, not assumed | GEN.2127, GEN.2128, GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, UX.364, TEST.975 | TODO, 2026-12-21 |
+| UX.364 | Life cycles C7: a page and API field showing who feeds whom, with real counts | GEN.2130 | TODO, 2026-12-21 |
+| TEST.975 | Life cycles C8: close, census and rebaseline once at the end | GEN.2129, GEN.2130, GEN.2131, GEN.2132, GEN.2133, UX.364 | TODO, 2026-12-21 |
+| GEN.2139 | Calibrate the retrograde stable edge and the chaotic band edge with an N-body sample | none | TODO, 2026-12-21 |
+| GEN.2205 | Trojan survival limits from the N-body calibration: eccentricity, inclination, ramp and margin read a measured stability map | GEN.2139 | TODO, 2026-12-23 |
+| GEN.2187 | The Orbit object: the home of all two-body orbit code, a frozen object that holds one orbit and carries every function that needs only that orbit | none | TODO, 2026-12-22 |
+| GEN.2142 | Body clock: a formation-relative age for every planet and moon (age fixes A and B) | GEN.2141, GEN.565, GEN.584 | TODO, 2026-12-21 |
+| GEN.2143 | Time of late events: collisional debris belts, asteroid families and instabilities start from their event (age fix C) | GEN.2141, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2144 | Cluster mates share an age; halo, bulge and globular populations form in short bursts (age fix D) | GEN.2142, GEN.2177 | TODO, 2026-12-21 |
+| GEN.2145 | Life starts from the body: when the surface and ocean settle, not at a flat 0.1 Gyr (age fix E) | GEN.2142 | TODO, 2026-12-21 |
+| GEN.2147 | Giant impact, piece 1: one stored giant impact per rocky planet (mass ratio 0.02 to 0.5) | GEN.2136, GEN.2141, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2148 | Giant impact, piece 2: the moon comes from the event | GEN.2147, GEN.2142, GEN.2124 | TODO, 2026-12-21 |
+| GEN.2149 | Giant impact, piece 3: the impactor's composition is mixed into the target | GEN.2147, GEN.473, GEN.475 | TODO, 2026-12-21 |
+| GEN.2150 | Giant impact, piece 4: a dense mantle remnant (LLSVP hypothesis) | GEN.2147, GEN.2149 | TODO, 2026-12-21 |
+| GEN.2197 | Impactor source populations: for every body in a system, the objects that can hit it, how many, how big and how fast | GEN.2135, GEN.2141, GEN.2142 | TODO, 2026-12-23 |
+| GEN.2151 | Impacts only from generated objects: the impactor comes from the small-body supply or a reservoir, rate from the supply | GEN.2135, GEN.2136, GEN.2141, GEN.2147, GEN.2197 | TODO, 2026-12-21 |
+| GEN.2152 | Loss with a time: an unstable orbit is legal and stores when it collides, is thrown or driven in | GEN.2135, GEN.2141, GEN.2142, GEN.2151, GEN.576, GEN.583 | TODO, 2026-12-21 |
+| GEN.2153 | Wire the wide-node history into the generator: planets of a wide pair are thrown, driven in or stripped with a time | GEN.2140, GEN.2141, GEN.2152, GEN.2138 | TODO, 2026-12-21 |
+| GEN.2154 | Impact delivery: an impact adds elements and life chemicals the planet did not have (oxygen, carbon, nitrogen, sulfur, phosphorus, organics) | GEN.2149, GEN.2151, GEN.2157 | TODO, 2026-12-21 |
+| GEN.2155 | Impact retention and loss: what survives the hit, including organics, and the oxidation shift | GEN.2154 | TODO, 2026-12-21 |
+| GEN.2156 | Impact delivery feeds the air, the volatile budget, the life supply and abiogenesis | GEN.2155, GEN.2128 | TODO, 2026-12-21 |
+| GEN.2157 | Apply the giant-impact outcome to the stored target: the body is made again after the hit (impact piece 8) | GEN.2136, GEN.2147, GEN.2142 | TODO, 2026-12-21 |
+| GEN.2198 | Impact history for every body: each hit is a stored event from a real source, the same rules for planets, moons, dwarf bodies, belts and giants | GEN.2197, GEN.2151, GEN.2157, GEN.2141, GEN.2142 | TODO, 2026-12-23 |
+| GEN.2199 | Ice-shell breach on ice-covered-ocean bodies: a breach delivers volatiles and can unseal the stored ocean | GEN.2198, GEN.2154, GEN.2155, GEN.2156 | TODO, 2026-12-23 |
+| GEN.2200 | Crater painter reads the stored impact history instead of a display-only record | GEN.2198 | TODO, 2026-12-23 |
+| GEN.2158 | Store and show the orbit regime, the hopper era and the chaotic zone (orbit items P7 and M5) | GEN.2138, GEN.2141, GEN.2152 | TODO, 2026-12-21 |
+| GEN.2173 | Orbit stages stored on each body: from an age to an age, one set of elements, the regime and the event that began it (L2) | GEN.2141, GEN.2142, GEN.2152, GEN.2172 | TODO, 2026-12-21 |
+| GEN.2174 | Climate and life response by orbit stage: air history, runaway loss, nightside collapse and the life age read the light series (L3) | GEN.2173, GEN.2097 | TODO, 2026-12-21 |
+| GEN.2204 | Atmosphere retention from escape physics: a body keeps what its integrated loss leaves, not a random share, with the shoreline by regime | GEN.483, GEN.2174 | TODO, 2026-12-23 |
+| GEN.2201 | Life readings from the generator's own forward climate: a stored horizon and trend for every body, one limit for every body (replaces GEN.2194) | GEN.2174, GEN.2097 | TODO, 2026-12-23 |
+| GEN.2176 | A moon's shadow behind its planet as a stored annual curve with the longest dark span (L5) | GEN.2172, GEN.2173 | TODO, 2026-12-21 |
+| GEN.2159 | Orbital update C1: the perturbed pass with analytic perturber tracks and the tiered span rule | GEN.2135, GEN.2137, GEN.565, GEN.576, GEN.584, GEN.583, GEN.343, GEN.2186, TEST.977, GEN.198, GEN.2189 | TODO, 2026-12-21 |
+| GEN.2160 | Orbital update C2: encounter finding and resolution stages in the orbit job | GEN.2159, GEN.2135, GEN.2136, GEN.2141, GEN.343, GEN.2190 | TODO, 2026-12-21 |
+| GEN.2161 | Orbital update C3a: tier-1 secular rates stored on the node rows (stored periapsis and node rates) | GEN.2159, GEN.2141, GEN.2158, GEN.2191 | TODO, 2026-12-21 |
+| GEN.2162 | Orbital update C4: stellar collisions and mergers, and the fate of both stars' planets | GEN.2159, GEN.2136, GEN.2152, GEN.2160, GEN.2135, GEN.2177 | TODO, 2026-12-21 |
+| GEN.2163 | Orbital update C5: event kinds flyby, hop and secular_peak written by the update, and the last-events admin view | GEN.2141, GEN.2160, GEN.2136 | TODO, 2026-12-21 |
+| GEN.111 | Email the admin when two objects are inside each other's Hill radius | GEN.2160 | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.2164 | Diagram D1: an orbit-model interface (kepler, node, trojan arc, path) with samples drawn and interpolated in the browser | GEN.2138, GEN.2159, GEN.2193 | TODO, 2026-12-21 |
+| GEN.2165 | Diagram D2: a pair-frame scene and a forbidden-region layer | GEN.2137, GEN.2164 | TODO, 2026-12-21 |
+| GEN.2166 | Diagram D3: a forecast overlay, a predicted star pass or planet collision with its time and distance beside past events | GEN.2160, GEN.2138, GEN.2158, GEN.2169, GEN.2172 | TODO, 2026-12-21 |
+| GEN.2167 | Co-orbital planets: horseshoe and quasi-satellite beyond the whole-planet trojans (optional, last) | GEN.2138, GEN.1150 | TODO, 2026-12-21 |
+| GEN.2169 | One forward run for the update and the time-forward view, with a forecast endpoint (engine item C6) | GEN.2159, GEN.2141, GEN.2152, GEN.2136, GEN.343 | TODO, 2026-12-21 |
+| GEN.2170 | Orbital update C3b: wide-node drift forward in time (galactic tide and passing stars) | GEN.2159, GEN.2140, GEN.2141, GEN.115 | TODO, 2026-12-21 |
+| GEN.2171 | Cluster dynamics: many stars bound together, design and build (engine item C7, the headline of GEN.2177 to GEN.2183) | GEN.2177, GEN.2178, GEN.2179, GEN.2180, GEN.2181, GEN.2162, GEN.2183 | TODO, 2026-12-21 |
+| GEN.2179 | A member star moves in its cluster's potential, not as a point in the galactic one (cluster item K3) | GEN.2177, GEN.115 | TODO, 2026-12-21 |
+| GEN.2180 | Encounter effects on a system in a cluster: planets and companions lose, gain or collide through the stream (cluster item K4) | GEN.2159, GEN.2160, GEN.2170, GEN.2141, GEN.2136, GEN.2158, GEN.2142, GEN.2178 | TODO, 2026-12-21 |
+| GEN.2181 | Local patch integration: a star in view or sent close by an encounter is integrated with the cluster stars around it (cluster item K5) | GEN.2160, GEN.2169, GEN.2177 | TODO, 2026-12-21 |
+| GEN.209 | Globular clusters are parent objects for their stars and are named when their sector is filled |  | TODO, 2026-12-23 Replan (Boss, 1:06 AM EST 12-23, replan card answers): moved into 8.1. |
+| GEN.2183 | The cluster in the diagram: its profile, member positions and the patch radius (cluster item K7) | GEN.2181, GEN.2164 | TODO, 2026-12-21 |
+| GEN.2184 | Headline of the mass object chain: every body with mass is a point of mass under one rule set, from the smallest asteroid to the biggest black hole | GEN.550, GEN.565, GEN.555, GEN.556, GEN.576, GEN.577, GEN.578, GEN.581, GEN.584, DB.74 | TODO, 2026-12-21 |
+| GEN.2188 | Oblateness (J2) read in generation: moons, rings, the Laplace plane and the Kozai and Hill screens use a giant's J2, which locks stored output (gravity item G2, read half) | GEN.2185, GEN.2186, GEN.2159 | TODO, 2026-12-22 |
+| GEN.2186 | One gravity-source accessor, and one Hill and one Roche function, replacing the six Hill copies (gravity item G3) | GEN.565 | TODO, 2026-12-21 |
+| GEN.2209 | One gravity library for the functions that belong to no object; every other gravity function lives in the mass object, the Orbit object or the System object | GEN.2186, GEN.2187, GEN.198, GEN.2185 | TODO, 2026-12-23 |
+| TEST.976 | Long-horizon stability check: the N-body run extended to 1e6 to 1e8 years with moons, belts as sources and a binary's other star (gravity item G1) | GEN.2159 | TODO, 2026-12-21 |
+| TEST.978 | Gravity same-bits and conservation checks: a cell summary equals the sum of its members, and the force on a test body equals the full-member sum within the opening angle | GEN.2207, GEN.2208, GEN.2209 | TODO, 2026-12-23 |
+| DOC.132 | Gravity documentation: the design note, the gravity map page, the help text, the architecture map and the docs index kept true as the gravity items land | GEN.2210 | TODO, 2026-12-23 |
+| GEN.2168 | Headline of the body clock and impacts: every body ages from its own formation and every impact is a generated event | GEN.2141, GEN.2142, GEN.2143, GEN.2144, GEN.2145, GEN.1746, GEN.2147, GEN.2148, GEN.2149, GEN.2150, GEN.2151, GEN.2152, GEN.2153, GEN.2154, GEN.2155, GEN.2156, GEN.2157, GEN.2158 | TODO, 2026-12-21 |
 | DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
 | DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |
@@ -737,7 +850,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2040 | Early photosystem II shortens the steps from first life to oxygen (fringe F29) | none | TODO, 2026-12-10 |
 | GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | TODO, 2026-12-10 |
 | GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | TODO, 2026-12-10 |
-| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | TODO, 2026-12-10 |
 | GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | TODO, 2026-12-10 |
 | GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | TODO, 2026-12-10 |
 | GEN.2047 | The column's stratosphere absorbs no sunlight | none | TODO, 2026-12-10 |
@@ -770,17 +882,14 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | UX.350 | (bug) The preview card is written non-atomically | none | TODO, 2026-12-10 |
 | UX.351 | (bug) The list jump box misses rows | none | TODO, 2026-12-10 |
 | DOC.127 | The Object ID example shows 10 sector digits | none | TODO, 2026-12-10 |
-| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | TODO, 2026-12-09 |
 | GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | TODO, 2026-12-09 |
 | GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | TODO, 2026-12-09 |
-| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | TODO, 2026-12-09 |
 | GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | TODO, 2026-12-09 |
 | DOC.126 | (bug) The page builders hold 22 British spellings and no guard reads them | none | TODO, 2026-12-09 |
 | TEST.944 | (bug) The SQL tap misses parameter locks sent through a cursor | none | TODO, 2026-12-09 |
 | OPS.392 | Run the determinism files nightly on main | none | TODO, 2026-12-09 |
 | ADM.159 | (bug) Restoring the oldest backup of a full folder deletes it and answers 500 | none | TODO, 2026-12-09 |
 | SEC.58 | (bug) The per-username sign-in lock counts each spelling of a name apart | none | TODO, 2026-12-09 |
-| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | TODO, 2026-12-09 |
 | GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | TODO, 2026-12-09 |
 | GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | TODO, 2026-12-09 |
 | GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | TODO, 2026-12-09 |
@@ -804,11 +913,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.942 | (bug) The deploy health wait checks its deadline before it prints | none | TODO, 2026-12-09 |
 | GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | TODO, 2026-12-09 |
 | GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | TODO, 2026-12-09 |
-| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | TODO, 2026-12-09 |
-| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | TODO, 2026-12-09 |
-| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | TODO, 2026-12-09 |
-| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | TODO, 2026-12-09 |
-| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | TODO, 2026-12-09 |
 | GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | TODO, 2026-12-09 |
 | GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | TODO, 2026-12-09 |
 | GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | TODO, 2026-12-09 |
@@ -853,7 +957,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | API.60 | (bug) The nearest dense-core refusal message is circular and drops smaller-rung rows | none | TODO, 2026-12-09 |
 | ADM.158 | (bug) The editor's belt save writes 8 of about 31 columns and no members | none | TODO, 2026-12-09 |
 | VIEW.49 | (bug) stars_in_sphere misses the built black holes, neutron stars and quasars of generated sectors | none | TODO, 2026-12-09 |
-| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | TODO, 2026-12-09 |
 | GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | TODO, 2026-12-09 |
 | GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | TODO, 2026-12-09 |
 | GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | TODO, 2026-12-04 |
@@ -862,7 +965,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1999 | (bug) A moon's tide rate takes the sign of its planet's spin | none | TODO, 2026-12-04 |
 | GEN.2002 | A small-body binary is built as one fission pair | none | TODO, 2026-12-04 |
 | GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | TODO, 2026-12-04 |
-| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | TODO, 2026-12-04 |
 | GEN.2008 | (bug) The air is made on the lid the body ends with | none | TODO, 2026-12-04 |
 | TEST.907 | (bug) The stiff-moon tide test went vacuous after Train 71 | none | TODO, 2026-12-04 |
 | TEST.908 | (bug) Small bodies near B supergiants ask for 23,000 to 49,000 K | none | TODO, 2026-12-04 |
@@ -910,7 +1012,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1969 | (bug) The band law spreads only the starlight's share | none | TODO, 2026-12-02 |
 | GEN.1970 | (bug) Generator maths go through util.detmath | none | TODO, 2026-12-02 |
 | GEN.1971 | A star above the heaviest track node holds that node's shares | none | TODO, 2026-12-02 |
-| GEN.1973 | Seasons of an eccentric orbit | none | TODO, 2026-12-02 |
+| GEN.1973 | Seasons of an eccentric orbit | GEN.2172 | TODO, 2026-12-02 |
 | GEN.1974 | (bug) An ice giant's radius comes from giant_structure | none | TODO, 2026-12-02 |
 | GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | TODO, 2026-12-02 |
 | GEN.1976 | The second hard life milestone is named for the class's energy source | none | TODO, 2026-12-02 |
@@ -1022,3 +1124,75 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | TODO, 2026-12-02 |
 | DB.138 | A system's stored location text | none | TODO, 2026-12-02 |
 | PERF.301 | (bug) The air history solve makes generation slow | none | TODO, 2026-12-02 |
+| GEN.2218 | Giant classes I and J by composition, slice 1: register the stand-in rows GC1 to GC7 and replace the design's GEN.???? placeholders | none | TODO, 2026-12-26 |
+| GEN.2219 | Giant classes I and J by composition, slice 2: the `heavy_element_fraction` quantity and the I and J rows, the old gas-dwarf T row removed and the letter T reused for the new rocky giant row | GEN.2218 | TODO, 2026-12-26 |
+| GEN.2220 | Giant classes I and J by composition, slice 3: the draw reads the regime from the heavy-element share, and an ice giant never has a metallic layer | GEN.2219 | TODO, 2026-12-26 |
+| GEN.2221 | Giant classes I and J by composition, slice 4: the envelope air templates, J from Jupiter and Saturn and I from Uranus and Neptune | GEN.2218, GEN.2219 | TODO, 2026-12-26 |
+| GEN.2222 | Giant classes I and J by composition, slice 5: giant loss moves one class to the next by composition (J, then I or T, then a bare core), built with GEN.2213 and GEN.2204 | GEN.2213, GEN.2204, GEN.2220, GEN.2174 | TODO, 2026-12-26 |
+| GEN.2223 | Giant classes I and J by composition, slice 6: the paired census, class sweep and golden in the cloud | GEN.2220, GEN.2221, GEN.2222 | TODO, 2026-12-26 |
+| GEN.2224 | Classes H and P, the helium giants (H rocky, P ice-rich): a giant whose envelope is mostly helium after its hydrogen was lost to the star, built only in the giant loss slice | GEN.2213, GEN.2204, GEN.2219, GEN.2222 | TODO, 2026-12-26 |
+| GEN.2231 | Fire limit from combustion chemistry, and the Class M oxygen edge decoupled from it | none | TODO, 2026-12-26 |
+| GEN.2232 | Flat route shares replaced by rates from chemistry and energy | GEN.2107, GEN.2109, GEN.2225 | TODO, 2026-12-26 |
+| GEN.2233 | Complexity thresholds A1 to A3 and the oxygen floors beyond the unit change; the energy build's no-cap rule covers every energy ceiling | GEN.2107, GEN.2109, GEN.2110, GEN.2225 | TODO, 2026-12-26 |
+| GEN.2234 | Recipe and range clamps: extend the domain or refuse, no silent clamp | GEN.2204, GEN.2213 | TODO, 2026-12-26 |
+| GEN.2235 | Earth-share normalisations of the life element inventories, the phosphate range and the locked-world greenhouse | none | TODO, 2026-12-26 |
+| GEN.2236 | Hand caps on life scores and support thresholds | GEN.2225 | TODO, 2026-12-26 |
+| GEN.2212 | A cheaper starlight-aloft deposit for dense steam airs, read from a table over (pressure, temperature, star), so the GEN.1964 gate can include steam | GEN.1964 | TODO, 2026-12-26 |
+| GEN.2213 | One air-loss law for every body mass: a body that has air loses it to its star by integrated escape, giants included, and a hot Jupiter becomes a core | GEN.2204 | TODO, 2026-12-26 |
+| GEN.2214 | Roche-lobe overflow strips a body's air without capturing the body: a planet that fills its lobe loses mass to the star and ends as a core or is destroyed | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2215 | Tidal spiral-in of close planets: a planet inside the star's tidal reach spirals in, is stripped on the way, or is engulfed | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2216 | Stellar wind and CME erosion of an unshielded air, scaled by the star's wind history and the planet's field | GEN.2213 | TODO, 2026-12-26 |
+| GEN.2217 | Read-only audit: air loss for moons, small bodies, rogue planets and the planets of compact remnants and evolved hosts | none | TODO, 2026-12-26 |
+| TEST.979 | (bug) test_an_air_the_damped_step_swings_across_settles_and_does_not_depend_on_the_start is red on the shared branch (key 338: 585 K from one start against 256 K from the other) | none | TODO, 2026-12-26 |
+| TEST.980 | Census size presets (micro, mini, normal, full): micro in every generator test, mini on any PR that changes stored output | none | TODO, 2026-12-26 |
+| OPS.444 | `planetgen engine soak`: one command that tests the job engine under semi-real conditions and ends with a written report | OPS.434, OPS.435, OPS.436 | TODO, 2026-12-26 |
+| OPS.445 | Optional: run the engine soak on the 8.1 gate | OPS.444 | TODO, 2026-12-26 |
+| GEN.2230 | Plate tectonics from the interior model, not a water-and-mass rule | GEN.2086 | TODO, 2026-12-26 |
+| GEN.2246 | Moon and companion mass cap from the process: remove the one-tenth mass ratio and add a double-planet rule | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2247 | Disk mass, disk size and planet-zone edges from the observed laws with the Toomre limit as the only top | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2248 | Binary eccentricity and separation limits from Roche, tides and galactic disruption, not hand caps | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2249 | Envelope capture without mass thresholds: no bare cut below 1 Earth mass and no half-mass cap | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2250 | Spin limits from the body: rubble-pile barrier from density, break-up at 1.0, giant spin from contraction | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2251 | Planet and dwarf status by orbital clearance, not a mass cut at 0.1 and a tuned outer cut | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2252 | Hot Jupiter stop and the giant core cap from disk truncation and pebble flux | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2253 | Remnant mass and metallicity tails from the models, keeping Chandrasekhar and the TOV limit | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2254 | Small-body stand-ins at tier L4 replaced by computed values: late supply, trojans and the belt population edges | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2255 | Galaxy shape ranges as distributions with the physical edge as the only limit | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2256 | Stellar spin, Kraft break and other stellar bin edges as continuous laws | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2257 | Small hand floors and caps: albedo 0.95, tidal Q and rigidity floors, flood basalt rate, Kepler inclination dispersion, crust thickness range | GEN.2259 | TODO, 2026-12-26 |
+| DOC.133 | Document the performance caps that change output: what a hit does | none | TODO, 2026-12-26 |
+| GEN.2258 | Retire bad caps and limits, program: every cap that is not physics, chemistry or math comes out, area by area | GEN.2259 | TODO, 2026-12-26 |
+| GEN.2259 | Provenance ledger for every cap and limit: who set it, when, the commit, the stated reason, and whether the reason was purposeful | GEN.2258 | TODO, 2026-12-26 |
+| GEN.2260 | Giant occurrence from core growth against disk dispersal: no 9 AU cut and no 79 percent gas share | GEN.2041, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2261 | Terrestrial-zone solids and the giant-impact end from physics: no 0.45 AU start, no boost of 4, no 3 AU end | GEN.2247, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2262 | Dynamo from the magnetic Reynolds number: remove the quarter-core liquid shell rule | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2263 | Cloud longwave effect and the locked-world optical thickness from the column, not Earth's 288 K | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2264 | Melt fraction from adiabatic decompression: remove the 3 to 30 percent ramp over five decades | GEN.2230, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2265 | Albedo from the finished surface: remove the pre-air albedo ranges and the weathering draw | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2266 | Ocean phosphate limit from apatite solubility: remove the 0.01 to 1000 micromolar clamp | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2267 | Exobase temperature and star X-ray history from heating efficiency and the Rossby number, with no flux cap | GEN.2213, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2268 | Core composition and the small-body magnetic moment from partitioning, not three Solar System anchors | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2269 | Ring and moon ranges from Roche, viscous spreading and the circumplanetary disk, not the four giants' values | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2270 | Scattered-disc shares and comet classes from n-body kernels, not the Solar System's Kuiper belt | GEN.2254, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2271 | Ore and deposit counts from crust volume and fertility, with no Earth window and no cap on long windows | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2272 | Disk nitrogen chemistry: the 0.6 N2, 0.1 salts and ammonia hydrate split from equilibrium and kinetics | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2273 | Band winds from a boundary-layer drag law: remove the 2, 0.3 and 0.5 coupling placeholders | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2274 | Young-star life gate from the body's own timeline, not a flat 0.1 Gyr | GEN.2145, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2275 | Population chance placeholders become population synthesis, after populations open | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2276 | Catalogue-count pass: rates that open catalogues can count replace the audit's placeholder chances | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2277 | Production response to light and temperature from measured curves: delete the BO4 span and the light ceiling | GEN.2225, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2278 | Planet occurrence refit to a published grid, one paired census | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2279 | Multiple-star orbit laws from the measured period, mass-ratio and alignment statistics | GEN.2248, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2280 | Tidal rheology and solidus: Hashin-Shtrikman melt rigidity, then the solidus table | GEN.2257, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2281 | Birth spin and obliquity from the last impact and the Cassini state | GEN.2250, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2282 | Rocky-planet air likelihood table read from JWST results | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2283 | Measured uptake and half-saturation constants for life | GEN.2225, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2284 | Brines, sulfide melts and sulfuric acid from the NIST tables | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2285 | Tolerance-range table for microbes and animals from the literature | GEN.2105, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2286 | Trapped-radiation belts, bulk chemistry fits and galaxy, nebula and dust fits: replace by laws, low priority | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| TEST.982 | Acceptance line for the late-supply and impact items: each says what a paired census must show | GEN.2258 | TODO, 2026-12-26 |
+| DOC.134 | Comment pass on the keep list, section-qualified registry ids and the stale registry rows | GEN.2258 | TODO, 2026-12-26 |
+| DOC.135 | Registry kinds `setting` and `display`: relabel about 120 settings and display rows so every count is honest | GEN.2258 | TODO, 2026-12-26 |
+| OPS.446 | (bug) A one-off run that starts just before the engine is killed is never taken over by the next engine | OPS.444 | TODO, 2026-12-26 |
+| OPS.447 | (bug) A command running when Redis stops dies with a raw redis ConnectionError traceback instead of waiting | OPS.444 | TODO, 2026-12-26 |
+| OPS.448 | (bug) After a MySQL restart the engine logs a rollback InterfaceError over and over and the hand-out of jobs stalls | OPS.444 | TODO, 2026-12-26 |

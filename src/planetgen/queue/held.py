@@ -236,10 +236,7 @@ def retry_held(conn, run_id, who=None, now=None):
     reopened = units.reopen_pending(conn, run_id)
     runrecord.log(conn, run_id, f"{requeued} unfinished {'unit' if requeued == 1 else 'units'} queued again" + (f" and the opening of stage {reopened + 1}" if reopened is not None else "")
                   + (f" by {who}" if who else ""), kind="run.retry_held")
-    try:
-        supervisor.ensure_started(conn)
-    except Exception as exc:  # noqa: BLE001 -- the next poll of the page or the next supervisor start carries the run on
-        log.swallowed("queue/held", "retry_held", exc)
+    supervisor.engine_is_running(conn)          # OPS.434: starts nothing; the engine's next turn hands the rows out, and the caller is told in words when none runs
     return {"requeued": requeued}
 
 

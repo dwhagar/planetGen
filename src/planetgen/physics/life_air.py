@@ -58,6 +58,8 @@ stock drawn down to a cap, a deposition velocity into the sea, the sea's sulfate
 another reaction's)."""
 REACTION_ENERGIES = ("light", "chemical")
 """tuple: What a reaction runs on."""
+PROTON_DIFFERENCES = ({"H": 1, "charge": 1}, {"H": -1, "charge": -1}, {"H": 1, "O": 1, "charge": -1}, {"H": -1, "O": -1, "charge": 1})
+"""tuple: What two species of one acid-base pool differ by (GEN.2128): a proton (NH3 and NH4+, H2S and HS-) or a hydroxide (CO2 and HCO3-), either way round."""
 HISTORY_MINIMUM_KPA = 1.0e-4
 """float: A gas the Life and air chart draws is above this partial pressure, kPa, at some age (0.1 Pa)."""
 
@@ -138,13 +140,45 @@ def _load():
                 raise LifeLedgerError(f"class {number}: a product is of a gas the class draws down, a gas and a ledger number per mole, got {gas!r}: {product!r}")
     for name, reaction in document["reactions"].items():
         _check_reaction(name, reaction, document["numbers"])
+    _check_cycles(document)
     return document
+
+
+def _check_cycles(document):
+    """The closing tables of the ledger (GEN.2128): acid-base aliases, the abiotic supply of every input no reaction makes, the abiotic reactions and the loops left open by design."""
+    for species, alias in document["aliases"].items():
+        _check_entry(f"alias {species}", alias)
+        left, right = species_atoms(species), species_atoms(alias["with"])
+        difference = {symbol: right.get(symbol, 0) - left.get(symbol, 0) for symbol in set(left) | set(right) if right.get(symbol, 0) != left.get(symbol, 0)}
+        if difference not in PROTON_DIFFERENCES:
+            raise LifeLedgerError(f"alias {species}: {alias['with']!r} must differ from it by a proton or a hydroxide, got {difference}")
+    for species, supply in document["abiotic_supplies"].items():
+        _check_entry(f"abiotic supply {species}", supply)
+        species_atoms(species)
+        if supply.get("supply") not in life_supply.QUANTITIES and supply.get("supply") not in document["numbers"]:
+            raise LifeLedgerError(f"abiotic supply {species}: {supply.get('supply')!r} is neither a supply of life_supply.py nor a ledger number")
+    for name, reaction in document["abiotic_reactions"].items():
+        _check_entry(f"abiotic reaction {name}", reaction)
+        if not reaction.get("takes") or not reaction.get("gives"):
+            raise LifeLedgerError(f"abiotic reaction {name}: it needs what it takes and gives")
+        if reaction.get("lifetime") is not None and reaction["lifetime"] not in document["numbers"]:
+            raise LifeLedgerError(f"abiotic reaction {name}: its lifetime {reaction['lifetime']!r} is not a ledger number")
+        left = imbalance(reaction)
+        if left:
+            raise LifeLedgerError(f"abiotic reaction {name} does not balance: {left}")
+    for species, entry in document["open_by_design"].items():
+        _check_entry(f"open loop {species}", entry)
+        species_atoms(species)
 
 
 DOCUMENT = _load()
 NUMBERS = DOCUMENT["numbers"]
 CLASSES = DOCUMENT["classes"]
 REACTIONS = DOCUMENT["reactions"]
+ALIASES = DOCUMENT["aliases"]
+ABIOTIC_SUPPLIES = DOCUMENT["abiotic_supplies"]
+ABIOTIC_REACTIONS = DOCUMENT["abiotic_reactions"]
+OPEN_BY_DESIGN = DOCUMENT["open_by_design"]
 VERSION = DOCUMENT["version"]
 
 
@@ -163,6 +197,48 @@ class Living:
     def started(self, body):
         """The age, Gyr, this class's producers began on `body`, or `None`."""
         return self.producers_gyr if self.producers_gyr is not None else getattr(body, "life_age_first_producers_gyr", None)
+
+
+def species_graph():
+    """
+    Who makes and who eats every species of the ledger (GEN.2127, GEN.2128): `{species: {"made_by": [...], "eaten_by": [...]}}` over the class reactions and the abiotic reactions
+    (named `abiotic:<name>`), with an acid-base pair counted as one species: a maker or eater of either member of an alias is a maker or eater of both. An abiotic supply of a species
+    is a maker named `supply:<name>`, an open loop an eater named `open:by design`.
+    """
+    pool = {}
+    for species, alias in ALIASES.items():
+        pool[species] = alias["with"]
+        pool[alias["with"]] = species
+    graph = {}
+
+    def entry(species):
+        return graph.setdefault(species, {"made_by": [], "eaten_by": []})
+
+    sources = [(name, reaction) for name, reaction in REACTIONS.items()] + [(f"abiotic:{name}", reaction) for name, reaction in ABIOTIC_REACTIONS.items()]
+    for name, reaction in sources:
+        for species in reaction["gives"]:
+            entry(species)["made_by"].append(name)
+        for species in reaction["takes"]:
+            entry(species)["eaten_by"].append(name)
+    for species, supply in ABIOTIC_SUPPLIES.items():
+        entry(species)["made_by"].append(f"supply:{supply['supply']}")
+    for species in OPEN_BY_DESIGN:
+        entry(species)["eaten_by"].append("open:by design")
+    for species, partner in pool.items():
+        if species in graph and partner in graph:
+            for side in ("made_by", "eaten_by"):
+                shared = sorted(set(graph[species][side]) | set(graph[partner][side]))
+                graph[species][side] = shared
+                graph[partner][side] = shared
+    return graph
+
+
+def orphans(graph=None):
+    """`(products no reaction eats, inputs nothing makes)` of `species_graph()`, as sorted lists (the C0 orphan report of GEN.2127; empty both when the ledger is closed)."""
+    graph = species_graph() if graph is None else graph
+    products = sorted(species for species, row in graph.items() if row["made_by"] and not row["eaten_by"])
+    inputs = sorted(species for species, row in graph.items() if row["eaten_by"] and not row["made_by"])
+    return products, inputs
 
 
 def number(name):

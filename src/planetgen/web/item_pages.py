@@ -41,7 +41,7 @@ from planetgen.web.lib.systempage import facilities_by_host, facilities_html
 from planetgen.web.lib.objecttree import CHILD_NOUNS, TreeContext, has_poi_mark, nodes_html, tree_html
 
 from . import edit_actions, static_url
-from .class_pages import class_url
+from .class_pages import class_url, codes_url
 from .helpers import bookmark, crumb, current_admin, db_name, page_url, population_status, render_page, trusted_html
 from .nav_page import endpoint, nav_url
 from .nearby_page import nearby_url
@@ -349,7 +349,7 @@ def life_air_view(db, kind, printed_id, row):
     grade = int(row.get("life_animal_grade") or 0)
     view = life_air_chart.chart(answer.get("life_air"), row.get("life_class_id"), grade)
     return None if view is None else {**view, "svg": trusted_html(view["svg"]), "legend": trusted_html(view["legend"]),
-                                      "note": trusted_html(view["note"])}
+                                      "marks": trusted_html(view["marks"]), "note": trusted_html(view["note"])}
 
 
 def life_readings_view(db, kind, printed_id, row):
@@ -375,7 +375,8 @@ def life_class_with_links(row, readings):
     view = planet_layout.life_class_view(row, readings, _life_class_help_url)
     if view is not None:
         view = {**view, "glance": trusted_html(view["glance"]) if view["glance"] else None,
-                "paragraph": trusted_html(view["paragraph"]) if view["paragraph"] else None}
+                "paragraph": trusted_html(view["paragraph"]) if view["paragraph"] else None,
+                "sentences": [trusted_html(item) for item in view["sentences"]]}
     return view
 
 
@@ -418,7 +419,7 @@ def planet_sections(name, row, sheet, species, piece, readings=()):
     composition = without("composition", lambda key: key in planet_layout.MASS_SHARED_KEYS)
     phi6 = without("habitability", lambda key: False)
     return {
-        "summary": [trusted_html(sentence) for sentence in planet_summary.summary_sentences(name, row or {}, values, raw)],
+        "summary": [trusted_html(sentence) for sentence in planet_summary.summary_sentences(name, row or {}, values, raw, codes_url())],
         "life": trusted_html(blocks_html(parts["life"], _ref_link)),
         "life_class": life_class_with_links(row, readings),
         "civilization": [trusted_html(sentence) for sentence in planet_layout.civilization_sentences(row, species)],
@@ -866,7 +867,7 @@ def render_item(kind, printed_id):
         object_id=printed_id,
         former=formerly.view(found.get("former_designations")),
         facts=trusted_html(blocks_html(piece["blocks"], _ref_link) if piece else ""),
-        example=bodyview.view(kind, row, detail["stars"]) if row is not None else None,
+        example=bodyview.view(kind, row, detail["stars"], detail["planets"], detail["belts"]) if row is not None else None,
         day_counter=day_counter.counter(row, kind) if kind in ("planet", "moon") and row is not None else None,
         life_air=life_air_view(db, kind, printed_id, row),
         **annotated_sheet(sheet, found),

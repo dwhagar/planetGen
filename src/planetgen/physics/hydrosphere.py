@@ -65,7 +65,7 @@ from planetgen.generation.build_record import record_of
 import math
 
 from planetgen import tuning
-from planetgen.physics import aquifers, atmosphere, clathrate_brine, climate_branches, constants, gases, ice_retention, mantle_reservoirs, planet_type, runaway_history, saturation, unit_registry, water_layer
+from planetgen.physics import aquifers, atmosphere, clathrate_brine, climate_branches, constants, gases, ice_retention, mantle_reservoirs, planet_type, runaway_history, saturation, star_age, unit_registry, water_layer
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -466,7 +466,7 @@ def _surface_ice_stands(body, surface_w, temperature_k):
     Whether the water that lies at the surface of a body with no air to hold its vapor (GEN.2029) is still there after the star's age: the Hertz-Knudsen loss of ice at `temperature_k` over the age against the
     mass per area of the water layer (`surface_w` of the body's mass over its area, `ice_retention.exposed_ice_stands`). Ice the body holds under dry regolith is the other law (`ice_retention.retain`) and is not read here.
     """
-    age_gy = getattr(getattr(body, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_body(body, "the standing of surface ice")
     column = surface_w * body.mass / (4.0 * math.pi * (body.radius * 1000.0) ** 2)
     return ice_retention.exposed_ice_stands("H2O", temperature_k, column, age_gy * 1.0e9 * constants.SECONDS_PER_YEAR)
 

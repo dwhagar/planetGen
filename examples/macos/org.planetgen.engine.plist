@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  examples/macos/org.planetgen.engine.plist
+
+  launchd daemon: runs the planetGen job engine (OPS.434) at boot, as _www, and starts it again whenever it ends. The macOS
+  counterpart of examples/systemd/planetgen-engine.service. Nothing else starts the engine: the web app and the command line only leave
+  their requests and say "the engine is not running" when it is not.
+
+  There is no watchdog on launchd: the engine never ends for lack of work or for an error (it waits out MySQL or Redis being down),
+  and KeepAlive starts it again if the process itself dies. During an update it waits (it does not end), and update.sh runs its own engine
+  for the warm-up.
+
+  Install:
+      sudo cp org.planetgen.engine.plist /Library/LaunchDaemons/
+      sudo chown root:wheel /Library/LaunchDaemons/org.planetgen.engine.plist
+      sudo chmod 644 /Library/LaunchDaemons/org.planetgen.engine.plist
+      sudo launchctl bootstrap system /Library/LaunchDaemons/org.planetgen.engine.plist
+  Stop it (a drain: running work stops at its next safe point):
+      sudo launchctl bootout system/org.planetgen.engine
+  Restart:
+      sudo launchctl kickstart -k system/org.planetgen.engine
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.planetgen.engine</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/planetgen/venv/bin/python</string>
+        <string>-m</string>
+        <string>planetgen.cli.engine</string>
+        <string>run</string>
+    </array>
+
+    <key>UserName</key>
+    <string>_www</string>
+    <key>GroupName</key>
+    <string>_www</string>
+    <key>WorkingDirectory</key>
+    <string>/var/lib/planetGen/src</string>
+
+    <!-- Optional PLANETGEN_* overrides (docs/reference/config.md) go in an EnvironmentVariables dict here; config.json is the main file. -->
+
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>5</integer>
+    <!-- A stop is a drain: give running work a quarter of an hour to reach a safe point before launchd kills it. -->
+    <key>ExitTimeOut</key>
+    <integer>900</integer>
+
+    <key>StandardOutPath</key>
+    <string>/usr/local/planetgen/log/engine.log</string>
+    <key>StandardErrorPath</key>
+    <string>/usr/local/planetgen/log/engine.log</string>
+</dict>
+</plist>

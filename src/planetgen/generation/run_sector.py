@@ -51,6 +51,7 @@ from planetgen.generation import phenomenon_scatter
 from planetgen.generation.phenomena import registry
 from planetgen.generation.star_labels import describe_types, star_label
 from planetgen.generation import followed, run_common
+from planetgen.generation import stats as generationStats
 from planetgen.generation import run_phenomenon
 from planetgen.generation import run_system
 from planetgen.queue import commands, redisqueue, runrecord, units, wrapper
@@ -1221,8 +1222,13 @@ def run_sector(args):
             "sector"`).
     """
     mysql_config = store.mysql_config_from_args(args)
+    count = args.num_sectors
+    # The sectors of the run are alike, so a run of more than `SAMPLE_ABOVE` is estimated from `SAMPLE_SIZE` of them, scaled up, as
+    # a galaxy run is (PERF.36). Before, the estimate was handed one copy of the arguments a sector and ran out of memory at
+    # 100,000,000 sectors (GEN.2064).
+    alike = count if count <= generationStats.SAMPLE_ABOVE else generationStats.SAMPLE_SIZE
     try:
-        run_common._check_estimate(args, [args] * args.num_sectors, f"{args.num_sectors} unplaced sector(s)")
+        run_common._check_estimate(args, [args] * alike, f"{count} unplaced sector(s)", total=count)
     except run_common._EstimateOnly as exc:
         run_common._print_estimate(exc)
         return

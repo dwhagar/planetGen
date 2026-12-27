@@ -426,9 +426,8 @@ def _redis():
 def supervisor_state():
     """`GET /api/admin/work/supervisor` -- the supervisor process (OPS.214): `alive` and, while it is, `pid`, `since`, `turn_at` (Unix seconds) and `turns`; `recent`, its latest acts newest
     first, each `at`, `what` and `reason`. While the turns of one of its duties are failing it also has `failing` (OPS.357): each `duty`, `cause`, `since` (Unix seconds) and `turns`. A poll of it
-    starts a supervisor that is not alive, as every status poll does."""
+    starts nothing (OPS.434): `alive` is false while the engine is not running."""
     connection = _redis()
-    supervisor.ensure_started(connection)
     return jsonify(supervisor.overview(connection))
 
 

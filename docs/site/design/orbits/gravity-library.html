@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity library: one rule from the galaxy to a moon - planetGen docs</title>
+<meta name="description" content="Status (2026-12-22): planned for 8.1; GEN.198 is built on the next-train branch, the rest is open (DB.155, GEN.2207 to GEN.2210, MAP.443, TEST.978, DOC.132).">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/orbits/gravity-library.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/orbits/gravity-library.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="gravity-library-one-rule-from-the-galaxy-to-a-moon">Gravity library: one rule from the galaxy to a moon</h1><p class="meta">docs/design/orbits/gravity-library.md</p><details class="toc"><summary>On this page (5 headings)</summary><ul><li style="margin-left:0px"><a href="#what-boss-asked">What Boss asked</a></li><li style="margin-left:0px"><a href="#what-exists">What exists</a></li><li style="margin-left:0px"><a href="#the-design">The design</a></li><li style="margin-left:0px"><a href="#order">Order</a></li><li style="margin-left:0px"><a href="#open">Open</a></li></ul></details>
+<p><strong>Status (2026-12-22):</strong> planned for 8.1; GEN.198 is built on the next-train branch, the rest is open (DB.155, GEN.2207 to GEN.2210, MAP.443, TEST.978, DOC.132). Boss, 9:09 PM EST 12-22. The plan this note follows is <code>reports/gravity-library-cells-2026-12-22/plan.md</code>.</p>
+<h2 id="what-boss-asked">What Boss asked</h2>
+<ol>
+<li>The scatter rows stay as they are. Nothing is derived instead of stored.</li>
+<li>Like the light of a block, every unplanned cell that holds at least one massive object stores its gravity as a <strong>point mass</strong>: no vector field. Planned sectors keep their full tables and are left out. The level is the 0.25 pc cell, and rows exist only for occupied cells.</li>
+<li>The motion of stars and other objects reads those point masses.</li>
+<li>The gravity code that does not belong on a mass object, an orbit or a system moves into one library. Everything else moves onto those objects, so one call advances a moon about its planet and a star system about the galaxy.</li>
+<li>The rule is recursive, from big to tiny, the same at every level.</li>
+</ol>
+<h2 id="what-exists">What exists</h2>
+<ul>
+<li><code>db/block_lights.py</code> (<code>galaxy_block_lights</code>): the light of the unbuilt scatter and bright-star rows, rewritten when a sector saves or a scatter is drawn or cleared. The cell gravity table copies this pattern.</li>
+<li><code>db/gravity_sources.py</code>: one point mass per system, plus the unattached black holes and neutron stars, for generated sectors only (MAP.386). <code>db/gravity_grid.py</code> stores the local field of a generated sector; <code>galaxy/gravity_tree.py</code> (MAP.385, a Morton-cell hierarchy with a 0.5 pc leaf) and <code>galaxy/gravity_field.py</code> serve the map.</li>
+<li><code>physics/gravity_field.py</code>: the exact sum of pull, potential and tidal tensor, with softening (GEN.198).</li>
+<li>The next-train branch adds <code>physics/gravity_tree.py</code> (commit d27db5420): <code>summarize</code> makes a point-mass record of a set of sources (count, summed mu, centre of mass, edge), <code>merge</code> makes a parent from children (so a merge of summaries is the summary of the union), <code>build</code> nests them into an octree and <code>field</code> reads it from big to tiny with one opening-angle rule.</li>
+<li>Duplicates the audit finds (the gravity robustness report): 15 Hill, 6 Roche limit, 3 Roche lobe, 8 period, 4 periapsis and 8 place-at-time definitions. Two trees (<code>galaxy/</code> and <code>physics/</code>) must become one.</li>
+</ul>
+<h2 id="the-design">The design</h2>
+<p><strong>The cell record (DB.155, GEN.2207).</strong> One row per occupied 0.25 pc cell of unplanned space: the <code>CellSummary</code> of <code>gravity_tree</code>, the count per kind (neutron star, black hole, other) and the epoch it holds at. It is written by the scatter draw, cleared and rewritten when a sector is generated (its objects are now exact) or deleted (the cell returns), in one transaction with the save, so a cell is never counted twice. A block's record is the merge of its cells'.</p>
+<p><strong>The placement rule (GEN.2209).</strong> A function of one body goes on the mass object (Hill radius, Roche limit, escape speed, state), a function of one orbit on the Orbit (elements, period, state at a time), a function of one system on the System (barycentre, members, a subsystem as one point). Only functions of many bodies or of a field go to the library: the field at a point, the near-exact and far-aggregate sum, the pair force and tide, the galactic potential, cell summaries, oblateness, secular rates, event finding, the step choice and the host description.</p>
+<p><strong>One recursive rule (GEN.2210).</strong> <code>sources(host, scale)</code> gives a body its exact members, its parent's other members as one point each, neighbouring systems as points, the cell summaries as points, then the smooth galaxy. A subsystem is one point of mass to the level above; a group that cannot be nested is flattened and integrated as N bodies. The near cells of a body are read exactly on demand when closer than the opening angle. The same function serves a moon in a planet's system, a planet in a star's, a star in a cluster and a star in the galaxy.</p>
+<p><strong>Motion (GEN.2208).</strong> The propagator (the closed-form Kepler step by default, secular rates, the splitting step, the IAS15-class step) and the cluster state take their perturbers from <code>sources</code>, so the cell summaries are one more source and not a new engine. They enter as slowly varying point masses and raise an encounter tier only when a cell is inside the screen. The mass is counted once: the smooth potential carries the halo, the gas and the stars no cell holds, and the cells carry the stored objects.</p>
+<p><strong>The map (MAP.443).</strong> The gravity map's local field outside generated sectors reads the cell summaries, so uncharted space adds its stars' mass at cell level; the tree's 0.5 pc leaf is the merge of eight cells.</p>
+<h2 id="order">Order</h2>
+<p>GEN.2186 and GEN.2209 (pure, no output) in bundle B9, then DB.155 and GEN.2207 (storage, no epoch), GEN.2210, TEST.978, then GEN.2208 with the engine wiring (GEN.2160 to GEN.2163, one paired census and epoch), then MAP.443 and DOC.132.</p>
+<h2 id="open">Open</h2>
+<ul>
+<li>The smooth galaxy's mass share (the double-count rule) is fixed by a test in GEN.2208, not here.</li>
+<li>Whether a per-sector summary beside the zone grid is cheaper than the 0.25 pc level is measured by the first job of DB.155; Boss's 0.25 pc level stands unless the row count is unworkable.</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

@@ -133,6 +133,10 @@ installs the monthly orbit update (and update.sh, unless
        sudo launchctl bootstrap system /Library/LaunchDaemons/org.planetgen.gunicorn.plist
        curl -s http://127.0.0.1:8000/api/health
 
+   The job engine is its own daemon (OPS.434): after gunicorn, run
+   `sudo cp /var/lib/planetGen/examples/macos/org.planetgen.engine.plist /Library/LaunchDaemons/`, then the same `chown`, `chmod 644` and
+   `sudo launchctl bootstrap system /Library/LaunchDaemons/org.planetgen.engine.plist`. Without it nothing runs a generation job.
+
    Set `api_base_url` in `config.json` to `http://127.0.0.1:8000/api` here (gunicorn's own address); the update asks that address and no other.
 
    The plist runs `gunicorn --pythonpath /var/lib/planetGen/src/html

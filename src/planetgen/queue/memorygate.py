@@ -336,13 +336,56 @@ def holders(conn, now=None):
     return found
 
 
+ENGINE_SECONDS = 60
+"""int: How long the supervisor's published claims (`publish_engine`) stand without a new turn to renew them, seconds. The supervisor turns every few seconds; a supervisor that is gone leaves nothing in the line a minute later."""
+
+
+def publish_engine(conn, held, now=None):
+    """
+    Writes the claims the supervisor's duties hold (the job engine's units and the light jobs, `launcher.Launcher.holders`, `lightjobs.LightJobs.holders`) where other processes can read them. Those claims live
+    in the supervisor's memory, not in the claims hash `acquire` writes, so a stage that follows its run in another process read `0 claim(s) ... use 0 of 7 core(s)` while its units ran.
+    """
+    now = time.time() if now is None else now
+    rows = {}
+    for holder in held:
+        rows[holder.name] = json.dumps({**dataclasses.asdict(holder.claim), "tokens": list(holder.claim.tokens), "pid": holder.pid, "host": holder.host, "held_mb": holder.held_mb, "peak_mb": holder.peak_mb,
+                                        "job": holder.job, "at": now})
+    pipe = conn.pipeline()
+    pipe.delete(_key("engine"))
+    if rows:
+        pipe.hset(_key("engine"), mapping=rows)
+        pipe.expire(_key("engine"), ENGINE_SECONDS)
+    pipe.execute()
+
+
+def engine_holders(conn):
+    """The claims `publish_engine` wrote, as `Holder`s (those whose process has gone from this host left out); `[]` where none are published or a row cannot be read."""
+    here = socket.gethostname()
+    found = []
+    for name, raw in conn.hgetall(_key("engine")).items():
+        try:
+            row = json.loads(_decode(raw))
+            claim = claim_of(row)
+            pid = int(row["pid"])
+            host = "" if row.get("host") is None else str(row["host"])
+            found.append(Holder(_decode(name), claim, pid, host, float(row.get("held_mb", 0.0)), float(row.get("peak_mb", 0.0)), row.get("job", "")))
+        except (ValueError, KeyError, TypeError):
+            continue
+    return found
+
+
+def all_holders(conn):
+    """Every claim held now: those of `acquire` (`holders`) and those the supervisor's duties hold (`engine_holders`)."""
+    return [*holders(conn), *engine_holders(conn)]
+
+
 def gate_words(conn, host=None, held=None):
     """
     The gate's figures in one sentence, for a log line that says why fewer workers run than were asked for (OPS.270): the claims held (how many, what they claim and what their processes hold), what
     the host has available of its memory, what the gate keeps back, the cores the claims may add up to and what they hold, and the load. `host` and `held` are read when not given.
     """
     host = read_host() if host is None else host
-    held = holders(conn) if held is None else held
+    held = all_holders(conn) if held is None else held
     bulk = [holder for holder in held if holder.claim.lane not in SHORT_LANES]
     short = [holder for holder in held if holder.claim.lane in SHORT_LANES]
     claimed, really = sum(holder.claim.mb for holder in bulk), sum(holder.held_mb for holder in bulk)

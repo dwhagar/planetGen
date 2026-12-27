@@ -27015,6 +27015,11 @@
       "kind": "paper",
       "label": "Catling 2014",
       "title": "The Great Oxidation Event Transition"
+    },
+    "R5426": {
+      "kind": "paper",
+      "label": "Collins et al. 2005",
+      "title": "Earth Impact Effects Program: A Web-based computer program for calculating the regional environmental consequences of a meteoroid impact on Earth"
     }
   }
 }

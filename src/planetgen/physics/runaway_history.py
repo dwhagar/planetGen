@@ -45,9 +45,9 @@ _YEAR_S = constants.SECONDS_PER_YEAR
 def is_locked(star, distance_au, mass_kg, radius_km):
     """Whether the tide of `star` has stopped the spin of a body of `mass_kg` and `radius_km` at `distance_au` by the star's age (`cloud_albedo.tidally_locked`, the estimate the cloud deck and the oddity W19 use); the
     rotation the runaway verdict (`orbits.runaway_limit_flux`) asks for, since the spin is drawn after the air. False for a body with no star, age or distance."""
-    if not (distance_au and getattr(star, "mass", None) and mass_kg and radius_km):
+    if not (distance_au and getattr(star, "mass", None) and getattr(star, "age", None) and mass_kg and radius_km):
         return False
-    age_s = (getattr(star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY) * 1.0e9 * constants.SECONDS_PER_YEAR
+    age_s = star.age * 1.0e9 * constants.SECONDS_PER_YEAR
     return bool(cloud_albedo.tidally_locked(mass_kg, radius_km * 1000.0, star.mass, distance_au * constants.AU_TO_M, age_s))
 
 

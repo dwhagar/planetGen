@@ -93,7 +93,7 @@ def test_a_limit_of_presets_snaps_to_one(page):
 def test_the_core_limits_follow_the_galaxy_wide_ones_until_one_is_set(page):
     core_floor, core_mass = _box(page, "core-floor"), _box(page, "core-mass")
     follow = page.locator(f"#{PLAN}-core input[name=core_follow]")
-    assert _value(core_floor) == 9900.0 and _value(core_mass) == 15.4 and follow.is_checked()
+    assert _value(core_floor) == 19800.0 and _value(core_mass) == 15.4 and follow.is_checked()
     _box(page, "floor").fill("20000")
     _box(page, "floor").dispatch_event("change")
     assert _value(core_floor) == 22000.0
@@ -113,7 +113,7 @@ def test_ticking_follow_again_returns_the_core_to_the_galaxy_wide_limits(page):
     follow = page.locator(f"#{PLAN}-core input[name=core_follow]")
     assert not follow.is_checked()
     page.locator(f"#{PLAN}-core sl-checkbox[name=core_follow]").click()      # the box is a UI checkbox: its input sits under the control
-    assert follow.is_checked() and _value(core_floor) == 9900.0
+    assert follow.is_checked() and _value(core_floor) == 19800.0
 
 
 def test_a_core_floor_under_the_galaxy_wide_one_is_warned_of(page):
@@ -121,7 +121,7 @@ def test_a_core_floor_under_the_galaxy_wide_one_is_warned_of(page):
     assert warning.is_hidden()
     _box(page, "core-floor").fill("5000")
     assert warning.is_visible()
-    _box(page, "core-floor").fill("12000")
+    _box(page, "core-floor").fill("20000")
     assert warning.is_hidden()
 
 
@@ -143,4 +143,4 @@ def test_the_ceiling_says_what_a_full_cell_costs(page):
     note = page.locator(f"#{PLAN}-dense [data-ceiling-cost]")
     assert "5,000 systems" in note.inner_text()
     _box(page, "dense-ceiling").fill("500000")
-    assert "500,000 systems" in note.inner_text() and "hours" in note.inner_text()
+    assert "500,000 systems" in note.inner_text() and "2h 46m 40s" in note.inner_text()

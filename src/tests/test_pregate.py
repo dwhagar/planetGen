@@ -121,3 +121,42 @@ def test_a_body_table_that_differs_from_the_declaration_is_named(tmp_path):
     (tmp_path / "scripts" / "build_body_tables.py").write_text("import sys\nprint('schema.sql differs from the declaration')\nsys.exit(1)\n")
     found = pregate.schema_problems(tmp_path)
     assert found and found[0].startswith("build_body_tables.py --check: schema.sql differs")
+
+
+def test_a_no_release_pr_is_not_asked_for_a_note(monkeypatch):
+    """OPS.423: `--allow-no-fragment` reaches `bump_version.py --check-pr`, and without it the note is required."""
+    seen = []
+
+    def fake(args, **kwargs):
+        seen.append(list(args))
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(pregate, "_run", fake)
+    assert pregate.release_note_check("origin/main")[0] is True
+    assert pregate.release_note_check("origin/main", allow_no_fragment=True)[0] is True
+    assert "--allow-no-fragment" not in seen[0] and "--allow-no-fragment" in seen[1]
+    assert seen[0][1:4] == ["scripts/bump_version.py", "--check-pr", "origin/main"]
+
+
+def test_the_release_note_step_is_skipped_on_request_and_asked_otherwise(monkeypatch, capsys):
+    """OPS.423: pr-tests.yml leaves the note to release-note.yml (which reads the `no-release` label), so `--skip-release-note` runs no note check."""
+    calls = []
+    monkeypatch.setattr(pregate, "release_note_check", lambda base, allow=False: calls.append((base, allow)) or (True, ""))
+    monkeypatch.setattr(pregate, "changed_files", lambda base: [])
+    monkeypatch.setattr(pregate, "merges_cleanly", lambda base: (True, []))
+    monkeypatch.setattr(pregate, "duplicate_definitions", lambda files: [])
+    monkeypatch.setattr(pregate, "merged_generated_check", lambda base: (True, ""))
+    monkeypatch.setattr(pregate, "schema_problems", lambda *a, **k: [])
+    monkeypatch.setattr(pregate, "_run", lambda args, **kwargs: subprocess.CompletedProcess(args, 0, "", ""))
+    pregate.main(["--no-tests", "--skip-release-note"])
+    assert calls == []
+    assert "release-note" in capsys.readouterr().out
+    pregate.main(["--no-tests", "--allow-no-fragment", "--base", "main"])
+    assert calls == [("main", True)]
+
+
+def test_the_pull_request_workflow_leaves_the_release_note_to_its_own_check():
+    """OPS.423: the `pregate` job of pr-tests.yml passes `--skip-release-note`; release-note.yml reads the label."""
+    text = (ROOT / ".github" / "workflows" / "pr-tests.yml").read_text(encoding="utf-8")
+    assert "scripts/pregate.py --base origin/main --skip-release-note" in text
+    assert "no-release" in (ROOT / ".github" / "workflows" / "release-note.yml").read_text(encoding="utf-8")
