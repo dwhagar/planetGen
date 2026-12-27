@@ -84129,7 +84129,7 @@
           "tier": "T1",
           "tier_code": "T1",
           "tweak": "L1",
-          "unread": null,
+          "unread": "GEN.2221",
           "what": "giant_composition.ENRICHMENT[GAS] 3 to 10 times the star's heavy elements: the envelope of a gas giant, log-uniform, replacing the old 1 to 8"
         },
         {
@@ -84167,7 +84167,7 @@
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L1",
-          "unread": null,
+          "unread": "GEN.2221",
           "what": "giant_composition.ENRICHMENT[ICE] 20 to 100 times: the envelope of an ice giant, log-uniform, replacing the old 5 to 30. The lower end is the old stand-in's, kept for a lighter hot Neptune (the widest range wins)"
         },
         {
@@ -84281,7 +84281,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L3",
-          "unread": null,
+          "unread": "GEN.2219",
           "what": "giant_composition.ROCKY_ICE_SHARE 0.1: a giant with ices under this share of its heavy-element mass is a rocky giant (class T, the letter reused), at or over it an ice giant (class I). Set from the census (GEN.2223)"
         },
         {
