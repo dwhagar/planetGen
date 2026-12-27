@@ -28415,7 +28415,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L1",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.SHORELINE_K 3.85e-4: the geometric middle of the window 3.0e-4 to 6.6e-4 that Titan, Pluto and Triton (lower bound) and Ganymede (upper bound) leave"
         },
         {
@@ -28453,7 +28453,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L2",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.VERDICT_EDGES (0.7, 1.0, 2.5, 30.0): the shoreline ratios under which a body holds a dense, moderate, tenuous or trace air and over which it holds none"
         },
         {
@@ -28495,7 +28495,7 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L3",
-          "unread": "by design",
+          "unread": null,
           "what": "RETIRED (GEN.1558: the stepped caps are not wired, and the recipe row d6 lost its d3 and d4 caps; supply, sinks and escape set the pressure): atmosphere_retention.PRESSURE_CAPS_PA (none, 1e4, 1e3, 1, 0): the surface pressure each verdict allows, 0.1 bar, 10 mbar, 10 micro-bar"
         },
         {
@@ -28533,7 +28533,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L0",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.JEANS_KEEP 30: a gas of this Jeans parameter or more at the exobase stays for the age of a body"
         }
       ],
@@ -54273,7 +54273,7 @@
           "fields": [
             [
               "What it is",
-              "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read"
+              "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet"
             ],
             [
               "The range it moves in",
@@ -54304,7 +54304,7 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from Hamano et al. 2013 and Elkins-Tanton 2008, not yet read"
+          "what": "freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet"
         }
       ],
       "slug": "6-128-stand-ins-of-the-class-lines-of-the-train-6-epoch",
@@ -84259,38 +84259,38 @@
           "fields": [
             [
               "What it is",
-              "nutrient_supply.REFERENCE_RATE_MOL_M2_S 1e-10: the apatite rate at 25 C and pH 4, mol per square meter per second. NOT READ"
+              "nutrient_supply.REFERENCE_RATE_MOL_M2_S 2e-9: the apatite rate at 25 C and pH 4, mol per square meter per second"
             ],
             [
               "The range it moves in",
-              "1e-11 to 1e-9"
+              "1e-9 to 4e-9"
             ],
             [
               "Where it holds",
-              "fluorapatite grains, pH 3 to 5.5"
+              "natural fluorapatite, pH 3 to 5"
             ],
             [
               "What would show it wrong",
-              "a laboratory fluorapatite rate at pH 4 and 25 C outside 1e-11 to 1e-9"
+              "a laboratory fluorapatite rate at pH 4 and 25 C outside 1e-9 to 4e-9"
             ],
             [
               "What replaces it",
-              "the Guidry and Mackenzie kinetic table (body of the dissertation) or Welch et al."
+              "a hydroxyapatite or igneous apatite rate table"
             ],
             [
               "Evidence",
-              "Hao et al. print only relative rates (their Eq. 1 names the constant and gives no value); the order is from memory of laboratory rates. This is the largest unread value of the law"
+              "read: Chairat and others, kinetics and mechanism of natural fluorapatite dissolution at 25 C, pH 3 to 12 (mixed-flow reactors): log r -8.33 at pH 3.7, -8.75 at pH 4.5, fit r = 6.61e-6 a(H+)^0.9 (read through a summary). Hao et al. print only relative rates"
             ]
           ],
           "id": "PSP3",
           "key": "6.352:PSP3",
           "kind": "P",
           "slug": "6-352-psp3",
-          "tier": "T4",
-          "tier_code": "T4",
+          "tier": "T2",
+          "tier_code": "T2",
           "tweak": "L0",
           "unread": "GEN.2131",
-          "what": "nutrient_supply.REFERENCE_RATE_MOL_M2_S 1e-10: the apatite rate at 25 C and pH 4, mol per square meter per second. NOT READ"
+          "what": "nutrient_supply.REFERENCE_RATE_MOL_M2_S 2e-9: the apatite rate at 25 C and pH 4, mol per square meter per second"
         },
         {
           "burn_down": null,
@@ -84407,7 +84407,11 @@
           "what": "nutrient_supply.STREAM_POWER_AREA_EXPONENT 0.5 and STREAM_POWER_SLOPE_EXPONENT 1: the stream power law E = k (rho g)^1.5 (qA)^m S^n"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the erosion coefficient of a body's rock is not measured outside Earth rivers (published values span four orders of magnitude); it only sets the capacity where the capacity is under the uplift"
+          ],
           "fields": [
             [
               "What it is",
@@ -84521,7 +84525,11 @@
           "what": "nutrient_supply.ROCK_COMPRESSIVE_STRENGTH_PA 2e8: the strength that caps relief at sigma/(rho g)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "replace",
+            "GEN.2230",
+            "L3, the uplift reference is the Earth's order of continental denudation; the plate tectonics item (a plate speed and shortening model from the interior model) replaces it"
+          ],
           "fields": [
             [
               "What it is",
@@ -84673,7 +84681,11 @@
           "what": "nutrient_supply.EQUILIBRIUM_P_MOL_M3 1e-3: the dissolved phosphorus a runoff holds in balance with apatite (the runoff cap)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the reactive share of detrital apatite in seawater is not measured for other solvents; the Earth range is the only bracket"
+          ],
           "fields": [
             [
               "What it is",
@@ -84749,7 +84761,11 @@
           "what": "nutrient_supply.MARTIN_EXPONENT 0.858 and EXPORT_REFERENCE_DEPTH_M 100: the share of export reaching depth z"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "replace",
+            "GEN.2131",
+            "L4, the organic burial scale is fitted to the modern Earth's share; the sedimentation and redox burial model of the life cycles item replaces it"
+          ],
           "fields": [
             [
               "What it is",
@@ -84981,7 +84997,7 @@
           "tier": "T5",
           "tier_code": "T5",
           "tweak": "L0",
-          "unread": "GEN.2213",
+          "unread": null,
           "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
         },
         {
@@ -85255,7 +85271,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L3",
-          "unread": null,
+          "unread": "GEN.2223",
           "what": "giant_composition.ROCKY_ICE_SHARE 0.1: a giant with ices under this share of its heavy-element mass is a rocky giant (class T, the letter reused), at or over it an ice giant (class I). Set from the census (GEN.2223)"
         },
         {

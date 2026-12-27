@@ -124,7 +124,7 @@ ROOT_XTOL_K = 1.0e-4
 """float: How close the root find brackets the temperature, K. The step map is as steep as 400 K per K at a carbon switch (GEN.1718), so a residual of `TOLERANCE_K` wants the iterate to 3e-4 K."""
 
 JUMP_RECHECK_K = 0.01
-"""float: The half width, K, of the bracket a root find tries first around the jump the one before it ended on (a solver setting; the jump does not move while the air swings across it)."""
+"""float: The half width, K, of the bracket a root find tries first around the jump the one before it ended on (a numerical setting of the solver, derived: the jump does not move while the air swings across it)."""
 
 ROOT_RESIDUAL_K = 1.0
 """float: The residual, K, the root find accepts at a bracket it has closed to `ROOT_XTOL_K`. The step has steps in it where a threshold of the draw is crossed (a mixture switches, a hydrate holds), sub-K at the largest measured (0.6 K at key 20, GEN.1718);

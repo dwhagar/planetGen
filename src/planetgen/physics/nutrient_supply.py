@@ -15,7 +15,7 @@ phosphorus ratio of what is buried. This module is that chain, in SI units, with
    (`apatite_rate_mol_m2_s`: activation 34.7 kJ/mol, order 0.81 in H+, and `[H+] ~ sqrt(pCO2)`). The rock stays in the weathering zone `tau_res = h / D`, where the regolith depth `h` is the one at which soil production
    `P0 exp(-h / h0)` balances `D` (`regolith_depth_m`; bare rock when `D >= P0`). The fraction freed is `1 - exp(-tau_res / tau_diss)` (`released_fraction`). So fast erosion gives much rock and little release, slow erosion the
    reverse, and the flux of freed phosphorus per area peaks between: the supply-limited and kinetic-limited regimes of the weathering literature, arising and not drawn.
-4. *Runoff cap.* The freed phosphorus leaves in the water that runs off; it cannot pass `q C_eq` per area (`dissolved_cap_mol_yr`). The unreleased apatite leaves as particles of which `PARTICLE_REACTIVE_SHARE` is reactive.
+4. *Runoff cap.* The freed phosphorus leaves in the water that runs off; it cannot pass `q C_eq` per area (`dissolved_cap_mol_yr`). The phosphorus not dissolved, whether unreleased or over the cap (mass is kept), leaves as particles of which `PARTICLE_REACTIVE_SHARE` is reactive.
 5. *The sea.* Of the reactive phosphorus the share buried with organic matter is the sinking share (`organic_burial_share`: the Martin curve `(z / z0)^-b` of the export that reaches the floor, so gravity and the water's depth
    enter) times `ORGANIC_BURIAL_SCALE`. The oxygen is the buried phosphorus times the carbon to phosphorus ratio of burial (`C_TO_P_BURIAL`), one mole of oxygen to a mole of carbon (`oxygen_source_mol_yr`).
 6. *The floor.* Meteoritic phosphorus (`meteoritic_p_mol_yr`) is a supply on any body, and the only one of a body with no land.
@@ -41,11 +41,12 @@ REFERENCE_TEMPERATURE_K = 298.15
 """float: The temperature of the reference rate, K (laboratory standard)."""
 
 REFERENCE_PH = 4.0
-"""float: The acidity of the reference rate (inside the order's range; a water in balance with about 0.3 bar of CO2)."""
+"""float: The acidity of the reference rate (inside the order's range; a water in balance with about 0.3 bar of CO2; stand-in PSP3, tier T2, tweak L0)."""
 
-REFERENCE_RATE_MOL_M2_S = 1.0e-10
-"""float: The apatite dissolution rate at `REFERENCE_TEMPERATURE_K` and `REFERENCE_PH`, mol per square meter of grain surface per second. NOT READ: Hao et al. print only relative rates (their Eq. 1 names the constant and gives no
-value) and the Guidry and Mackenzie dissertation's body was not reached, so this is an order of magnitude from memory of laboratory fluorapatite rates, bracket 1e-11 to 1e-9 (stand-in PSP3, tier T4, tweak L0)."""
+REFERENCE_RATE_MOL_M2_S = 2.0e-9
+"""float: The apatite dissolution rate at `REFERENCE_TEMPERATURE_K` and `REFERENCE_PH`, mol per square meter of grain surface per second. READ in the mixed-flow reactor rates of natural fluorapatite at 25 C (Chairat, Schott, Oelkers,
+Lartigue and Harouiya): log r of -8.33 at pH 3.7 and -8.75 at pH 4.5 (their Table 1, 15 to 30 percent error), so about 3e-9 at pH 4 by interpolation, and 1.7e-9 from their fit `r = 6.61e-6 a(H+)^0.9`; 2e-9 sits between, bracket 1e-9 to 4e-9
+(stand-in PSP3, tier T2, tweak L0). The order 0.9 of that fit and the 0.81 of `APATITE_H_ORDER` differ, both inside the bracket of PSP2. Replaced the first guess of 1e-10, which was too low by about 20."""
 
 HENRY_CO2_MOL_L_BAR = 10 ** -1.47
 """float: The solubility of CO2 in water at 25 C, mol per litre per bar (textbook value, recalled; stand-in PSP4, tier T2, tweak L0)."""
@@ -57,15 +58,15 @@ APATITE_MOLAR_VOLUME_M3_MOL = 504.3e-3 / 3190.0
 """float: The molar volume of fluorapatite, Ca5(PO4)3F: molar mass 504.3 g/mol over a density of 3190 kg/m3 (mineral data, recalled; stand-in PSP5, tier T2, tweak L0)."""
 
 SECONDS_PER_YEAR = 3.15576e7
-"""float: Seconds in a Julian year."""
+"""float: Seconds in a Julian year (derived: 365.25 days of 86400 s)."""
 
 PHOSPHORUS_MOLAR_MASS_KG_MOL = 30.974e-3
-"""float: The molar mass of phosphorus, kg/mol (IUPAC)."""
+"""float: The molar mass of phosphorus, kg/mol (measured, IUPAC)."""
 
 # --- relief and erosion (PSP6 to PSP9) -----------------------------------------------------------------------------------
 
 WATER_DENSITY_KG_M3 = 1000.0
-"""float: The density of the runoff, kg/m3 (liquid water; a body whose rivers are another liquid passes its own density)."""
+"""float: The density of the runoff, kg/m3 (measured, liquid water; a body whose rivers are another liquid passes its own density)."""
 
 STREAM_POWER_AREA_EXPONENT = 0.5
 """float: `m` of the stream power law `E = k (rho g)^1.5 (q A)^m S^n` (the usual 0.5; recalled, not opened; stand-in PSP6, tier T3, tweak L0)."""
@@ -87,7 +88,7 @@ MOBILE_LID_UPLIFT_REFERENCE_M_S = 1.0e-4 / SECONDS_PER_YEAR
 """float: The mean uplift of a plate-tectonic body's land at the reference heat flow, m/s (0.1 mm a year). EARTH-ANCHORED: the order of the denudation of the continents; replaced by a plate speed model (stand-in PSP10, tier T7, tweak L3)."""
 
 MOBILE_LID_HEAT_FLUX_REFERENCE_W_M2 = 0.087
-"""float: The reference mantle heat flow of the uplift rate above, W/m2 (the Earth's mean surface heat flow, recalled)."""
+"""float: The reference mantle heat flow of the uplift rate above, W/m2 (the Earth's mean surface heat flow, recalled; stand-in PSP10, tier T7, tweak L3)."""
 
 MOBILE_LID_HEAT_EXPONENT = 2.0
 """float: Plate speed rises as the square of the heat flow in boundary layer theory (recalled; stand-in PSP10, tier T7, tweak L0)."""
@@ -228,7 +229,7 @@ def dissolved_cap_mol_yr(runoff_m_s, land_area_m2, equilibrium_mol_m3=EQUILIBRIU
 def reactive_phosphorus_mol_yr(denudation, land_area_m2, p_mass_fraction, temperature_k, runoff_m_s, pco2_bar=None, ph=None, rock_density_kg_m3=2700.0,
                                grain_radius_m=APATITE_GRAIN_RADIUS_M):
     """
-    The reactive phosphorus the land gives the sea, mol P a year: the freed phosphorus held under the runoff cap, plus the reactive share of the apatite that leaves as particles (steps 2 to 4 of the module's docstring).
+    The reactive phosphorus the land gives the sea, mol P a year: the freed phosphorus held under the runoff cap, plus the reactive share of all the rest of the rock's phosphorus, which leaves as particles (steps 2 to 4 of the module's docstring).
     A land of 0 area or a rock of no phosphorus gives 0.
     """
     rock = rock_phosphorus_mol_yr(denudation, land_area_m2, p_mass_fraction, rock_density_kg_m3)
@@ -237,7 +238,7 @@ def reactive_phosphorus_mol_yr(denudation, land_area_m2, p_mass_fraction, temper
     tau = grain_dissolution_time_s(apatite_rate_mol_m2_s(temperature_k, pco2_bar, ph), grain_radius_m)
     freed = released_fraction(denudation, tau)
     dissolved = min(rock * freed, dissolved_cap_mol_yr(runoff_m_s, land_area_m2))
-    return dissolved + rock * (1.0 - freed) * PARTICLE_REACTIVE_SHARE
+    return dissolved + (rock - dissolved) * PARTICLE_REACTIVE_SHARE
 
 
 def organic_burial_share(ocean_depth_m):

@@ -2009,9 +2009,9 @@ CREATE TABLE IF NOT EXISTS galaxy_block_light_parts (
     PRIMARY KEY (shell_index, band_index, wedge_index)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- galaxy_cell_gravity (v294, DB.155): the point mass of every 0.25 pc cell (`cell_key`, the Morton key of `galaxy/cellkey.py` that the object tables hold as a generated column) that holds at least one massive object
+-- galaxy_cell_gravity (v293, DB.155): the point mass of every 0.25 pc cell (`cell_key`, the Morton key of `galaxy/cellkey.py` that the object tables hold as a generated column) that holds at least one massive object
 -- nothing was built from: a scattered neutron star, black hole or other massive phenomenon not yet built, and a bright star no system was built around (`db/cell_gravity.py`). A row holds the
--- `source_count` and the count of each kind, the summed `mass_solar`, the mass-weighted center (`center_*_mpc`) and the `epoch_unix` the row holds at. A generated sector keeps its own full
+-- `source_count` and the count of each kind, the summed `mass_solar`, the mass-weighted center (`center_*_mpc`), the mass and center of its neutron stars and black holes alone (`compact_*`, NULL center when there are none) and the `epoch_unix` the row holds at. A generated sector keeps its own full
 -- tables and its objects leave the cell. Derived data, no foreign key; the scatter rows are not changed.
 CREATE TABLE IF NOT EXISTS galaxy_cell_gravity (
     cell_key             BIGINT UNSIGNED NOT NULL,
@@ -2023,6 +2023,10 @@ CREATE TABLE IF NOT EXISTS galaxy_cell_gravity (
     center_x_mpc         DOUBLE NOT NULL,
     center_y_mpc         DOUBLE NOT NULL,
     center_z_mpc         DOUBLE NOT NULL,
+    compact_mass_solar   DOUBLE NOT NULL,
+    compact_center_x_mpc DOUBLE NULL,
+    compact_center_y_mpc DOUBLE NULL,
+    compact_center_z_mpc DOUBLE NULL,
     epoch_unix           DOUBLE NOT NULL,
     PRIMARY KEY (cell_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -3616,7 +3620,7 @@ CREATE TABLE IF NOT EXISTS asteroid_belts (
     libration_phase_deg         DOUBLE NULL,  -- v271 (GEN.1150): the libration phase at Unix time zero, degrees (`physics/trojan_overlay.py` adds the libration to the giant's longitude at any time from it), NULL for every other belt
     mean_eccentricity           DOUBLE NULL,  -- v271 (GEN.1150): the mean eccentricity of a trojan region's bodies, NULL for every other belt
     mean_inclination_deg        DOUBLE NULL,  -- v271 (GEN.1150): the mean inclination of a trojan region's bodies to the giant's plane, degrees, NULL for every other belt
-    event_age_yr                DOUBLE NULL,  -- v293 (GEN.2143): for a belt of collisional debris, the time of the collision behind it on the body-age clock, years since the system formed (the rubble grinds from then, `generation/belt.py` `belt_age_gy`); NULL for a belt of any other cause and for a row made before v293
+    event_age_yr                DOUBLE NULL,  -- v294 (GEN.2143): for a belt of collisional debris, the time of the collision behind it on the body-age clock, years since the system formed (the rubble grinds from then, `generation/belt.py` `belt_age_gy`); NULL for a belt of any other cause and for a row made before v294
 
     UNIQUE KEY uq_asteroid_belts_uid (uid),
     KEY idx_asteroid_belts_parent (parent_type, parent_id),

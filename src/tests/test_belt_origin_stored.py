@@ -79,7 +79,7 @@ def test_a_saved_belt_reads_back_what_it_was_made_with(mysql_config):
 
 
 def test_a_belt_of_collisional_debris_keeps_the_time_of_its_collision_in_the_database(mysql_config):
-    """GEN.2143, migration 0293: `asteroid_belts.event_age_yr` is the time of the collision behind a belt of rubble, and a belt of any other cause has none."""
+    """GEN.2143, migration 0294: `asteroid_belts.event_age_yr` is the time of the collision behind a belt of rubble, and a belt of any other cause has none."""
     config = _config()
     for seed in range(1, 40):
         draw.set_run_seed(seed)

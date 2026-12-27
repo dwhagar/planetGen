@@ -28,7 +28,7 @@ import math
 import time
 
 from planetgen.galaxy import cellkey
-from planetgen.physics import constants, gravity_tree
+from planetgen.physics import constants, gravity_tree, unit_registry
 from planetgen.util.format import format_duration_seconds
 from planetgen.util.ticker import Ticker
 
@@ -38,7 +38,7 @@ TABLES = ("bright_stars", "phenomenon_scatter")
 KINDS = {"neutron-star": "neutron_star_count", "black-hole": "black_hole_count"}
 """dict: The scatter kinds that have a count of their own; every other massive kind is counted in `other_count`."""
 
-COLUMNS = ("cell_key", "source_count", "neutron_star_count", "black_hole_count", "other_count", "mass_solar", "center_x_mpc", "center_y_mpc", "center_z_mpc", "epoch_unix")
+COLUMNS = ("cell_key", "source_count", "neutron_star_count", "black_hole_count", "other_count", "mass_solar", "center_x_mpc", "center_y_mpc", "center_z_mpc", "compact_mass_solar", "compact_center_x_mpc", "compact_center_y_mpc", "compact_center_z_mpc", "epoch_unix")
 """tuple: The table's columns in the order `rows` writes them."""
 
 INSERT = f"INSERT INTO galaxy_cell_gravity ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})"
@@ -47,7 +47,9 @@ INSERT = f"INSERT INTO galaxy_cell_gravity ({', '.join(COLUMNS)}) VALUES ({', '.
 _BATCH = 20000
 """int: Cells a `rebuild` batch writes and commits. (a numerical setting: an engineering size, it changes no result)"""
 
-_STAR_MASS_SOLAR = f"mass_kg / {constants.SOLAR_MASS_TO_KG!r}"
+_msun_to_kg = unit_registry.converter("Msun", "kg")
+
+_STAR_MASS_SOLAR = f"mass_kg / {_msun_to_kg(1.0)!r}"
 """str: A bright star's mass in solar masses, as SQL."""
 _STARS_WHERE = "star_system_id IS NULL AND cell_key IS NOT NULL AND mass_kg > 0"
 """str: A pre-placed star nothing was built from, with a position inside the key's box and a mass."""
@@ -62,7 +64,7 @@ def _group(mass):
 
 def cell_groups(conn, where_key="", tables=TABLES):
     """
-    The unbuilt massive objects of both tables grouped by cell: `{cell_key: [count, neutron stars, black holes, other, mass, mass*x, mass*y, mass*z]}`, `where_key` a condition on `cell_key` (a range, to take the
+    The unbuilt massive objects of both tables grouped by cell: `{cell_key: [count, neutron stars, black holes, other, mass, mass*x, mass*y, mass*z, compact mass, compact mass*x, *y, *z]}` (the compact objects are the neutron stars and black holes), `where_key` a condition on `cell_key` (a range, to take the
     table a slab of cells at a time).
     """
     found = {}
@@ -70,12 +72,14 @@ def cell_groups(conn, where_key="", tables=TABLES):
     stars = conn.execute(f"SELECT cell_key, COUNT(*) AS n, {_group(_STAR_MASS_SOLAR)} FROM bright_stars WHERE {_STARS_WHERE}{condition} GROUP BY cell_key").fetchall() \
         if "bright_stars" in tables else []
     for row in stars:
-        found[int(row["cell_key"])] = [int(row["n"]), 0, 0, int(row["n"]), float(row["mass"]), float(row["mx"]), float(row["my"]), float(row["mz"])]
+        found[int(row["cell_key"])] = [int(row["n"]), 0, 0, int(row["n"]), float(row["mass"]), float(row["mx"]), float(row["my"]), float(row["mz"]), 0.0, 0.0, 0.0, 0.0]
+    compact = "IF(kind IN ('neutron-star', 'black-hole'), mass_solar, 0)"
     points = conn.execute(
-        f"SELECT cell_key, COUNT(*) AS n, SUM(kind = 'neutron-star') AS ns, SUM(kind = 'black-hole') AS bh, {_group('mass_solar')} FROM phenomenon_scatter "
+        f"SELECT cell_key, COUNT(*) AS n, SUM(kind = 'neutron-star') AS ns, SUM(kind = 'black-hole') AS bh, {_group('mass_solar')}, "
+        f"SUM({compact}) AS cm, SUM({compact} * position_x_mpc) AS cmx, SUM({compact} * position_y_mpc) AS cmy, SUM({compact} * position_z_mpc) AS cmz FROM phenomenon_scatter "
         f"WHERE {_POINTS_WHERE}{condition} GROUP BY cell_key").fetchall() if "phenomenon_scatter" in tables else []
     for row in points:
-        into = found.setdefault(int(row["cell_key"]), [0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0])
+        into = found.setdefault(int(row["cell_key"]), [0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
         n, ns, bh = int(row["n"]), int(row["ns"] or 0), int(row["bh"] or 0)
         into[0] += n
         into[1] += ns
@@ -85,22 +89,39 @@ def cell_groups(conn, where_key="", tables=TABLES):
         into[5] += float(row["mx"])
         into[6] += float(row["my"])
         into[7] += float(row["mz"])
+        into[8] += float(row["cm"] or 0.0)
+        into[9] += float(row["cmx"] or 0.0)
+        into[10] += float(row["cmy"] or 0.0)
+        into[11] += float(row["cmz"] or 0.0)
     return found
 
 
 def row_of(cell_key, sums, epoch_unix):
     """The table row (in `COLUMNS` order) of a cell with `sums` (a list of `cell_groups`): the center is the mass-weighted mean position."""
-    count, neutron, black, other, mass, mx, my, mz = sums
-    return (int(cell_key), int(count), int(neutron), int(black), int(other), float(mass), mx / mass, my / mass, mz / mass, float(epoch_unix))
+    count, neutron, black, other, mass, mx, my, mz, compact, cx, cy, cz = sums
+    center = (cx / compact, cy / compact, cz / compact) if compact > 0.0 else (None, None, None)
+    return (int(cell_key), int(count), int(neutron), int(black), int(other), float(mass), mx / mass, my / mass, mz / mass, float(compact), *center, float(epoch_unix))
 
 
 def summary_of(row):
     """
     The `gravity_tree.CellSummary` of a stored cell (`row` a mapping with the table's columns): `mu = G M` in m^3/s^2, the center in meters from the galaxy's origin, the edge the cell's own 0.25 pc.
     """
-    mu = constants.G * row["mass_solar"] * constants.SOLAR_MASS_TO_KG
+    mu = constants.G * _msun_to_kg(row["mass_solar"])
     center = tuple(float(row[name]) * constants.MILLIPARSEC_M for name in ("center_x_mpc", "center_y_mpc", "center_z_mpc"))
     return gravity_tree.CellSummary(int(row["source_count"]), float(mu), center, cellkey.CELL_PC * constants.PARSEC_M)
+
+
+def compact_summary_of(row):
+    """
+    The `gravity_tree.CellSummary` of the neutron stars and black holes of a stored cell alone, or `None` when it holds none: what the gravity map adds for space nothing was built in (MAP.443), the stars of the
+    smooth galaxy being already in its potential.
+    """
+    if not row["compact_mass_solar"] or row["compact_center_x_mpc"] is None:
+        return None
+    mu = constants.G * _msun_to_kg(row["compact_mass_solar"])
+    center = tuple(float(row[name]) * constants.MILLIPARSEC_M for name in ("compact_center_x_mpc", "compact_center_y_mpc", "compact_center_z_mpc"))
+    return gravity_tree.CellSummary(int(row["neutron_star_count"]) + int(row["black_hole_count"]), float(mu), center, cellkey.CELL_PC * constants.PARSEC_M)
 
 
 def rebuild(conn, epoch_unix, progress=None, tables=TABLES):
@@ -158,6 +179,9 @@ def check(conn, epoch_unix=None):
             want = row_of(key, sums, 0.0)
             same = (row["source_count"], row["neutron_star_count"], row["black_hole_count"], row["other_count"]) == want[1:5] and math.isclose(row["mass_solar"], want[5], rel_tol=1e-12)
             same = same and all(math.isclose(row[name], value, rel_tol=0.0, abs_tol=1e-9 * 250.0 + 1e-12 * abs(value)) for name, value in zip(("center_x_mpc", "center_y_mpc", "center_z_mpc"), want[6:9]))
+            same = same and math.isclose(row["compact_mass_solar"], want[9], rel_tol=1e-12) and all(
+                (row[name] is None) == (value is None) and (value is None or math.isclose(row[name], value, rel_tol=0.0, abs_tol=1e-9 * 250.0 + 1e-12 * abs(value)))
+                for name, value in zip(("compact_center_x_mpc", "compact_center_y_mpc", "compact_center_z_mpc"), want[10:13]))
             if not same:
                 different.append(key)
     return {"missing": sorted(missing), "extra": sorted(set(stored) - seen), "different": sorted(different)}
