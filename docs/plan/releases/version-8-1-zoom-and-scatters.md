@@ -1193,3 +1193,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | TEST.982 | Acceptance line for the late-supply and impact items: each says what a paired census must show | GEN.2258 | TODO, 2026-12-26 |
 | DOC.134 | Comment pass on the keep list, section-qualified registry ids and the stale registry rows | GEN.2258 | TODO, 2026-12-26 |
 | DOC.135 | Registry kinds `setting` and `display`: relabel about 120 settings and display rows so every count is honest | GEN.2258 | TODO, 2026-12-26 |
+| OPS.446 | (bug) A one-off run that starts just before the engine is killed is never taken over by the next engine | OPS.444 | TODO, 2026-12-26 |
+| OPS.447 | (bug) A command running when Redis stops dies with a raw redis ConnectionError traceback instead of waiting | OPS.444 | TODO, 2026-12-26 |
+| OPS.448 | (bug) After a MySQL restart the engine logs a rollback InterfaceError over and over and the hand-out of jobs stalls | OPS.444 | TODO, 2026-12-26 |

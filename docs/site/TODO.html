@@ -12017,6 +12017,24 @@ Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine an
 Filed by the coordinator (Boss, 8:34 PM EST 12-24, from the engine service plan). No generator change: job engine only, no epoch. No shims: each stage deletes what it replaces.</p>
 </li>
 <li>
+<p>[ ] <strong>OPS.446 (bug) A one-off run that starts just before the engine is killed is never taken over by the next engine: it stays running with its unit never started, holds the maintenance lane and turns away every later system run</strong>
+Boss's engine soak finds, relayed by the coordinator 12-26 (found by the first soak runs of OPS.444). First soak runs (OPS.444), seed 5, run 20261226-222728-1100b904: the run stayed running with no unit started, held the maintenance lane, and turned away every later system run (259 turn-aways over more than 20 minutes). Do: the next engine takes over (or fails and releases) any running run whose engine is gone, whatever stage it was in, and releases its lane. Done: a soak case that kills the engine right after a one-off run starts passes, and the lane is free after the takeover.
+Version 8.1. Owner (coordinator, 2026-12-26): job engine thread. Plan order: engine stage 4 (OPS.438), fix before the soak is called green. Prerequisites: OPS.444.
+Filed by the coordinator (12-26). No stored output change.</p>
+</li>
+<li>
+<p>[ ] <strong>OPS.447 (bug) A command running when Redis stops dies with a raw redis ConnectionError traceback instead of waiting</strong>
+Boss's engine soak finds, relayed by the coordinator 12-26 (found by the first soak runs of OPS.444). First soak runs (OPS.444), seeds 3 and 5. Do: a command that loses Redis waits and retries (as OPS.431 does for BusyLoadingError) and says in plain words that it is waiting; no raw traceback. Done: a soak case that stops Redis during a command shows the wait and the command finishes when Redis returns.
+Version 8.1. Owner (coordinator, 2026-12-26): job engine thread. Plan order: engine stage 4 (OPS.438), fix before the soak is called green. Prerequisites: OPS.444.
+Filed by the coordinator (12-26). No stored output change.</p>
+</li>
+<li>
+<p>[ ] <strong>OPS.448 (bug) After a MySQL restart the engine logs a rollback InterfaceError over and over (&quot;hand-out of jobs failed, tried again at every turn&quot;), and a running system run and the light jobs stall about two minutes until the engine is restarted</strong>
+Boss's engine soak finds, relayed by the coordinator 12-26 (found by the first soak runs of OPS.444). First soak runs (OPS.444), seed 3. May be the same fault as OPS.446. Do: after a MySQL restart the engine drops its dead connection and reconnects once, and the hand-out of jobs resumes on the next turn without a restart of the engine; if OPS.446 has the same cause, fix once and say so. Done: a soak case that restarts MySQL shows the hand-out resume within one turn.
+Version 8.1. Owner (coordinator, 2026-12-26): job engine thread. Plan order: engine stage 4 (OPS.438), fix before the soak is called green. Prerequisites: OPS.444.
+Filed by the coordinator (12-26). No stored output change.</p>
+</li>
+<li>
 <p>[ ] <strong>OPS.438 Prove the engine service: kill and restart matrix and soak (engine service, stage 4)</strong>
 Boss, 8:34 PM EST 12-24 (card: option A, run the job engine as an always-on service behind Apache). Plan: <code>/mnt/project-files/plans/engine-service-plan-2026-12-24.md</code> (stages 0 to 5). Do: add the engine restart to the kill matrix (OPS.246) and soak: kill the engine mid-run, restart MySQL, restart Redis, restart Apache, run <code>update.sh</code>, and check the finished galaxy matches an undisturbed run (cell for cell, the determinism rule). Sits next to the stage 4 and stage 5 proofs OPS.236 and OPS.245, which are still open; share their harness. Done: the matrix runs in the engine simulator, a written result lists each case and what the engine did, and any case that loses work or runs a unit twice is filed as its own bug.
 Version 8.1. Owner (TODO, 2026-12-25): unassigned. Plan order: the job engine and slow generation work (goal #7875). Prerequisites: OPS.434, OPS.435.
