@@ -108,7 +108,7 @@ def test_the_reading_is_the_column_of_the_air_and_names_the_dominant_gas_from_th
     assert sum(reading.fractions.values()) == pytest.approx(1.0)
     assert sum(reading.partial_pa.values()) == pytest.approx(reading.pressure_pa)
     assert 5.0e4 < reading.pressure_pa < 2.0e5
-    assert reading.redox < 0, "an air with free oxygen reads oxidised"
+    assert reading.redox < 0, "an air with free oxygen reads oxidized"
     argon = AirState()
     argon.add(AIR, "Ar", 1.0e20)
     argon.add(AIR, "N2", 1.0e19)

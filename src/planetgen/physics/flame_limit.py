@@ -8,7 +8,7 @@ The present air path caps the oxygen of a living world at 35.5 kPa (`mixture_oxy
 its heat capacity. This module is the criterion of the design: **the adiabatic flame temperature of an organic fuel burning in the air's oxygen and diluent**, from the NASA heat capacities of the gases (`species_thermo`).
 
 **The flame.** A premixed charge of one mole of air at `T0` with oxygen share `x`, and organic fuel (`CH2O`, the empirical formula of cellulose and of biomass in general) in the proportion that takes up all the oxygen,
-`CH2O + O2 -> CO2 + H2O`. The heat released is `OXYGEN_CONSUMPTION_J_MOL` per mole of oxygen taken up (oxygen consumption calorimetry holds this to within about 5 percent for nearly every organic fuel, Huggett 1980 (paper not yet registered; recalled; tier C)), and it heats the products, the carbon dioxide and water the fuel makes and the whole diluent, from `T0` to `T`: `x Q = sum n_i (H_i(T) - H_i(T0))`, `H` the enthalpy of the NASA fit. `flame_temperature_k` solves it by
+`CH2O + O2 -> CO2 + H2O`. The heat released is `OXYGEN_CONSUMPTION_J_MOL` per mole of oxygen taken up (oxygen consumption calorimetry holds this to within about 5 percent for nearly every organic fuel, the oxygen consumption principle of calorimetry (paper not yet registered; recalled; tier C)), and it heats the products, the carbon dioxide and water the fuel makes and the whole diluent, from `T0` to `T`: `x Q = sum n_i (H_i(T) - H_i(T0))`, `H` the enthalpy of the NASA fit. `flame_temperature_k` solves it by
 bisection. A diluent of lower heat capacity (monatomic argon, 20.8 J/mol/K, against 29.1 for dinitrogen) gives a hotter flame at the same oxygen share, so **the oxygen share at which the flame reaches a given temperature is lower in
 an argon air** (`oxygen_share_at`).
 
@@ -23,7 +23,7 @@ is rewritten with the swap.
 from planetgen.physics import constants, elements, species_thermo
 
 OXYGEN_CONSUMPTION_J_MOL = 4.19e5
-"""float: Heat released per mole of oxygen taken up by an organic fuel, J/mol (13.1 MJ per kg of oxygen, Huggett 1980, paper not yet registered; recalled; stand-in FL3, tier C, tweak level L0; the constant of oxygen consumption calorimetry, within about 5 percent for nearly every organic fuel)."""
+"""float: Heat released per mole of oxygen taken up by an organic fuel, J/mol (13.1 MJ per kg of oxygen, the oxygen consumption principle of calorimetry, paper not yet registered; recalled; stand-in FL3, tier C, tweak level L0; the constant of oxygen consumption calorimetry, within about 5 percent for nearly every organic fuel)."""
 LEAN_LIMIT_K = 1600.0
 """float: The flame temperature under which a flame does not sustain itself, K (the limit flame temperature of hydrocarbon fuels, Zabetakis, paper not yet registered; recalled; tier M, stand-in FL2, tweak level L0)."""
 CAP_K = 2825.6

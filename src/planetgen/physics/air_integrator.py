@@ -10,7 +10,7 @@ reservoir at or above nothing and cannot overshoot on a short lifetime, as the d
 that at every step and halves a step that does not converge, goes below zero or moves a reservoir by more than `MAX_RELATIVE_CHANGE`, never forcing it. A step that is under a tenth of that change is lengthened.
 
 The integrator draws no random number: a state, a list of laws and a list of ages give the same history whenever they are run. **Events** (a flood basalt, a large impact, a snowball onset) are `(age_gyr, Flux)` pulses applied
-when the step reaches their age, the step cut there. **Fast species** (radicals, vapour at saturation, methane under oxygen) are not integrated: a `settle` function `(state) -> state` the caller gives is applied after each step and
+when the step reaches their age, the step cut there. **Fast species** (radicals, vapor at saturation, methane under oxygen) are not integrated: a `settle` function `(state) -> state` the caller gives is applied after each step and
 holds them at the balance of their sources and sinks. Nothing reads this module yet, so the stored output of a run is the one it was.
 """
 

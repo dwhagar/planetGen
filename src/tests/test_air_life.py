@@ -83,6 +83,6 @@ def test_a_biosphere_run_by_the_integrator_raises_oxygen_with_the_burial_and_con
     final = records[-1].state
     assert final.get(AIR, "O2") > 0 and final.get(CRUST, "CH2O") > 0
     assert final.elements() == pytest.approx(state.elements(), rel=1e-9)
-    assert ledger.read(final, G, R).redox < ledger.read(state, G, R).redox, "life oxidised the air"
+    assert ledger.read(final, G, R).redox < ledger.read(state, G, R).redox, "life oxidized the air"
     assert life.photon_budget_w_m2({"power_w_m2": 3.0}) == 3.0
     assert life.carbon_mol_yr({"carbon_mol_m2_yr": 2.0}, 10.0) == 20.0 and life.carbon_mol_yr({}, 10.0) == 0.0

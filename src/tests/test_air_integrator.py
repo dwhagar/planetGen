@@ -46,7 +46,7 @@ def test_a_run_follows_the_exponential_and_conserves_everything_each_step():
     assert last.electrons() == pytest.approx(state.electrons(), rel=1e-9)
 
 
-def test_photolysis_and_hydrogen_escape_oxidise_the_air_over_a_run_and_balance():
+def test_photolysis_and_hydrogen_escape_oxidize_the_air_over_a_run_and_balance():
     state = _world()
     def photolysis(s, years):
         return air_fluxes.photolysis_flux(s, 1.0e-9 * years * s.get(AIR, "H2O"))

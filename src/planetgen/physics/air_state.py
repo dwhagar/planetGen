@@ -9,17 +9,17 @@ and life. This module is the first part of it: **the state that is stepped** (`A
 draws nothing and is read by nothing yet, so the stored output of a run is the one it was.
 
 **The state.** The moles of every species in every reservoir (`Place`): the air, the ocean (dissolved gas, carbonate carbon, sulfate), the crust and sediment (carbonate, buried organic carbon, buried nitrogen),
-the mantle (its volatiles), the core (nitrogen kept by the metal), what has escaped to space (`LOST`) and what has fallen on the body from outside (`DELIVERED`, kept as a negative inventory so that a delivery is a
+the mantle (its volatiles), the core (nitrogen kept by the metal), the molten surface (a magma ocean or lava sea, the reservoir the vapor over a Class O body comes from: GEN.2291), what has escaped to space (`LOST`) and what has fallen on the body from outside (`DELIVERED`, kept as a negative inventory so that a delivery is a
 move from there to the body and not a creation). No species is "the inert one": nitrogen, argon and carbon dioxide are rows like the others, and the largest is the dominant gas (`Reading.dominant`).
 
 **The two conserved quantities.** `elements` counts the moles of each element over all places; `electrons` counts the **reducing equivalents** of the state (the electrons its species could give to take every
-redox-active element to its fully oxidised form: hydrogen +1, oxygen -2, carbon +4, nitrogen 0 (N2, the form it keeps in an air), sulfur +6, iron +3; `SPECIES` lists the oxidation state each species holds each element in). Over all places, including
+redox-active element to its fully oxidized form: hydrogen +1, oxygen -2, carbon +4, nitrogen 0 (N2, the form it keeps in an air), sulfur +6, iron +3; `SPECIES` lists the oxidation state each species holds each element in). Over all places, including
 `LOST` and `DELIVERED`, both stay exactly what they were under any `Flux` that balances: `check_balanced` refuses a flux whose terms do not conserve every element and the reducing equivalents, and `apply` refuses a step that
 would leave any reservoir with less than nothing. A flux that moves matter from one place to another while rewriting its species (a reaction) is a set of `Term`s whose atoms and electrons cancel; the ledger does not know
 which gas is inert, which is Earth's, or in what order a world's chemistry runs.
 
 **The readings** (`read`): the state's own labels, computed from the finished state and never entered: the mole fractions and partial pressures of the air at the body's gravity and radius (`P = n m g / (4 pi R^2)`,
-the column of `air_history` and `surface_pressure`), the dominant gas, the mean molar mass, and `redox` (the reducing equivalents of the air per mole of its atoms: positive "reduced", negative "oxidised").
+the column of `air_history` and `surface_pressure`), the dominant gas, the mean molar mass, and `redox` (the reducing equivalents of the air per mole of its atoms: positive "reduced", negative "oxidized").
 """
 
 import math
@@ -27,12 +27,12 @@ from dataclasses import dataclass, field
 
 from planetgen.physics import elements
 
-AIR, OCEAN, CRUST, MANTLE, CORE, LOST, DELIVERED = "air", "ocean", "crust", "mantle", "core", "lost", "delivered"
-PLACES = (AIR, OCEAN, CRUST, MANTLE, CORE, LOST, DELIVERED)
+AIR, OCEAN, CRUST, MANTLE, CORE, LOST, DELIVERED, MELT = "air", "ocean", "crust", "mantle", "core", "lost", "delivered", "melt"
+PLACES = (AIR, OCEAN, CRUST, MANTLE, CORE, LOST, DELIVERED, MELT)
 """tuple: The reservoirs of the state, in the order of the design (section 4.1): the air, the surface water with what it holds, the solid crust and its sediment, the mantle's volatiles, the core, the loss to space and the supply from outside."""
 
-REFERENCE_OXIDATION = {"H": 1, "O": -2, "C": 4, "N": 0, "S": 6, "Fe": 3}
-"""dict: The reference state of each redox-active element the ledger follows, as an oxidation number: the form it rests in under free oxygen in an air (water, carbon dioxide, dinitrogen, sulfate, ferric iron). A reducing equivalent is one electron a species could give on the way to it; any fixed reference conserves, this one makes the sign of the reading mean reduced or oxidised. (defined by the choice of the reference form of each element; chemistry, not a fitted value)"""
+REFERENCE_OXIDATION = {"H": 1, "O": -2, "C": 4, "N": 0, "S": 6, "Fe": 3, "Na": 1, "K": 1, "Mg": 2, "Si": 4}
+"""dict: The reference state of each redox-active element the ledger follows, as an oxidation number: the form it rests in under free oxygen in an air (water, carbon dioxide, dinitrogen, sulfate, ferric iron). A reducing equivalent is one electron a species could give on the way to it; any fixed reference conserves, this one makes the sign of the reading mean reduced or oxidized. (defined by the choice of the reference form of each element; chemistry, not a fitted value)"""
 
 SPECIES = {
     "H2": {"H": 0},
@@ -59,13 +59,18 @@ SPECIES = {
     "Fe2O3": {"Fe": 3, "O": -2},
     "Fe": {"Fe": 0},
     "SiO2": {"Si": 4, "O": -2},
+    "SiO": {"Si": 2, "O": -2},
+    "Na": {"Na": 0},
+    "K": {"K": 0},
+    "Mg": {"Mg": 0},
+    "MgSiO3": {"Mg": 2, "Si": 4, "O": -2},
     "CaSiO3": {"Si": 4, "O": -2},
 }
 """dict: The species the state may hold, each with the oxidation number of every atom the ledger follows in it (an element not listed, such as calcium or silicon, is held at its one state and carries no electrons). The set is the reservoirs of the
-design's section 4.1 plus the oxidised and reduced forms the fluxes of its section 4.2 move matter between; a species not listed is refused, not guessed. (oxidation numbers by the rules of chemistry, per species formula)"""
+design's section 4.1 plus the oxidized and reduced forms the fluxes of its section 4.2 move matter between; a species not listed is refused, not guessed. (oxidation numbers by the rules of chemistry, per species formula)"""
 
-GAS_SPECIES = ("H2", "He", "Ne", "N2", "O2", "O3", "Ar", "CO2", "CO", "CH4", "NH3", "N2O", "H2O", "H2S", "SO2")
-"""tuple: The species an air holds as gas (the gases of the design's section 4.1; every other gas of the gas table is a trace diagnostic of the equilibrium modules, not carried here)."""
+GAS_SPECIES = ("H2", "He", "Ne", "N2", "O2", "O3", "Ar", "CO2", "CO", "CH4", "NH3", "N2O", "H2O", "H2S", "SO2", "SiO", "Na", "K", "Fe", "Mg")
+"""tuple: The species an air holds as gas (the gases of the design's section 4.1, and the metal and silicon monoxide vapors over a melt; every other gas of the gas table is a trace diagnostic of the equilibrium modules, not carried here)."""
 
 
 class LedgerError(ValueError):
@@ -103,8 +108,6 @@ def _fixed_state(symbol):
         return 0
     if symbol == "Ca":
         return 2
-    if symbol == "Si":
-        return 4
     raise LedgerError(f"the oxidation number of {symbol!r} is not listed for a species that holds it")
 
 
@@ -240,7 +243,7 @@ class Reading:
         partial_pa (dict): `{species: partial pressure, Pa}`.
         dominant (str or None): The species with the largest mole fraction; `None` for an air of nothing.
         mean_molar_mass (float or None): kg/mol of the air.
-        redox (float or None): The reducing equivalents of the air per mole of the atoms in it: above 0 reduced, below 0 oxidised.
+        redox (float or None): The reducing equivalents of the air per mole of the atoms in it: above 0 reduced, below 0 oxidized.
     """
 
     total_mol: float

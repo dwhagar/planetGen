@@ -18,9 +18,10 @@ slice E4 and the adapters that read a body) pass the numbers. Nothing reads this
 * `silicate_weathering_flux`: the GP20 land law (`continental_weathering.rate_mol_m2_yr`, absolute: mol per m2 of land and year, no Earth identity) turning air carbon dioxide and crustal calcium silicate into crustal calcium
   carbonate and silica, held to the calcium silicate the crust holds.
 * `oxidative_weathering_flux`: oxygen taking ferrous iron of the crust to ferric (`4 FeO + O2 -> 2 Fe2O3`) at a rate the caller gives (the law of `biogenic_oxygen`, whose supply level is an Earth anchor that E2's list below replaces).
+* `phase_flux`: a species moving between places unchanged (evaporation from a melt, condensation).
 * `delivery_flux`: what falls on the body from outside (`air_state.delivery`).
 
-**What the Earth levelling still holds (the list E2 owes, replaced one by one in later slices with a stand-in of its tier, GEN.725).** `EARTH_ANCHORS` names each place the present path divides by an Earth quantity that this library's laws do not.
+**What the Earth leveling still holds (the list E2 owes, replaced one by one in later slices with a stand-in of its tier, GEN.725).** `EARTH_ANCHORS` names each place the present path divides by an Earth quantity that this library's laws do not.
 """
 
 import math
@@ -115,9 +116,15 @@ def silicate_weathering_flux(state, temperature_k, pco2_bar, absorbed_flux_w_m2,
 
 
 def oxidative_weathering_flux(state, ferrous_mol, name="oxidative weathering"):
-    """The `Flux` of `ferrous_mol` of the crust's ferrous iron oxidised by air oxygen, `4 FeO + O2 -> 2 Fe2O3`, held to the iron the crust has and a quarter of it in oxygen the air has."""
+    """The `Flux` of `ferrous_mol` of the crust's ferrous iron oxidized by air oxygen, `4 FeO + O2 -> 2 Fe2O3`, held to the iron the crust has and a quarter of it in oxygen the air has."""
     iron = min(max(ferrous_mol, 0.0), state.held(air_state.CRUST, "FeO"), 4.0 * state.held(air_state.AIR, "O2"))
     return air_state.Flux(name, (air_state.Term(air_state.CRUST, "FeO", -iron), air_state.Term(air_state.AIR, "O2", -0.25 * iron), air_state.Term(air_state.CRUST, "Fe2O3", 0.5 * iron)))
+
+
+def phase_flux(state, species, moles, source, target, name=None):
+    """The `Flux` of `moles` of `species` moving from the place `source` to `target`, held to what the source has: evaporation from the melt (`air_state.MELT`) or the ocean into the air (the vapor the caller's vapor-pressure law allows, GEN.2291) and the condensation back."""
+    moles = min(max(moles, 0.0), state.held(source, species))
+    return air_state.Flux(name or f"{species}: {source} to {target}", (air_state.Term(source, species, -moles), air_state.Term(target, species, moles)))
 
 
 def delivery_flux(species_mol, place=air_state.AIR, name="delivery"):

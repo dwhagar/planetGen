@@ -67,7 +67,7 @@ def test_photolysis_makes_oxygen_from_water_and_balances():
     _same_totals(state, after)
 
 
-def test_hydrogen_escape_oxidises_the_body():
+def test_hydrogen_escape_oxidizes_the_body():
     state = _world()
     state = ledger.apply(state, fluxes.photolysis_flux(state, 4.0e17))
     before = state.electrons()
@@ -137,3 +137,17 @@ def test_delivery_comes_from_outside_and_the_totals_over_all_places_stay():
 def test_every_earth_anchor_not_replaced_is_named_with_its_reason():
     assert set(fluxes.EARTH_ANCHORS) >= {"reductant_flux", "weathering_identity", "processing_energy", "fire_limit"}
     assert all(len(reason) > 30 for reason in fluxes.EARTH_ANCHORS.values())
+
+
+def test_a_melt_gives_its_vapor_to_the_air_and_takes_it_back_with_the_ledger_balanced():
+    state = AirState()
+    state.add(ledger.MELT, "Na", 5.0e18)
+    state.add(ledger.MELT, "SiO", 2.0e18)
+    state.add(AIR, "O2", 1.0e18)
+    up = ledger.apply(state, fluxes.phase_flux(state, "Na", 1.0e18, ledger.MELT, AIR))
+    assert up.get(AIR, "Na") == 1.0e18 and up.get(ledger.MELT, "Na") == 4.0e18
+    _same_totals(state, up)
+    back = ledger.apply(up, fluxes.phase_flux(up, "Na", 9.0e18, AIR, ledger.MELT))
+    assert back.get(ledger.MELT, "Na") == 5.0e18, "held to the vapor the air has"
+    assert ledger.reducing_equivalents("Na") == 1 and ledger.reducing_equivalents("SiO") == 2
+    assert ledger.read(up, EARTH_G, EARTH_R).dominant == "O2" or ledger.read(up, EARTH_G, EARTH_R).dominant == "Na"
