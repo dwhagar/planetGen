@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2164 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2168 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2137 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2141 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 25 | 12 | 1 | 0 | 271 |
-| T2 | 204 | 81 | 5 | 0 | 0 | 290 |
+| T2 | 205 | 81 | 5 | 0 | 0 | 291 |
 | T3 | 153 | 83 | 13 | 10 | 0 | 259 |
 | T4 | 101 | 17 | 11 | 27 | 15 | 171 |
-| T5 | 124 | 30 | 7 | 1 | 2 | 164 |
-| T6 | 265 | 152 | 47 | 91 | 8 | 563 |
+| T5 | 125 | 30 | 7 | 1 | 2 | 165 |
+| T6 | 267 | 152 | 47 | 91 | 8 | 565 |
 | T7 | 79 | 50 | 12 | 37 | 0 | 178 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 46 | 259 |
-| All | 1217 | 461 | 115 | 299 | 72 | 2164 |
+| All | 1221 | 461 | 115 | 299 | 72 | 2168 |
 
 ## How the labels were given
 
@@ -1169,10 +1169,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SH1 | B | T3 | L1 | atmosphere_retention.SHORELINE_K 3.85e-4: the geometric middle of the window 3.0e-4 to 6.6e-4 that Titan, Pluto and Triton (lower bound) and Ganymede (upper bound) leave | 3.0e-4 to 6.6e-4 (SHORELINE_K_WINDOW) | the 13 Solar System bodies of the design table | 55 Cnc e and TOI-561 b, which hold air at K 12 to 190 times higher (JWST) | the logistic of the atmosphere recipes (GEN.511), tuned to 917 planets | [R4862], the shoreline separates bodies with and without air along cumulative insolation over the fourth power of the escape velocity; the constant is fitted to the 13 bodies here | predicted only | - | - |
-| SH2 | P | T6 | L2 | atmosphere_retention.VERDICT_EDGES (0.7, 1.0, 2.5, 30.0): the shoreline ratios under which a body holds a dense, moderate, tenuous or trace air and over which it holds none | none | a body of one star age | a body that holds air at a ratio over 30 | the logistic of GEN.511 | edges placed so the 13 bodies fall on the observed side: Earth, Venus, Titan and Triton dense, Pluto moderate, Mars, Io and Ganymede tenuous, Callisto and Europa trace, Mercury, the Moon and Ceres none | predicted only | - | - |
-| SH3 | P | T7 | L3 | RETIRED (GEN.1558: the stepped caps are not wired, and the recipe row d6 lost its d3 and d4 caps; supply, sinks and escape set the pressure): atmosphere_retention.PRESSURE_CAPS_PA (none, 1e4, 1e3, 1, 0): the surface pressure each verdict allows, 0.1 bar, 10 mbar, 10 micro-bar | none | pressure caps of a body of one star | a measured pressure over its cap | the supply-limited pressure of the pressure stage | design: Mars holds 6 mbar at a ratio of 1.8 and Pluto 10 micro-bar at 0.78 (the pressure is capped, supply and vapour set the rest) | predicted only | - | no data |
-| SH4 | D | T3 | L0 | atmosphere_retention.JEANS_KEEP 30: a gas of this Jeans parameter or more at the exobase stays for the age of a body | 15 (lost in about 1 Gyr) to 30 | a thermal escape of a gas at the exobase | a gas of 30 or more that is lost | the lifetime integral of `thermosphere.kept_shares` | [R0692] (second-hand, from the design note) | predicted only | - | - |
+| SH1 | B | T3 | L1 | atmosphere_retention.SHORELINE_K 3.85e-4: the geometric middle of the window 3.0e-4 to 6.6e-4 that Titan, Pluto and Triton (lower bound) and Ganymede (upper bound) leave | 3.0e-4 to 6.6e-4 (SHORELINE_K_WINDOW) | the 13 Solar System bodies of the design table | 55 Cnc e and TOI-561 b, which hold air at K 12 to 190 times higher (JWST) | the logistic of the atmosphere recipes (GEN.511), tuned to 917 planets | [R4862], the shoreline separates bodies with and without air along cumulative insolation over the fourth power of the escape velocity; the constant is fitted to the 13 bodies here | predicted only | by design | - |
+| SH2 | P | T6 | L2 | atmosphere_retention.VERDICT_EDGES (0.7, 1.0, 2.5, 30.0): the shoreline ratios under which a body holds a dense, moderate, tenuous or trace air and over which it holds none | none | a body of one star age | a body that holds air at a ratio over 30 | the logistic of GEN.511 | edges placed so the 13 bodies fall on the observed side: Earth, Venus, Titan and Triton dense, Pluto moderate, Mars, Io and Ganymede tenuous, Callisto and Europa trace, Mercury, the Moon and Ceres none | predicted only | by design | - |
+| SH3 | P | T7 | L3 | RETIRED (GEN.1558: the stepped caps are not wired, and the recipe row d6 lost its d3 and d4 caps; supply, sinks and escape set the pressure): atmosphere_retention.PRESSURE_CAPS_PA (none, 1e4, 1e3, 1, 0): the surface pressure each verdict allows, 0.1 bar, 10 mbar, 10 micro-bar | none | pressure caps of a body of one star | a measured pressure over its cap | the supply-limited pressure of the pressure stage | design: Mars holds 6 mbar at a ratio of 1.8 and Pluto 10 micro-bar at 0.78 (the pressure is capped, supply and vapour set the rest) | predicted only | by design | no data |
+| SH4 | D | T3 | L0 | atmosphere_retention.JEANS_KEEP 30: a gas of this Jeans parameter or more at the exobase stays for the age of a body | 15 (lost in about 1 Gyr) to 30 | a thermal escape of a gas at the exobase | a gas of 30 or more that is lost | the lifetime integral of `thermosphere.kept_shares` | [R0692] (second-hand, from the design note) | predicted only | by design | - |
 
 ## 6.75 Stand-ins of the nightside collapse of a locked planet's air
 
@@ -3834,3 +3834,12 @@ The tier says how good the source of a number is; the **evidence status** says w
 | PSP16 | P | T9 | L4 | `nutrient_supply.ORGANIC_BURIAL_SCALE` 6 and `MAXIMUM_ORGANIC_SHARE` 0.5: the organic burial share = scale times the Martin share. EARTH-ANCHORED | scale 2 to 10 | oceans of 1 to 6 km | a sedimentation and redox burial model that gives another share | the sedimentation and redox model | fitted to 23 of 92 Gmol a year (Watson et al., read) over the Martin share at 4 km; the one Earth fit of the law | predicted only | GEN.2131 | - |
 | PSP17 | P | T3 | L0 | `nutrient_supply.C_TO_P_BURIAL` 250: the C to P ratio of buried organic matter | 106 to 1000 | marine burial | a measured burial ratio outside the bracket | a ratio rule with the phosphorus stress | Redfield 106 (Kipp and Stuekeen, read), 400 to 1000 for stressed cells (read); 250 is the preferential regeneration figure, recalled | predicted only | GEN.2131 | - |
 | PSP18 | P | T3 | L0 | `nutrient_supply.METEORITIC_P_MASS_FRACTION` 1e-3: the phosphorus share of chondritic dust | 5e-4 to 2e-3 | any surface | a measured composition of the body's infall | the body's own infall composition | Lodders, recalled, not opened | predicted only | GEN.2131 | - |
+
+## 6.353 Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| AL1 | P | T6 | L0 | `air_loss.LAMBDA_BLOWOFF` 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid | 2 to 3 | any air with an XUV-heated exobase | a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3 | a Parker wind solution with the XUV heating profile | the blow-off value of the isothermal Parker wind (recalled, not opened) | predicted only | GEN.2213 | - |
+| AL2 | P | T2 | L0 | `air_loss.CROSSOVER_DRAG` 1: the share of the crossover-mass drag law a heavier species gets, `F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)` | 0.5 to 1 | a light species flowing through a heavier one | a model of H and He escape from a hot Neptune that gives helium a different share | the law read in the source | the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened) | predicted only | GEN.2213 | - |
+| AL3 | P | T5 | L0 | `air_loss.ENERGY_EFFICIENCY` 0.15: the share of the absorbed XUV that lifts gas (the registered `thermosphere.ENERGY_LIMITED_EFFICIENCY`, not a second value) | 0.1 to 0.3 | XUV-heated thermospheres | a measured mass loss of a hot planet outside the bracket | the efficiency by regime | [R1280, R4637]; the value is the one the thermosphere model already registers | predicted only | GEN.2213 | - |
+| AL4 | P | T6 | L0 | `air_loss.LAMBDA_FLOW` 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as `exp(-(lambda / 10)^2)` | 6 to 15 | atmospheres and envelopes with an XUV-heated exobase | a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival | a hydrodynamic model of the heated thermosphere by composition | argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's `lambda^2 exp(-lambda)` fall | predicted only | GEN.2213 | - |
