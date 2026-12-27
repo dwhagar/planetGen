@@ -296,6 +296,7 @@ a restart of either leaves the engine running and waiting with a back-off (1s do
 runs its own engine for the cache warm-up. Turn on Redis's append-only file (<a href="https://github.com/dwhagar/planetGen/blob/main/examples/redis/planetgen.conf"><code>examples/redis/planetgen.conf</code></a>)
 so a Redis restart loses at most a second of requests. The reasoning is in
 <a href="../design/operations/engine-fault-tolerance.html"><code>docs/design/operations/engine-fault-tolerance.md</code></a>.</p>
+<p>An update starts the engine again only when the pull changed what it runs (everything except pages, notes and tests, listed in <code>scripts/data/engine_unaffected_paths.txt</code>). It stops the unit after the update has drained the runs (up to 15 minutes, the unit's stop limit), starts it again before the update ends, and the runs the update drained go on in the new engine with the finished units kept. The update's last line says whether the engine was restarted or left running.</p>
 <h2 id="behind-a-reverse-proxy-proxy_fix">Behind a reverse proxy: <code>proxy_fix</code></h2>
 <p>With Apache and mod_wsgi, Apache owns the client's connection, so the app
 sees the client's real address and whether the request came over HTTPS.

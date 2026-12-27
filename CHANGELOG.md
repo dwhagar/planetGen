@@ -2,6 +2,173 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5382+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries three job-engine bugs found by the first soak runs (OPS.446, OPS.447, OPS.448).
+
+### Changed
+- TODO: filed OPS.446 (a run started just before an engine kill is never taken over), OPS.447 (a Redis stop during a command ends in a raw traceback) and OPS.448 (after a MySQL restart the job hand-out stalls).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5381+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine has a live console of its own at /engine/, in a separate service, so it still shows when the site is down.
+
+### Added
+- `planetgen-console.service` and `planetgen.console`: a small web app that Apache proxies `/engine/` to. It uses the site's own admin login, shows the engine's health and duties and every live run with its real unit counts moving as units finish, lists what the engine did, polls the ledger when Redis is down, and offers Cancel and Retry held for a run.
+- install.sh and update.sh place the console's unit like the engine's, and update.sh restarts it after the site reloads.
+
+### Changed
+- The engine's event stream moved from the site (`/api/admin/work/events`) to the console (`/engine/events`), so open streams no longer use the site's five threads.
+
+## [8.0.5380+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO sweep of 12-26 gives every new item a goal issue: two new goals (#7993 the cap program, #7994 air loss and giant classes) and six items joined existing goals.
+
+### Changed
+- Issue groups: added #7993 and #7994 and moved GEN.2211, GEN.2212, TEST.979, TEST.980, OPS.444 and OPS.445 into existing goals; item labels on every goal now match the open items.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5379+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO now carries a plan to remove Earth-tuned numbers and then arbitrary, outdated and duplicate figures: GEN.2260 to GEN.2286, TEST.982 and DOC.134 and DOC.135 join the cap program (GEN.2258), with 37 shipped items retired.
+
+### Changed
+- TODO: filed GEN.2260 to GEN.2286 (from the Earth-tuned audit, the second-pass cap report, the tweak-level-3 walk and the soft-values report), TEST.982, DOC.134 and DOC.135, and the plan `docs/plan/cap-and-figure-retirement-plan-2026-12-26.md` (bundles P0 to P5; values Boss set on purpose stay).
+- TODO: retired 37 shipped items (GEN.198, GEN.343, GEN.581, GEN.583, GEN.2057, GEN.2064, GEN.2072, GEN.2073, GEN.2075, GEN.2088, GEN.2127, GEN.2128, GEN.2130, GEN.2133, GEN.2135 to GEN.2138, GEN.2140, GEN.2141, GEN.2172, GEN.2177, GEN.2178, GEN.2185, GEN.2189 to GEN.2193, GEN.2210, OPS.434 to OPS.436, TEST.977, UX.353 to UX.355).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5378+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Setup and the tests can restore every downloaded dataset from a backup copy, so a data host that is down stops no update and no CI run.
+
+### Changed
+
+- Setup and the tests can restore every downloaded dataset from a backup copy (`PLANETGEN_DATASET_BACKUP`, a folder or an https address) before asking the data host, so a host that is down stops no update and no CI run. `scripts/backup_datasets.py make|check DEST` makes and verifies the copy (every file held to the catalogue's size and sha256, `MANIFEST.sha256` written); the IR k-tables stay upstream only. The NLTK words corpus is restored from the same copy.
+
+## [8.0.5377+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The TODO list gains the engine soak run and the census size presets.
+
+### Added
+- **TODO items OPS.444, OPS.445 and TEST.980.** The engine soak command, the soak on the 8.1 gate, and the census size presets (micro in every generator test, mini on output-changing PRs).
+
+## [8.0.5376+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the six build slices for giant classes I and J by composition (GEN.2218 to GEN.2224).
+
+### Changed
+- TODO: filed GEN.2218 to GEN.2224 (stand-in rows GC1 to GC7, composition rows with the old Class T folded into I and the letter T reused for a new rocky giant, regime drawn from the heavy-element share, Jupiter and Saturn against Uranus and Neptune air templates, the class ladder of the giant loss built with GEN.2213 and GEN.2204, the paired census, and a helium giant class).
+
+## [8.0.5375+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries the air-loss items (GEN.2213 to GEN.2217) so any body with air can lose it to a close star.
+
+### Changed
+- TODO: filed GEN.2213 to GEN.2217 (one air-loss law for every body mass built with GEN.2204, Roche-lobe overflow, tidal spiral-in, wind and CME erosion, read-only audit of moons, small bodies and remnant hosts).
+
+## [8.0.5374+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A design note for an epoch-stepped coupled air model, so the dominant gas comes out of physics and not Earth's order.
+
+### Changed
+- **`docs/design/composition/epoch-stepped-air.md`** (new) and its row in `docs/design/README.md`: the state, fluxes, couplings, time stepping, cost, stored-output effect and slice plan for an air that is stepped through a body's epochs, including argon and other non-nitrogen dominant gases. Nothing is built.
+
+**Generation affects:**
+- nothing (documentation only).
+
+## [8.0.5373+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Two TODO items are filed: a cheaper starlight deposit for dense steam airs (GEN.2212) and a red damped-step test (TEST.979).
+
+### Changed
+
+- Filed GEN.2212 and TEST.979 in the TODO list.
+
+## [8.0.5372+db292.gen150.api15] - 2026-12-26
+
+**Headline:** TODO now carries seven items from the Earth-tuned values audit that no earlier item covers (GEN.2230 to GEN.2236).
+
+### Changed
+- TODO: filed GEN.2230 to GEN.2236 (plate tectonics from the interior model, the fire limit and Class M oxygen edge, flat life route shares, complexity thresholds and oxygen floors, recipe and range clamps, Earth-share inventories and locked-world greenhouse, hand caps on life scores).
+
+## [8.0.5371+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The full CI suite allows a hosted machine three times the time a lane machine gets.
+
+### Changed
+- **`ci.yml`** runs each shard's files with 4500 s a test and 16200 s a file (1500 and 5400 before), through the new `--test-limit` of `scripts/train_gate.py run` (default still 1500). The tests are unchanged and none is skipped; the limits only allow for the slower machine.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5370+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Pull requests that change the generator now run a small seeded census with the tests.
+
+### Changed
+- **`scripts/census_gate.py`** and `scripts/class_census.py collect ... --size micro|mini|normal`: the micro census (12 systems) runs for any change to the generator's code or tests, the mini census (250 systems) for any change whose release note says it alters what is generated. A system that fails to generate fails the check. The running counts print as before, with the times in hours, minutes and seconds. `pr-tests.yml` has the job `census`; `ci.yml` runs the micro census in every full suite.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5369+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The job engine now writes a live event stream that a page can follow without missing anything after a reconnect.
+
+### Added
+- **The engine's event stream (OPS.436).** A capped Redis stream says what the engine does as it does it (supervisor acts, failing duties, every run log line, each finished unit), and `GET /api/admin/work/events` serves it as Server-Sent Events with replay after `Last-Event-ID`, a snapshot for a fresh page, a resync after a hole and a `down` event with a polling interval when Redis does not answer.
+
+### Changed
+- The Generate page's job stream and the new one write their events through one function (`util/sse.py`).
+
+## [8.0.5368+db292.gen150.api15] - 2026-12-26
+
+**Headline:** Four tests that still named retired or changed things now match the code.
+
+### Fixed
+- **`test_system_interests`** builds its systems with class M instead of the retired class O; **`test_galaxy_shape_density_settings`** expects the arm contrast default of 0.7 that GEN.2085 set; **`test_web_browser_slow_pages`** expects "about 5s left" as the page writes it; **`test_no_sleep_in_commands`** lists the two pauses of the engine's wait to start and of the server-wait retry, both with their reasons.
+
+**Generation affects:**
+- nothing (tests only).
+
+## [8.0.5367+db292.gen150.api15] - 2026-12-26
+
+**Headline:** An update now restarts the job engine on the new code when the pull changed what it runs, and carries the drained runs on.
+
+### Changed
+- **The update restarts the engine only when it must.** `update.sh` stops the engine's unit after the runs are drained, starts it again before the update ends, and says in its last line whether it did; a pull of pages, notes or tests (`scripts/data/engine_unaffected_paths.txt`) leaves it running. The warm-up uses the running engine instead of starting one (OPS.435).
+- **`planetgen.cli.engine status`** says whether the engine is running.
+
+## [8.0.5366+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The life section of a planet page reads as lists and a table, prints its legend as it should, and says why plants, animals or sentient life are missing and whether they are still on their way.
+
+### Changed
+- The lead of the life section is one sentence a line (UX.353); the legend's stage and mass-extinction keys are no longer printed as markup text (UX.354: `marks` was escaped); the mass-extinction list and the ages-of-life list are one table of age, from, to, length, what ended it and the share killed (UX.355).
+- A world with life says, for each kind that is absent, whether it is still evolving and how long it has to go, whether the conditions outlast that, or why the stage does not give it (GEN.2073, `planet_layout.why_absent`).
+
+## [8.0.5365+db292.gen150.api15] - 2026-12-26
+
+**Headline:** A rogue planet's page says it is a planet of class, with the digit, instead of calling every chain-built rogue Terrestrial.
+
+### Changed
+- `stored_phenomena._rogue_kind` is "Planet" for any rogue that is not a brown dwarf (GEN.2075, with GEN.2052); the type row writes the class code with its digit (`class_code.format_code`) as any other world's page does. The class itself was already stored on rogue planets by the one classing code; no second table.
+
+## [8.0.5364+db292.gen150.api15] - 2026-12-26
+
+**Headline:** The class code's digit is explained: a table on the Classes page, pointers from the class pages, a `?` beside the code on a planet's page, and a digit-9 body says which domain limits it.
+
+### Changed
+- `/classes` has a "Class codes" table (digits 0 to 4 and 9, from `class_code.DIGIT_HELP`); the planet class page and the planet type page link to it (GEN.2072, Boss 12-16).
+- The first sentence of a planet or moon summary carries a `?` link beside the class code, and a digit-9 body says which of gravity and the amount of air the class code set aside (`class_fit.limiting_domains`).
+
 ## [8.0.5363+db292.gen150.api15] - 2026-12-26
 
 **Headline:** The event record has its table: five new kinds, a time on the body-age clock and the forecast of a fuse.

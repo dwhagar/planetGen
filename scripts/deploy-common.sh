@@ -196,9 +196,10 @@ render_systemd_unit() {
 # (SYSTEMD_UNIT_DIR overrides it, for tests), each rendered for this checkout, its virtual environment and its state folder, and
 # enables the timers except the unattended update's, which a deploy only installs and says how to turn on. install.sh and
 # update.sh call it with no arguments on every deploy; examples/maintenance/install-maintenance-timer.sh is a thin caller of
-# this same function. The gunicorn unit and the console unit (examples/systemd) are not part of it: they stay a manual copy.
+# this same function. The gunicorn unit (examples/systemd) is not part of it: it stays a manual copy.
 #
 #   the job engine                planetgen-engine.service (examples/systemd; always on, restarts itself, OPS.434)
+#   the engine console            planetgen-console.service (examples/systemd; the live engine page and its event stream, OPS.437)
 #   the monthly orbit update       planetgen-orbits@.service/.timer (one timer instance per database)
 #   the unattended update          planetgen-update.timer (and the service it and the Update button start)
 #   the admin Update button        planetgen-update.path: the web user only creates <state folder>/update.request, this root-owned
@@ -276,6 +277,7 @@ install_maintenance_units() {
     # and tiles_new remember that a template was installed just now, which a deploy enables (and nothing else).
     # The job engine (OPS.434): always on, started now when it is new. A deploy renders it again when the example changed and leaves it running; stage 1 (OPS.435) drains and restarts it when queue or generator code changed.
     place_unit planetgen-engine.service 1 planetgen-engine.service
+    place_unit planetgen-console.service 1 planetgen-console.service          # OPS.437: the live engine page; a console that is down never touches a run
     place_unit planetgen-orbits@.service 1
     place_unit planetgen-orbits@.timer 1
     [[ "$UNIT_ACTION" == installed ]] && orbits_new=1
@@ -353,6 +355,11 @@ ensure_nltk_words() {
     mkdir -p "$dir"
     if "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
         log_info "NLTK 'words' corpus: present in $dir"
+    elif [[ -d "${PLANETGEN_DATASET_BACKUP:-}" && -f "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" ]] \
+        && mkdir -p "$dir/corpora" && cp "${PLANETGEN_DATASET_BACKUP}/nltk_words.zip" "$dir/corpora/words.zip" \
+        && "$PYTHON" -c "import nltk, sys; nltk.data.find('corpora/words', paths=[sys.argv[1]])" "$dir" >/dev/null 2>&1; then
+        # The backup copy of the corpus (scripts/backup_datasets.py --nltk), so the download host is not needed.
+        log_info "NLTK 'words' corpus: restored from the backup copy in $dir"
     else
         # A plain nltk.download() rather than `python -m nltk.downloader`,
         # which prints a spurious "found in sys.modules" RuntimeWarning
@@ -486,6 +493,19 @@ ensure_apache_modules() {
     done
     check_apache_venv_rules
     check_mod_wsgi_python
+}
+
+# OPS.437: the engine console (planetgen-console.service) runs the site's code too, so an update that changed anything restarts it: a stream open in a browser drops and reconnects by itself (Last-Event-ID), and a console that is down never touches a run.
+# Only a console that is already running is restarted; a failure is a warning, never the update's end.
+restart_console_service() {
+    command -v systemctl >/dev/null 2>&1 || return 0
+    systemctl is-active --quiet planetgen-console 2>/dev/null || return 0
+    if systemctl restart planetgen-console; then
+        log_info "restarted the engine console."
+    else
+        log_warning "the engine console did not restart (systemctl restart planetgen-console); its page may show the old code until it does."
+    fi
+    return 0
 }
 
 # Reloads what serves the site, when it is running (OPS.8, OPS.29), and says what it did. It never starts anything:
@@ -1072,10 +1092,82 @@ duration_words() {
 # its process id in UPDATE_ENGINE_PID (empty when none could be started: the command then stops after its minute of waiting and says the engine is not running). Arguments: the runner (`runuser -u USER --`).
 start_update_engine() {
     UPDATE_ENGINE_PID=""
+    if engine_is_alive; then        # OPS.435: the unit's engine (kept through a website-only update, or started again before the warm-up's second part) serves the warm-up
+        return 0
+    fi
     (cd / && exec "$@" "$PYTHON" -m planetgen.cli.engine run </dev/null) >/dev/null 2>&1 &
     UPDATE_ENGINE_PID=$!
     sleep 1
     kill -0 "$UPDATE_ENGINE_PID" 2>/dev/null || UPDATE_ENGINE_PID=""
+    return 0
+}
+
+# OPS.435: whether the update must start the job engine again. 0 (yes) when the pull changed any file that is not on the list in scripts/data/engine_unaffected_paths.txt (pages, notes and tests are), or
+# when the change cannot be read; 1 (no) when nothing changed or only listed paths did. Arguments: the commit before the pull and the commit after it; the list is read from the checkout.
+engine_needs_restart() {
+    local before="$1" after="$2" list="$SCRIPT_DIR/scripts/data/engine_unaffected_paths.txt" changed path prefix covered
+    [[ "$before" == "$after" ]] && return 1
+    changed="$(git -C "$SCRIPT_DIR" diff --name-only "$before" "$after" 2>/dev/null)" || return 0
+    [[ -n "$changed" && -r "$list" ]] || return 0
+    while IFS= read -r path; do
+        covered=0
+        while IFS= read -r prefix; do
+            [[ -z "$prefix" || "$prefix" == \#* ]] && continue
+            if [[ "$path" == "$prefix"* ]]; then covered=1; break; fi
+        done < "$list"
+        (( covered )) || return 0
+    done <<< "$changed"
+    return 1
+}
+
+# OPS.435: whether the engine's systemd unit is installed and running, and says so in one word for the update's notes.
+engine_service_active() {
+    command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet planetgen-engine 2>/dev/null
+}
+
+# OPS.435: whether any engine is alive (the unit's or one started by hand): `planetgen.cli.engine status`.
+engine_is_alive() {
+    timeout 10 "$PYTHON" -m planetgen.cli.engine status >/dev/null 2>&1        # a Redis that does not answer is no engine, in ten seconds
+}
+
+# OPS.435: stops the engine's unit for an update that changed its code. The stop is the engine's own: SIGTERM, it ends what it started at the next piece and exits, with the unit's TimeoutStopSec (15 minutes) as the cap
+# before systemd kills what is left (the ledger keeps every finished unit, and a unit not finished is handed out again). Sets ENGINE_NOTE; the guard has drained the runs before this (OPS.222).
+stop_engine_service() {
+    log_info "The job engine's code changed: stopping the engine (it ends what it started, up to 15 minutes), then it is started again on the new code."
+    if systemctl stop planetgen-engine; then
+        ENGINE_STOPPED=1
+        ENGINE_NOTE="job engine restarted on the new code"
+    else
+        log_warning "the job engine did not stop cleanly (systemctl stop planetgen-engine); the update carries on and starts it again at the end."
+        ENGINE_STOPPED=1
+        ENGINE_NOTE="job engine restarted on the new code (it did not stop cleanly)"
+    fi
+}
+
+# OPS.435: starts the engine's unit again after `stop_engine_service`. It waits for the update's lock itself, so this is safe before the guard ends; the runs the update drained are carried on by the guard's end.
+start_engine_service() {
+    (( ${ENGINE_STOPPED:-0} )) || return 0
+    ENGINE_STOPPED=0
+    # --no-block: with the update's lock held the engine waits to start (it says READY only when it runs), which the unit's start timeout would count as a failure.
+    if systemctl start --no-block planetgen-engine; then
+        log_info "The job engine is started again on the new code (it begins when the update's lock ends)."
+    else
+        log_error_only "the job engine did not start again (systemctl start planetgen-engine)."
+        log_warning "the job engine did not start again: runs stay queued until it does. Start it: sudo systemctl start planetgen-engine (sudo journalctl -u planetgen-engine shows why)."
+        ENGINE_NOTE="job engine did NOT start again"
+    fi
+}
+
+# OPS.435: waits up to `$1` seconds (default 60) for the engine to be alive after the update's lock ended, so the warm-up's second part uses it instead of starting an engine of its own.
+wait_for_engine_service() {
+    local limit="${1:-60}" waited=0
+    (( ${ENGINE_RESTARTED:-0} )) || return 0
+    while (( waited < limit )); do
+        engine_is_alive && return 0
+        sleep 1
+        waited=$(( waited + 1 ))
+    done
+    log_warning "the job engine was not running ${limit} seconds after the update ended; the warm-up uses an engine of its own."
     return 0
 }
 

@@ -1,0 +1,14 @@
+# The paths whose change does NOT need the job engine started again (OPS.435). An update restarts the engine for any other change: the safe default is to restart.
+# One prefix a line, relative to the checkout; a line starting with # is a comment. `engine_needs_restart` (scripts/deploy-common.sh) reads this file and nowhere else holds the list.
+# What the engine serves is queue, generation, physics, database and job code; these are pages, static files, notes and tests that only the web server or nobody loads.
+docs/
+changes/
+CHANGELOG.md
+README.md
+INSTALL.md
+LICENSE.md
+DATA-LICENSE.md
+src/tests/
+src/planetgen/web/templates/
+src/planetgen/web/lib/
+src/planetgen/web/maps/
