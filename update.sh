@@ -385,6 +385,7 @@ else
     # 3 reloaded but /api/health never answered well.
     reload_status=0
     reload_web_if_running || reload_status=$?
+    restart_console_service
     if (( reload_status == 0 )); then
         if (( APACHE_NEEDS_RESTART )); then
             log_notice "Site reloaded: mod_wsgi was just installed, so Apache was restarted to load it."

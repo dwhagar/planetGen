@@ -74,7 +74,7 @@ PACKAGE = "planetgen"
 PAGE = os.path.join(ROOT, "docs", "generated", "architecture-map.html")
 """str: The page this writes."""
 
-AREA_ORDER = ("web", "api", "queue", "generation", "galaxy", "population", "physics", "describe", "db", "admin",
+AREA_ORDER = ("web", "console", "api", "queue", "generation", "galaxy", "population", "physics", "describe", "db", "admin",
               "backup", "cli", "datasets", "names", "util", "tuning", "package", "tests")
 """tuple[str]: The areas, in the order the project map and the lists show them. An area is the first folder under
 `src/planetgen`; `tuning.py` is its own area and so are the package's two root files (`package`); `src/tests` is
