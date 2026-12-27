@@ -3815,7 +3815,7 @@
             ],
             [
               "The range it moves in",
-              "7.81e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling)"
+              "9.72e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling, 7.81e6 before GEN.1937 gave the mantle the peridotite solidus)"
             ],
             [
               "Where it holds",
