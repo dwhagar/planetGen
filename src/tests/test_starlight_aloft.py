@@ -74,3 +74,13 @@ def test_a_ground_planets_thick_air_takes_starlight_aloft_and_an_earth_like_air_
     venus = starlight_aloft.of_air({"CO2": 9.2e6, "N2": 3.5e5, "H2O": 2.0e2}, 8.87, 5772.0, 735.0)
     assert venus.share > 0.1 and venus.pressure_pa < 9.5e6
     assert 1.0e5 < starlight_aloft.THICK_AIR_PA
+
+
+def test_reuse_hands_back_the_last_deposit_only_for_a_near_identical_air():
+    air = {"CO2": 1.0e8, "H2O": 1.0e6, "N2": 5.0e5}
+    memo = starlight_aloft.Reuse()
+    first = memo.of_air(air, 9.0, 5700.0, 1500.0)
+    assert memo.of_air({**air, "CO2": 1.0e8 * (1.0 + 0.5 * starlight_aloft.REUSE_PARTIAL)}, 9.0, 5700.0, 1500.0 + 0.5 * starlight_aloft.REUSE_TEMPERATURE_K) is first
+    assert memo.of_air(air, 9.0, 5700.0, 1500.0 + 2.0 * starlight_aloft.REUSE_TEMPERATURE_K) is not first      # a warmer air is asked afresh
+    assert memo.of_air({**air, "CO2": 1.1e8}, 9.0, 5700.0, 1500.0 + 2.0 * starlight_aloft.REUSE_TEMPERATURE_K) is not first
+    assert memo.of_air(air, 9.0, 5700.0, 1500.0) == starlight_aloft.of_air(air, 9.0, 5700.0, 1500.0)

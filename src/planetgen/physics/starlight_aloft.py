@@ -130,6 +130,34 @@ def of_air(partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k
     return Deposit(min(share, MAX_SHARE), pressure)
 
 
+REUSE_PARTIAL = 1.0e-3
+"""float: STAND-IN (SA5, tier educated guess from needed output, L3): the relative change of every gas's partial pressure under which `Reuse` hands back the last deposit. The deposit is a smooth
+function of the air (it moves by a fraction of the change in the air), and the solver's root find asks it hundreds of times about airs that differ by far less than this."""
+REUSE_TEMPERATURE_K = 0.5
+"""float: STAND-IN (SA5, tier educated guess from needed output, L3): the change of temperature, K, under which `Reuse` hands back the last deposit."""
+
+
+class Reuse:
+    """
+    The deposit of the last air `of_air` was asked about, kept for the next ask (one per air solve, GEN.1964): an air whose every gas is within `REUSE_PARTIAL` of it, at a temperature within
+    `REUSE_TEMPERATURE_K`, takes the same share aloft at the same pressure. One call of `of_air` for a thick carbon dioxide air costs 0.2 s and a solve asks it hundreds of times, at 1,076 bar
+    seed 50045 took 87 minutes; the answers of those asks differ by far less than the table that uses them is fitted to.
+    """
+
+    def __init__(self):
+        self.air = None
+
+    def of_air(self, partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k):
+        """`of_air`, or the deposit of the last air asked about when this one is within the reuse limits of it (the same gases, gravity and star)."""
+        air = self.air
+        if air is not None and air[1] == gravity_m_s2 and air[2] == star_temperature_k and abs(air[3] - temperature_k) <= REUSE_TEMPERATURE_K and air[0].keys() == partial_pressures_pa.keys() \
+                and all(abs(value - air[0][gas]) <= REUSE_PARTIAL * air[0][gas] for gas, value in partial_pressures_pa.items()):
+            return air[4]
+        deposit = of_air(partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k)
+        self.air = (dict(partial_pressures_pa), gravity_m_s2, star_temperature_k, temperature_k, deposit)
+        return deposit
+
+
 def combine(haze_share, haze_pressure_pa, gas):
     """
     The haze's share and the gases' as one: the haze takes its share first (it sits above), the gases take their own share of what is left, at their
