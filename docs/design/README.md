@@ -228,7 +228,7 @@ A note's own status line, at its top, is the authority; this page only points at
 
 | Note | What it covers | Status |
 |---|---|---|
-| [molten-world-class.md](habitability/molten-world-class.md) | A molten world class (letter O): a surface of rock melt, old lava worlds and young magma oceans, the gate, the air reservoir | design, GEN.2287 to GEN.2292 |
+| [molten-world-class.md](habitability/molten-world-class.md) | A molten world class (letter O): a surface of rock melt, old lava worlds and young magma oceans, the gate, the air reservoir | design, GEN.2287 to GEN.2292 (2287, 2288 built) |
 | [habitability-index.md](habitability/habitability-index.md) | The planetary habitability index (PHI-4) and the protection gear | partly built (scores built, GEN.84) |
 | [class-m-abundance-tiers.md](habitability/class-m-abundance-tiers.md) | The Class M abundance tier of a galaxy: Science (the default, nothing moved), Sparse, Scattered, Plentiful and Abundant; the three dials (Earth-like water, lost envelopes, the habitable request), what a tier may never do, storage and calibration | being built (GEN.1704 to GEN.1706; Boss, 11:19 PM EST 2026-11-13; dial values first-pass) |
 | [class-m-obstacles-and-fix-ranking.md](habitability/class-m-obstacles-and-fix-ranking.md) | Where Class M worlds are lost (frozen seas, water cover, oxygen, the hot region of locked worlds, the label), every open fix against each loss with its measured effect, and the ranking of what is most likely to work | research (Boss, 2026-12-19; order of work in [unified-plan-2026-12-19.md](../plan/unified-plan-2026-12-19.md)) |

@@ -1,6 +1,6 @@
 # A molten world class: a surface that is rock melt (design, 12-26)
 
-**Status: design, Boss chose 6:51 PM EST 12-26 ("Yes, file and design it"). Boss chose the letter O on a card at 6:53 PM EST 12-26. Nothing is built, no census was run.** Items GEN.2287 to GEN.2292 (docs/TODO.md). Numbers marked RECALLED were written from memory and must be read from the source before anything is built on them (tier and tweak as in GEN.725).
+**Status: design, Boss chose 6:51 PM EST 12-26 ("Yes, file and design it"). Boss chose the letter O on a card at 6:53 PM EST 12-26. Slices 3 to 6 are not built, no census was run.** Items GEN.2287 to GEN.2292; slices 1 and 2 (GEN.2287, GEN.2288) were built and merged as PR 8013 while this note was in review, GEN.2289 to GEN.2292 are open in docs/TODO.md. Numbers marked RECALLED were written from memory and must be read from the source before anything is built on them (tier and tweak as in GEN.725).
 
 ## 1. Why a class
 

@@ -6604,24 +6604,14 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: bundle P5 of docs/plan/cap-and-figure-retirement-plan-2026-12-26.md. Prerequisites: GEN.2259. Part of GEN.2258.
   Filed by the coordinator (Boss, 12-26). Moves stored output; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
 
-- [ ] **GEN.2287 Molten class, slice 1: register stand-ins MC1 to MC4**
-  Boss, 6:51 PM EST 12-26 (card "Yes, file and design it": a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: add rows MC1 (molten cover at least one half, T5, L0), MC2 (linear melt fraction between solidus and liquidus, T5, L0), MC3 (rheological transition at melt fraction 0.4, T3, L0, RECALLED: read the source first) and MC4 (freeze age from the outgoing flux limit, T3, L0, RECALLED from [R1246, R1766]: read first) to docs/design/research/stand-in-values.md. Docs only. Done: four rows, registry test passes.
-  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: first slice, docs only, any time. Prerequisites: none.
-  Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
-
-- [ ] **GEN.2288 Molten class O, slice 2: the class rows, gate, class page and a no-life test**
-  Boss, 6:51 PM EST 12-26 (card "Yes, file and design it": a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: add class O (name Molten world) to `planet_class_fit.json` with a new hard gate `molten` (true for O, false for every terrestrial row, null for giants) read from a `lava_surface` quantity in `planet_classes` and `class_domains` (stored `surface_liquid` in `LAVA_IDS` with `surface_liquid_fraction` at least MC1); take O out of `reserve`; add the class page in `web/lib/classref.py`, the sheet and flavor wording; a test that no life class accepts a lava surface and that Io stays Class A. Also repoint the two tests in `test_web_generate` that use the retired planet class O (red on main now) to a class that exists, since O now means the molten class. Moves the letter of every molten body (about 0.13 percent of rocky bodies); census and epoch.
-  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: bundle B16 with the rebaseline, after GEN.2195. Prerequisites: GEN.2287, GEN.2195.
-  Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
-
 - [ ] **GEN.2289 Molten class O, slice 3: melt fraction and the molten share of a locked world**
   Boss, 6:51 PM EST 12-26 (card "Yes, file and design it": a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: store `surface_melt_fraction` from the lever rule (MC2) and the molten share of the surface from the day and night temperatures of a locked world; the class reads `phi` at least MC3 and the share at least MC1. A day side over the liquidus with a cool night side then counts (55 Cnc e, K2-141 b). Reuse the locked-world temperature split; name the reuse. Census and epoch.
-  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after GEN.2288, same rebaseline. Prerequisites: GEN.2288.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the merged Class O rows (PR 8013), same rebaseline. Prerequisites: none open.
   Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
 
 - [ ] **GEN.2290 Molten class O, slice 4: freeze age of a young magma ocean, shared with the life start**
   Boss, 6:51 PM EST 12-26 (card "Yes, file and design it": a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: from the heat balance (formation and impact heat against the outgoing flux through the body's air, steam limit as in `atmosphere_state`) find the age at which the surface drops under the rheological transition temperature; store `magma_freeze_age_gyr`; a body younger than it is class O; a late impact (GEN.2147) restarts it. GEN.2145 reads the same value for the life start instead of a flat 0.1 Gyr. Census and epoch.
-  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: with GEN.2145, after the body clock. Prerequisites: GEN.2288, GEN.2142, GEN.2145.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: with GEN.2145, after the body clock; builds on the merged Class O rows (PR 8013). Prerequisites: GEN.2142, GEN.2145.
   Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
 
 - [ ] **GEN.2291 Molten class O, slice 5: the molten surface as a reservoir in the epoch-stepped air**
@@ -6631,7 +6621,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2292 Molten class O, slice 6: paired census acceptance**
   Boss, 6:51 PM EST 12-26 (card "Yes, file and design it": a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: one paired census reporting the count of class O by age and by old or young, the changes by class (N, Q, Z, A, S, C, D into O), and that the Class M count is unchanged; check the design's prediction that young magma oceans appear only around young stars or after impacts. Report only; no census is run before Boss's go.
-  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: last, with the census go. Prerequisites: GEN.2288, GEN.2290.
+  Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: last, with the census go. Prerequisites: GEN.2290.
   Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.
 
 - [ ] **TEST.982 Acceptance line for the late-supply and impact items: each says what a paired census must show**
