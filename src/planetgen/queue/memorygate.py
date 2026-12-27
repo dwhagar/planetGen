@@ -233,20 +233,39 @@ def oom_kill_count():
     return total if found else None
 
 
+LIMIT_ENV = "PLANETGEN_MEMORY_LIMIT_MB"
+"""str: The environment variable that makes the gate see a smaller machine (OPS.444): the engine and everything it started may hold this many MB, as if that were all the memory the host had. The engine soak sets it so the
+gate has to hold jobs back; an operator can set it to keep the engine to part of a shared box. Unset (or not a positive number) it does nothing."""
+
+
+def _limit_mb():
+    """The `LIMIT_ENV` limit in MB, or `None` when it is not set to a positive number."""
+    try:
+        limit = float(os.environ.get(LIMIT_ENV, ""))
+    except ValueError:
+        return None
+    return limit if limit > 0 else None
+
+
 def read_host():
-    """The `Host` now: memory from the kernel's MemAvailable (less than a cgroup's limit leaves, when there is one), cores and the load
-    per core. A test patches this."""
+    """The `Host` now: memory from the kernel's MemAvailable (less than a cgroup's limit leaves, when there is one, and less than `LIMIT_ENV` leaves
+    after what this process and its children hold), cores and the load per core. A test patches this."""
     memory = psutil.virtual_memory()
+    total = memory.total / MB
     available = memory.available / MB
     capped = _cgroup_available_mb()
     if capped is not None:
         available = min(available, capped)
+    limit = _limit_mb()
+    if limit is not None:
+        total = min(total, limit)
+        available = min(available, max(limit - held_mb(os.getpid()), 0.0))
     cores = work.cpu_count()
     try:
         load = psutil.getloadavg()[0] / cores
     except (OSError, AttributeError):
         load = 0.0
-    return Host(memory.total / MB, available, cores, load)
+    return Host(total, available, cores, load)
 
 
 def held_mb(pid):
