@@ -34,10 +34,17 @@ def planet_of(body):
     return spin_torques.Planet(body.mass, body.radius * 1000.0, tidal_spin.moment_factor(body))
 
 
-def dissipation_of(body, planet):
+DESPIN_EPOCHS = 24
+"""int: How many stretches of equal length a rocky body's age is cut into for its spin, each with the mantle temperature of its middle (`interior_heat.tide_temperature_at_k`): the
+mantle cools through its melt in under a gigayear and the tide's `k2/Q` rises and falls by a factor of ten across it, so a stretch of 0.2 Gyr in 4.5 follows it (a numerical setting of
+the spin's time step, derived: Mercury is caught in 3:2 at the same spin for 6 to 48 stretches, see `test_tidal_spin`)."""
+
+
+def dissipation_of(body, planet, age_gy=None):
     """
     The `k2/Q` of `body` as a function of the tide's frequency, the callable `spin_torques.Torques` takes: a gas giant's or an icy body's fixed pair, and for rock the
-    rheology at the temperature of `interior_heat.tide_temperature_k` with the viscosity it drew and the solidus and liquidus of the pressure in its mantle.
+    rheology at the mantle temperature with the viscosity it drew and the solidus and liquidus of the pressure in its mantle: that of `interior_heat.tide_temperature_k` (now)
+    or, with `age_gy`, that of the mantle at that age after the body formed (`interior_heat.tide_temperature_at_k`).
     """
     if getattr(body, "body_type", None) == "g":
         return spin_torques.constant_dissipation(tidal_heating.GIANT_K2, tidal_heating.GIANT_TIDAL_Q)
@@ -52,7 +59,8 @@ def dissipation_of(body, planet):
     if interior is None or radiogenic.content_of(body) is None:
         raise interior_heat.InteriorHeatError("a rocky body's spin needs its stored content and mantle draws")
     mantle = interior_heat.mantle_of(body.mass, body.radius, radiogenic.rock_of(body))
-    return spin_torques.rheology_dissipation(planet, interior_heat.tide_temperature_k(body), interior.eta0_pa_s,
+    temperature_k = interior_heat.tide_temperature_k(body) if age_gy is None else interior_heat.tide_temperature_at_k(body, age_gy)
+    return spin_torques.rheology_dissipation(planet, temperature_k, interior.eta0_pa_s,
                                              interior.activation_kj_mol * 1000.0, mantle.solidus_k, mantle.liquidus_k)
 
 
@@ -80,16 +88,29 @@ def thermal_tide_of(body, star_raiser):
                                     spin_torques.thermal_relaxation_rate(pressure_pa, flux))
 
 
-def torques_of(body, host_mass_kg, semi_major_axis_m, moons=()):
+def torques_of(body, host_mass_kg, semi_major_axis_m, moons=(), age_gy=None):
     """The `spin_torques.Torques` on `body`: the tide of what it orbits (first), the tide of each moon in `moons` (`spin_torques.Raiser`s), the tide of every other body of the system that pulls on it (`tide_sources.spin_raisers`, GEN.1502) and the thermal tide of its air."""
     planet = planet_of(body)
     star = spin_torques.Raiser(host_mass_kg, semi_major_axis_m, spin_torques.orbital_rate(host_mass_kg, semi_major_axis_m))
-    return spin_torques.Torques(planet, (star, *moons, *tide_sources.spin_raisers(body)), dissipation_of(body, planet), thermal_tide_of(body, star))
+    return spin_torques.Torques(planet, (star, *moons, *tide_sources.spin_raisers(body)), dissipation_of(body, planet, age_gy), thermal_tide_of(body, star))
 
 
-def evolve(body, host_mass_kg, semi_major_axis_m, spin_rate, age_s, eccentricity=0.0, moons=(), capture_units=spin_torques.ALWAYS_CAPTURED):
+def evolve(body, host_mass_kg, semi_major_axis_m, spin_rate, age_s, eccentricity=0.0, moons=(), capture_units=spin_torques.ALWAYS_CAPTURED, start_age_s=0.0):
     """
     A body born spinning at `spin_rate` (rad/s) after `age_s` of the torques on it: the `spin_torques.SpinResult`, with the rate in rad/s (negative for a
     retrograde spin), the ratio of the spin to the orbital rate if a synchronous state or a resonance has caught it, and the kind of state.
+
+    A rocky body's mantle cools through its melt over the age, and the tide it feels follows it (a young mantle near its melt flexes ten times as much as the cold one), so its age is run in
+    `DESPIN_EPOCHS` stretches, each under the torques of the mantle of its middle (`start_age_s` is how long after the body formed the spin starts, for a run that goes on from a later
+    state); the spin is carried from one to the next until a state catches it. A gas giant, an icy body and one with no mantle keep one torque for the whole age.
     """
-    return spin_torques.evolve(torques_of(body, host_mass_kg, semi_major_axis_m, moons), spin_rate, age_s, eccentricity, capture_units)
+    if getattr(body, "body_type", None) == "g" or interior_heat.icy_regime(body) != interior_heat.ROCK:
+        return spin_torques.evolve(torques_of(body, host_mass_kg, semi_major_axis_m, moons), spin_rate, age_s, eccentricity, capture_units)
+    rate, step_s = spin_rate, age_s / DESPIN_EPOCHS
+    for epoch in range(DESPIN_EPOCHS):
+        middle_gy = (start_age_s + (epoch + 0.5) * step_s) / constants.SECONDS_PER_GY
+        found = spin_torques.evolve(torques_of(body, host_mass_kg, semi_major_axis_m, moons, middle_gy), rate, step_s, eccentricity, capture_units)
+        if found.kind != "free":
+            return found
+        rate = found.rate
+    return found

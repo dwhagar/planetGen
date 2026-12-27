@@ -119,6 +119,21 @@ def test_a_hotter_mantle_dissipates_more_and_a_fast_tide_less():
     assert interior_heat.tidal_response(cool, fast)[1] > interior_heat.tidal_response(cool, slow)[1]
 
 
+def test_mercury_is_caught_by_the_tide_of_its_young_mantle_and_not_by_its_old_one_alone():
+    """GEN.1928 with the torque factor 3/2: Mercury's mantle of today (k2/Q 0.008) leaves it spinning free at 14.6 hours after 4.5 Gyr, but its young mantle, near its melt, flexed ten times
+    as much, and the spin run through the history of the mantle (`body_spin.evolve`) is caught in 3:2, the same for 12 to 48 stretches of the age."""
+    from planetgen.physics import spin_torques
+    old_only = spin_torques.evolve(body_spin.torques_of(MERCURY, SUN, 0.387 * pc.AU_TO_M), BIRTH, 4.5 * GYR_S, 0.2056)
+    assert old_only.ratio is None and _hours(old_only.rate) < 100.0
+    kept = body_spin.DESPIN_EPOCHS
+    try:
+        for epochs in (12, kept, 48):
+            body_spin.DESPIN_EPOCHS = epochs
+            assert _evolve(MERCURY, SUN, 0.387, 0.2056)[1] == 1.5, epochs
+    finally:
+        body_spin.DESPIN_EPOCHS = kept
+
+
 def test_mercury_is_caught_in_the_three_halves_resonance():
     """At its eccentricity of 0.2056 and its age Mercury is brought down from a fast spin into 3:2: 58.6 days, three turns per two orbits."""
     rate, ratio = _evolve(MERCURY, SUN, 0.387, 0.2056)
