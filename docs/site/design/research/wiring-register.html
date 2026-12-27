@@ -399,6 +399,25 @@ main{padding:16px 16px 60px}}
 | function | planetgen.physics.small_body_pairs.draw_pair | GEN.555 | the pair made from one heavier body and a ratio draw (the lighter member made by <code>mass_ratio</code>): slice b pairs two stored members through <code>pair_of</code>; <code>draw_pair</code> waits for the pairs of free planets and the fission pairs of GEN.2002 (slice d) |
 | module | planetgen.physics.system_chain | GEN.555 | the pair builder (GEN.555), <code>populate(host)</code> (GEN.556), the scatter tree's <code>place</code>, <code>system.py</code>, <code>wide_binary.py</code> and <code>binary.py</code> call <code>primary_first</code> in place of their four copies of the swap; <code>system(host)</code> (GEN.576) reads <code>offsets</code> and <code>check</code>; the ejection of GEN.291, a capture and a merger call <code>reparent</code> and <code>re_primary</code> (GEN.583) |
 | module | planetgen.physics.gravity_sources | GEN.2208 | the propagator and the cluster state take each body's perturbers from <code>sources</code> (GEN.2208), with the cell summaries of DB.155 as its extra points
+| module | planetgen.physics.nutrient_supply | GEN.2131 | the phosphorus supply law is built ahead of its reader: the life energy build's <code>life_power.class_flux</code> takes the oxygen source from it once GEN.2131 wires it |
+| row | 6.352:PSP1 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP2 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP3 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP4 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP5 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP6 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP7 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP8 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP9 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP10 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP11 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP12 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP13 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP14 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP15 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP16 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP17 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP18 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
 | module | planetgen.physics.air_state | by design | the epoch-stepped air's stored state and ledger: <code>air_fluxes</code>, <code>air_nitrogen</code>, <code>air_life</code> and <code>air_integrator</code> read it now, and the swap makes the final step of its history the stored air (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
 | module | planetgen.physics.air_fluxes | by design | the integrator's laws of the epoch-stepped air (escape, photolysis, outgassing, weathering, delivery); the swap builds a body's laws from them (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
 | module | planetgen.physics.air_nitrogen | by design | the nitrogen sinks and the argon clock of the epoch-stepped air; the swap adds them to a body's laws (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
