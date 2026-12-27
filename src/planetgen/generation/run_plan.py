@@ -40,7 +40,7 @@ import types
 import pymysql
 
 from planetgen.queue import commands, progress_rate, splitter, taskprogress, unitbeat, units, wrapper
-from planetgen.db import block_lights, block_stats, galaxy_counts, containers as containersDb, contention, derived_stamp, nebula_blocks, query, sky_tier_ledger as skyTierLedger, statementmark, storage_checksum, store, uncharted_index
+from planetgen.db import block_lights, cell_gravity, block_stats, galaxy_counts, containers as containersDb, contention, derived_stamp, nebula_blocks, query, sky_tier_ledger as skyTierLedger, statementmark, storage_checksum, store, uncharted_index
 from planetgen.generation import bright_stars as brightStars
 from planetgen.generation import component_pass as componentPass
 from planetgen.generation import generator_battery as generatorBattery
@@ -3130,6 +3130,7 @@ def make_block_lights(conn, report, say, rebuild=False):
     else:
         written, _used = block_lights.roll(conn, on_progress=units, on_phase=say, on_above=above)
     say(f"Block light totals: {written:,} rows written in {format_duration_seconds(time.monotonic() - begun)}.")
+    cell_gravity.make(conn, store.get_orbit_epoch_unix(conn) or 0.0, say)     # GEN.2207: the pull of each cell of unbuilt objects, made from the same scatter
     report(total, total)
     return written
 
@@ -4162,7 +4163,8 @@ def block_lights_skip(args, skips):
         return None
     conn = store.get_connection(store.mysql_config_from_args(args))
     try:
-        return "the scatters stand and the block light totals hold every pre-placed object" if block_lights.totals_current(conn) else None
+        return ("the scatters stand and the block light totals hold every pre-placed object"
+                if block_lights.totals_current(conn) and cell_gravity.present(conn) else None)      # GEN.2207: the stage also makes the cell gravity table
     finally:
         conn.close()
 
