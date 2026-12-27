@@ -123,6 +123,9 @@ ROOT_WIDENING_K = (0.5, 2.0, 8.0, 32.0)
 ROOT_XTOL_K = 1.0e-4
 """float: How close the root find brackets the temperature, K. The step map is as steep as 400 K per K at a carbon switch (GEN.1718), so a residual of `TOLERANCE_K` wants the iterate to 3e-4 K."""
 
+JUMP_RECHECK_K = 0.01
+"""float: The half width, K, of the bracket a root find tries first around the jump the one before it ended on (a solver setting; the jump does not move while the air swings across it)."""
+
 ROOT_RESIDUAL_K = 1.0
 """float: The residual, K, the root find accepts at a bracket it has closed to `ROOT_XTOL_K`. The step has steps in it where a threshold of the draw is crossed (a mixture switches, a hydrate holds), sub-K at the largest measured (0.6 K at key 20, GEN.1718);
 no temperature is its own answer closer than the step itself, so the root is that temperature. A jump of tens of K, or a pressure that is not its own answer, is not a root."""
@@ -1067,6 +1070,9 @@ def _solve(setting, start_temperature_k):
             new_temperature = min(new_temperature, moist_limit.limit_k(partials, setting.gravity_m_s2))
         return "stepped", (mixture, partials, new_pressure, new_temperature, warming, condensed_kg, ocean, haze, albedo_of_step, ceiling_of_step, subject)
 
+    known_jump = []         # [temperature] of the jump the latest root find of this solve ended on
+    seen = {}               # (temperature, state, last air) -> what a run of `seek_root` found there, kept for the later root finds of this solve (a swinging air asks the same temperatures again)
+
     def seek_root(last, st_start, visited, center):
         """
         The temperature at which the step finds the temperature it started from, with the pressure following the temperature (GEN.1718: the step map is smooth but as steep as 400 K per K at a carbon
@@ -1079,11 +1085,24 @@ def _solve(setting, start_temperature_k):
         """
         cache = {}
 
+        state_key = repr(sorted(st_start.items()))
+        last_key = last is None        # the step reads the last air only to answer an airless or stalled step
+
         def run(temperature):
+            key = (temperature, state_key, last_key)
+            if temperature not in cache and key in seen:
+                record, ln_in, state = seen[key]
+                cache[temperature] = (record, ln_in, _copy_state(state))        # the map is a function of the temperature and the state the steps left: a root find that asks again gets the answer it got
             if temperature not in cache:
                 guess = min(visited, key=lambda point: abs(point[0] - temperature))[3]
                 first = _copy_state(st_start)
-                outcome, record = evaluate(temperature, guess, ROOT_STEP, first, last)
+                if hasattr(aloft_memo, "holding"):
+                    aloft_memo.holding = True        # this run is read only for the pressure the step ends on (`record[2]`), which no deposit moves
+                try:
+                    outcome, record = evaluate(temperature, guess, ROOT_STEP, first, last)
+                finally:
+                    if hasattr(aloft_memo, "holding"):
+                        aloft_memo.holding = False
                 if outcome != "stepped":
                     raise _NoRoot()
                 ln_in = math.log(record[2])
@@ -1092,14 +1111,21 @@ def _solve(setting, start_temperature_k):
                 if outcome != "stepped":
                     raise _NoRoot()
                 cache[temperature] = (record, ln_in, state)
+                seen[key] = (record, ln_in, _copy_state(state))
             return cache[temperature][0][3] - temperature
 
         try:
-            recent = visited[-2 * SWING_STEPS:]
-            pairs = [(abs(a[0] - b[0]), min(a[0], b[0]), max(a[0], b[0])) for a in recent for b in recent if (a[2] - a[0]) * (b[2] - b[0]) < 0.0]
-            if not pairs:
-                return None
-            _width, cold, hot = min(pairs)        # the closest two starts of the swing that were answered on opposite sides
+            cold = hot = None
+            if known_jump:
+                cold, hot = known_jump[0] - JUMP_RECHECK_K, known_jump[0] + JUMP_RECHECK_K        # the jump the last root find ended on: a swinging air meets it again, so look there first
+                if cold == hot or run(cold) * run(hot) > 0.0:
+                    cold = hot = None
+            if cold is None:
+                recent = visited[-2 * SWING_STEPS:]
+                pairs = [(abs(a[0] - b[0]), min(a[0], b[0]), max(a[0], b[0])) for a in recent for b in recent if (a[2] - a[0]) * (b[2] - b[0]) < 0.0]
+                if not pairs:
+                    return None
+                _width, cold, hot = min(pairs)        # the closest two starts of the swing that were answered on opposite sides
             if cold == hot or run(cold) * run(hot) > 0.0:
                 for half in ROOT_WIDENING_K:       # the map has moved since (the escape is in the air now): look around the last iterate
                     cold, hot = center - half, center + half
@@ -1113,6 +1139,7 @@ def _solve(setting, start_temperature_k):
                 if abs(math.log(record[2]) - ln_in) < TOLERANCE_LN_P:
                     return record, ln_in, state, False, root
             above = root + 10.0 * ROOT_XTOL_K
+            known_jump[:] = [root]
             run(above)
             record, ln_in, state = cache[above]
             return record, ln_in, state, True, above

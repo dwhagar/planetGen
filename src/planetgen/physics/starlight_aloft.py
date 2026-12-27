@@ -146,10 +146,14 @@ class Reuse:
 
     def __init__(self):
         self.air = None
+        self.holding = False
+        """bool: While true the last deposit is handed back for any air (a step whose answer's deposit is not read: `surface_air`'s root find asks the first run of a start only for the pressure the step ends on, which no deposit moves)."""
 
     def of_air(self, partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k):
         """`of_air`, or the deposit of the last air asked about when this one is within the reuse limits of it (the same gases, gravity and star)."""
         air = self.air
+        if self.holding and air is not None:
+            return air[4]
         if air is not None and air[1] == gravity_m_s2 and air[2] == star_temperature_k and abs(air[3] - temperature_k) <= REUSE_TEMPERATURE_K and air[0].keys() == partial_pressures_pa.keys() \
                 and all(abs(value - air[0][gas]) <= REUSE_PARTIAL * air[0][gas] for gas, value in partial_pressures_pa.items()):
             return air[4]
