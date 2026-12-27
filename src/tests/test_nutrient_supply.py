@@ -108,7 +108,7 @@ def test_meteoritic_floor_exists_without_land():
 
 
 def test_the_modern_earth_analog_lands_in_the_published_band():
-    """Validation, not an anchor: the reactive phosphorus of modern Earth inputs is inside 50 to 250 Gmol a year (Watson et al. 2017: 92 weathering input; Hao et al.: bioavailable 100 to 155), and the oxygen source inside 2 to 20 Tmol a year."""
+    """Validation, not an anchor: the reactive phosphorus of modern Earth inputs is inside 50 to 250 Gmol a year (Watson et al.: 92 weathering input; Hao et al.: bioavailable 100 to 155), and the oxygen source inside 2 to 20 Tmol a year."""
     uplift = ns.mobile_lid_uplift_m_s(0.087)
     flux = ns.reactive_phosphorus_mol_yr(uplift, EARTH_LAND_M2, CRUST_P, 288.0, RUNOFF, pco2_bar=4e-4)
     assert 50e9 < flux < 250e9

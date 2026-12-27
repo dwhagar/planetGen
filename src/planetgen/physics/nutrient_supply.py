@@ -32,7 +32,7 @@ GAS_CONSTANT_J_MOL_K = 8.314462618
 """float: The gas constant, J per mol per K (CODATA; Hao et al. print 0.008 kJ/(mol K), a rounding)."""
 
 APATITE_ACTIVATION_J_MOL = 34.7e3
-"""float: The activation energy of apatite dissolution, J/mol (Guidry and Mackenzie 2003 as printed by Hao et al.; 8.3 kcal/mol in the dissertation's abstract; stand-in PSP1, tier T2, tweak L0)."""
+"""float: The activation energy of apatite dissolution, J/mol (Guidry and Mackenzie as printed by Hao et al.; 8.3 kcal/mol in the dissertation's abstract; stand-in PSP1, tier T2, tweak L0)."""
 
 APATITE_H_ORDER = 0.81
 """float: The reaction order in H+ of apatite dissolution for 2 < pH < 5.5 (the same source; stand-in PSP2, tier T2, tweak L0)."""
@@ -44,7 +44,7 @@ REFERENCE_PH = 4.0
 """float: The acidity of the reference rate (inside the order's range; a water in balance with about 0.3 bar of CO2)."""
 
 REFERENCE_RATE_MOL_M2_S = 1.0e-10
-"""float: The apatite dissolution rate at `REFERENCE_TEMPERATURE_K` and `REFERENCE_PH`, mol per square metre of grain surface per second. NOT READ: Hao et al. print only relative rates (their Eq. 1 names the constant and gives no
+"""float: The apatite dissolution rate at `REFERENCE_TEMPERATURE_K` and `REFERENCE_PH`, mol per square meter of grain surface per second. NOT READ: Hao et al. print only relative rates (their Eq. 1 names the constant and gives no
 value) and the Guidry and Mackenzie dissertation's body was not reached, so this is an order of magnitude from memory of laboratory fluorapatite rates, bracket 1e-11 to 1e-9 (stand-in PSP3, tier T4, tweak L0)."""
 
 HENRY_CO2_MOL_L_BAR = 10 ** -1.47
@@ -104,12 +104,12 @@ MINIMUM_REGOLITH_M = 0.01
 """float: The thickness of the weathering rind of bare rock, m (about a grain; stand-in PSP11, tier T6, tweak L1)."""
 
 APATITE_GRAIN_RADIUS_M = 5.0e-5
-"""float: The radius of the accessory apatite grains of crustal rock, m (50 micrometres; recalled; stand-in PSP12, tier T3, tweak L0)."""
+"""float: The radius of the accessory apatite grains of crustal rock, m (50 micrometers; recalled; stand-in PSP12, tier T3, tweak L0)."""
 
 # --- the runoff cap and the particles (PSP13) --------------------------------------------------------------------------
 
 EQUILIBRIUM_P_MOL_M3 = 1.0e-3
-"""float: The dissolved phosphorus a water in balance with apatite holds, mol per cubic metre (1 micromolar). Educated guess from the solubility of apatite in weakly acid water, lowered from 10 micromolar so that the Earth analog lands in the band of Hao et al.'s
+"""float: The dissolved phosphorus a water in balance with apatite holds, mol per cubic meter (1 micromolar). Educated guess from the solubility of apatite in weakly acid water, lowered from 10 micromolar so that the Earth analog lands in the band of Hao et al.'s
 bioavailable phosphorus (so it is nudged inside its bracket, 1e-4 to 1e-1); Hao et al. give log K values whose reactions the fetch did not make clear (stand-in PSP13, tier T6, tweak L1)."""
 
 PARTICLE_REACTIVE_SHARE = 0.1
@@ -122,7 +122,7 @@ EXPORT_REFERENCE_DEPTH_M = 100.0
 """float: `z0` of the Martin curve, the depth at which the export is counted, m (recalled; stand-in PSP15, tier T3, tweak L0)."""
 
 MARTIN_EXPONENT = 0.858
-"""float: `b` of the Martin curve `(z / z0)^-b` of the share of the export that reaches depth `z` (Martin et al. 1987, recalled, not opened; stand-in PSP15, tier T3, tweak L0)."""
+"""float: `b` of the Martin curve `(z / z0)^-b` of the share of the export that reaches depth `z` (Martin et al., recalled, not opened; stand-in PSP15, tier T3, tweak L0)."""
 
 ORGANIC_BURIAL_SCALE = 6.0
 """float: The ratio of the phosphorus buried with organic matter to the phosphorus the Martin curve says reaches the floor, 23 Gmol a year of 92 over a floor share of 0.042 at 4 km. EARTH-ANCHORED, the one place the sea
@@ -136,7 +136,7 @@ C_TO_P_BURIAL = 250.0
 tier T3, tweak L0)."""
 
 METEORITIC_P_MASS_FRACTION = 1.0e-3
-"""float: The phosphorus share of chondritic dust by mass (about 0.1 percent, Lodders 2003, recalled; stand-in PSP18, tier T3, tweak L0)."""
+"""float: The phosphorus share of chondritic dust by mass (about 0.1 percent, Lodders, recalled; stand-in PSP18, tier T3, tweak L0)."""
 
 
 def h_ion_mol_l(pco2_bar):
@@ -146,7 +146,7 @@ def h_ion_mol_l(pco2_bar):
 
 def apatite_rate_mol_m2_s(temperature_k, pco2_bar=None, ph=None):
     """
-    The dissolution rate of apatite, mol per square metre of grain surface per second, at `temperature_k` and the acidity of CO2 at `pco2_bar` (or of `ph` when it is given, for an acid other than carbonic).
+    The dissolution rate of apatite, mol per square meter of grain surface per second, at `temperature_k` and the acidity of CO2 at `pco2_bar` (or of `ph` when it is given, for an acid other than carbonic).
     `R = R_ref exp(-Ea / Rg (1 / T - 1 / T_ref)) ([H+] / [H+]_ref)^0.81`. 0 when neither acidity is given or the CO2 is nothing.
     """
     if ph is not None:
