@@ -968,15 +968,14 @@ def test_a_failed_warm_up_leaves_the_site_closed(script, state_file, capsys):
     assert maintenance.is_on()
 
 
-def test_the_warm_up_is_a_maintenance_run_that_leaves_the_machine_free(script, redis_server):
+def test_a_warm_up_is_refused_while_a_generation_run_holds_the_machine_and_the_run_keeps_it(script, redis_server, caplog):
+    """A generation run has priority over every warm-up (`warmsupersede`, PR 7941): none starts while it runs or waits, so the run keeps the machine and nothing of the warm-up is made."""
     conn = redisqueue.connect(redis_server)
     generating = runrecord.start_run(conn, "A generation run", [runrecord.Stage("a", "A")])
-    warm_cli.run_warm(_args("lists"))
-    assert script.owners == [(generating, script.owners[0][1])] and script.owners[0][1] is not None, \
-        "the generation run keeps the machine and the warm-up has a place of its own"
-    [warm_id] = [run_id for run_id in runrecord.recent_runs(conn) if run_id != generating]
-    run = runrecord.read_run(conn, warm_id)
-    assert run["kind"] == runrecord.MAINTENANCE and run["state"] == "done"
+    with pytest.raises(SystemExit) as exit_info:
+        warm_cli.run_warm(_args("lists"))
+    assert exit_info.value.code == 1 and "has priority over every warm-up" in caplog.text
+    assert script.ran == [] and runrecord.recent_runs(conn) == [generating]
     assert runrecord.active_run(conn) == generating and runrecord.active_run(conn, runrecord.MAINTENANCE) is None
     from planetgen.web.lib import galaxystatus
     assert galaxystatus.compute(conn, WARM_DATABASE)["active"] is True, "the banner is the generation run's"

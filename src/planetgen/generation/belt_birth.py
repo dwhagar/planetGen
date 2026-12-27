@@ -140,8 +140,9 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
         lower, upper = max(origin.inner_au, orbit_floor_au), min(origin.outer_au, orbit_ceiling_au)
         if upper < lower * belt_origin.MIN_BELT_RATIO or not origin.mass_earth > 0.0:       # a stretch the giants cleared of everything is no belt
             continue
-        _, mass_kg, _ = present_state(star, lower, lower, upper, origin.mass_earth)
-        found.append((_kg_to_mearth(mass_kg), origin, lower, upper))
+        center = lower if origin.center_au is None else min(max(origin.center_au, lower), upper)      # GEN.2196: a belt of several joined stretches is drawn where half its solids are
+        _, mass_kg, _ = present_state(star, center, lower, upper, origin.mass_earth)
+        found.append((_kg_to_mearth(mass_kg), origin, lower, upper, center))
     kept = [item for item in found if item[0] >= MIN_PRESENT_MASS_EARTH]
     if not kept and found and system_config.ASTEROID_BELT is True:
         kept = [max(found, key=lambda item: item[0])]
@@ -156,9 +157,9 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
             if early.inward_share > 0.0:         # a stretch no giant threw anything of inward left nothing for the planets
                 lost.append(early)
     belts = []
-    for _mass, origin, lower, upper in kept:
+    for _mass, origin, lower, upper, center in kept:
         shares, sentence, giant_au, giant = _fates(star, star_mass_kg, planets, origin, origin.outer_au, instability)     # the disk's edge as a companion cut it (GEN.1451); the star's own edge when none did
-        belt = AsteroidBelt(system_config, star, lower, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au, giants_au=cai_zone.giants_of(planets))
+        belt = AsteroidBelt(system_config, star, center, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au, giants_au=cai_zone.giants_of(planets))
         if giant is not None:
             belt.scatter_giant_kg, belt.scatter_giant_radius_km = giant.mass, giant.radius
         if sentence:

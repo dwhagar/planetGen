@@ -2,6 +2,57 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5390+db292.gen150.api15] - 2026-12-27
+
+**Headline:** TODO now carries the seven items the algorithm tightening audit confirmed (GEN.2310, GEN.2311, GEN.2312, TEST.986, TEST.987, TEST.988, DOC.138).
+
+### Changed
+- TODO: filed GEN.2310 (re-validate the system after late additions and removals), TEST.986 (read-only water, carbon and nitrogen inventory check), GEN.2311 (reservoirs as ledger entries), DOC.138 (stage order document and test), GEN.2312 (one definition of water's freezing and critical temperatures), TEST.987 (oxygen-edge guard for every class and the gate table) and TEST.988 (unit-stream guard for the late passes).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5389+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Four tests that went red when the engine became a service now test what the engine does today.
+
+### Fixed
+- The command-line math check test starts the engine it needs, as the other tests that run commands do.
+- The tests of the old detached-worker reaper (`redisqueue.start_detached`, removed with the detached spawn) are deleted, and the two docs that named it are corrected.
+- The warm-up test expects what PR 7941 made the rule: a warm-up is refused while a generation run holds the machine.
+
+## [8.0.5388+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Belts that share a border, or that no planet's orbit separates, are now one belt.
+
+### Changed
+- **Adjacent asteroid belts merge into one belt** (GEN.2196, Boss, 12-22). The unfinished tail of the planet chain and the outer disk past it met at the growth limit and were two belts with no planet between them. A snow-line bump or a rubble belt that overlapped or lay beside another stretch was a third. `belt_origin` now joins every run of stretches that no planet's orbit separates before it traces them: the mass is the sum of the parts (an overlap counted once), the giants' clearing and an instability are worked out over the whole stretch, the cause is the outer disk if one part is that and otherwise the heaviest part, the others are the belt's other causes, its sentence says what it took in, and it is drawn at the distance with half of its solids inside it, so its size law and makeup are those of where its solids are. The ten planets a belt promotes from its members stay per belt, so a system whose tail had round members now promotes fewer. The spacing step that kept the tail and the disk a fixed distance apart is removed.
+
+generation-output: changed
+generation-affects: fill
+
+**Generation affects:**
+- fill: a system whose planets end in a rocky planet has one outer belt where it had a tail and an outer disk; a few have one belt where a snow-line bump or rubble belt stood beside another.
+
+## [8.0.5387+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Class O is the molten world: a body whose stored surface lava covers at least half of it.
+
+### Changed
+- A new hard `molten` gate in `planet_class_fit.json` (true for O, false for every other terrestrial row, null for giants), read from the new `lava_surface` quantity; a molten body is O and never N, Q, Z, A, S, C or D (GEN.2288).
+- The letter O leaves `reserve`; the class text, the quantity and the tests are added. The two `test_web_generate` tests that used the retired class O ask for class F.
+- Moves the letter of every molten body (about 0.13 percent of rocky bodies); a derived refill of stored classes and the paired census come with the 8.1 rebaseline.
+
+## [8.0.5386+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The first six modules of the epoch-stepped air model: ledger, fluxes, nitrogen and argon, integrator, life coupling and the flame-temperature oxygen limit, none wired yet.
+
+### Added
+- **`physics/air_state.py`, `air_fluxes.py`, `air_nitrogen.py`, `air_integrator.py`, `air_life.py`, `flame_limit.py`** (GEN.2237 to GEN.2242, slices E1 to E6 of `docs/design/composition/epoch-stepped-air.md`): the state and conservation ledger (every element and the reducing equivalents, over air, ocean, crust, mantle, core, melt, space and delivery), the flux laws on it (escape per species lightest first, photolysis, outgassing, silicate and oxidative weathering, phase changes, delivery), the nitrogen sinks and the 40Ar clock, an implicit integrator, a class's carbon fixed as gas changes in the order the reagents allow, and the oxygen cap from flame temperature for any diluent. Nothing reads these modules yet; the swap is slice E7.
+
+**Generation affects:**
+- nothing (new modules and their tests; nothing wired).
+
 ## [8.0.5385+db292.gen150.api15] - 2026-12-27
 
 **Headline:** The dataset backup variable is listed with the variables the settings model leaves out.

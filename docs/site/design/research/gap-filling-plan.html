@@ -16086,6 +16086,54 @@ main{padding:16px 16px 60px}}
 <td>the land share of the habitable-zone model of the planet generator's water inventory</td>
 <td>Boss's number (95 percent for O, set 7:25 PM EST 2026-11-11, GEN.1570; the papers support only 'mostly dry, ocean plus continents, global ocean with at most islands'); earlier Boss's recollection (20 and 80 percent); GEN.1145: ocean share by tenths has a hole from 50 to 80 percent, so the lines sit in it GEN.2084 (Boss, 12-19): classes O, H and P are retired into class M; their edges stand unchanged as the <code>or</code> lists of class M in <code>planet_class_fit.json</code>.</td>
 </tr>
+<tr>
+<td>MC1</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>class_domains.MOLTEN_COVER_MIN 0.5 (GEN.2287, GEN.2288): a body is the molten class O when its stored lava covers at least half of the surface, the point where more of the surface is liquid than solid</td>
+<td>0.3 to 0.7 of the surface</td>
+<td>terrestrial bodies with a stored lava cover</td>
+<td>a molten share under 0.5 that a survey of lava worlds calls a magma ocean</td>
+<td>the molten share of a locked world from its day and night temperatures (GEN.2289)</td>
+<td>design docs/design/habitability/molten-world-class.md section 2; Io (patches of lava, cover far under half) stays Class A</td>
+</tr>
+<tr>
+<td>MC2</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>melt fraction phi = (T - T_solidus) / (T_liquidus - T_solidus), clipped to 0..1 (GEN.2289): a linear lever rule between the solidus and the liquidus of the ground's rock</td>
+<td>linear to a power of 1.5</td>
+<td>a rock surface between its solidus and liquidus</td>
+<td>a melting curve of a peridotite or basalt that departs from a straight line by more than a tenth of the range</td>
+<td>a tabulated melting curve of the ground's rock</td>
+<td>design section 2; the real curve is not linear, which is why the tier is an educated guess</td>
+</tr>
+<tr>
+<td>MC3</td>
+<td>P</td>
+<td>T3</td>
+<td>L0</td>
+<td>rheological transition at melt fraction 0.4 (GEN.2289): a crystal mush loses its network and behaves as a liquid above it; RECALLED, not yet read from a source</td>
+<td>0.3 to 0.5</td>
+<td>a rock surface between its solidus and liquidus</td>
+<td>a critical melt fraction read from the source that falls outside 0.3 to 0.5</td>
+<td>the value printed in the source once it is read</td>
+<td>design section 2; recalled from the magma-ocean literature, to be read before use</td>
+</tr>
+<tr>
+<td>MC4</td>
+<td>P</td>
+<td>T3</td>
+<td>L0</td>
+<td>freeze age of a young magma ocean from the outgoing flux limit (GEN.2290): the age at which the net outgoing flux first drops under the flux that holds the surface at the rheological transition temperature; a steam air past the runaway-greenhouse limit keeps it molten for tens to hundreds of Myr, outside it about a Myr to a few Myr; RECALLED from the magma-ocean literature, no source in the registry yet</td>
+<td>1 Myr to 300 Myr by regime</td>
+<td>young rocky bodies with a surface under the runaway limit</td>
+<td>a magma ocean lifetime from a model run that differs by a factor of ten for the same flux</td>
+<td>the age from the stored heat balance of the epoch-stepped air</td>
+<td>design section 3; recalled and unverified</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="6156-stand-ins-of-the-two-cuts-of-the-body-type-gen1219">6.156 Stand-ins of the two cuts of the body type (GEN.1219)</h3>
