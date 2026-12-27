@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5392+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The design for one gravity core for orbit, motion, tilt, spin and tides is written and its work is filed.
+
+### Changed
+
+The design for one gravity core for orbit, motion, tilt, spin and tides is in `docs/design/orbits/unified-gravity-core.md`, with its items GEN.2293 to GEN.2308, TEST.983, TEST.984 and DOC.136 filed in the roadmap.
+
 ## [8.0.5391+db292.gen150.api15] - 2026-12-27
 
 **Headline:** The phosphorus supply law is built as pure functions (`physics/nutrient_supply.py`, not wired yet): rock P from uplift, stream power capacity, apatite kinetics and the runoff cap, to the oxygen that buried phosphorus supports.
