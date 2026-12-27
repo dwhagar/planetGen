@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5385+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The dataset backup variable is listed with the variables the settings model leaves out.
+
+### Fixed
+- **`test_settings`** lists `PLANETGEN_DATASET_BACKUP` (read at setup by `datasets/fetch.py`) with its reason, so the check that every variable the code reads is named passes again.
+
+**Generation affects:**
+- nothing (tests only).
+
 ## [8.0.5384+db292.gen150.api15] - 2026-12-27
 
 **Headline:** TODO now carries the nine epoch-stepped air slices (GEN.2237 to GEN.2245) that PR 7989's design planned.
