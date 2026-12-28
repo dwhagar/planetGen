@@ -43,7 +43,7 @@ SECTOR_READS = (
 
 SECTOR_WRITES = (
     "asteroid_belt_composition", "asteroid_belts", "belt_members", "black_holes", "body_history", "bright_stars", "chart_ledger", "comet_coma", "comet_composition", "comets", "dark_members",
-    "effect_ledger", "fallen_moons", "galaxy_block_light_parts", "galaxy_shape", "galaxy_totals", "id_blocks", "id_counters", "interstellar_comet_coma", "interstellar_comet_composition", "interstellar_comets", "irregular_moons", "irregular_sets", "lost_moons", "moon_adaptations", "moon_deposit_types",
+    "effect_ledger", "fallen_moons", "galaxy_block_light_parts", "galaxy_cell_gravity", "galaxy_shape", "galaxy_totals", "id_blocks", "id_counters", "interstellar_comet_coma", "interstellar_comet_composition", "interstellar_comets", "irregular_moons", "irregular_sets", "lost_moons", "moon_adaptations", "moon_deposit_types",
     "moon_exosphere", "moon_gases", "moon_interior_layers", "moon_isotopes", "moon_life", "moon_life_ages", "moon_life_class_scores", "moon_reflection_spectrum", "moons", "neutron_stars", "orbit_nodes", "planet_adaptations", "planet_deposit_types", "planet_exosphere", "planet_gases", "planet_interior_layers",
     "planet_isotopes", "planet_life", "planet_life_ages", "planet_life_class_scores", "planet_reflection_spectrum", "planets", "rogue_planet_deposit_types", "rogue_planet_gases", "rogue_planet_interior_layers", "rogue_planet_isotopes",
     "rogue_planets", "scatter_members", "scatter_nodes", "sector_facets", "sector_name_registry", "sector_stats", "sector_tree_nodes",
@@ -103,10 +103,12 @@ READS = {
     "check-values": ("moons", "planets", "sectors", "star_systems", "stars"),
     "check-version-keys": ("sectors",),
     "clean-nebula-field": ("galaxy_components", "galaxy_shape", "galaxy_shape_pins", "nebulae"),
-    "clear-bright-stars": ("bright_stars", "galaxy_components", "galaxy_shape", "galaxy_shape_pins", "scatter_members", "scatter_nodes"),
+    "clear-bright-stars": (
+        "bright_stars", "galaxy_components", "galaxy_shape", "galaxy_shape_pins", "orbit_simulation_state", "phenomenon_scatter", "scatter_members", "scatter_nodes",
+    ),
     "clear-scatter": (
-        "bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "galaxy_components", "galaxy_shape", "galaxy_shape_pins", "nebula_field", "phenomenon_scatter",
-        "phenomenon_scatter_classes", "scatter_members", "scatter_nodes",
+        "bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "galaxy_components", "galaxy_shape", "galaxy_shape_pins", "nebula_field", "orbit_simulation_state",
+        "phenomenon_scatter", "phenomenon_scatter_classes", "scatter_members", "scatter_nodes",
     ),
     "conclude-draw-nebula-field": ("galaxy_components", "galaxy_shape", "galaxy_shape_pins", "nebula_field", "nebulae"),
     "conclude-rescore-habitability": (
@@ -152,7 +154,9 @@ READS = {
     ),
     "plan-skeleton": (),
     "refill-effect-ledger": SYSTEM_RELOAD_READS,
-    "refresh-block-lights": ("bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "phenomenon_scatter", "phenomenon_scatter_classes"),
+    "refresh-block-lights": (
+        "bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "orbit_simulation_state", "phenomenon_scatter", "phenomenon_scatter_classes",
+    ),
     "refresh-run-blocks": (
         "asteroid_belts", "asteroid_fields", "black_holes", "bright_stars", "chart_ledger", "comets", "galaxy_block_light_parts", "galaxy_block_lights",
         "galaxy_block_stats", "galaxy_shape", "galaxy_shape_pins", "interstellar_comets", "moons", "nebula_block_state", "nebulae", "neutron_stars", "phenomenon_scatter",
@@ -207,10 +211,10 @@ WRITES = {
     "check-version-keys": (),
     "clean-nebula-field": (),
     "clear-bright-stars": (
-        "bright_stars", "galaxy_block_light_parts", "galaxy_shape", "id_counters", "scatter_epochs", "scatter_members", "scatter_nodes", "sector_stats", "sky_tier_draws",
+        "bright_stars", "galaxy_block_light_parts", "galaxy_cell_gravity", "galaxy_shape", "id_counters", "scatter_epochs", "scatter_members", "scatter_nodes", "sector_stats", "sky_tier_draws",
     ),
     "clear-scatter": (
-        "bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "galaxy_shape", "id_counters", "nebula_field", "phenomenon_scatter",
+        "bright_stars", "galaxy_block_light_parts", "galaxy_block_lights", "galaxy_cell_gravity", "galaxy_shape", "id_counters", "nebula_field", "phenomenon_scatter",
         "phenomenon_scatter_classes", "scatter_epochs", "scatter_members", "scatter_nodes", "sector_stats", "sky_tier_draws",
     ),
     "conclude-draw-nebula-field": (
@@ -252,7 +256,7 @@ WRITES = {
     ),
     "plan-skeleton": ("galaxy_components", "galaxy_shape", "galaxy_shape_pins", "galaxy_shell"),
     "refill-effect-ledger": ("effect_ledger", "system_summary"),
-    "refresh-block-lights": ("galaxy_block_lights",),
+    "refresh-block-lights": ("galaxy_block_lights", "galaxy_cell_gravity"),
     "refresh-run-blocks": ("galaxy_block_light_parts", "galaxy_block_lights", "galaxy_block_stats", "region_stats", "sector_stats"),
     "rescore-habitability": ("moons", "planets", "system_interests", "system_summary"),
     "reset-galaxy": ("*",),

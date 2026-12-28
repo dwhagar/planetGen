@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unified gravity core: one code path for orbit, motion, tilt, spin and tides (GEN.2293 to GEN.2308) - planetGen docs</title>
+<meta name="description" content="Status (2026-12-26): design, nothing built.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/orbits/unified-gravity-core.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/orbits/unified-gravity-core.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="unified-gravity-core-one-code-path-for-orbit-motion-tilt-spin-and-tides-gen2293-to-gen2308">Unified gravity core: one code path for orbit, motion, tilt, spin and tides (GEN.2293 to GEN.2308)</h1><p class="meta">docs/design/orbits/unified-gravity-core.md</p><details class="toc"><summary>On this page (14 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-one-idea">1. The one idea</a></li><li style="margin-left:0px"><a href="#2-layering-and-recursion">2. Layering and recursion</a></li><li style="margin-left:0px"><a href="#3-what-the-audit-found-branch-claudeproject-thread-ekbfd8-12-26">3. What the audit found (branch claude/project-thread-ekbfd8, 12-26)</a></li><li style="margin-left:0px"><a href="#4-design">4. Design</a></li><li style="margin-left:14px"><a href="#41-spin-on-every-point-of-mass-gen2294">4.1 Spin on every point of mass (GEN.2294)</a></li><li style="margin-left:14px"><a href="#42-the-tidal-tensor-along-an-orbit-gen2295">4.2 The tidal tensor along an orbit (GEN.2295)</a></li><li style="margin-left:14px"><a href="#43-response-from-layers-for-every-substance-gen2296-gen2297">4.3 Response from layers, for every substance (GEN.2296, GEN.2297)</a></li><li style="margin-left:14px"><a href="#44-one-torque-gen2298">4.4 One torque (GEN.2298)</a></li><li style="margin-left:14px"><a href="#45-spin-tilt-and-chaos-gen2301-to-gen2303">4.5 Spin, tilt and chaos (GEN.2301 to GEN.2303)</a></li><li style="margin-left:14px"><a href="#46-multi-axis-spin-gen2304-the-recommendation">4.6 Multi-axis spin (GEN.2304): the recommendation</a></li><li style="margin-left:14px"><a href="#47-stars-and-compact-remnants-gen2305">4.7 Stars and compact remnants (GEN.2305)</a></li><li style="margin-left:0px"><a href="#5-migration-plan">5. Migration plan</a></li><li style="margin-left:0px"><a href="#6-coordination">6. Coordination</a></li><li style="margin-left:0px"><a href="#7-open-questions-for-boss-as-decision-cards">7. Open questions (for Boss, as decision cards)</a></li></ul></details>
+<p><strong>Status (2026-12-26):</strong> design, nothing built. Boss, 6:01 PM EST 12-26: every time the generator works out an orbital path, a vector of motion, an axial tilt, a rotation rate or a tide, it must call the same gravitational code, in the gravity library, the mass object or the orbit type; code for one kind of body may sit on top of it, never beside it. Every point of mass, stars included, carries a rotation rate and an axial tilt. Tilt and spin must be fully gravitational, with tides, for every substance from liquid rock to metallic hydrogen, with no Earth anchoring. This note extends <code>gravity-library.md</code> (GEN.2209, GEN.2210) and <code>tidal-chain.md</code> (GEN.954 to GEN.960) and does not repeat them.</p>
+<h2 id="1-the-one-idea">1. The one idea</h2>
+<p>Everything above is one quantity read five ways: <strong>the tidal tensor <code>E_ij(t)</code> of the other masses at a body, along the body's orbit.</strong> <code>physics/gravity_field.evaluate</code> already returns it (the <code>tidal</code> field of <code>FieldSample</code>).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Wanted</th>
+<th>Read from <code>E(t)</code> and the body's figure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Orbit and vector of motion</td>
+<td>the mean of <code>E</code> over the body's size is the pull (the monopole of the same sum); <code>Orbit</code> and the propagator integrate it</td>
+</tr>
+<tr>
+<td>Axial tilt, precession</td>
+<td>the <strong>conservative torque</strong> <code>N = 3 eps_ijk E_jl I_lk</code>... on the body's permanent figure (<code>I</code> its inertia tensor), time-averaged</td>
+</tr>
+<tr>
+<td>Rotation rate</td>
+<td>the <strong>dissipative torque</strong>: the part of the response that lags <code>E</code>, from the body's complex Love number at each frequency of <code>E</code></td>
+</tr>
+<tr>
+<td>Tidal heating, circularisation, moon drift</td>
+<td>the same lagged response, read as power (<code>-N . omega</code>) and as the equal and opposite torque on the orbit</td>
+</tr>
+<tr>
+<td>Ocean and body tide height</td>
+<td>the in-phase response (<code>k2</code>, <code>h2</code>) to <code>E</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>So there are <strong>three pieces and no more</strong>: (1) sources and the field at a point (exists: <code>gravity_field</code>, <code>gravity_tree</code>, GEN.2210 <code>sources(host, scale)</code>), (2) the body's state: orbit, spin vector, figure (mass object and Orbit), (3) the body's response: a complex Love number per frequency from its layers (new). Domain code (the air, the interior heat box, habitability) reads results and never rederives them.</p>
+<h2 id="2-layering-and-recursion">2. Layering and recursion</h2>
+<pre><code>        sources(host, scale)            GEN.2210: exact members, parent's other members as one point each,
+                |                       neighbour systems, cell summaries (DB.155), smooth galaxy
+                v
+   gravity_field.evaluate / gravity_tree.field          pull, potential, tidal tensor E at a point
+                |
+                v
+   tidal_forcing(body)  [GEN.2295]      E sampled along the body's Orbit over one beat period, in the body's
+                |                       own frame, Fourier lines (frequency, tensor amplitude)
+                |
+        +-------+--------+
+        v                v
+   body_response     figure + spin state                body_response: complex Love number k(w) of the layer stack
+   [GEN.2296/2297]   [MassObject, GEN.2294]             figure: principal moments, J2, C22, frozen or relaxed
+        \                /
+         v              v
+        rotation_dynamics.torque(body, E)  [GEN.2298]   conservative + dissipative torque, power, reaction on orbit
+                |
+     +----------+-----------+---------------------+
+     v          v           v                     v
+  spin vector  tilt        heat, circularise,   propagator: the reaction on the orbit
+  dL/dt = N    history     ocean tide           (a, e, i drift) enters the same step the galaxy uses
+  [GEN.2301]   [GEN.2302]  [GEN.2299/2300]
+</code></pre>
+<p>The recursion is the one <code>gravity-library.md</code> already fixes. A moon's <code>sources</code> are its planet (exact), its planet's other moons (exact, near), the star (one point per level above), and the galaxy (cell summaries and smooth term). A planet's are its star's other planets, companion stars, and so on up. <code>tidal_forcing</code> takes <code>sources(body, scale)</code> and a body's <code>Orbit</code>; the same function serves a moon, a planet, a star in a pair (replacing <code>star_pair_tides</code>) and a star in a cluster, because nothing in it names a kind.</p>
+<p>Dependencies run one way (the rule of <code>unified-objects</code>): Event &gt; System &gt; MassObject, Propagator &gt; Orbit &gt; relations. <code>tidal_forcing</code>, <code>body_response</code> and <code>rotation_dynamics</code> sit with the gravity library (many-body or field functions); <code>SpinState</code> and <code>Figure</code> sit on <code>MassObject</code> (functions of one body); <code>Orbit</code> holds the single period, mean motion, Hill and Roche definitions (GEN.2209, bundle B9) that <code>tidal_forcing</code> calls. Per-kind code (rocky mantle temperature, ice shell thickness, giant envelope structure) only <strong>builds the layer stack</strong> that <code>body_response</code> reads.</p>
+<h2 id="3-what-the-audit-found-branch-claudeproject-thread-ekbfd8-12-26">3. What the audit found (branch claude/project-thread-ekbfd8, 12-26)</h2>
+<p><strong>Motion.</strong> Eight movers of a body's place at a time (<code>MassObject.advance</code>, <code>body_state.advance</code>, <code>store.advance_orbital_phases</code>, <code>store.advance_comet_orbits</code>, <code>Comet.update_orbital_state</code>, <code>system_tree.node_relative_au</code>, <code>body_positions.positions_at</code>, the JS twin); <code>MassObject.position_at</code> and <code>physics/propagator</code> (clockwork, secular, Wisdom-Holman, IAS15 class) are the destination and are owned by the engine thread (GEN.2159 to GEN.2163). Duplicates: 15 Hill, 6 Roche limit, 3 Roche lobe, 8 period and 4 periapsis definitions (B9 retires them; this work does not redo it but <strong>calls</strong> them and adds a guard, TEST.983).</p>
+<p><strong>Spin and tilt.</strong></p>
+<ul>
+<li><code>MassObject.spin_axis</code>, <code>spin_rate_rad_s</code>, <code>axial_tilt_from_state</code> read <code>physics.spin</code>; spin is written in 11 places for the period (<code>planet</code>, <code>star</code> x2, <code>comet</code>, <code>rogue</code> x2, <code>compact_remnant</code>, <code>system</code>, <code>planets</code> x2, <code>venus_spin</code>) and 17 for the axis, tilt written in 8. No one function owns &quot;set the spin&quot;.</li>
+<li>Tilt of a free planet comes from <code>planets.settle_obliquity</code>: the secular theory of <code>obliquity_variation</code> (linear precession constant <code>alpha</code> from the star and the moons, nodal modes from Laplace-Lagrange, a <strong>flag</strong> for resonance overlap, then a draw from the flagged zone). It uses the moons only through <code>alpha</code>. It is a screen, not a history: the axis is never integrated, so Earth-without-Moon wanders 17 degrees in the linear estimate against 0 to 85 in the full studies, the published full-study ranges, registered with the slice.</li>
+<li>Tilt of a locked or resonant body comes from <code>cassini_state</code> (the Cassini relation with <code>V</code> from the stored figure) and is a separate theory from the free one.</li>
+<li><code>spin_torques.py:44</code> passes obliquity 0: the tidal torque on the spin has no obliquity damping, and no line of the tide with <code>m = 1</code>. The spin is a <strong>scalar rate</strong>, so the torque cannot turn the axis at all.</li>
+<li>No link from moon formation to tilt: <code>impact_satellites</code> and <code>giant_tilt</code> each add angular momentum by their own vector sum (<code>giant_tilt.tilt_deg</code> has the exact sum of <code>L_0 + f L</code>); <code>impact_spin</code> draws a scalar rate; none leaves a <strong>vector</strong> and a moon plane the others read. A moon's later outward drift (<code>moon_orbits</code>, <code>moon_history</code>) changes <code>alpha</code> over the age, yet tilt is judged once at the final orbit.</li>
+<li>Stars: <code>StellarObject</code> holds <code>rotation_period_hours</code> and <code>SPIN_UNITS</code> axis fields, set by <code>spin.star_rotation_period_hours</code> and, for close pairs, <code>star_pair_tides.spin_state</code>. Missing: a star's figure (oblateness, moment of inertia), its response to its <strong>planets</strong> (hot Jupiters spin up or slow their stars), and tilt kept as data for compact remnants beyond the black hole <code>a*</code>.</li>
+<li>Small bodies (<code>SmallBody</code>, belt members, comets, rogues): period and axis drawn, no figure, no tumbling.</li>
+</ul>
+<p><strong>Tides and rheology.</strong> The Love number is computed in five places: <code>tidal_rheology</code> (homogeneous sphere, complex rigidity, Andrade or Maxwell; GEN.954), <code>icy_tide</code> (shell on an ocean, membrane limit), <code>heavy_liquid_tide</code> and <code>ocean_tides._love_k2</code>, <code>tidal_heating</code> (fixed <code>k2</code> and <code>Q</code> for a gas giant), <code>star_pair_tides</code>. The tide's source geometry is computed in three: <code>tide_sources</code> (<code>&lt;1/d^3&gt;</code> and <code>&lt;1/d^6&gt;</code> means, no frequency), <code>tidal_heating.moon_tides_of</code>, <code>interior_heat.eccentricity_tide_w</code>. The torque (<code>spin_torques</code>), the heat (<code>tidal_heating.peale_power_w</code>, <code>interior_heat._tide_w</code>), the moon drift (<code>moon_orbits</code>) and the pair-star torque each hold their own copy of the constant-<code>Q</code> formula. A giant planet keeps a fixed <code>k2/Q</code> whatever the frequency, and a metallic-hydrogen or dilute-core interior has no layer of its own anywhere.</p>
+<h2 id="4-design">4. Design</h2>
+<h3 id="41-spin-on-every-point-of-mass-gen2294">4.1 Spin on every point of mass (GEN.2294)</h3>
+<p><code>MassObject</code> gains a <code>SpinState</code>: the angular velocity vector (unit axis in the shared non-rotating frame and a rate, as <code>KinematicRecord</code> has them) and a <code>Figure</code>: principal moments <code>A &lt;= B &lt;= C</code> over <code>M R^2</code> (moment factor), the orientation of the principal axes, <code>J2</code> and <code>C22</code>, and whether the figure is <strong>relaxed</strong> (hydrostatic at the present spin) or <strong>frozen</strong> (kept from an earlier, faster state; <code>cassini_state.frozen_figure</code> already has the rule). The moment factor comes from the layer stack (<code>body_response</code>), not a per-kind table (<code>tidal_spin.moment_factor</code>). One method, <code>set_spin(axis, rate)</code>, is the only writer; the 28 loose writers become calls to it. A guard test (TEST.983) enumerates every <code>MassObject</code> subclass and fails if one can be saved without a spin record, and fails on any assignment to <code>rotation_period_hours</code>, <code>spin_axis_*</code> or <code>axial_tilt_deg</code> outside it. <code>axial_tilt_deg</code> becomes a derived read (<code>axial_tilt_from_state</code>, already there) for display and storage columns.</p>
+<h3 id="42-the-tidal-tensor-along-an-orbit-gen2295">4.2 The tidal tensor along an orbit (GEN.2295)</h3>
+<p><code>tidal_forcing(body, sources, orbit, spin)</code> samples <code>E(t)</code> from <code>gravity_field</code> at the body's centre on a grid fine enough for the highest line wanted (default 64 samples per orbit of the fastest source; the grid is the cheapest rule that is exact for the eccentricity, checked against <code>theta = 0</code>), rotates it into the body's figure frame with the spin, and takes its discrete Fourier lines. Each line is <code>(frequency, 3x3 complex amplitude)</code>; the zero-frequency line is the time mean. This replaces <code>tide_sources.g3</code>, <code>g6</code>, <code>rate_rad_s</code> and <code>kepler_mean_inverse_cube</code>: they are the mean of <code>|E|</code> and the beat rates of the lines, and the tests check that the old closed forms equal the lines for a circular and an eccentric two-body orbit and for the coplanar two-circle case (<code>2 E(m) / (pi (a + b) (a - b)^2)</code>). Nothing here is truncated in eccentricity or inclination: an inclined orbit, a source that moves, and a spin tilted to the orbit are all just a different <code>E(t)</code>. Cost: a few hundred field evaluations per body, cached on the orbit-and-spin key.</p>
+<h3 id="43-response-from-layers-for-every-substance-gen2296-gen2297">4.3 Response from layers, for every substance (GEN.2296, GEN.2297)</h3>
+<p><code>body_response.love(body_layers, frequency)</code> returns the complex Love numbers <code>k2</code>, <code>h2</code>, <code>l2</code> of a <strong>stack of layers</strong> <code>(radius, density, bulk modulus K, complex rigidity mu(omega), viscosity)</code> with the radial equations of a self-gravitating compressible viscoelastic sphere (the six-variable Takeuchi-Saito system integrated with a propagator matrix; sources registered with the slice). Every substance is a choice of the layer's <code>mu(omega)</code> and <code>K</code>, set by what the layer is:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th><code>mu(omega)</code></th>
+<th>Source of the numbers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cold rock, ice</td>
+<td>elastic or Andrade, <code>tidal_rheology.rock_response</code>, <code>ice_response</code></td>
+<td>exists (GEN.954, GEN.1755)</td>
+</tr>
+<tr>
+<td>Partly molten rock, mush</td>
+<td>rigidity falling with melt (breakpoints at the rheological transition), viscosity of the melt</td>
+<td>exists in <code>tidal_rheology</code>; GEN.1937 melt curve</td>
+</tr>
+<tr>
+<td>Liquid rock, magma ocean</td>
+<td><code>mu = 0</code>, <code>K</code> from the silicate liquid</td>
+<td><code>melt_sulfur</code>, composition</td>
+</tr>
+<tr>
+<td>Liquid iron, FeS, iron-snow core</td>
+<td><code>mu = 0</code>, liquid <code>K</code></td>
+<td><code>core_heat</code>, <code>bulk_structure</code></td>
+</tr>
+<tr>
+<td>Water, ammonia-water ocean</td>
+<td><code>mu = 0</code>, liquid <code>K</code>; rings and ice shell on top</td>
+<td><code>water_layer</code>, <code>icy_tide</code></td>
+</tr>
+<tr>
+<td>High-pressure ice, ice VII</td>
+<td>Andrade at its temperature</td>
+<td><code>icy_tide</code>, existing ice rows</td>
+</tr>
+<tr>
+<td>Molecular H/He envelope</td>
+<td><code>mu = 0</code>, <code>K</code> from the EOS of <code>giant_interior</code></td>
+<td>exists</td>
+</tr>
+<tr>
+<td>Metallic hydrogen, dilute or fuzzy core</td>
+<td><code>mu = 0</code>, <code>K</code> from the EOS, density from <code>giant_interior</code>; <strong>plus</strong> the dynamical term of 4.3.1</td>
+<td><code>giant_interior</code>, GEN.2297</td>
+</tr>
+<tr>
+<td>A star's radiative core and convective envelope</td>
+<td><code>mu = 0</code>, polytrope of the star's structure; dynamical term as above</td>
+<td><code>star_pair_tides</code>, GEN.2297</td>
+</tr>
+</tbody>
+</table></div>
+<p>The homogeneous-sphere formula of <code>tidal_rheology</code> is the one-layer limit and must come out of the new code to rounding (a test). The shell-on-ocean membrane of <code>icy_tide</code> is the two-layer limit (a test against the existing <code>h2 / (1 + h2 Lambda)</code> result). No Earth value is an input: Earth, Moon, Io, Europa, Mars, Jupiter and Saturn are <strong>outputs checked</strong> (TEST.984), as <code>tidal_rheology</code> already does for the Moon and Io.</p>
+<p><strong>4.3.1 Fluid bodies and stars.</strong> A body with no solid layer has <code>k2</code> set by its structure (the equilibrium tide, <code>k2</code> from the density profile; Jupiter near 0.59 from the structure, a polytrope n = 1 gives 0.26) and dissipates only by dynamical tides: inertial waves in the convective envelope, internal gravity waves at a radiative-convective boundary, and where a dilute or fuzzy core exists a resonance locking (the papers are added to the reference list by the slice that builds it, as R-ids). <code>Q'(omega)</code> then follows the frequency, not a constant, and low <code>Q'</code> appears only where a wave is excited. The first build takes the inertial-wave band from the convective envelope and the Rossby and thermal numbers of the structure and registers the efficiency of the wave excitation as a stand-in (tier educated guess from inferred physics, tweak L1 within the quoted range; the registry row is filed with the slice). It retires the fixed <code>k2/Q</code> of a gas giant in <code>tidal_heating</code> and the convective-envelope <code>Q'</code> of <code>star_pair_tides</code>.</p>
+<h3 id="44-one-torque-gen2298">4.4 One torque (GEN.2298)</h3>
+<p>For each line <code>k</code> of <code>E</code> and the body's Love number <code>k(omega_k)</code>, the induced quadrupole is <code>Q_k = (k2 R^5 / 3 G) E_k</code> and its lag is <code>arg k</code>. The three results of one call are:</p>
+<ul>
+<li>the <strong>torque</strong> on the body, <code>N = 3 sum_k eps . (E_k times the induced quadrupole)</code> plus the conservative figure torque <code>N_fig = 3 eps . (E_0 times I)</code>;</li>
+<li>the <strong>power</strong> dissipated, <code>P = - sum_k omega_k . ...</code>, which is the tidal heat of <code>interior_heat</code> (the heat box takes it as an input, as it does now);</li>
+<li>the <strong>reaction</strong> on the orbit: <code>-N</code> on the orbital angular momentum and <code>-P</code> less the spin energy change on the orbital energy, giving <code>da/dt</code>, <code>de/dt</code>, <code>di/dt</code> through the same Gauss equations the propagator's secular tier uses (<code>secular_rates</code>).</li>
+</ul>
+<p>With a scalar spin and a circular orbit this reduces to <code>spin_torques.gravitational_torque</code> and <code>tidal_heating.peale_power_w</code> (tests hold the match to rounding) and for a body in a synchronous orbit with an eccentric orbit it reduces to Peale's eccentricity tide. The two things it adds, which the scalar code cannot, are the <code>m = 1</code> lines (tilted spin: obliquity damping and the heat of obliquity tides) and the lines of <strong>several sources at once</strong>, so a moon sees its planet's and the star's tide in the same call.</p>
+<h3 id="45-spin-tilt-and-chaos-gen2301-to-gen2303">4.5 Spin, tilt and chaos (GEN.2301 to GEN.2303)</h3>
+<p>The state is the unit axis <code>s</code> and rate <code>omega</code> with <code>L = I . omega</code>. Over the age the generator integrates the <strong>orbit-averaged</strong> Euler equation <code>dL/dt = N_fig(E_0) + N_tide + N_impact</code>, with the orbit normal <code>n(t)</code> and its eccentricity given by the secular modes of the system (<code>System</code>, Laplace-Lagrange now in <code>secular_chain</code>; Kozai in <code>secular_rates</code>). The tiers are the propagator's:</p>
+<ol start="0">
+<li><strong>Adiabatic</strong>: the axis precesses about <code>n</code> at <code>alpha cos eps</code> with <code>eps</code> constant (adiabatic invariant) when <code>alpha</code> is far from every mode <code>s_k</code>; the existing <code>obliquity_variation.analyse</code> is the screen (resonance overlap), kept as the flag.</li>
+<li><strong>Cassini state</strong>: a locked or resonant body is at the fixed point of the same averaged equation; <code>cassini_state.mode_tilt_rad</code> becomes the root of <code>dL/dt = 0</code> of this equation, not a second theory. Tidal dissipation drives the approach (the <code>m = 1</code> line damps <code>eps</code> to the Cassini value).</li>
+<li><strong>Integrated</strong>: a flagged (overlapping or chaotic) planet is integrated on the averaged equations with steps of one twentieth of the fastest precession, in a numba kernel; the tilt history is stored as min, max, and the chaotic share (<code>obliquity_min_deg</code>, <code>obliquity_max_deg</code> exist). This replaces the <strong>draw from the flagged zone</strong> with the zone the integration visits, which is why Earth-without-Moon, Mars and the 0 to 85 degree swings come out of the physics (a validation against the published full studies, no tuning).</li>
+</ol>
+<p><code>alpha</code> is <strong>a function of time</strong>: moon formation (the moon-forming impact leaves a moon plane in the planet's equator and a spin vector from the angular-momentum sum, <code>giant_tilt.tilt_deg</code> generalised to every impact in GEN.2302), moon recession (<code>moon_history</code> per step), capture (irregular moons), loss, and a changing spin. So the Moon's tidal recession passes <code>alpha</code> through the resonance that governs Earth's history, and a moonless planet never does. The moons of a planet enter as torquers of the <strong>same</strong> equation, at each epoch of their history, not as the final <code>alpha</code> constant.</p>
+<h3 id="46-multi-axis-spin-gen2304-the-recommendation">4.6 Multi-axis spin (GEN.2304): the recommendation</h3>
+<p>A rigid body's spin has three parts: the axis in space, the rate, and, for a body with three different principal moments, the <strong>orientation of the body about that axis</strong>. A body that spins about its major axis, the minimum-energy state, has one axis and one rate; this holds for every planet and moon, where the tide damps any wobble in a time of at most <code>tau ~ mu Q / (rho K3^2 R^2 omega^3)</code>. For a small, slow, stiff body this time can exceed the age: such bodies (many asteroids and comets: 1P/Halley, 2060 Chiron-type comets, Hyperion, and the tumbling asteroids 4179 Toutatis and 99942 Apophis) stay in <strong>non-principal-axis rotation</strong>, and their spin vector in space is not constant. Recommendation (decision card, option 1): store the spin vector and the principal moments for every body, and integrate the free rotation (Euler's equations, a quaternion for the orientation) only for bodies whose own damping time, computed from the same <code>body_response</code> and size, is longer than their age. No size cutoff is set by hand: the damping time decides. Planets, moons, and stars never tumble, by the same test.</p>
+<h3 id="47-stars-and-compact-remnants-gen2305">4.7 Stars and compact remnants (GEN.2305)</h3>
+<p>A star is a <code>MassObject</code> like the rest: it has a spin, a figure from its structure (moment factor from its polytrope or the stellar model, <code>J2</code> from its spin, so its oblateness is physical), and it <strong>receives</strong> the tide of its planets and companions through the same <code>rotation_dynamics.torque</code>. Magnetic braking and the gyrochronology draw stay in <code>spin</code> (they are not gravity); the tidal part moves from <code>star_pair_tides</code> into the core. Compact remnants keep the angular momentum they were born with (neutron stars from the progenitor core, black holes a* as now) as a vector, with the figure of a neutron star or a white dwarf from <code>neutron_star_structure</code> and the white dwarf table.</p>
+<h2 id="5-migration-plan">5. Migration plan</h2>
+<p><strong>Rule:</strong> a slice moves callers onto the core in the same change that adds it, or it does not merge (the repo's wiring-register rule); no old function stays beside the new one (no shims); each slice lists the functions it deletes.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Slice</th>
+<th>Items</th>
+<th>Output?</th>
+<th>Retires</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Spin and figure on <code>MassObject</code>; one writer; guard test</td>
+<td>GEN.2294, TEST.983</td>
+<td>none (same numbers)</td>
+<td>28 loose writers, <code>tidal_spin.moment_factor</code> per-kind table</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>tidal_forcing</code> (tensor lines) beside <code>tide_sources</code> with equality tests, then <code>tide_sources</code> reads it</td>
+<td>GEN.2295</td>
+<td>none</td>
+<td><code>tide_sources</code> geometry, <code>kepler_mean_inverse_cube</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>body_response</code> single layer and two layer limits equal to <code>tidal_rheology</code> and <code>icy_tide</code>; then solid layers; then liquid layers</td>
+<td>GEN.2296</td>
+<td>none, then census</td>
+<td>the five Love number sites</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Giants and stars: dynamical tide</td>
+<td>GEN.2297</td>
+<td><strong>epoch</strong></td>
+<td>fixed <code>k2/Q</code> of giants and stars</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>rotation_dynamics.torque</code> and its reaction on the orbit</td>
+<td>GEN.2298</td>
+<td>none (limits)</td>
+<td><code>spin_torques</code> constants, <code>moon_orbits</code> drift formula, <code>peale_power_w</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Ports: spin and moon orbits; heat, circularisation, ocean tide; star pairs</td>
+<td>GEN.2299, GEN.2300</td>
+<td><strong>epoch</strong></td>
+<td><code>body_spin</code>, <code>star_pair_tides</code> torque, <code>ocean_tides._love_k2</code>, <code>heavy_liquid_tide</code> k2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Spin vector dynamics: averaged equation, tiers 0 to 2</td>
+<td>GEN.2301</td>
+<td><strong>epoch</strong></td>
+<td><code>settle_obliquity</code> draw, <code>chaotic_tilt</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tilt history with moon formation, recession, capture; impacts as angular momentum vectors</td>
+<td>GEN.2302</td>
+<td><strong>epoch</strong></td>
+<td><code>giant_tilt.tilt_after_merger_deg</code> private sum, <code>impact_spin</code> scalar draw becomes the vector</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Cassini states from the same equation</td>
+<td>GEN.2303</td>
+<td><strong>epoch</strong></td>
+<td><code>cassini_state</code> private relation, <code>settle_moon_tilts</code> draw</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Tumbling</td>
+<td>GEN.2304</td>
+<td><strong>epoch</strong></td>
+<td>none</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Stars and remnants</td>
+<td>GEN.2305</td>
+<td><strong>epoch</strong></td>
+<td><code>star_pair_tides.spin_state</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>Motion callers (the eight movers) onto <code>position_at</code> and the propagator; guard test for private period, Hill, Roche</td>
+<td>GEN.2306, TEST.983</td>
+<td>owned by GEN.2159 to GEN.2163</td>
+<td>8 movers</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Validation suite</td>
+<td>TEST.984</td>
+<td>none</td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>Paired census and epoch, on Boss's go after the 8.1 build</td>
+<td>GEN.2307</td>
+<td>the one run</td>
+<td></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Retire dead modules; docs</td>
+<td>GEN.2308, DOC.136</td>
+<td>none</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Slices 1, 2, 3 (solid), 5 and 12 are pure and need no census; slices 4 and 6 to 11 move output and wait for the single paired census and epoch (Boss: not to be run until his word after the 8.1 build). The slices are cut so each can be tested alone against the old code: a result that equals the old code to rounding in the limits where the old code is exact is the merge condition, and a number that moves is logged in the census report with the physical cause.</p>
+<h2 id="6-coordination">6. Coordination</h2>
+<ul>
+<li><strong>GEN.2209 and GEN.2210 (B9, gravity library; <code>sources(host, scale)</code>)</strong>: slice 2 and 5 call them; this work files no second library. Until GEN.2210 lands, <code>tidal_forcing</code> takes an explicit source list in the same shape.</li>
+<li><strong>GEN.2159 to GEN.2163 (engine, propagator, thread 3)</strong>: orbit and motion callers are theirs; the reaction of a tide on the orbit (slice 5) enters their secular tier as a rate source.</li>
+<li><strong>The air model (physics/air_*.py)</strong>: reads spin, tilt and tide results; the tilt history gives the seasonal range it already reads (<code>obliquity_min_deg</code>, <code>obliquity_max_deg</code>).</li>
+<li><strong>Class O molten worlds (PR 8002, GEN.2287 to GEN.2292)</strong>: liquid-rock layers of slice 3 are the layer their tides need; one <code>body_response</code> serves both.</li>
+<li><strong>GEN.2144 cluster ages</strong>: none, except that <code>sources</code> at cluster scale is the star case of 4.2.</li>
+</ul>
+<h2 id="7-open-questions-for-boss-as-decision-cards">7. Open questions (for Boss, as decision cards)</h2>
+<ol>
+<li><strong>Multi-axis spin.</strong> Option 1 (recommended): spin vector everywhere, free rotation only where the body's own damping time exceeds its age (4.6). Option 2: vector only, no tumbling. Option 3: full rigid-body state (quaternion plus body-frame rates) for every body.</li>
+<li><strong>Dynamical tide first build</strong> (4.3.1). Option 1 (recommended): inertial waves in the convective envelope plus a registered efficiency stand-in, resonance locking later. Option 2: build resonance locking now. Option 3: equilibrium tide only.</li>
+</ol>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

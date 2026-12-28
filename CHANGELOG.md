@@ -2,6 +2,149 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5397+db293.gen150.api15] - 2026-12-27
+
+**Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.
+
+### Added
+- `planetgen engine soak` (`--quick` for minutes, the default for hours): a private Redis, MySQL and engine, the same real jobs run twice (left alone, and with a seeded schedule of faults: a job killed, the engine killed, Redis and MySQL restarted, an update-style drain), the results compared with the undisturbed run, and a written report that names each fault, the work redone, any unit finished twice and the memory gate's holds.
+- `PLANETGEN_MEMORY_LIMIT_MB` makes the engine's memory gate see a smaller machine, so an operator (or the soak) can keep the engine to part of a shared box.
+
+### Changed
+- The galaxy digest the engine's kill tests use moved from the tests into the product (`planetgen/db/galaxy_digest.py`) so the soak compares galaxies with the same code.
+
+## [8.0.5396+db293.gen150.api15] - 2026-12-27
+
+**Headline:** The engine's two long kill tests stay off the hosted PR check, as the other long generation tests do.
+
+### Changed
+- `test_engine_kill_sectors.py` and `test_engine_kill_backfill.py` (each draws a galaxy three times with units killed, 25 minutes or more) ran past the 1,500 s limit on the hosted machines and crashed their workers, which also took the control database of a neighbouring test with them. They are listed in `scripts/data/hosted_skip.txt`; they still run in the full suite and on the lane machines.
+
+## [8.0.5395+db293.gen150.api15] - 2026-12-27
+
+**Headline:** Space nothing has been built in now has a stored pull: one point mass for each 0.25 pc cell that holds a massive object.
+
+### Added
+- `galaxy_cell_gravity` (migration 0293, DB.155): for each 0.25 pc cell (the Morton `cell_key` the object tables already hold) the count of unbuilt massive objects of each kind (neutron star, black hole, other), their summed mass, their mass-weighted center and the epoch the positions hold at. `db/cell_gravity.py` makes it from the scatter and the bright stars (`rebuild`), checks it against them (`check`) and reads a row as the `CellSummary` the field evaluator uses (`summary_of`). No scatter row changes.
+
+### Changed
+- The cell gravity table is kept in step (GEN.2207): building a sector (its bright stars and scattered phenomena), deleting a sector, deleting a cell's unbuilt stars and pruning an unfinished band each bring only the cells they touch back to what the object tables hold, and a clear of the scatter ends by making the table again. The scatter stage that makes the block light totals (`refresh-block-lights`, `fill-block-totals`) ends by making the table from the finished scatter, with a progress line and its time in hours, minutes and seconds. Nothing reads the table yet (GEN.2208).
+
+## [8.0.5394+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The one air-loss law, per species and for every body mass: star pull, hydrodynamic outflow and Jeans escape summed, hydrogen and helium kept apart (slice E7d, nothing wired).
+
+### Added
+- **`physics/air_loss.py`** (GEN.2213 and GEN.2204, E7d of the epoch-stepped air plan): a pure module on `air_fluxes` and `thermosphere`. The star's tide divides the XUV energy-limited mass by the Hill-sphere factor and sends the gas over a filled lobe out on the dynamical time; the energy-limited mass goes to the lightest species first and drags every lighter-than-crossover species with it (so helium leaves with hydrogen only while hydrogen carries it); thermal Jeans loss of every species at its own density at the exobase, held to the diffusion cap; one energy budget for all three. No mass cut and no XUV ceiling: a giant above 20 Earth masses loses gas by the same law. `escape` hands the integrator the ledger flux of one step; `integrate` gives the share kept as what the integral leaves (kept plus lost is the starting inventory), with no draw. Stand-ins AL1 to AL4 (registry section 6.353). Nothing reads the module yet.
+
+**Generation affects:**
+- nothing (a module and its tests; nothing wired).
+
+## [8.0.5393+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The ten tables that hold objects with mass now have one place that says which columns they share, ready for the one core table and three profile tables.
+
+### Added
+- `db/kind_columns.py` (GEN.565, DB.74 slices 1 and 2): reads the columns of the stars, planets, moons, belts, comets, black holes, neutron stars, rogue planets, interstellar comets and asteroid fields from the schema and says which names three or more of them hold (368), which a kind of every family holds (36, the core table's candidates), and the one name two kinds declare with two types (`planet_class`, to settle before the split). `read` and `select_list` ask for a kind's columns by name and fail on a misspelling before the database does; `home` says which table holds a column (the kind table itself until the migration). No schema or stored value changes; the migration is DB.74's third slice.
+
+## [8.0.5392+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The design for one gravity core for orbit, motion, tilt, spin and tides is written and its work is filed.
+
+### Changed
+
+The design for one gravity core for orbit, motion, tilt, spin and tides is in `docs/design/orbits/unified-gravity-core.md`, with its items GEN.2293 to GEN.2308, TEST.983, TEST.984 and DOC.136 filed in the roadmap.
+
+## [8.0.5391+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The phosphorus supply law is built as pure functions (`physics/nutrient_supply.py`, not wired yet): rock P from uplift, stream power capacity, apatite kinetics and the runoff cap, to the oxygen that buried phosphorus supports.
+
+### Changed
+
+- `physics/nutrient_supply.py` with 18 registered stand-ins (PSP1 to PSP18, plan section 6.352) and `test_nutrient_supply.py`. Two stand-ins are Earth-anchored and say so (PSP10, PSP16); the apatite rate prefactor PSP3 is NOT READ (Hao et al. print relative rates only).
+- Wiring register rows naming GEN.2131 as the reader (the life energy build).
+
+## [8.0.5390+db292.gen150.api15] - 2026-12-27
+
+**Headline:** TODO now carries the seven items the algorithm tightening audit confirmed (GEN.2310, GEN.2311, GEN.2312, TEST.986, TEST.987, TEST.988, DOC.138).
+
+### Changed
+- TODO: filed GEN.2310 (re-validate the system after late additions and removals), TEST.986 (read-only water, carbon and nitrogen inventory check), GEN.2311 (reservoirs as ledger entries), DOC.138 (stage order document and test), GEN.2312 (one definition of water's freezing and critical temperatures), TEST.987 (oxygen-edge guard for every class and the gate table) and TEST.988 (unit-stream guard for the late passes).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5389+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Four tests that went red when the engine became a service now test what the engine does today.
+
+### Fixed
+- The command-line math check test starts the engine it needs, as the other tests that run commands do.
+- The tests of the old detached-worker reaper (`redisqueue.start_detached`, removed with the detached spawn) are deleted, and the two docs that named it are corrected.
+- The warm-up test expects what PR 7941 made the rule: a warm-up is refused while a generation run holds the machine.
+
+## [8.0.5388+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Belts that share a border, or that no planet's orbit separates, are now one belt.
+
+### Changed
+- **Adjacent asteroid belts merge into one belt** (GEN.2196, Boss, 12-22). The unfinished tail of the planet chain and the outer disk past it met at the growth limit and were two belts with no planet between them. A snow-line bump or a rubble belt that overlapped or lay beside another stretch was a third. `belt_origin` now joins every run of stretches that no planet's orbit separates before it traces them: the mass is the sum of the parts (an overlap counted once), the giants' clearing and an instability are worked out over the whole stretch, the cause is the outer disk if one part is that and otherwise the heaviest part, the others are the belt's other causes, its sentence says what it took in, and it is drawn at the distance with half of its solids inside it, so its size law and makeup are those of where its solids are. The ten planets a belt promotes from its members stay per belt, so a system whose tail had round members now promotes fewer. The spacing step that kept the tail and the disk a fixed distance apart is removed.
+
+generation-output: changed
+generation-affects: fill
+
+**Generation affects:**
+- fill: a system whose planets end in a rocky planet has one outer belt where it had a tail and an outer disk; a few have one belt where a snow-line bump or rubble belt stood beside another.
+
+## [8.0.5387+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Class O is the molten world: a body whose stored surface lava covers at least half of it.
+
+### Changed
+- A new hard `molten` gate in `planet_class_fit.json` (true for O, false for every other terrestrial row, null for giants), read from the new `lava_surface` quantity; a molten body is O and never N, Q, Z, A, S, C or D (GEN.2288).
+- The letter O leaves `reserve`; the class text, the quantity and the tests are added. The two `test_web_generate` tests that used the retired class O ask for class F.
+- Moves the letter of every molten body (about 0.13 percent of rocky bodies); a derived refill of stored classes and the paired census come with the 8.1 rebaseline.
+
+## [8.0.5386+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The first six modules of the epoch-stepped air model: ledger, fluxes, nitrogen and argon, integrator, life coupling and the flame-temperature oxygen limit, none wired yet.
+
+### Added
+- **`physics/air_state.py`, `air_fluxes.py`, `air_nitrogen.py`, `air_integrator.py`, `air_life.py`, `flame_limit.py`** (GEN.2237 to GEN.2242, slices E1 to E6 of `docs/design/composition/epoch-stepped-air.md`): the state and conservation ledger (every element and the reducing equivalents, over air, ocean, crust, mantle, core, melt, space and delivery), the flux laws on it (escape per species lightest first, photolysis, outgassing, silicate and oxidative weathering, phase changes, delivery), the nitrogen sinks and the 40Ar clock, an implicit integrator, a class's carbon fixed as gas changes in the order the reagents allow, and the oxygen cap from flame temperature for any diluent. Nothing reads these modules yet; the swap is slice E7.
+
+**Generation affects:**
+- nothing (new modules and their tests; nothing wired).
+
+## [8.0.5385+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The dataset backup variable is listed with the variables the settings model leaves out.
+
+### Fixed
+- **`test_settings`** lists `PLANETGEN_DATASET_BACKUP` (read at setup by `datasets/fetch.py`) with its reason, so the check that every variable the code reads is named passes again.
+
+**Generation affects:**
+- nothing (tests only).
+
+## [8.0.5384+db292.gen150.api15] - 2026-12-27
+
+**Headline:** TODO now carries the nine epoch-stepped air slices (GEN.2237 to GEN.2245) that PR 7989's design planned.
+
+### Changed
+- TODO: filed GEN.2237 to GEN.2245 (slices E1 to E9 of the epoch-stepped coupled air model: state and ledger, flux library, nitrogen and argon, integrator, life coupling, oxygen limit from flame physics, the swap to a new epoch, measure and census, docs and cleanup).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5383+db292.gen150.api15] - 2026-12-27
+
+**Headline:** Three tests and the test preflight now give the code the inputs it asks for.
+
+### Fixed
+- **`test_hydrosphere`** and **`test_clathrate_wiring`** build their stand-in bodies with a star of age 4.6 Gyr, because the standing of surface ice reads the star's age and refuses a body with none. The test preflight takes an empty `PLANETGEN_TEST_MYSQL_PASSWORD` as a password (a stock MySQL has none, as in CI), so `test_progress_log` and `test_redis_cleanup`, which run `scripts/test.py`, no longer exit 2.
+
+**Generation affects:**
+- nothing (tests only).
+
 ## [8.0.5382+db292.gen150.api15] - 2026-12-26
 
 **Headline:** TODO now carries three job-engine bugs found by the first soak runs (OPS.446, OPS.447, OPS.448).

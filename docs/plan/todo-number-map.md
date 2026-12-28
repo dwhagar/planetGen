@@ -16,16 +16,16 @@ release is stamped.
 | UX | UX.372 |
 | MAP | MAP.444 |
 | NAV | NAV.85 |
-| GEN | GEN.2287 |
+| GEN | GEN.2313 |
 | PERF | PERF.307 |
 | DB | DB.156 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.983 |
+| TEST | TEST.989 |
 | USR | USR.33 |
 | OPS | OPS.449 |
-| DOC | DOC.136 |
+| DOC | DOC.139 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
 

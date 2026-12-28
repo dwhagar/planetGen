@@ -268,6 +268,7 @@ A note's own status line, at its top, is the authority; this page only points at
 | [sky-system-view.md](orbits/sky-system-view.md) | The sky behind a system in the System View: light-time, stars, glow, picking, stand-ins | built (stored stars; tiers open) |
 | [gravity-map.md](orbits/gravity-map.md) | The field of a sector as a heat map | plan (phase 3 of 9.0) |
 | [gravity-library.md](orbits/gravity-library.md) | One gravity rule from the galaxy to a moon: cell point masses, the library, the recursive sources | plan (8.1) |
+| [unified-gravity-core.md](orbits/unified-gravity-core.md) | One code path for orbit, motion, tilt, spin and tides: the tidal tensor, the layered body response, the torque, tilt by integration | plan (8.1) |
 
 ## Maps and the web interface
 
