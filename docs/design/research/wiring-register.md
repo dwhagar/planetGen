@@ -255,3 +255,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | row | 6.353:AL1 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL2 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL4 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.giant_composition | GEN.2219 | the heavy-element share, the ice share and the regime line that name a giant's class (GEN.2219), the draw's regime (GEN.2220) and its envelope templates (GEN.2221); built on the shared branch, which moves output and waits for the paired census |
+| row | 6.355:GCL2 | GEN.2221 | the gas giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
+| row | 6.355:GCL3 | GEN.2221 | the ice giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
+| row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (`planet_class_fit.json`) in the output-moving slice |
