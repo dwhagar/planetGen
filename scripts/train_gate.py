@@ -54,6 +54,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import pregate  # noqa: E402  (the pre-gate's set-file reader and the two set files, reused so the gate holds the same guards)
 DURATIONS = os.path.join(ROOT, "scripts", "data", "gate_durations.json")
 KNOWN = os.path.join(ROOT, "scripts", "data", "known_reds.json")
+NEEDS_ROOT = os.path.join(ROOT, "scripts", "data", "needs_root.txt")
 
 BIG_MODULES = frozenset((
     "__init__", "tuning", "store", "models", "system", "planet", "planets", "query", "sheet", "build", "units", "draw", "config",
@@ -327,6 +328,27 @@ def run_pytest(command, cwd, env, handle, limit, stall=STALL_S, poll=POLL_S):
             return 125
 
 
+def needs_root(path, listed=None):
+    """Whether a file's pytest runs as root when the gate itself does not (Boss, 12-28, TEST.966): the files of `scripts/data/needs_root.txt`, which test the deploy
+    scripts as the user that runs them on a server. A hosted runner's user is not root, so the log folder check of `rootpaths.py` warned there. Never true for root itself."""
+    if os.geteuid() == 0:
+        return False
+    if listed is None:
+        try:
+            with open(NEEDS_ROOT, encoding="utf-8") as handle:
+                listed = {line.split()[0] for line in handle if line.strip() and not line.startswith("#")}
+        except OSError:
+            listed = set()
+    return path in listed
+
+
+def pytest_command(path, workers, limit, test_limit, as_root=False):
+    """The command of one file's pytest. As root (`sudo --preserve-env`, which keeps the job's environment) it writes no bytecode, so the checkout keeps no file the runner cannot remove."""
+    command = [sys.executable, "-m", "pytest", path, "-n", str(workers), "--dist", "worksteal", "--tb=short", "-rfE",
+               "-o", f"timeout={min(limit, test_limit)}", "-p", "no:cacheprovider", "-q"]
+    return ["sudo", "--preserve-env", "env", "PYTHONDONTWRITEBYTECODE=1"] + command if as_root else command
+
+
 def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=None, say=print, claims=None, owner=None, slot=None, test_limit=1500):
     """Runs the files of `shard` (k, n) one at a time, appending a line per file to `results`; files already there are skipped.
 
@@ -363,8 +385,7 @@ def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=N
         log = os.path.join(logdir, path.replace("/", "_") + ".log")
         started = time.monotonic()
         with open(log, "w", encoding="utf-8") as handle:
-            code = run_pytest([sys.executable, "-m", "pytest", path, "-n", str(workers), "--dist", "worksteal", "--tb=short", "-rfE",
-                               "-o", f"timeout={min(limit, test_limit)}", "-p", "no:cacheprovider", "-q"], SRC, env, handle, limit)
+            code = run_pytest(pytest_command(path, workers, limit, test_limit, as_root=needs_root(path)), SRC, env, handle, limit)
         seconds = time.monotonic() - started
         with open(log, encoding="utf-8", errors="replace") as handle:
             last = (handle.read().strip().splitlines() or [""])[-1][:100]
