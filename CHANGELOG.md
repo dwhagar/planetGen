@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5408+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The molten world's class page sentence is two sentences, so it keeps the plain-words length limit.
+
+### Changed
+- **`physics/data/planet_classes.json`**: the Class O sentence ("A molten world: its surface is an ocean of liquid rock, over half of it melted, under no air or an air of rock vapor and the gases the melt gave up.") was 31 words against the limit of 30 (UX.252); the same words now read as two sentences. `test_plain_words` was red on main for it.
+
+**Generation affects:**
+- nothing (class page text only; no stored value changes).
+
 ## [8.0.5407+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The architecture map test no longer depends on no method being called `ping`.
