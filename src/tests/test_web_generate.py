@@ -1497,19 +1497,19 @@ def test_generate_py_phenomenon_output_writes_a_file_and_no_database(tmp_path):
 
 
 def test_system_request_passes_a_class_request_on_and_refuses_a_bad_one():
-    spec = system_page.system_request({"planet_class": "o", "condition": "mass_earth>=1", "force_life_class": "4C"})
-    assert "--class=O" in spec["argv"] and "--condition=mass_earth>=1" in spec["argv"] and "--force-life-class=4c" in spec["argv"] and spec["asks"] is True
+    spec = system_page.system_request({"planet_class": "f", "condition": "mass_earth>=1", "force_life_class": "4C"})
+    assert "--class=F" in spec["argv"] and "--condition=mass_earth>=1" in spec["argv"] and "--force-life-class=4c" in spec["argv"] and spec["asks"] is True
     assert system_page.system_request({})["asks"] is False
     for form, word in (({"planet_class": "AB"}, "not a planet class"), ({"force_life_class": "12"}, "not a life class"), ({"condition": "bogus>=1"}, "not a quantity"),
-                       ({"planet_class": "O", "system_file": '{"slots": [{"type": "planet", "conditions": "mass_earth>=1"}]}'}, "slots")):
+                       ({"planet_class": "F", "system_file": '{"slots": [{"type": "planet", "conditions": "mass_earth>=1"}]}'}, "slots")):
         with pytest.raises(generate_page.FormError, match=word):
             system_page.system_request(form)
     with pytest.raises(generate_page.FormError, match="planet class"):
-        system_page.system_request({"result_kind": "comet", "planet_class": "O"})
+        system_page.system_request({"result_kind": "comet", "planet_class": "F"})
 
 
 def test_system_page_shows_what_came_of_a_class_request(site, client):
-    resp = _post_system(client, name="Askd", planet_class="O", star_type="G2V", stars="1", num_orbits="1")
+    resp = _post_system(client, name="Askd", planet_class="F", star_type="G2V", stars="1", num_orbits="1")
     html = resp.get_data(as_text=True)
     assert resp.status_code == 200, html
     assert 'name="planet_class"' in html and 'name="condition"' in html and 'name="force_life_class"' in html

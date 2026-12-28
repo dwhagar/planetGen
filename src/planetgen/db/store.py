@@ -6999,6 +6999,16 @@ def run_step(conn, plan, label):
     raise KeyError(f"no step {label!r} in the plan: {[name for name, _ in plan]}")
 
 
+def _remake_cell_gravity(conn, tables=None):
+    """
+    GEN.2207: makes the cell gravity table again from the scatter that is left (`db.cell_gravity.rebuild`), the step a bulk clear of scatter rows ends its deletes with. A clear that
+    must end with its `TRUNCATE` (so a stop before it is not taken for a done clear) names the `tables` that will be left, and the table is made from those before the truncate.
+    """
+    from planetgen.db import cell_gravity
+
+    cell_gravity.rebuild(conn, get_orbit_epoch_unix(conn) or 0.0, tables=tables or cell_gravity.TABLES)
+
+
 def clear_bright_stars_plan():
     """The steps of `clear_bright_stars` in order, as `(label, function)`: the labels are the pieces of the unit that runs it (OPS.196). The `TRUNCATE` comes last, so a clear stopped before it is not taken for one that is done."""
     from planetgen.db import block_lights
@@ -7017,6 +7027,7 @@ def clear_bright_stars_plan():
         ("Putting the sectors' bright-star levels back", _forget_bright_levels),
         ("Forgetting the scatter's threshold and seed", forget_threshold),
         ("Forgetting that the scatter was drawn", forget_drawn),
+        ("Taking the star pull out of the cell gravity table", lambda conn: _remake_cell_gravity(conn, ("phenomenon_scatter",))),      # GEN.2207: the cells only the stars held lose their row
         ("Emptying bright_stars", lambda conn: conn.execute("TRUNCATE TABLE bright_stars")),
     ]
 
@@ -7055,11 +7066,15 @@ def _forget_bright_levels(conn):
 def delete_unbuilt_bright_stars(conn, address):
     """Deletes the stars of one cell that no system was built around, with their members: what a run that failed
     before it recorded a level left behind, drawn again whole. `address` is `(shell, band, wedge)`."""
+    from planetgen.db import cell_gravity     # GEN.2207: the cells these stars were in lose their pull
+
     where = "shell_index = ? AND band_index = ? AND wedge_index = ? AND star_system_id IS NULL"
+    touched = cell_gravity.keys_where(conn, "bright_stars", where, tuple(address))
     scatter_systems.delete_member_trees_where(
         conn, "bright_stars", "t.shell_index = ? AND t.band_index = ? AND t.wedge_index = ? AND t.star_system_id IS NULL",
         tuple(address))
     conn.execute(f"DELETE FROM bright_stars WHERE {where}", tuple(address))
+    cell_gravity.sync_keys(conn, touched, get_orbit_epoch_unix(conn) or 0.0)
 
 
 def _cell_tiers(limits, cells):
@@ -7080,11 +7095,16 @@ def _cell_tiers(limits, cells):
 
 def _delete_bright_stars_by_id(conn, ids, batch_size=500):
     """Deletes the bright stars with these ids and their member trees."""
+    from planetgen.db import cell_gravity     # GEN.2207: the cells they were in lose their pull
+
+    epoch = get_orbit_epoch_unix(conn) or 0.0
     for start in range(0, len(ids), batch_size):
         chunk = ids[start:start + batch_size]
         marks = ", ".join("?" for _ in chunk)
+        touched = cell_gravity.keys_where(conn, "bright_stars", f"id IN ({marks})", tuple(chunk))
         scatter_systems.delete_member_trees_where(conn, "bright_stars", f"t.id IN ({marks})", tuple(chunk))
         conn.execute(f"DELETE FROM bright_stars WHERE id IN ({marks})", tuple(chunk))
+        cell_gravity.sync_keys(conn, touched, epoch)
 
 
 NO_MASS_LIMIT_SOL = 1.0e300
@@ -7141,6 +7161,7 @@ def clear_bright_star_pass_plan(part, limits, masses):
         (members[0], lambda conn: scatter_systems.delete_member_trees_scanning(conn, "bright_stars", members[1], members[2])),
         (stars[0], lambda conn: batched.repeat(conn, stars[1], stars[2], label=stars[3])),
         ("Deleting the stars between the two limits", delete_between),
+        ("Taking the removed stars' pull out of the cell gravity table", lambda conn: _remake_cell_gravity(conn)),      # GEN.2207
         ("Putting the sectors' bright-star levels back", _forget_bright_levels),
         ("Forgetting what the removed pass recorded", lambda conn: conn.execute(f"UPDATE galaxy_shape SET {forget}")),
         ("Forgetting that the pass was drawn", forget_drawn),
@@ -7350,6 +7371,7 @@ def clear_phenomenon_scatter_plan():
 
     return [
         ("Emptying phenomenon_scatter", lambda conn: conn.execute("TRUNCATE TABLE phenomenon_scatter")),
+        ("Taking the phenomenon pull out of the cell gravity table", lambda conn: _remake_cell_gravity(conn)),      # GEN.2207: the cells only these held lose their row
         ("Taking the point light out of the block parts", lambda conn: block_lights.forget_parts(conn, "points")),      # GEN.1476: their light leaves the parts with them
         ("Forgetting the phenomenon numbering", lambda conn: scatter_uids.forget(conn, scatter_uids.PHENOMENON_COUNTER)),
         ("Deleting the phenomena's member systems", lambda conn: scatter_systems.delete_all_member_trees(conn, "phenomenon_scatter")),
@@ -7736,6 +7758,9 @@ def mark_phenomena_built(conn, scatter_ids):
     """Stamps the scattered phenomena a sector's save has built."""
     ids = [int(value) for value in scatter_ids]
     if ids:
+        from planetgen.db import cell_gravity     # GEN.2207: a built phenomenon leaves its cell's pull
+
+        touched = cell_gravity.keys_of_ids(conn, "phenomenon_scatter", ids)
         marks = ", ".join("?" * len(ids))
         for row in conn.execute(
                 f"SELECT kind, COALESCE(subtype, '') AS subtype, COUNT(*) AS n FROM phenomenon_scatter"
@@ -7744,6 +7769,7 @@ def mark_phenomena_built(conn, scatter_ids):
                          (int(row["n"]), row["kind"], row["subtype"]))
         conn.executemany("UPDATE phenomenon_scatter SET built_at = CURRENT_TIMESTAMP WHERE id = ?",
                          [(value,) for value in ids])
+        cell_gravity.sync_keys(conn, touched, get_orbit_epoch_unix(conn) or 0.0)
 
 
 UNTOUCHED_LEVEL = -1.0
@@ -8140,6 +8166,9 @@ def forget_sector_fill(conn, address):
 
     block_stats.refresh_chain(conn, address)
     block_lights.refresh_chain(conn, address)    # MAP.259: its stars that were built are pre-placed again
+    from planetgen.db import cell_gravity     # GEN.2207: the objects that were built are unbuilt again, so their cells have their pull back
+
+    cell_gravity.sync_keys(conn, cell_gravity.keys_of_address(conn, address), get_orbit_epoch_unix(conn) or 0.0)
     galaxy_counts.forget(conn, address, figures_before)    # DB.121: its counts leave the running totals, last
 
 
@@ -8208,6 +8237,9 @@ def delete_unfinished_band(conn, limits, keep_addresses=(), batch_size=500):
         " WHERE luminosity_w < ? AND star_system_id IS NULL"
         " GROUP BY shell_index, band_index, wedge_index", (max(floors),)).fetchall()
     cells = [(row["shell_index"], row["band_index"], row["wedge_index"]) for row in rows]
+    from planetgen.db import cell_gravity     # GEN.2207: the cells they were in lose their pull
+
+    epoch = get_orbit_epoch_unix(conn) or 0.0
     cells = [cell for cell in cells if cell not in keep]
     tiers = _cell_tiers(limits, cells)
     deleted = 0
@@ -8217,6 +8249,9 @@ def delete_unfinished_band(conn, limits, keep_addresses=(), batch_size=500):
         for start in range(0, len(mine), batch_size):
             chunk = mine[start:start + batch_size]
             placeholders = ", ".join("(?, ?, ?)" for _ in chunk)
+            touched = cell_gravity.keys_where(
+                conn, "bright_stars", f"luminosity_w < ? AND star_system_id IS NULL AND (shell_index, band_index, wedge_index) IN ({placeholders})",
+                (below_luminosity_w, *[value for cell in chunk for value in cell]))
             scatter_systems.delete_member_trees_where(
                 conn, "bright_stars", "t.luminosity_w < ? AND t.star_system_id IS NULL"
                 f" AND (t.shell_index, t.band_index, t.wedge_index) IN ({placeholders})",
@@ -8226,6 +8261,7 @@ def delete_unfinished_band(conn, limits, keep_addresses=(), batch_size=500):
                 f" AND (shell_index, band_index, wedge_index) IN ({placeholders})",
                 (below_luminosity_w, *[value for cell in chunk for value in cell]))
             deleted += cur.rowcount
+            cell_gravity.sync_keys(conn, touched, epoch)
     return deleted
 
 
@@ -8413,7 +8449,11 @@ def keep_charted_name(conn, star_system_id, uid):
 def mark_bright_star_filled(conn, bright_star_id, star_system_id):
     """Links a pre-placed star to the system its sector's fill built
     around it. A star of a cluster (GEN.359) passes its cluster to every star of the system."""
+    from planetgen.db import cell_gravity     # GEN.2207: a star built into a system leaves its cell's pull
+
+    touched = cell_gravity.keys_of_ids(conn, "bright_stars", [bright_star_id])
     conn.execute("UPDATE bright_stars SET star_system_id = ? WHERE id = ?", (star_system_id, bright_star_id))
+    cell_gravity.sync_keys(conn, touched, get_orbit_epoch_unix(conn) or 0.0)
     conn.execute("UPDATE stars SET cluster_id = (SELECT cluster_id FROM bright_stars WHERE id = ?) WHERE star_system_id = ?",
                  (bright_star_id, star_system_id))
     cluster = conn.execute("SELECT cluster_id FROM bright_stars WHERE id = ?", (bright_star_id,)).fetchone()
@@ -8717,7 +8757,11 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         conn.executemany("UPDATE stars SET cluster_id = ? WHERE star_system_id = ?", cluster_links)
         name_clusters(conn, [cluster_id for cluster_id, _system_id in cluster_links])
     if bright_star_links:
+        from planetgen.db import cell_gravity     # GEN.2207: the stars this sector built leave their cells' pull
+
+        built_cells = cell_gravity.keys_of_ids(conn, "bright_stars", [link[0] for link in bright_star_links])
         _update_by_id(conn, "bright_stars", ("star_system_id",), bright_star_links, touch=True)
+        cell_gravity.sync_keys(conn, built_cells, get_orbit_epoch_unix(conn) or 0.0)
     if built_tree_ids:  # GEN.315: a built row's members and nodes are its system's stars and orbit_nodes now
         scatter_systems.delete_member_trees(conn, "bright_stars", built_tree_ids)
     if built_phenomenon_tree_ids:       # GEN.1893: the same for a remnant row whose companions the system holds

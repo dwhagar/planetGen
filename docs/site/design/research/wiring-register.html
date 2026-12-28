@@ -361,7 +361,7 @@ main{padding:16px 16px 60px}}
 | module | planetgen.physics.cluster_state | GEN.2179 | the state of a bound cluster at any age (GEN.2177): mass, half-mass radius, density, dispersion, N, relaxation and core-collapse times and the regime; built ahead of its readers, the member's path in the cluster potential (GEN.2179), the encounter effects (GEN.2180) and the dense-core collisions (GEN.2182) |
 | module | planetgen.physics.cluster_encounters | GEN.2180 | the deterministic encounter stream of a cluster star (GEN.2178), with the survival fraction held to <code>cluster_unbinding</code>'s; built ahead of its reader, the encounter effects on a system (GEN.2180) |
 | module | planetgen.physics.orbit_regime | GEN.2158 | the regime labels are read by the wide-node history and the orbit regime stage |
-| module | planetgen.physics.gravity_field | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
+| function | planetgen.physics.gravity_field.aggregated_error | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
 | function | planetgen.physics.event_record.to_columns | GEN.2143 | the writers of the late-event times, the impacts and the fuses (GEN.2143, GEN.2147, GEN.2151, GEN.2152) fill the <code>orbital_events</code> row of schema v292 from the record |
 | module | planetgen.physics.orbit_value | GEN.2159 | the Orbit value is the type of the event record's orbit before and after an event, and is adopted first by the new code of B4 and the engine (GEN.2141, GEN.2159) |
 | module | planetgen.physics.wisdom_holman | GEN.2159 | the engine's tier 2 propagator: System chooses the tier and calls the map for a flagged group (GEN.2159, GEN.2161) |
@@ -373,7 +373,7 @@ main{padding:16px 16px 60px}}
 | module | planetgen.physics.propagator | GEN.2159 | the orbit job (GEN.2160) and <code>MassObject.position_at</code> for a perturbed group call <code>propagator.advance</code>; the diagram path (GEN.2164) takes its samples from the same answer |
 | module | planetgen.physics.forward_run | GEN.2169 | the monthly orbit job and the view's forecast endpoint call <code>forward_run</code> for one run of the flagged group |
 | module | planetgen.physics.oblateness | GEN.2188 | generation reads a giant's J2 for its moons, rings, the Laplace plane and the Kozai and Hill screens |
-| module | planetgen.physics.gravity_tree | GEN.2208 | the sector integrator and the galactic motion read the cells' point-mass summaries and the tree through one gravity library |
+| function | planetgen.physics.gravity_tree.cells_field | GEN.2208 | the sector integrator and the galactic motion read the cells' point-mass summaries and the tree through one gravity library (GEN.2208) |
 | module | planetgen.physics.cluster_orbits | GEN.2179 | the update stage of GEN.2179 moves the members of a bound cluster with <code>advance_member</code> and hands released stars to the galactic stage |
 | module | planetgen.physics.flyby_effect | GEN.2180 | the update applies each encounter of <code>cluster_encounters.encounters</code> to the star's planets through <code>apply</code>, writes the events (GEN.2141) and escalates the close ones to the patch integration (GEN.2181) |
 | module | planetgen.physics.cluster_patch | GEN.2181 | <code>forward_run</code> (GEN.2169) draws the patch of a star in view with <code>plummer_patch</code> and integrates it with <code>advance</code> through the group integration of GEN.2160 |
@@ -398,7 +398,36 @@ main{padding:16px 16px 60px}}
 | function | planetgen.physics.comet_ice_formation.co_share | by design | the forward law of CO's trapping in amorphous ice, of which <code>formation_temperature_k</code> (read by row k7) is the algebraic inverse; the tests read it and hold the two to each other |
 | function | planetgen.physics.small_body_pairs.draw_pair | GEN.555 | the pair made from one heavier body and a ratio draw (the lighter member made by <code>mass_ratio</code>): slice b pairs two stored members through <code>pair_of</code>; <code>draw_pair</code> waits for the pairs of free planets and the fission pairs of GEN.2002 (slice d) |
 | module | planetgen.physics.system_chain | GEN.555 | the pair builder (GEN.555), <code>populate(host)</code> (GEN.556), the scatter tree's <code>place</code>, <code>system.py</code>, <code>wide_binary.py</code> and <code>binary.py</code> call <code>primary_first</code> in place of their four copies of the swap; <code>system(host)</code> (GEN.576) reads <code>offsets</code> and <code>check</code>; the ejection of GEN.291, a capture and a merger call <code>reparent</code> and <code>re_primary</code> (GEN.583) |
-| module | planetgen.physics.gravity_sources | GEN.2208 | the propagator and the cluster state take each body's perturbers from <code>sources</code> (GEN.2208), with the cell summaries of DB.155 as its extra points</p>
+| module | planetgen.physics.gravity_sources | GEN.2208 | the propagator and the cluster state take each body's perturbers from <code>sources</code> (GEN.2208), with the cell summaries of DB.155 as its extra points
+| module | planetgen.physics.nutrient_supply | GEN.2131 | the phosphorus supply law is built ahead of its reader: the life energy build's <code>life_power.class_flux</code> takes the oxygen source from it once GEN.2131 wires it |
+| row | 6.352:PSP1 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP2 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP3 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP4 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP5 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP6 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP7 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP8 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP9 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP10 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP11 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP12 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP13 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP14 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP15 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP16 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP17 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| row | 6.352:PSP18 | GEN.2131 | the constant is read by <code>nutrient_supply</code> only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.air_state | by design | the epoch-stepped air's stored state and ledger: <code>air_fluxes</code>, <code>air_nitrogen</code>, <code>air_life</code> and <code>air_integrator</code> read it now, and the swap makes the final step of its history the stored air (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_fluxes | by design | the integrator's laws of the epoch-stepped air (escape, photolysis, outgassing, weathering, delivery); the swap builds a body's laws from them (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_nitrogen | by design | the nitrogen sinks and the argon clock of the epoch-stepped air; the swap adds them to a body's laws (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_integrator | by design | the implicit stepping of the epoch-stepped air; the swap calls <code>run</code> for every body with an air (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_life | by design | the life coupling of the epoch-stepped air (a class's carbon fixed as gas changes); the swap builds a biosphere's laws from the energy thread's <code>class_flux</code> (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.flame_limit | by design | the oxygen limit of fire from flame temperature for any diluent; the swap replaces <code>mixture_oxygen.BIOTIC_O2_PRESSURE_MAX_PA</code> and rewrites <code>test_oxygen_edge_clear_of_cap.py</code> (slice E7 of docs/design/composition/epoch-stepped-air.md; <code>by design</code> until TODO files GEN.2243) |
+| module | planetgen.physics.air_loss | GEN.2213 | the one per-species air-loss law (star pull, hydrodynamic outflow, Jeans) is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) calls <code>escape</code> per step from <code>air_epoch.laws</code>, and GEN.2204 replaces the d1 to d5 draw rows with it |
+| row | 6.353:AL1 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
+| row | 6.353:AL2 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
+| row | 6.353:AL4 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |</p>
 
 </main>
 </div>

@@ -174,8 +174,20 @@ def status(args):
     return 0 if alive else 1
 
 
+def soak(args):
+    """`soak`: the engine soak (OPS.444, `queue/soak.py`): a private world, the same real jobs run twice (left alone and with faults fired), a written report. Exits 0 when everything matches and ended well."""
+    import tempfile
+
+    from planetgen.queue import soak as soak_run
+    from planetgen.queue import soakworld
+    soakworld.World.require()
+    root = args.folder or tempfile.mkdtemp(prefix="planetgen-soak-")
+    report = args.report or os.path.join(root, "report.txt")
+    return soak_run.soak(root, args.seed, args.quick, args.memory_mb, report)
+
+
 def main(argv=None):
-    """The command's entry point: `run` runs the engine until stopped, `status` says whether one is running."""
+    """The command's entry point: `run` runs the engine until stopped, `status` says whether one is running, `soak` tests it under semi-real conditions."""
     parser = argparse.ArgumentParser(prog="planetgen.cli.engine", description=__doc__.strip().splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     runner = sub.add_parser("run", help="run the job engine until stopped")
@@ -183,9 +195,17 @@ def main(argv=None):
     log.add_debug_arguments(runner)
     asker = sub.add_parser("status", help="say whether the job engine is running (exit 0 when it is)")
     asker.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
+    tester = sub.add_parser("soak", help="test the engine under semi-real conditions, in a private world, and write a report")
+    tester.add_argument("--quick", action="store_true", help="a run of minutes (for a pull request), not hours")
+    tester.add_argument("--seed", type=int, default=1, help="the seed of the job mix and the fault schedule (the same seed repeats them)")
+    tester.add_argument("--memory-mb", type=float, default=None, help="the memory the engine's gate may use (default: the machine's own)")
+    tester.add_argument("--folder", help="where the private world and its logs are kept (default: a new folder under the temporary folder)")
+    tester.add_argument("--report", help="where the report is written (default: report.txt in the folder)")
     args = parser.parse_args(argv)
     if args.command == "status":
         return status(args)
+    if args.command == "soak":
+        return soak(args)
     log.apply_debug_arguments(args, parser, errors_to_stderr=True)
     return run(args)
 
