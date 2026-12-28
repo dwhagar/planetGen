@@ -2,6 +2,31 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5400+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A molten world class (letter O) is designed and its four open build items are filed.
+
+### Changed
+- Design note docs/design/habitability/molten-world-class.md and items GEN.2289 to GEN.2292 filed; docs only.
+
+## [8.0.5399+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A giant's class will be named by what it is made of, and its line and templates now exist as numbers.
+
+### Changed
+- **Giant classes by composition, first slice (GEN.2218).** The design and its stand-in rows (GCL1 to GCL8, registry section 6.355) are in, and the pure module `giant_composition` holds the one line (heavy elements half of the mass) that will decide class J against class I, the rocky-giant line, the envelope templates and the conversion of an enrichment into an envelope's heavy-element share. Nothing reads it for output yet.
+
+## [8.0.5398+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The system page's Diagram/3D switch no longer ends up under the header's Menu, and the map and nebula browser tests match what the galaxy now does.
+
+### Changed
+- **`systemview3d.js`**: the 3D system view fills the window with the Diagram/3D switch row as part of its block (`watchWindowFit` `block`, as TEST.634 did for other maps), so the page rests with the switch below the held header. At 390 and 600 px the page used to scroll the switch under the header's Menu, which the layout test reported as an overlap.
+- **`test_web_browser_maps.py`**: the whole-galaxy tests open with `whole=1` (a galaxy with charted sectors opens flown in, MAP.189); the nebula page test gives the never-placed answer itself (the test galaxy's nebula is now placed); Back from the 81-block is checked as one step out.
+
+**Generation affects:**
+- nothing (page script and tests only).
+
 ## [8.0.5397+db293.gen150.api15] - 2026-12-27
 
 **Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.

@@ -1190,6 +1190,10 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.2284 | Brines, sulfide melts and sulfuric acid from the NIST tables | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
 | GEN.2285 | Tolerance-range table for microbes and animals from the literature | GEN.2105, GEN.2259, GEN.2258 | TODO, 2026-12-26 |
 | GEN.2286 | Trapped-radiation belts, bulk chemistry fits and galaxy, nebula and dust fits: replace by laws, low priority | GEN.2259, GEN.2258 | TODO, 2026-12-26 |
+| GEN.2289 | Molten class O, slice 3: melt fraction and the molten share of a locked world | none | TODO, 2026-12-27 |
+| GEN.2290 | Molten class O, slice 4: freeze age of a young magma ocean, shared with the life start | GEN.2142, GEN.2145 | TODO, 2026-12-27 |
+| GEN.2291 | Molten class O, slice 5: the molten surface as a reservoir in the epoch-stepped air | GEN.2290, GEN.2237 | TODO, 2026-12-27 |
+| GEN.2292 | Molten class O, slice 6: paired census acceptance | GEN.2290 | TODO, 2026-12-27 |
 | TEST.982 | Acceptance line for the late-supply and impact items: each says what a paired census must show | GEN.2258 | TODO, 2026-12-26 |
 | DOC.134 | Comment pass on the keep list, section-qualified registry ids and the stale registry rows | GEN.2258 | TODO, 2026-12-26 |
 | DOC.135 | Registry kinds `setting` and `display`: relabel about 120 settings and display rows so every count is honest | GEN.2258 | TODO, 2026-12-26 |
