@@ -2,6 +2,31 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5403+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A planet at a giant's L4 or L5 names its giant by object ID in the API, not by row number.
+
+### Changed
+- **`api/ids.py`**: `lagrange_host_id` is a planet key in `KEY_KINDS`, so `/api/systems/<id>` answers `planets[].lagrange_host_id` with the giant's printed object ID (API.40: no row number where an ID belongs). `test_api_link_ids` was red on main for it.
+
+**Generation affects:**
+- nothing (API answer only; nothing stored changes).
+
+## [8.0.5402+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A command that follows a run now waits out a stopped Redis instead of ending with a connection error.
+
+### Fixed
+- `units.follow_stage` (the loop every generation command follows its stages with) reads Redis at each look. When Redis was stopped or loading it raised the connection error and the command died, though the engine and the run went on. It now waits as the engine does (`waitfor.retrying`, 1 s doubling to 1 min, a line at each doubling and one when Redis is back) and goes on. The engine soak (OPS.444) found it.
+- A run begun just before the engine was restarted (`systemctl restart`, a crash, a reboot) stood for good. The unit the stop had ended closed its attempt `lost` and went back to `waiting`, the state a run held for an update waits in for Retry held, and a run that was never held has no Retry held to hand it out. `Launcher.recover` now makes such a unit `ready` again (its run live, its last attempt `lost`, no process of the launcher running it); a held run's units still wait. In the soak's fault order that stood 4 commands still for good (14 of 18 ended), 18 of 18 end now.
+
+## [8.0.5401+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The far-wing band-pair matrix is built from one edge table, 2.4 times faster for each starlight-aloft call, with the same numbers to the last bit.
+
+### Changed
+- `co2_far_wing._pair_matrix` looks up the second integral of the wing once for each pair of band edges (the lower triangle of one symmetric table) and takes its four terms from that table, in place of four full (bands, bands) lookups. Every number is bit-identical; a call of `starlight_aloft.of_air` for a 1,076 bar carbon dioxide air falls from 0.48 s to 0.20 s. No new epoch: no output moves.
+
 ## [8.0.5400+db293.gen150.api15] - 2026-12-28
 
 **Headline:** A molten world class (letter O) is designed and its four open build items are filed.
