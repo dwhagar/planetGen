@@ -39,7 +39,7 @@ import time
 
 from planetgen.datasets import fetch
 from planetgen.db import store
-from planetgen.queue import attemptlog, attempts, commandgaps, engine, events, failures, held, jobprofiles, ledger, planrows, redisqueue, runrecord, unitbeat, unitrates, usage
+from planetgen.queue import attemptlog, attempts, commandgaps, engine, events, failures, held, jobprofiles, ledger, planrows, redisqueue, runrecord, unitbeat, unitrates, usage, waitfor
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
@@ -690,21 +690,26 @@ def _follow(conn, run_id, stage, units, on_result, on_progress, ensure, clock, s
             seen.update(ordered)
             last_finish = clock()
 
-    while True:
+    last_said_box = [last_said]
+    last_ensure_box = [last_ensure]
+
+    def poll():
+        """One look at the run: True when every unit is done. The reads are of Redis, which may be away; `waitfor.retrying` waits it out (OPS.438)."""
+        nonlocal last_finish
         if touch:
             runrecord.touch(conn, run_id)
         drain()
         if on_debug is not None:
             on_debug()
         if len(seen) >= units:
-            return
+            return True
         state = runrecord.run_state(conn, run_id)
         if state not in runrecord.LIVE_STATES:
             drain()         # the last units may have finished between the two reads
             if on_debug is not None:
                 on_debug()
             if len(seen) >= units:
-                return
+                return True
             error = runrecord._s(conn.hget(runrecord.run_key(run_id), "error"))
             raise RunStopped(error or f"the run {state} before the stage was done")
         if on_progress is not None:
@@ -714,10 +719,13 @@ def _follow(conn, run_id, stage, units, on_result, on_progress, ensure, clock, s
         if on_step is not None:
             on_step(_step_now(conn, run_id, stage, seen))
         now = clock()
-        if now - max(last_finish, last_said) >= QUIET_LINE_SECONDS:
-            last_said = now
+        if now - max(last_finish, last_said_box[0]) >= QUIET_LINE_SECONDS:
+            last_said_box[0] = now
             log.normal(_quiet_line(conn, run_id, stage, units, len(seen), now - last_finish))
-        if ensure is not None and clock() - last_ensure >= ENSURE_SECONDS:
-            last_ensure = clock()
+        if ensure is not None and clock() - last_ensure_box[0] >= ENSURE_SECONDS:
+            last_ensure_box[0] = clock()
             ensure()
+        return False
+
+    while not waitfor.retrying(poll, f"following the stage {stage} of run {run_id}", sleep=sleep, clock=clock):
         sleep(POLL_SECONDS)

@@ -139,6 +139,30 @@ def test_a_unit_found_done_has_its_result_and_a_repeated_unit_counts_once(monkey
     assert runrecord.read_run(conn, run_id)["stages"][0]["done"] == 2
 
 
+def test_a_command_following_a_stage_waits_out_a_redis_that_is_away(monkeypatch, conn):
+    """OPS.438: the soak found a command dying with a raw Redis connection error when Redis stopped under it; it waits as the engine does and goes on when Redis is back."""
+    import redis
+    _handlers(monkeypatch, test=_square)
+    run_id = runrecord.start_run(conn, "T", [runrecord.Stage("test", "T", units=1)])
+    runrecord.begin_stage(conn, run_id, 0)
+    unit_helpers.ledger_units(conn, run_id, 0, "test", [({"n": 3}, 1.0)])
+    from planetgen.queue import wrapper
+    wrapper.pump()
+    real, away = runrecord.touch, {"calls": 0}
+
+    def touch_while_away(connection, run):
+        away["calls"] += 1
+        if away["calls"] <= 2:
+            raise redis.exceptions.ConnectionError("Error 111 connecting to 127.0.0.1:6379. Connection refused.")
+        return real(connection, run)
+
+    monkeypatch.setattr(runrecord, "touch", touch_while_away)
+    monkeypatch.setattr(units.waitfor.time, "sleep", lambda seconds: None)
+    got = {}
+    units.follow_stage(conn, run_id, 0, 1, lambda unit, result: got.__setitem__(unit, result), sleep=lambda seconds: None)
+    assert got == {0: {"value": 9}} and away["calls"] >= 3
+
+
 def test_a_failing_unit_holds_the_run_and_the_starter_says_so(monkeypatch, conn):
     def handler(args, report):
         if args["n"] == 2:

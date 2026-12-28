@@ -2,6 +2,56 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5403+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A planet at a giant's L4 or L5 names its giant by object ID in the API, not by row number.
+
+### Changed
+- **`api/ids.py`**: `lagrange_host_id` is a planet key in `KEY_KINDS`, so `/api/systems/<id>` answers `planets[].lagrange_host_id` with the giant's printed object ID (API.40: no row number where an ID belongs). `test_api_link_ids` was red on main for it.
+
+**Generation affects:**
+- nothing (API answer only; nothing stored changes).
+
+## [8.0.5402+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A command that follows a run now waits out a stopped Redis instead of ending with a connection error.
+
+### Fixed
+- `units.follow_stage` (the loop every generation command follows its stages with) reads Redis at each look. When Redis was stopped or loading it raised the connection error and the command died, though the engine and the run went on. It now waits as the engine does (`waitfor.retrying`, 1 s doubling to 1 min, a line at each doubling and one when Redis is back) and goes on. The engine soak (OPS.444) found it.
+- A run begun just before the engine was restarted (`systemctl restart`, a crash, a reboot) stood for good. The unit the stop had ended closed its attempt `lost` and went back to `waiting`, the state a run held for an update waits in for Retry held, and a run that was never held has no Retry held to hand it out. `Launcher.recover` now makes such a unit `ready` again (its run live, its last attempt `lost`, no process of the launcher running it); a held run's units still wait. In the soak's fault order that stood 4 commands still for good (14 of 18 ended), 18 of 18 end now.
+
+## [8.0.5401+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The far-wing band-pair matrix is built from one edge table, 2.4 times faster for each starlight-aloft call, with the same numbers to the last bit.
+
+### Changed
+- `co2_far_wing._pair_matrix` looks up the second integral of the wing once for each pair of band edges (the lower triangle of one symmetric table) and takes its four terms from that table, in place of four full (bands, bands) lookups. Every number is bit-identical; a call of `starlight_aloft.of_air` for a 1,076 bar carbon dioxide air falls from 0.48 s to 0.20 s. No new epoch: no output moves.
+
+## [8.0.5400+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A molten world class (letter O) is designed and its four open build items are filed.
+
+### Changed
+- Design note docs/design/habitability/molten-world-class.md and items GEN.2289 to GEN.2292 filed; docs only.
+
+## [8.0.5399+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A giant's class will be named by what it is made of, and its line and templates now exist as numbers.
+
+### Changed
+- **Giant classes by composition, first slice (GEN.2218).** The design and its stand-in rows (GCL1 to GCL8, registry section 6.355) are in, and the pure module `giant_composition` holds the one line (heavy elements half of the mass) that will decide class J against class I, the rocky-giant line, the envelope templates and the conversion of an enrichment into an envelope's heavy-element share. Nothing reads it for output yet.
+
+## [8.0.5398+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The system page's Diagram/3D switch no longer ends up under the header's Menu, and the map and nebula browser tests match what the galaxy now does.
+
+### Changed
+- **`systemview3d.js`**: the 3D system view fills the window with the Diagram/3D switch row as part of its block (`watchWindowFit` `block`, as TEST.634 did for other maps), so the page rests with the switch below the held header. At 390 and 600 px the page used to scroll the switch under the header's Menu, which the layout test reported as an overlap.
+- **`test_web_browser_maps.py`**: the whole-galaxy tests open with `whole=1` (a galaxy with charted sectors opens flown in, MAP.189); the nebula page test gives the never-placed answer itself (the test galaxy's nebula is now placed); Back from the 81-block is checked as one step out.
+
+**Generation affects:**
+- nothing (page script and tests only).
+
 ## [8.0.5397+db293.gen150.api15] - 2026-12-27
 
 **Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.

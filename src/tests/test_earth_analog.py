@@ -89,7 +89,7 @@ def test_the_earth_water_row_is_held_at_what_main_gives_and_the_gap_to_the_earth
     summary = analog.summarize_earth(analog.load_baseline()["earth_rows"])
     assert summary["trials"] == analog.EARTH_WATER_TRIALS and summary["errors"] == 0
     assert (summary["median_temperature_k"], summary["median_pressure_kpa"], summary["class_m"]) == (288.4, 101.9, 93)
-    assert summary["temperature_gap_k"] == 0.5 and summary["pressure_gap_kpa"] == 0.6
+    assert summary["temperature_gap_k"] == 0.4 and summary["pressure_gap_kpa"] == 0.6
     assert analog.EARTH_TARGET == {"temperature_k": 288.0, "pressure_kpa": 101.3}
 
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Giant classes I and J by composition, not mass (design, GEN.????) - planetGen docs</title>
+<title>Giant classes I and J by composition, not mass (design, GEN.2218 to GEN.2224) - planetGen docs</title>
 <meta name="description" content="Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant.">
 <style>
 :root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
@@ -43,8 +43,8 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../../" data-here="design/composition/giant-classes-by-composition.html"><a href="../../index.html">Site index</a></nav>
 <main>
-<h1 id="giant-classes-i-and-j-by-composition-not-mass-design-gen">Giant classes I and J by composition, not mass (design, GEN.????)</h1><p class="meta">docs/design/composition/giant-classes-by-composition.md</p><details class="toc"><summary>On this page (15 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-order">1. The order</a></li><li style="margin-left:0px"><a href="#2-what-the-code-does-today">2. What the code does today</a></li><li style="margin-left:0px"><a href="#3-the-four-real-planets-the-templates">3. The four real planets (the templates)</a></li><li style="margin-left:0px"><a href="#4-proposed-rule">4. Proposed rule</a></li><li style="margin-left:0px"><a href="#5-what-changes-in-the-draw-and-the-stored-values">5. What changes in the draw and the stored values</a></li><li style="margin-left:0px"><a href="#6-the-atmosphere-templates">6. The atmosphere templates</a></li><li style="margin-left:0px"><a href="#7-the-other-giant-classes-one-by-one">7. The other giant classes, one by one</a></li><li style="margin-left:14px"><a href="#7b-recommended-new-class-the-rocky-giant">7b. Recommended new class: the rocky giant</a></li><li style="margin-left:14px"><a href="#7c-helium-giants-two-classes-split-by-core-boss-12-26">7c. Helium giants: two classes, split by core (Boss 12-26)</a></li><li style="margin-left:14px"><a href="#7d-every-combination-of-hydrogen-helium-ice-and-rock-boss-12-26">7d. Every combination of hydrogen, helium, ice and rock (Boss, 12-26)</a></li><li style="margin-left:0px"><a href="#8-fit-with-the-giant-loss-rule-gen2204-and-the-loss-thread-report-section-6-of-reportsatmosphere-loss-coverage-2026-12-26">8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)</a></li><li style="margin-left:0px"><a href="#9-stand-ins-to-register-in-gen725-rows-to-add">9. Stand-ins to register in GEN.725 (rows to add)</a></li><li style="margin-left:0px"><a href="#10-what-moves-stored-output-needs-census-and-epoch-do-not-run-one-now">10. What moves stored output (needs census and epoch; do not run one now)</a></li><li style="margin-left:0px"><a href="#11-build-plan-slices-each-one-pr-one-thread-at-a-time-sonnet-55">11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)</a></li><li style="margin-left:0px"><a href="#12-decisions-for-boss">12. Decisions for Boss</a></li></ul></details>
-<p>Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant. Awaiting his read of the whole. Nothing is built, no census was run. Item numbers are placeholders (&quot;GEN.????&quot;) until the coordinator assigns them. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).</p>
+<h1 id="giant-classes-i-and-j-by-composition-not-mass-design-gen2218-to-gen2224">Giant classes I and J by composition, not mass (design, GEN.2218 to GEN.2224)</h1><p class="meta">docs/design/composition/giant-classes-by-composition.md</p><details class="toc"><summary>On this page (15 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-order">1. The order</a></li><li style="margin-left:0px"><a href="#2-what-the-code-does-today">2. What the code does today</a></li><li style="margin-left:0px"><a href="#3-the-four-real-planets-the-templates">3. The four real planets (the templates)</a></li><li style="margin-left:0px"><a href="#4-proposed-rule">4. Proposed rule</a></li><li style="margin-left:0px"><a href="#5-what-changes-in-the-draw-and-the-stored-values">5. What changes in the draw and the stored values</a></li><li style="margin-left:0px"><a href="#6-the-atmosphere-templates">6. The atmosphere templates</a></li><li style="margin-left:0px"><a href="#7-the-other-giant-classes-one-by-one">7. The other giant classes, one by one</a></li><li style="margin-left:14px"><a href="#7b-recommended-new-class-the-rocky-giant">7b. Recommended new class: the rocky giant</a></li><li style="margin-left:14px"><a href="#7c-helium-giants-two-classes-split-by-core-boss-12-26">7c. Helium giants: two classes, split by core (Boss 12-26)</a></li><li style="margin-left:14px"><a href="#7d-every-combination-of-hydrogen-helium-ice-and-rock-boss-12-26">7d. Every combination of hydrogen, helium, ice and rock (Boss, 12-26)</a></li><li style="margin-left:0px"><a href="#8-fit-with-the-giant-loss-rule-gen2204-and-the-loss-thread-report-section-6-of-reportsatmosphere-loss-coverage-2026-12-26">8. Fit with the giant loss rule (GEN.2204 and the loss thread, report section 6 of reports/atmosphere-loss-coverage-2026-12-26)</a></li><li style="margin-left:0px"><a href="#9-stand-ins-to-register-in-gen725-rows-to-add">9. Stand-ins to register in GEN.725 (rows to add)</a></li><li style="margin-left:0px"><a href="#10-what-moves-stored-output-needs-census-and-epoch-do-not-run-one-now">10. What moves stored output (needs census and epoch; do not run one now)</a></li><li style="margin-left:0px"><a href="#11-build-plan-slices-each-one-pr-one-thread-at-a-time-sonnet-55">11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)</a></li><li style="margin-left:0px"><a href="#12-decisions-for-boss">12. Decisions for Boss</a></li></ul></details>
+<p>Status: design, Boss chose 12-26: heavy-element share at 0.5; the old gas-dwarf class T folded into I; the letter T reused for the new rocky giant. Boss answered both cards. Items GEN.2218 to GEN.2224. Slice 1 and the pure module <code>physics/giant_composition.py</code> are built (12-26); no census was run. Numbers marked READ were read in a source this session; RECALLED means from memory and not re-opened (tier T2 until a read pass).</p>
 <h2 id="1-the-order">1. The order</h2>
 <p>Boss, 12-26: Class I and Class J share one size range (the lowest low and the highest high of the two today). They differ mainly by composition. Class J has a metallic hydrogen interior and takes Jupiter's and Saturn's atmosphere as its template. Class I has a rock and ice core and takes Uranus's and Neptune's as its template. Also: what are our other giant classes, and do they change.</p>
 <h2 id="2-what-the-code-does-today">2. What the code does today</h2>
@@ -391,49 +391,49 @@ main{padding:16px 16px 60px}}
 </thead>
 <tbody>
 <tr>
-<td>GC1</td>
+<td>GCL1</td>
 <td>I against J line: hydrogen and helium half the mass (same value as PT2 and <code>ICE_GIANT_ENVELOPE_LIMIT</code>; one constant)</td>
 <td>T6</td>
 <td>L0</td>
 </tr>
 <tr>
-<td>GC2</td>
+<td>GCL2</td>
 <td>J envelope enrichment 3 to 10 times the star's Z</td>
 <td>T1 (Jupiter and Saturn C/H, READ)</td>
 <td>L1</td>
 </tr>
 <tr>
-<td>GC3</td>
+<td>GCL3</td>
 <td>I envelope enrichment 20 to 100 times</td>
 <td>T2</td>
 <td>L1</td>
 </tr>
 <tr>
-<td>GC4</td>
+<td>GCL4</td>
 <td>Ice giants have no metallic hydrogen layer</td>
 <td>T7 (inferred from Uranus and Neptune models, READ)</td>
 <td>L0</td>
 </tr>
 <tr>
-<td>GC5</td>
+<td>GCL5</td>
 <td>Old class T retired into I: no mass edge at 10 (the kind gate is the floor)</td>
 <td>T6</td>
 <td>L0</td>
 </tr>
 <tr>
-<td>GC7</td>
+<td>GCL7</td>
 <td>New class P, the ice-rich helium giant: helium over half of the envelope, ices over the line</td>
 <td>T6</td>
 <td>L0</td>
 </tr>
 <tr>
-<td>GC8</td>
+<td>GCL8</td>
 <td>New class H, the rocky helium giant: helium over half, ices under the line</td>
 <td>T6</td>
 <td>L0</td>
 </tr>
 <tr>
-<td>GC6</td>
+<td>GCL6</td>
 <td>New class T, the rocky giant: ices under about a tenth of the heavy-element mass</td>
 <td>T6</td>
 <td>L3 (set from the census)</td>
@@ -450,12 +450,12 @@ main{padding:16px 16px 60px}}
 </ul>
 <h2 id="11-build-plan-slices-each-one-pr-one-thread-at-a-time-sonnet-55">11. Build plan, slices (each one PR, one thread at a time, Sonnet 5.5)</h2>
 <ol>
-<li><strong>Docs and registry (this PR).</strong> The design, GC1 to GC5 rows.</li>
-<li><strong>Composition quantity and rows.</strong> <code>heavy_element_fraction</code> in <code>planet_classes.json</code> quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.</li>
-<li><strong>Draw: regime from composition.</strong> Heavy mass first, <code>regime_of(Z_p)</code>, <code>_ice_giant</code> loses the metallic branch, tests that interior kind, regime and class agree. Epoch.</li>
-<li><strong>Atmosphere templates.</strong> GC2 and GC3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).</li>
-<li><strong>Giant loss and class H</strong> with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, <code>settle</code> for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.</li>
-<li><strong>Paired census, class sweep, golden</strong> in the cloud, after the 8.1 build ends (Boss: no census yet).</li>
+<li><strong>Docs and registry (GEN.2218, built 12-26).</strong> The design, rows GCL1 to GCL8 (section 6.355 of the registry; the design first called them GC1 to GC8, a name the cluster rows already hold), the pure module <code>physics/giant_composition.py</code>.</li>
+<li><strong>Composition quantity and rows (GEN.2219).</strong> <code>heavy_element_fraction</code> in <code>planet_classes.json</code> quantities, the fudge width, the domain, I and J rows with the kind gate only, the old T row replaced by the rocky-giant T row (ices under the line, Z_p of 0.5 or more), the text. Pure rule; with the old draw it already gives class by the stored composition. Needs the derived refill only.</li>
+<li><strong>Draw: regime from composition (GEN.2220).</strong> Heavy mass first, <code>regime_of(Z_p)</code>, <code>_ice_giant</code> loses the metallic branch, tests that interior kind, regime and class agree. Epoch.</li>
+<li><strong>Atmosphere templates (GEN.2221).</strong> GCL2 and GCL3 ranges, the Z conversion and cap, the acceptance tests of section 6. Epoch (same train as slice 3).</li>
+<li><strong>Giant loss and class H (GEN.2222, GEN.2224)</strong> with GEN.2204 and GEN.2213 (the loss redesign thread) (report P1): the extended envelope loss, <code>settle</code> for ice-regime bodies, the ladder J, I, bare core. Epoch 8 of bundle B7.</li>
+<li><strong>Paired census, class sweep, golden (GEN.2223)</strong> in the cloud, after the 8.1 build ends (Boss: no census yet).</li>
 </ol>
 <p>Slices 2 and 3 are sequential; 4 can be built beside 3.</p>
 <h2 id="12-decisions-for-boss">12. Decisions for Boss</h2>
