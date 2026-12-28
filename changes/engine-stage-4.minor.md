@@ -1,0 +1,5 @@
+**Headline:** A command that follows a run now waits out a stopped Redis instead of ending with a connection error.
+
+### Fixed
+- `units.follow_stage` (the loop every generation command follows its stages with) reads Redis at each look. When Redis was stopped or loading it raised the connection error and the command died, though the engine and the run went on. It now waits as the engine does (`waitfor.retrying`, 1 s doubling to 1 min, a line at each doubling and one when Redis is back) and goes on. The engine soak (OPS.444) found it.
+- A run begun just before the engine was restarted (`systemctl restart`, a crash, a reboot) stood for good. The unit the stop had ended closed its attempt `lost` and went back to `waiting`, the state a run held for an update waits in for Retry held, and a run that was never held has no Retry held to hand it out. `Launcher.recover` now makes such a unit `ready` again (its run live, its last attempt `lost`, no process of the launcher running it); a held run's units still wait. In the soak's fault order that stood 4 commands still for good (14 of 18 ended), 18 of 18 end now.
