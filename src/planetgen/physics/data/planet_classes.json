@@ -202,7 +202,7 @@
       "name": "Molten world",
       "phrase": "a molten world whose surface is liquid rock",
       "kind": "t",
-      "sentence": "A molten world: its surface is an ocean of liquid rock, over half of it melted, under no air or an air of rock vapor and the gases the melt gave up. No life holds on it.",
+      "sentence": "A molten world: its surface is an ocean of liquid rock, over half of it melted. It lies under no air or an air of rock vapor and the gases the melt gave up. No life holds on it.",
       "basis": "design: the stored surface liquid is a lava covering at least half of the surface (GEN.2288, stand-in MC1); the melting itself is the liquidus of the ground's rock in surface_liquids.json"
     },
     {
