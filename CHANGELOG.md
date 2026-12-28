@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5411+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The interior, the tide and the lava surface now read one liquidus; the solidus stays the real peridotite curve.
+
+### Changed
+- `tidal_heating.liquidus_k` is the liquidus of the source ([R2857]: 1,875 K at the surface, 4,721 K at the core-mantle boundary), or the solidus plus `MELT_RANGE_K` where that source curve runs under the real solidus (about 10 to 60 GPa), and `interior_heat.liquidus_k` is the same function. `solidus_k` stays the Simon-Glatzel peridotite curve (1,393 K at the surface, 1,750 K at 3 GPa, 2,200 K at 10 GPa, 4,180 K at the boundary), so the Moon and Mercury keep the tide Love numbers they had (GEN.1937, Boss 12-01 and the 12-26 card "Real solidus, new liquidus"; registry rows TH6 and TH13). Tide heat at a hot surface, melt fractions and the interior's ceiling move: a paired census and an epoch (cloud).
+
 ## [8.0.5410+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The spin and moon tide torque is half as strong as it was, matching the standard Q the rest of the tide chain uses.
