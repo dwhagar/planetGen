@@ -15,3 +15,5 @@ tests/test_census_multiplicity.py
 tests/test_sweep_atmosphere.py
 tests/test_life_text_consistency.py
 tests/test_star_count_slices.py
+tests/test_engine_kill_sectors.py
+tests/test_engine_kill_backfill.py

@@ -188,7 +188,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.cluster_state | GEN.2179 | the state of a bound cluster at any age (GEN.2177): mass, half-mass radius, density, dispersion, N, relaxation and core-collapse times and the regime; built ahead of its readers, the member's path in the cluster potential (GEN.2179), the encounter effects (GEN.2180) and the dense-core collisions (GEN.2182) |
 | module | planetgen.physics.cluster_encounters | GEN.2180 | the deterministic encounter stream of a cluster star (GEN.2178), with the survival fraction held to `cluster_unbinding`'s; built ahead of its reader, the encounter effects on a system (GEN.2180) |
 | module | planetgen.physics.orbit_regime | GEN.2158 | the regime labels are read by the wide-node history and the orbit regime stage |
-| module | planetgen.physics.gravity_field | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
+| function | planetgen.physics.gravity_field.aggregated_error | GEN.105 | the field evaluator is read by the system map's gradient layer and by the engine's perturber screen (GEN.105, GEN.2186) |
 | function | planetgen.physics.event_record.to_columns | GEN.2143 | the writers of the late-event times, the impacts and the fuses (GEN.2143, GEN.2147, GEN.2151, GEN.2152) fill the `orbital_events` row of schema v292 from the record |
 | module | planetgen.physics.orbit_value | GEN.2159 | the Orbit value is the type of the event record's orbit before and after an event, and is adopted first by the new code of B4 and the engine (GEN.2141, GEN.2159) |
 | module | planetgen.physics.wisdom_holman | GEN.2159 | the engine's tier 2 propagator: System chooses the tier and calls the map for a flagged group (GEN.2159, GEN.2161) |
@@ -200,7 +200,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.propagator | GEN.2159 | the orbit job (GEN.2160) and `MassObject.position_at` for a perturbed group call `propagator.advance`; the diagram path (GEN.2164) takes its samples from the same answer |
 | module | planetgen.physics.forward_run | GEN.2169 | the monthly orbit job and the view's forecast endpoint call `forward_run` for one run of the flagged group |
 | module | planetgen.physics.oblateness | GEN.2188 | generation reads a giant's J2 for its moons, rings, the Laplace plane and the Kozai and Hill screens |
-| module | planetgen.physics.gravity_tree | GEN.2208 | the sector integrator and the galactic motion read the cells' point-mass summaries and the tree through one gravity library |
+| function | planetgen.physics.gravity_tree.cells_field | GEN.2208 | the sector integrator and the galactic motion read the cells' point-mass summaries and the tree through one gravity library (GEN.2208) |
 | module | planetgen.physics.cluster_orbits | GEN.2179 | the update stage of GEN.2179 moves the members of a bound cluster with `advance_member` and hands released stars to the galactic stage |
 | module | planetgen.physics.flyby_effect | GEN.2180 | the update applies each encounter of `cluster_encounters.encounters` to the star's planets through `apply`, writes the events (GEN.2141) and escalates the close ones to the patch integration (GEN.2181) |
 | module | planetgen.physics.cluster_patch | GEN.2181 | `forward_run` (GEN.2169) draws the patch of a star in view with `plummer_patch` and integrates it with `advance` through the group integration of GEN.2160 |
@@ -255,3 +255,7 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | row | 6.353:AL1 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL2 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
 | row | 6.353:AL4 | GEN.2213 | the constant is read by `air_loss` only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.giant_composition | GEN.2219 | the heavy-element share, the ice share and the regime line that name a giant's class (GEN.2219), the draw's regime (GEN.2220) and its envelope templates (GEN.2221); built on the shared branch, which moves output and waits for the paired census |
+| row | 6.355:GCL2 | GEN.2221 | the gas giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
+| row | 6.355:GCL3 | GEN.2221 | the ice giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
+| row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (`planet_class_fit.json`) in the output-moving slice |

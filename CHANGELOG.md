@@ -2,6 +2,44 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5397+db293.gen150.api15] - 2026-12-27
+
+**Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.
+
+### Added
+- `planetgen engine soak` (`--quick` for minutes, the default for hours): a private Redis, MySQL and engine, the same real jobs run twice (left alone, and with a seeded schedule of faults: a job killed, the engine killed, Redis and MySQL restarted, an update-style drain), the results compared with the undisturbed run, and a written report that names each fault, the work redone, any unit finished twice and the memory gate's holds.
+- `PLANETGEN_MEMORY_LIMIT_MB` makes the engine's memory gate see a smaller machine, so an operator (or the soak) can keep the engine to part of a shared box.
+
+### Changed
+- The galaxy digest the engine's kill tests use moved from the tests into the product (`planetgen/db/galaxy_digest.py`) so the soak compares galaxies with the same code.
+
+## [8.0.5396+db293.gen150.api15] - 2026-12-27
+
+**Headline:** The engine's two long kill tests stay off the hosted PR check, as the other long generation tests do.
+
+### Changed
+- `test_engine_kill_sectors.py` and `test_engine_kill_backfill.py` (each draws a galaxy three times with units killed, 25 minutes or more) ran past the 1,500 s limit on the hosted machines and crashed their workers, which also took the control database of a neighbouring test with them. They are listed in `scripts/data/hosted_skip.txt`; they still run in the full suite and on the lane machines.
+
+## [8.0.5395+db293.gen150.api15] - 2026-12-27
+
+**Headline:** Space nothing has been built in now has a stored pull: one point mass for each 0.25 pc cell that holds a massive object.
+
+### Added
+- `galaxy_cell_gravity` (migration 0293, DB.155): for each 0.25 pc cell (the Morton `cell_key` the object tables already hold) the count of unbuilt massive objects of each kind (neutron star, black hole, other), their summed mass, their mass-weighted center and the epoch the positions hold at. `db/cell_gravity.py` makes it from the scatter and the bright stars (`rebuild`), checks it against them (`check`) and reads a row as the `CellSummary` the field evaluator uses (`summary_of`). No scatter row changes.
+
+### Changed
+- The cell gravity table is kept in step (GEN.2207): building a sector (its bright stars and scattered phenomena), deleting a sector, deleting a cell's unbuilt stars and pruning an unfinished band each bring only the cells they touch back to what the object tables hold, and a clear of the scatter ends by making the table again. The scatter stage that makes the block light totals (`refresh-block-lights`, `fill-block-totals`) ends by making the table from the finished scatter, with a progress line and its time in hours, minutes and seconds. Nothing reads the table yet (GEN.2208).
+
+## [8.0.5394+db292.gen150.api15] - 2026-12-27
+
+**Headline:** The one air-loss law, per species and for every body mass: star pull, hydrodynamic outflow and Jeans escape summed, hydrogen and helium kept apart (slice E7d, nothing wired).
+
+### Added
+- **`physics/air_loss.py`** (GEN.2213 and GEN.2204, E7d of the epoch-stepped air plan): a pure module on `air_fluxes` and `thermosphere`. The star's tide divides the XUV energy-limited mass by the Hill-sphere factor and sends the gas over a filled lobe out on the dynamical time; the energy-limited mass goes to the lightest species first and drags every lighter-than-crossover species with it (so helium leaves with hydrogen only while hydrogen carries it); thermal Jeans loss of every species at its own density at the exobase, held to the diffusion cap; one energy budget for all three. No mass cut and no XUV ceiling: a giant above 20 Earth masses loses gas by the same law. `escape` hands the integrator the ledger flux of one step; `integrate` gives the share kept as what the integral leaves (kept plus lost is the starting inventory), with no draw. Stand-ins AL1 to AL4 (registry section 6.353). Nothing reads the module yet.
+
+**Generation affects:**
+- nothing (a module and its tests; nothing wired).
+
 ## [8.0.5393+db292.gen150.api15] - 2026-12-27
 
 **Headline:** The ten tables that hold objects with mass now have one place that says which columns they share, ready for the one core table and three profile tables.

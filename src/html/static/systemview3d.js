@@ -917,7 +917,9 @@ export function createSystemView(options) {
   const stopWatching = watchResize(canvasEl, function () { fitRendererToCanvas(renderer, camera, canvasEl); });
   // MAP.359: the 3D system view is as wide as its column and as tall as the Galaxy Map is for the browser window (95% of it).
   const viewportEl = canvasEl.closest(".sysview-viewport");
-  const stopFitting = viewportEl ? watchWindowFit(viewportEl, null, { fill: true }) : null;
+  // TEST.634: the Diagram/3D switch above the view is part of the block that fills the window, so the page rests with that row at the top of the
+  // window and not under the held header (the header's Menu covered the switch at 390 and 600 px, TEST.103).
+  const stopFitting = viewportEl ? watchWindowFit(viewportEl, null, { fill: true, block: () => document.querySelector(".sysview-switch") }) : null;
 
   rebuild();
   reset();

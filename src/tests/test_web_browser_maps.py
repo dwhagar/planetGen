@@ -318,13 +318,12 @@ def test_phenomenon_diagram_minus_zooms_out_from_the_start(page, base_url, site_
 
 def test_nebula_page_draws_its_cloud_in_3d(page, base_url, site_app, monkeypatch):
     """MAP.105, MAP.142: a nebula's page swaps its still drawing for the 3D view of its own cloud of points (the layer the maps use), with
-    the endpoints answering. The test database's nebula was never placed in the galaxy (it keeps its still drawing, checked last), so the
-    two endpoints answer for a placed one: the stand-in density's cloud over the Galaxy Map fixture's star field."""
+    the endpoints answering. The two endpoints answer for a placed nebula (the stand-in density's cloud over the Galaxy Map fixture's star field); a nebula
+    never placed in the galaxy keeps its still drawing (checked last)."""
     from planetgen.web.lib import apiclient
     from tests.map_site_support import NEBULA_OVER_THE_FIELD, single_nebula_volume_payload
 
     nebula = next(p for p in _phenomena(site_app) if p["type"] == "nebula")
-    real_surroundings = apiclient.get_nebula_surroundings
     placed = {"radius_pc": NEBULA_OVER_THE_FIELD["radius_pc"], "half_width_pc": 40.0, "stars": [{"x": 3.0, "y": 2.0, "z": 1.0,
               "luminosity_sol": 900.0, "temperature_k": 9000.0}],
               "center_pc": [NEBULA_OVER_THE_FIELD["x"], NEBULA_OVER_THE_FIELD["y"], NEBULA_OVER_THE_FIELD["z"]]}
@@ -343,7 +342,8 @@ def test_nebula_page_draws_its_cloud_in_3d(page, base_url, site_app, monkeypatch
     assert client.get(f"/galaxy/nebula/{nebula['id']}/volume").status_code == 200
     assert client.get(f"/galaxy/nebula/{nebula['id']}/surroundings").status_code == 200
     # A nebula never placed has no center: it keeps its still drawing.
-    monkeypatch.setattr(apiclient, "get_nebula_surroundings", real_surroundings)
+    # (The sector fill now places the test database's nebulae in the galaxy, so the answer for a never-placed one is given as the API gives it: no center.)
+    monkeypatch.setattr(apiclient, "get_nebula_surroundings", lambda db, nebula_id: {**placed, "center_pc": None, "stars": []})
     _open(page, f"{base_url}/phenomenon/nebula/{nebula['id']}", "main")
     page.wait_for_timeout(1500)
     assert page.locator("#nebulaview-canvas").get_attribute("hidden") is not None
@@ -382,7 +382,7 @@ def _crumbs(page):
 def _query(page):
     """The address as the tests read it: its query without the camera it carries once the view is still
     (MAP.228), led by "win=m.shell.band.wedge" naming the window on screen (the stage is no part of the address)."""
-    parts = [part for part in urlparse(page.url).query.split("&") if part and not part.startswith("cam=")]
+    parts = [part for part in urlparse(page.url).query.split("&") if part and not part.startswith("cam=") and part != "whole=1"]   # `whole=1` is what `_open_galaxy` adds (MAP.189)
     win = page.evaluate("() => document.querySelector('#galaxymap3d-canvas').galaxyStage()")["win"]
     if win and not any(part.startswith("sector=") for part in parts):
         center = win["center"]
@@ -423,7 +423,9 @@ def _wait_settled(page, before=None, timeout_s=90.0):
             return
 
 
-def _open_galaxy(page, base_url, query=""):
+def _open_galaxy(page, base_url, query="", flown_in=False):
+    if not flown_in:      # MAP.189: the map opens flown in to the largest charted region; the tests that look at the whole galaxy ask for it
+        query += ("&" if "?" in query else "?") + "whole=1"
     _open(page, f"{base_url}/galaxy{query}", "#galaxymap3d-canvas")
     page.wait_for_selector("#galaxymap3d-steps [data-steps-panel] li", state="attached")
     _wait_settled(page)
@@ -631,11 +633,14 @@ def test_galaxy_map_buttons(page, base_url):
     # star filters make it tall enough to cover the map, so it is closed.)
     page.click("#galaxymap3d-menu > summary")
     _descend(page)
+    deeper = _crumbs(page)
     for action in ("back", "up"):
         assert not controls.locator(f'[data-action="{action}"]').is_disabled()
     controls.locator('[data-action="back"]').click()
     _wait_settled(page)
-    assert _crumbs(page) == ["Galaxy"]
+    # The trail follows the camera (MAP.227): the view Back returns to is the one the map opened on, framed as close as shows the charted sectors, whose trail names
+    # the 243-block as well as the galaxy; so Back is checked as one step out of the 81-block, not as the bare "Galaxy" the whole-galaxy camera gave.
+    assert _crumbs(page) == deeper[:-1], (_crumbs(page), deeper)
     assert not controls.locator('[data-action="forward"]').is_disabled()
 
 
