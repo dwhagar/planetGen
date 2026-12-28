@@ -7061,6 +7061,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (coordinator, 2026-12-27): unassigned. Prerequisites: none.
   Filed by the coordinator (Boss, 12-26, from the algorithm tightening audit). No stored output change. Size guess S.
 
+- [ ] **GEN.2313 Bound the heat of a moon held at the evection resonance by the spin and orbit energy its sources can supply**
+  Boss, 5:36 PM EST 12-28 (card: file it, fix after census). Source: `test_moon_tide_against_a_retrograde_spin::test_no_body_of_a_built_system_is_heated_by_its_tide_beyond_the_energy_its_sources_can_supply` fails for seeds 9101, 7000 and 7001 on main and on the shared train branch (for example Elqalan Miorutor VIIa: 9.1e31 J of tidal heat against 6.6e27 J of supply; Efudogyo VIIa: 8.4e29 J against 4.9e22 J). `evection.held_state` holds a moon at the eccentricity ceiling with no bound from the spin and orbit energy, so the heat it reports has no energy source behind it. The stiff-moon Io-heat test (251 W/m2 on main) shows the same weakness. Do: cap the held state's eccentricity, and so its tidal heat, by the energy the spin and orbit can give over the time held; report every moon whose heat moves. Done: the heat-supply test passes for seeds 9101, 7000 and 7001 without loosening it, and the stiff-moon Io-heat test reads a heat its sources can supply.
+  Version 8.1. Owner (coordinator, 2026-12-28): unassigned; fix after the census, part of the census two bundle (it moves moon heat output). Prerequisites: none.
+  Filed by the coordinator (Boss, 12-28). Stored output change: moon tidal heat of held moons. Size guess M.
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**
