@@ -75,6 +75,27 @@ def _submit(connection, reference="math:pow", args=(2, 3), **options):
     return lightjobs.add_job(connection, reference, list(args), **options)
 
 
+def test_a_light_job_that_did_its_work_while_redis_was_away_writes_its_end_when_redis_is_back(redis_server, monkeypatch):
+    """OPS.438: the engine soak found a job lose its result to a Redis restart; it waits for Redis, up to `WRITE_WAIT_SECONDS`, and writes the end it has."""
+    import redis
+    from planetgen.queue import api_jobs, waitfor
+    connection = redisqueue.connect()
+    job_id = lightjobs.add_job(connection, "math:pow", [2, 3])
+    real, calls = lightjobs.finish, {"n": 0}
+
+    def away_twice(conn, *args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise redis.exceptions.ConnectionError("Error 111 connecting to 127.0.0.1:6379. Connection refused.")
+        return real(conn, *args, **kwargs)
+
+    monkeypatch.setattr(lightjobs, "finish", away_twice)
+    monkeypatch.setattr(api_jobs, "execute", lambda function, args: {"result": 8})
+    monkeypatch.setattr(waitfor.time, "sleep", lambda seconds: None)
+    assert lightjobs.run({"id": job_id, "function": "math:pow", "args": [2, 3], "redis_url": None}, None) == 0
+    assert calls["n"] == 3 and lightjobs.status(connection, job_id, ask=False)["state"] == "succeeded"
+
+
 def test_a_pending_job_is_forked_with_what_it_needs_and_holds_its_claim_until_it_ends(duty):
     connection, clock, forker, _held = duty.test
     job_id = _submit(connection)

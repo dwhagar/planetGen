@@ -47,6 +47,9 @@ class FakeWorld:
     def job_pids(self):
         return list(self.jobs)
 
+    def unit_pids(self):
+        return list(self.jobs)
+
     def stop_engine(self, kill=False):
         self.calls.append("stop-engine-kill" if kill else "stop-engine")
 
@@ -221,6 +224,29 @@ def test_a_unit_finished_twice_or_a_command_that_failed_makes_the_soak_fail(tmp_
     monkeypatch.setattr(soak, "_ledger_counts", lambda world: {"states": {}, "attempts": {}, "finished_twice": 1, "waits": {}})
     monkeypatch.setattr(soak.subprocess, "run", lambda argv, **kwargs: subprocess.CompletedProcess(argv, 0))
     assert soak.soak(str(tmp_path), 1, True, None, str(tmp_path / "r.txt"), say=lambda text: None) == 1
+
+
+def test_the_fault_matrix_fires_each_fault_alone_and_says_for_each_whether_the_engine_held(tmp_path, monkeypatch):
+    """OPS.438: one world for each fault and a twin; a fault is held when every command ended well, nothing finished twice and the light jobs match the twin."""
+    worlds = []
+
+    def fake_world(root, jobs, schedule, memory_mb, timeout, say, compare_galaxy=False):
+        name = schedule[0][1] if schedule else None
+        worlds.append(name)
+        for job in jobs:
+            job.code = 1 if name == "kill-engine" and job.label == "system 1" else 0
+        fired = [(10.0, faults.Fired(name, True, f"{name} fired"))] if name else []
+        twice = 1 if name == "restart-mysql" else 0
+        return soak.Outcome(seconds=60.0, jobs=jobs, fired=fired, digests={job.label: "x" for job in jobs if job.light}, ledger={"finished_twice": twice})
+
+    monkeypatch.setattr(soak, "run_world", fake_world)
+    report = tmp_path / "matrix.txt"
+    code = soak.matrix(str(tmp_path), 1, 6000, str(report), say=lambda text: None)
+    text = report.read_text()
+    assert worlds == [None, *faults.FAULTS], "the twin first, then each fault alone"
+    assert code == 1
+    assert "- kill-worker: held" in text and "- drain-restart: held" in text
+    assert "- kill-engine: NOT HELD: did not end well: system 1" in text and "- restart-mysql: NOT HELD: 1 unit(s) finished twice" in text
 
 
 def test_the_gate_sees_a_smaller_machine_when_the_limit_is_set_and_the_machines_own_when_it_is_not(monkeypatch):

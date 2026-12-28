@@ -32,6 +32,9 @@ SUBMITTERS = ("ann", "ben", "cy")
 QUICK = {"jobs": 6, "light": 12, "faults": 5, "spread": 240.0, "timeout": 1500.0}
 """dict: A quick soak: system runs, light jobs, faults, the seconds the faults are spread over, and the most seconds one world may take."""
 
+MATRIX = {"jobs": 3, "light": 6, "faults": 1, "spread": 20.0, "timeout": 900.0}
+"""dict: The size of one cell of the fault matrix (`matrix`): a few system runs and light jobs and one fault, fired about ten seconds in."""
+
 FULL = {"jobs": 36, "light": 150, "faults": 20, "spread": 5400.0, "timeout": 4 * 3600.0}
 """dict: A full soak, which adds a galaxy."""
 
@@ -353,3 +356,46 @@ def soak(root, seed, quick, memory_mb, report_path, say=soakworld.say):
     twice = disturbed.ledger.get("finished_twice", 0)
     unwritten = [label for label, made in disturbed.written.items() if not made]
     return 0 if not differing and not failed and not twice and not unwritten and not twin.timed_out and not disturbed.timed_out else 1
+
+
+def matrix(root, seed, memory_mb, report_path, say=soakworld.say):
+    """
+    The fault matrix (OPS.438): each fault of `faults.FAULTS` fired once, alone, in a world of its own with the same small mix of real jobs, against one twin that is left alone. A fault is held when every
+    command ended well, no unit finished twice and every light job gave the twin's result. Writes the report (a line for each fault) to `report_path` and returns 0 when every fault was held, else 1.
+    """
+    size = MATRIX
+    lines = [f"Engine fault matrix (seed {seed})", ""]
+    held_all = True
+    twin = None
+    for name in (None, *faults.FAULTS):
+        folder = os.path.join(root, name or "twin")
+        os.makedirs(folder, exist_ok=True)
+        jobs = job_mix(seed, size, folder, galaxy=False)
+        plan = [(10.0, name)] if name else []
+        say(f"matrix: {'the twin (no fault)' if name is None else name}")
+        outcome = run_world(os.path.join(folder, "world"), jobs, plan, memory_mb, size["timeout"], say)
+        if name is None:
+            twin = outcome
+            continue
+        differing = compare(twin, outcome)
+        failed = [job.label for job in outcome.jobs if job.code != 0]
+        twice = outcome.ledger.get("finished_twice", 0)
+        fired = [fired.detail for _at, fired in outcome.fired]
+        problems = []
+        if not fired:
+            problems.append("the fault never fired")
+        if failed:
+            problems.append(f"did not end well: {', '.join(failed)}")
+        if twice:
+            problems.append(f"{twice} unit(s) finished twice")
+        if differing:
+            problems.append(f"results differ from the twin: {', '.join(differing)}")
+        if outcome.timed_out:
+            problems.append("ran out of time")
+        held_all = held_all and not problems
+        lines.append(f"- {name}: " + ("held" if not problems else "NOT HELD: " + "; ".join(problems)) + (f" ({fired[0]}; took {format_duration_seconds(outcome.seconds)})" if fired else ""))
+    os.makedirs(os.path.dirname(os.path.abspath(report_path)), exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
+    say(f"report written to {report_path}")
+    return 0 if held_all and not twin.timed_out else 1

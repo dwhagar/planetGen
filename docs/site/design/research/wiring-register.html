@@ -101,6 +101,18 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>function</td>
+<td>planetgen.physics.carbon_burial.nitrogen_burial_mol_yr</td>
+<td>GEN.2228</td>
+<td>the nitrogen the life of a body buries with its organic carbon (<code>life_power.nitrogen_per_carbon</code>), the N<sub>2</sub> sink the epoch-stepped air model applies in each step (epoch slice E3, GEN.2239); the end-state air does not draw N<sub>2</sub> down</td>
+</tr>
+<tr>
+<td>function</td>
+<td>planetgen.physics.life_power.class_flux</td>
+<td>GEN.2227</td>
+<td>the carbon, power and fuel electrons of one class on a body: the <code>class_fluxes</code> interface of the epoch-stepped air model (docs/design/composition/epoch-stepped-air.md section 7), read by its life coupling (epoch slice E5, GEN.2241)</td>
+</tr>
+<tr>
+<td>function</td>
 <td>planetgen.physics.life_ages.from_entries</td>
 <td>GEN.1746</td>
 <td>the life ages read back from the stored entries of <code>FIELD</code> (slice 3 stores them in <code>planet_life_ages</code> and <code>moon_life_ages</code>); slice 4 (extinction effects on a stored body) reads it, and the tests hold it to <code>entries_of</code></td>
@@ -427,7 +439,11 @@ main{padding:16px 16px 60px}}
 | module | planetgen.physics.air_loss | GEN.2213 | the one per-species air-loss law (star pull, hydrodynamic outflow, Jeans) is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) calls <code>escape</code> per step from <code>air_epoch.laws</code>, and GEN.2204 replaces the d1 to d5 draw rows with it |
 | row | 6.353:AL1 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
 | row | 6.353:AL2 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
-| row | 6.353:AL4 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |</p>
+| row | 6.353:AL4 | GEN.2213 | the constant is read by <code>air_loss</code> only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.giant_composition | GEN.2219 | the heavy-element share, the ice share and the regime line that name a giant's class (GEN.2219), the draw's regime (GEN.2220) and its envelope templates (GEN.2221); built on the shared branch, which moves output and waits for the paired census |
+| row | 6.355:GCL2 | GEN.2221 | the gas giant's envelope enrichment range, read by <code>giant_draw._envelope_z</code> in the output-moving slice |
+| row | 6.355:GCL3 | GEN.2221 | the ice giant's envelope enrichment range, read by <code>giant_draw._envelope_z</code> in the output-moving slice |
+| row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (<code>planet_class_fit.json</code>) in the output-moving slice |</p>
 
 </main>
 </div>

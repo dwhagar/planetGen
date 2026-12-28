@@ -11341,11 +11341,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.LIFE_NPP (chemosynthesis_share 1e-3, light_ratio_max 3, tie_factor 2): the net primary production that picks the class that lives on a world"
+              "tuning.LIFE_NPP (tie_factor 2): the net primary production that picks the class that lives on a world; its chemosynthesis share and light ratio cap were removed by GEN.2225 for the power budget of 6.351"
             ],
             [
               "The range it moves in",
-              "chemosynthesis share 1e-4 to 1e-2; ratio cap 2 to 5; tie factor 1.5 to 4"
+              "tie factor 1.5 to 4"
             ],
             [
               "Where it holds",
@@ -11372,7 +11372,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "tuning.LIFE_NPP (chemosynthesis_share 1e-3, light_ratio_max 3, tie_factor 2): the net primary production that picks the class that lives on a world"
+          "what": "tuning.LIFE_NPP (tie_factor 2): the net primary production that picks the class that lives on a world; its chemosynthesis share and light ratio cap were removed by GEN.2225 for the power budget of 6.351"
         },
         {
           "burn_down": [

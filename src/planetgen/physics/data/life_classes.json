@@ -378,11 +378,10 @@
    "supply": {
     "quantity": "donor_supply",
     "ref": 0.05,
-    "npp_per_unit": 0.01,
     "placeholder": 1.0,
     "tier": "T9",
     "tweak": "L4",
-    "basis": "The donor supply (hydrogen, Fe2+ or H2S delivered, GEN.887) must reach a twentieth of Earth's for the class to be fully supported; its mats are donor-limited to about 1 percent of an oxygenic biosphere per unit of Earth's supply (life-classes.md 4: 1e-4 to 1e-2 of today's biosphere)"
+    "basis": "The donor supply (hydrogen, Fe2+ or H2S delivered, GEN.887) must reach a twentieth of Earth's for the class to be fully supported; its production is donor-limited at four electrons a carbon (`life_power.donor_limited_carbon`, GEN.2225)"
    },
    "note": ""
   },

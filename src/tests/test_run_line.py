@@ -54,6 +54,22 @@ def test_a_free_machine_is_taken_at_once_without_a_place_in_line(conn):
     assert runrecord.active_run(conn) == run_id and shown == [] and runline.entries(conn) == []
 
 
+def test_a_run_asking_to_start_waits_out_a_redis_that_is_away_and_is_started_when_it_is_back(conn):
+    """OPS.438: the engine soak found a command dying with a raw Redis connection error when Redis stopped while it asked for a run."""
+    import redis
+    clock = Clock()
+    asks = {"calls": 0}
+
+    def ask():
+        asks["calls"] += 1
+        if asks["calls"] <= 2:
+            raise redis.exceptions.ConnectionError("Error 111 connecting to 127.0.0.1:6379. Connection refused.")
+        supervisor.RunStarts(conn).turn()
+
+    run_id = runline.start_when_free(conn, _start(), 3600, ask, clock=clock.time, sleep=clock.sleep)
+    assert runrecord.active_run(conn) == run_id and asks["calls"] >= 3
+
+
 def test_a_run_waits_for_the_one_that_holds_the_machine_and_then_takes_it(conn):
     holder = runrecord.start_run(conn, "Holder", [Stage("mass", "Mass")])
     shown = []

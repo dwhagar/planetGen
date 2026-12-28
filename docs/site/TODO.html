@@ -7208,6 +7208,30 @@ Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: bundle P5 
 Filed by the coordinator (Boss, 12-26). Moves stored output; needs the paired census and waits for the 8.1 build and Boss's census go; none run.</p>
 </li>
 <li>
+<p>[ ] <strong>GEN.2289 Molten class O, slice 3: melt fraction and the molten share of a locked world</strong>
+Boss, 6:51 PM EST 12-26 (card &quot;Yes, file and design it&quot;: a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: store <code>surface_melt_fraction</code> from the lever rule (MC2) and the molten share of the surface from the day and night temperatures of a locked world; the class reads <code>phi</code> at least MC3 and the share at least MC1. A day side over the liquidus with a cool night side then counts (55 Cnc e, K2-141 b). Reuse the locked-world temperature split; name the reuse. Census and epoch.
+Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: after the merged Class O rows (PR 8013), same rebaseline. Prerequisites: none open.
+Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2290 Molten class O, slice 4: freeze age of a young magma ocean, shared with the life start</strong>
+Boss, 6:51 PM EST 12-26 (card &quot;Yes, file and design it&quot;: a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: from the heat balance (formation and impact heat against the outgoing flux through the body's air, steam limit as in <code>atmosphere_state</code>) find the age at which the surface drops under the rheological transition temperature; store <code>magma_freeze_age_gyr</code>; a body younger than it is class O; a late impact (GEN.2147) restarts it. GEN.2145 reads the same value for the life start instead of a flat 0.1 Gyr. Census and epoch.
+Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: with GEN.2145, after the body clock; builds on the merged Class O rows (PR 8013). Prerequisites: GEN.2142, GEN.2145.
+Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2291 Molten class O, slice 5: the molten surface as a reservoir in the epoch-stepped air</strong>
+Boss, 6:51 PM EST 12-26 (card &quot;Yes, file and design it&quot;: a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: in the epoch-stepped air (GEN.2237 to GEN.2245) hold water, CO<sub>2</sub> and oxidised iron dissolved in the melt at its solubility while it is molten (reuse <code>magma_ocean_redox</code>), release them in one outgassing event at the freeze age, and give a class O body the rock-vapour air of <code>mixture_lava</code> at its surface temperature as the lowest boundary. Census and epoch.
+Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: with the epoch air build. Prerequisites: GEN.2290, GEN.2237.
+Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2292 Molten class O, slice 6: paired census acceptance</strong>
+Boss, 6:51 PM EST 12-26 (card &quot;Yes, file and design it&quot;: a molten planet class keyed on the stored surface liquid; letter O chosen 6:53 PM EST 12-26). Design: docs/design/habitability/molten-world-class.md. Do: one paired census reporting the count of class O by age and by old or young, the changes by class (N, Q, Z, A, S, C, D into O), and that the Class M count is unchanged; check the design's prediction that young magma oceans appear only around young stars or after impacts. Report only; no census is run before Boss's go.
+Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: last, with the census go. Prerequisites: GEN.2290.
+Filed by the design thread for the coordinator (Boss, 12-26). Moves stored output where stated; needs the paired census and waits for the 8.1 build and Boss's census go; none run.</p>
+</li>
+<li>
 <p>[ ] <strong>TEST.982 Acceptance line for the late-supply and impact items: each says what a paired census must show</strong>
 Boss, 3:22 to 3:44 PM EST 12-26 (remove every cap and figure that is not physics, chemistry or math, Earth-tuned numbers first). Source: reports/soft-values-groups-2026-12-26/report.md G24. GEN.2135, GEN.2151, GEN.2197 and GEN.2198 are covered by earlier work but have no acceptance line. Do: add to each item the count the paired census must report before it is called done. Anything Boss set on purpose (his card answers and stated decisions) stays as it is: GEN.2259 marks each such value <code>keep</code> and this item does not touch it. Done: each of the four items names its count.
 Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: bundle P2 of docs/plan/cap-and-figure-retirement-plan-2026-12-26.md. Prerequisites: none. Part of GEN.2258.
@@ -7224,6 +7248,31 @@ Filed by the coordinator (Boss, 12-26). No stored output change.</p>
 Boss, 3:22 to 3:44 PM EST 12-26 (remove every cap and figure that is not physics, chemistry or math, Earth-tuned numbers first). Source: reports/soft-values-groups-2026-12-26/report.md G06. about 120 registry rows at tier L2 to L4 are settings or display values, not physics, and inflate the count of soft physics figures. Do: add the two kinds, relabel the rows, and keep the Rhines band count and ring photometry as the two sourced pieces. Anything Boss set on purpose (his card answers and stated decisions) stays as it is: GEN.2259 marks each such value <code>keep</code> and this item does not touch it. Done: the registry counts physics figures and settings apart; no code behavior changes.
 Version 8.1. Owner (coordinator, 2026-12-26): unassigned. Plan order: bundle P0 of docs/plan/cap-and-figure-retirement-plan-2026-12-26.md. Prerequisites: none. Part of GEN.2258.
 Filed by the coordinator (Boss, 12-26). No stored output change.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2225 Life power budget from physics: carbon from band light and fuel electrons through the couple's free energy, no share of Earth and no cap</strong>
+Boss, 3:14 PM EST 12-26 (&quot;run these things by the physics, the chemistry and the math&quot;; replaces the Earth-share net primary production). Built: <code>physics/life_power.py</code> and <code>physics/data/life_power.json</code> (registry PW1 to PW9); <code>life_classes.carbon_fixed</code>, <code>power_budget_w_m2</code> and the energy term read it; <code>tuning.LIFE_NPP</code> lost <code>chemosynthesis_share</code> and <code>light_ratio_max</code>; the Life energy dial (GEN.2074) still multiplies it. Second slice: a fuel supply (<code>h2_supply</code>, <code>donor_supply</code>, <code>radiolytic_h2_supply</code>) no longer multiplies the production again (<code>life_power.FUEL_SUPPLIES</code>) and class 2's <code>npp_per_unit</code> is gone. Left: the habitability index's own <code>L_ener</code> (<code>LIGHT_SHARE</code>, <code>CHEMICAL_SHARE</code>, 1e-6 to 10 W/m2), the supply layer's share-of-Earth gates (<code>life_supply.supplies</code>, <code>heat_share_max</code>, still the likelihood gate), the energy-per-genome thresholds (GEN.2107, 2109, 2110), and the free energies of classes 5, 7 and 9 as fluxes of their own.
+Version 8.1. Owner: Life energy thread. Moves stored output (new epoch when Boss says go; no census yet). Related: GEN.2074, GEN.2085, GEN.2107, audit rows 4 to 7 (reports/earth-tuned-values-audit-2026-12-26.md).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2226 Oxygen source without the Earth ceilings: light clamp, 1.3 cover cap and 343 K hot edge removed; source from the carbon flux</strong>
+Boss, 3:18 PM EST 12-26. Built: <code>biogenic_oxygen.LIGHT_RANGE</code> and the 1.3 cover cap removed, <code>OCEAN_SPAN_K</code> hot edge from 343 K to the hottest known life (395 K). Left: make <code>S</code> the carbon flux of the oxygenic classes (<code>life_power</code>) times the burial share, once the nutrient limit is a flux (epoch slice E2).
+Version 8.1. Owner: Life energy thread. Related: audit rows 1 to 3; GEN.2111, GEN.2112.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2227 Carbon sinks of every class from the power budget (burial and CO<sub>2</sub> sources)</strong>
+Boss, 3:18 PM EST 12-26. Built: <code>carbon_burial.fixed_carbon_mol_yr</code> reads <code>life_power</code> (no supply share, no Earth electrons); <code>life_power.class_flux</code> is the epoch model's <code>class_fluxes</code> interface. Left: a carbon sink or source for classes 6 to 9 and respiration as a CO<sub>2</sub> source; the 0.5 Pa floor from the compensation point of the class; classes needing the epoch state's activities.
+Version 8.1. Owner: Life energy thread. Related: audit row 15; epoch E3 and E5 (GEN.2239, GEN.2241).</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2228 Nitrogen cycle and gas balances for every class (fixation, burial, denitrification; methane, hydrogen and sulfide without share caps)</strong>
+Boss, 3:18 PM EST 12-26. Built: <code>life_power.nitrogen_burial_mol_yr</code> and <code>carbon_burial.nitrogen_burial_mol_yr</code> (N<sub>2</sub> sink of burial at 16 to 106). Left, with the epoch model (GEN.2239, GEN.2240): fixation and denitrification fluxes by class, the N<sub>2</sub>O numbers of the ledger read, <code>methane_max_share</code>, <code>hydrogen_max_share</code> and <code>h2s_max_share</code> replaced by source, sink and escape balances; sulfur and haze fuel fluxes for classes 5, 7 and 9.
+Version 8.1. Owner: Life energy thread. Related: audit rows 16 and 17.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.2229 Docs, stand-ins and tests of the life power budget</strong>
+Boss, 3:18 PM EST 12-26. Registry PW1 to PW9 (6.351), <code>docs/design/habitability/life-power.md</code>, <code>test_life_power.py</code>, <code>test_sealed_fuel.py</code>, <code>test_carbon_burial.py</code>. Values marked recalled need a read pass before they are called verified.
+Version 8.1. Owner: Life energy thread.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.2237 Epoch-stepped air, slice E1: state and ledger</strong>
