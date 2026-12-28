@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5416+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The continental weathering of a world no longer falls as its land shrinks: less land is rained on harder.
+
+### Changed
+- `surface_pressure.weathering_land_share` replaces `wet_land_fraction` (GEN.2099, Boss's card option "paper's two-term law"): the continental term counts Earth's land times the wet share of the sea for any land share above a tenth of the surface, and the seafloor term (already in `continental_weathering.pco2_bar`) is the paper's other term. Frozen seas and Class M cover move: a paired census and an epoch (cloud).
+
 ## [8.0.5415+db293.gen150.api15] - 2026-12-28
 
 **Headline:** A hot ocean world's stored relative humidity now comes from water's own saturation curve, not a fit that stopped at 60 C.
