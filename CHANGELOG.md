@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5412+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The sea relief and the water layer of a small body no longer reach deeper than the body is wide.
+
+### Fixed
+- `hydrosphere.relief_scale` bounds the relief (1 / g) so the deepest basin or highest ground is no farther than the body's radius (GEN.1951): water-rich small bodies had land and water columns deeper than the body. `ocean_fraction` and its four readers pass the radius.
+- `aquifers.layer_km` ends the water layer at the body's radius (GEN.1952, merged into GEN.1951): nine class D bodies had a layer below their centre.
+Small water-rich bodies change: a paired census and an epoch (cloud).
+
 ## [8.0.5411+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The interior, the tide and the lava surface now read one liquidus; the solidus stays the real peridotite curve.
