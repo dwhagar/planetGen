@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5409+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A rocky planet's spin now runs through the history of its mantle, so Mercury is caught in 3:2 with the standard tide torque.
+
+### Changed
+- `body_spin.evolve` cuts the age of a rocky body into `DESPIN_EPOCHS` (24) stretches and takes the tide's `k2/Q` of each from the mantle temperature of its middle (`interior_heat.tide_temperature_at_k`); a spin that goes on after a planet's moons are gone starts at the age they left it (`start_age_s`). A young mantle near its melt flexes ten times as much as the cold one, and the despin that the halved torque (GEN.1928) leaves too slow for today's mantle is done by it: Mercury is caught in 3:2 at 4.5 Gyr, the same for 6 to 48 stretches. Gas giants and icy bodies keep one torque. Spins, locks and the days of rocky planets move: a paired census and an epoch (cloud).
+
 ## [8.0.5408+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The molten world's class page sentence is two sentences, so it keeps the plain-words length limit.
