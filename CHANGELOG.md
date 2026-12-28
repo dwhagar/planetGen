@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5403+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A planet at a giant's L4 or L5 names its giant by object ID in the API, not by row number.
+
+### Changed
+- **`api/ids.py`**: `lagrange_host_id` is a planet key in `KEY_KINDS`, so `/api/systems/<id>` answers `planets[].lagrange_host_id` with the giant's printed object ID (API.40: no row number where an ID belongs). `test_api_link_ids` was red on main for it.
+
+**Generation affects:**
+- nothing (API answer only; nothing stored changes).
+
 ## [8.0.5402+db293.gen150.api15] - 2026-12-28
 
 **Headline:** A command that follows a run now waits out a stopped Redis instead of ending with a connection error.
