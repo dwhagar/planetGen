@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5419+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The life readings of a locked world no longer say its sea is lost at 1.25 times Earth's light.
+
+### Fixed
+- `life_readings._ocean_lost` asked the one-dimensional runaway limit, so a locked world that generation keeps wet read "Declining, Dying out, conditions last about 0.1 Gyr". It now asks the rotation-aware limit generation asks (`orbits.runaway_limit_flux`), with the world's own spin (a moon is locked to its planet; a planet by the tide of its star at its stored distance).
+
 ## [8.0.5418+db293.gen150.api15] - 2026-12-28
 
 **Headline:** One Hill formula for the three places that had their own, with the body's own mass in the denominator.
