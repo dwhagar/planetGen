@@ -31,7 +31,7 @@ import secrets
 import time
 import traceback
 
-from planetgen.queue import runrecord
+from planetgen.queue import runrecord, waitfor
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 from planetgen.util.settings import get_settings
@@ -295,52 +295,74 @@ def start_when_free(conn, start, limit_seconds, ask, on_wait=None, kind=runrecor
         NotStarted: Nothing held the machine and no supervisor started the run within `START_WAIT_SECONDS`.
     """
     waits = limit_seconds > 0
-    if waits:
-        ticket = join(conn, RUN, title or "A run", who=who, database=database, kind=kind,
-                      force=admitted or not of_type(conn, RUN), fields={"start": json.dumps(start)})
-    else:
-        ticket = secrets.token_hex(8)
-        conn.hset(_starts_key(), ticket, json.dumps(start))
+
+    def take_place():
+        """Takes the place in the line (a ticket of its own for the engine to answer); Redis may be away, and `waitfor.retrying` waits it out (OPS.438)."""
+        if waits:
+            return join(conn, RUN, title or "A run", who=who, database=database, kind=kind,
+                        force=admitted or not of_type(conn, RUN), fields={"start": json.dumps(start)})
+        found = secrets.token_hex(8)
+        conn.hset(_starts_key(), found, json.dumps(start))
         conn.expire(_starts_key(), KEEP_VERDICT_SECONDS)
+        return found
+
+    ticket = waitfor.retrying(take_place, "asking for a place to start a run", sleep=sleep, clock=clock)
     now = clock()
     deadline = now + limit_seconds
     free_since = now
     shown = None
+
+    def look():
+        """One look at the line: the id of the run that was started, or None to look again. The reads are of Redis, which may be away; `waitfor.retrying` waits it out (OPS.438)."""
+        nonlocal free_since, shown
+        if waits:
+            sign_of_life(conn, ticket)
+        ask()
+        found = verdict(conn, ticket)
+        if found:
+            if found.get("run_id"):
+                return found["run_id"]
+            if found.get("failed"):
+                raise RuntimeError(found["failed"])
+            raise runrecord.Busy(found.get("busy") or "another run is running")
+        holder = runrecord.active_run(conn, kind)
+        places = [entry["ticket"] for entry in of_type(conn, RUN)] if waits else []
+        position = places.index(ticket) + 1 if ticket in places else 1
+        if holder is None:
+            if clock() - free_since >= START_WAIT_SECONDS:
+                raise NotStarted("nothing holds the machine, but no supervisor started the run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
+        else:
+            free_since = clock()
+            if not waits and clock() - now >= START_WAIT_SECONDS:
+                raise NotStarted("no supervisor answered the ask for a run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
+        if nested_guard and holder and runrecord.followed_here(conn, holder):
+            log.error("A run was started inside a run of the same process; where from:\n"
+                                                 + "".join(traceback.format_stack(limit=25)))
+            raise runrecord.Busy(f"{runrecord.busy_message(conn, holder)}; this run is started by the same process "
+                                 f"that follows it, so it would wait for itself for ever (a run started inside a run)")
+        if waits and clock() >= deadline and holder is not None:
+            raise runrecord.Busy(f"{runrecord.busy_message(conn, holder)}; waited {format_duration_seconds(limit_seconds)} for it")
+        if on_wait is not None and waits and holder is not None and (holder, position) != shown:
+            shown = (holder, position)
+            on_wait(holder, position)
+        return None
+
     try:
         while True:
-            if waits:
-                sign_of_life(conn, ticket)
-            ask()
-            found = verdict(conn, ticket)
-            if found:
-                if found.get("run_id"):
-                    return found["run_id"]
-                if found.get("failed"):
-                    raise RuntimeError(found["failed"])
-                raise runrecord.Busy(found.get("busy") or "another run is running")
-            holder = runrecord.active_run(conn, kind)
-            places = [entry["ticket"] for entry in of_type(conn, RUN)] if waits else []
-            position = places.index(ticket) + 1 if ticket in places else 1
-            if holder is None:
-                if clock() - free_since >= START_WAIT_SECONDS:
-                    raise NotStarted("nothing holds the machine, but no supervisor started the run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
-            else:
-                free_since = clock()
-                if not waits and clock() - now >= START_WAIT_SECONDS:
-                    raise NotStarted("no supervisor answered the ask for a run in time; the engine may not be running (planetgen.cli.engine; sudo systemctl status planetgen-engine)")
-            if nested_guard and holder and runrecord.followed_here(conn, holder):
-                log.error("A run was started inside a run of the same process; where from:\n"
-                                                     + "".join(traceback.format_stack(limit=25)))
-                raise runrecord.Busy(f"{runrecord.busy_message(conn, holder)}; this run is started by the same process "
-                                     f"that follows it, so it would wait for itself for ever (a run started inside a run)")
-            if waits and clock() >= deadline and holder is not None:
-                raise runrecord.Busy(f"{runrecord.busy_message(conn, holder)}; waited {format_duration_seconds(limit_seconds)} for it")
-            if on_wait is not None and waits and holder is not None and (holder, position) != shown:
-                shown = (holder, position)
-                on_wait(holder, position)
+            asked = clock()
+            started = waitfor.retrying(look, "starting a run", sleep=sleep, clock=clock)
+            if started:
+                return started
+            if clock() - asked > 2 * POLL_SECONDS:
+                free_since = clock()            # Redis was away for a while: the wait for a supervisor to answer starts again from its return
             sleep(POLL_SECONDS)
     finally:
-        leave(conn, ticket)
-        conn.hdel(_starts_key(), ticket)
+        try:
+            leave(conn, ticket)
+            conn.hdel(_starts_key(), ticket)
+        except Exception as exc:  # a Redis that is away has lost the ticket with the rest; only its own errors are the caller's
+            if not waitfor.is_infrastructure(exc):
+                raise
+            log.swallowed("queue/runline", "start_when_free", exc)
         if shown is not None and on_wait is not None:
             on_wait(None, None)

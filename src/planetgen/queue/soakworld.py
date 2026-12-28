@@ -189,6 +189,28 @@ class World:
             return []
         return [process.pid for process in sorted(below, key=lambda one: one.create_time()) if process.parent() is not None and process.parent().pid != pid]
 
+    def unit_pids(self):
+        """The pids of the units the engine runs, the processes whose attempt the ledger says is `running` (a light job, which has no ledger row, is not one), among `job_pids`. A unit lost is handed out again
+        (the fault matrix's `kill-worker`); a light job lost fails with the words for how it died, as it should."""
+        alive = set(self.job_pids())
+        if not alive:
+            return []
+        try:
+            connection = login.connect(host="127.0.0.1", port=self.mysql_port, user="root", password="", database=CONTROL_DATABASE, connect_timeout=2)
+        except Exception as exc:  # noqa: BLE001 -- a stopped server has no units to name
+            log.swallowed("queue/soakworld", "unit_pids", exc)
+            return []
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pid FROM engine_attempts WHERE outcome = 'running'")
+                named = {int(row[0]) for row in cursor.fetchall() if row[0]}
+        except Exception as exc:  # noqa: BLE001 -- the tables may not exist yet
+            log.swallowed("queue/soakworld", "unit_pids", exc)
+            return []
+        finally:
+            connection.close()
+        return [pid for pid in self.job_pids() if pid in named]
+
     def keep_engine_up(self, holding=False):
         """What systemd's `Restart=always` does: an engine that has ended is started again once `RESTART_SECONDS` have passed (never while `holding`). Returns `True` when it started one."""
         if holding or (self.engine is not None and self.engine.poll() is None):

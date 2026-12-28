@@ -183,6 +183,8 @@ def soak(args):
     soakworld.World.require()
     root = args.folder or tempfile.mkdtemp(prefix="planetgen-soak-")
     report = args.report or os.path.join(root, "report.txt")
+    if args.matrix:
+        return soak_run.matrix(root, args.seed, args.memory_mb, report)
     return soak_run.soak(root, args.seed, args.quick, args.memory_mb, report)
 
 
@@ -197,6 +199,7 @@ def main(argv=None):
     asker.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     tester = sub.add_parser("soak", help="test the engine under semi-real conditions, in a private world, and write a report")
     tester.add_argument("--quick", action="store_true", help="a run of minutes (for a pull request), not hours")
+    tester.add_argument("--matrix", action="store_true", help="fire each fault once, alone, in a world of its own, and say for each whether the engine held (OPS.438)")
     tester.add_argument("--seed", type=int, default=1, help="the seed of the job mix and the fault schedule (the same seed repeats them)")
     tester.add_argument("--memory-mb", type=float, default=None, help="the memory the engine's gate may use (default: the machine's own)")
     tester.add_argument("--folder", help="where the private world and its logs are kept (default: a new folder under the temporary folder)")

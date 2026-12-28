@@ -34,16 +34,16 @@ class Fired:
 
 
 def kill_worker(world, rng):
-    """SIGKILL one job process, chosen by `rng` among those running; does not hit when none runs."""
-    pids = world.job_pids()
+    """SIGKILL one unit's process, chosen by `rng` among those the ledger says run; does not hit when none runs (a light job is not a unit: it has no row and is not handed out again)."""
+    pids = world.unit_pids()
     if not pids:
-        return Fired("kill-worker", False, "no job process was running")
+        return Fired("kill-worker", False, "no unit process was running")
     pid = rng.choice(pids)
     try:
         os.kill(pid, signal.SIGKILL)
     except ProcessLookupError:
         return Fired("kill-worker", False, f"process {pid} ended before it was hit")
-    return Fired("kill-worker", True, f"killed job process {pid} of {len(pids)} running")
+    return Fired("kill-worker", True, f"killed unit process {pid} of {len(pids)} running")
 
 
 def kill_engine(world, rng):
