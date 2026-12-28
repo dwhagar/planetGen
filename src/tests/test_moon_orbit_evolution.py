@@ -165,8 +165,10 @@ def test_a_planet_held_near_a_balance_of_the_tides_integrates_in_seconds():
     start = time.time()
     result = moon_orbits.evolve(planet, star, dissipation, moons, 1.1462362329176932e-05, 3.3536155063031206e+17, thermal, 4691.9546812192075, 403252317.70733774)
     assert time.time() - start < 30.0
-    assert result.spin_rate == pytest.approx(8.2504e-6, rel=1.0e-3)
-    assert all(f.fate == "fell" for f in result.moons) and result.ring_mass_kg == pytest.approx(sum(m.mass_kg for m in moons))
+    assert result.spin_rate == pytest.approx(2.6224e-5, rel=3.0e-3)    # GEN.1928 halved the spin torque factor, so the balance sits at 3.2 times the old spin (8.25e-6); the value is the one at a tolerance of 1e-7 to 1e-8 (LSODA, Radau and BDF agree to 2e-5), and the plain tolerance is 0.17 percent under it
+    # With the torque factor of GEN.1928 (3/2, the tide at half its old pace) the middle moon, 1.3e8 m out, no longer falls within the planet's 10.6 Gyr: it stays at 1.43e8 m, and the other two (one inside the Roche limit) fall
+    assert [f.fate for f in result.moons] == ["fell", "stays", "fell"]
+    assert result.ring_mass_kg == pytest.approx(moons[0].mass_kg + moons[2].mass_kg)
 
 
 def test_a_planet_with_a_heavy_moon_and_a_thermal_tide_integrates_in_seconds(monkeypatch):

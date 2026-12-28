@@ -970,6 +970,10 @@ planetgen warm --follow
 <td><code>python3 -m planetgen.cli.engine status</code></td>
 <td>Says whether the job engine is running and exits 0 when it is, 1 when it is not (OPS.435: what <code>update.sh</code> asks before it starts an engine of its own for the warm-up). <code>--url</code> names the Redis server.</td>
 </tr>
+<tr>
+<td><code>python3 -m planetgen.cli.engine soak</code></td>
+<td>Tests the job engine under semi-real conditions (OPS.444): a private Redis, MySQL and engine in one folder (never the live site's), the same real jobs run twice, once left alone and once while a seeded schedule of faults is fired (a job killed, the engine killed, Redis and MySQL restarted, an update-style drain), then a report and an exit code (0 when every result matches and nothing was lost or run twice). <code>--quick</code> takes minutes, the default hours; <code>--matrix</code> fires each fault once, alone, in a world of its own against one untouched twin and says for each whether the engine held (OPS.438); <code>--seed</code> repeats the job mix and the schedule; <code>--memory-mb</code> limits what the engine's gate may use; <code>--folder</code> and <code>--report</code> say where the world and the report go. Needs <code>redis-server</code> and <code>mysqld</code> installed.</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="tiles">tiles</h3>

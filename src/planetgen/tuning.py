@@ -2664,18 +2664,12 @@ LIFE_SCORE_SENTIENT_FULL_GYR = 0.01
 conditions); a younger one scores in proportion, never less than 1 (DESIGN, GEN.649: 10 Myr)."""
 
 LIFE_NPP = {
-    "chemosynthesis_share": 1.0e-3,
-    "light_ratio_max": 3.0,
     "tie_factor": 2.0,
 }
 """
-dict: The net primary production of a life class, the number that picks the class that lives on a world (GEN.889,
-docs/design/habitability/life-classes.md 8.2). A light class's is the usable light of the surface over Earth's, times its pigment band's share of
-the star's photons over the Sun's share of 400 to 700 nm (at most `light_ratio_max`); a chemical class's is `chemosynthesis_share` times its heat
-flow in Earth's. Classes whose production is within `tie_factor` of the largest are tied and the draw between them is weighted by production.
-`chemosynthesis_share`: chemosynthesis is about a thousandth of the primary production of Earth's ocean (vent and seep estimates of 0.02 to 0.2
-Gt C a year against 50; recalled), stand-in T4, L3. `light_ratio_max` keeps a hot star's photon surplus from running away, T9, L3. `tie_factor` is
-the design's "within a factor of 2" (life-classes.md 8.2), T9, L3.
+dict: The net primary production of a life class, the number that picks the class that lives on a world (GEN.889, docs/design/habitability/life-classes.md 8.2). Since GEN.2225 it is the carbon a class
+fixes a year per square metre (`physics/life_power.py`: the star's band light at the surface, or the electrons of the body's heat through the class's couple), over the unit of the complexity index, with no cap and no
+share of a measured biosphere. Classes whose production is within `tie_factor` of the largest are tied and the draw between them is weighted by production. `tie_factor` is the design's "within a factor of 2" (life-classes.md 8.2), T9, L3.
 """
 
 LIFE_COMPLEXITY = {

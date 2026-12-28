@@ -369,6 +369,7 @@ KEY_KINDS = {
     "inside_nebula_id": "nebula",
     "inside_remnant_id": "supernova_remnant",
     "homeworld_planet_id": "planet",
+    "lagrange_host_id": "planet",      # the giant a planet at L4 or L5 follows (GEN.1151)
     "asteroid_belt_id": "belt",
     "asteroid_field_id": "asteroid_field",
     "ref": "ref",

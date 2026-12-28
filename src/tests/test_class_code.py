@@ -45,5 +45,5 @@ def test_the_new_letters_are_classes_now_and_the_confirmed_meanings_hold():
         assert letter in classes and letter not in planet_classes.RESERVE
     assert "acid" in class_code.LETTERS["Y"] and "methane" in class_code.LETTERS["U"] and "ammonia" in class_code.LETTERS["X"]
     assert "thin" in class_code.LETTERS["Z"]
-    assert not {"H", "O", "P"} & set(class_code.LETTERS) and {"H", "P"} <= set(planet_classes.RESERVE) and "O" not in planet_classes.RESERVE      # GEN.2084: retired into M; GEN.2288: O is the molten class, a stand-alone class beside the family letters
+    assert not {"H", "O", "P"} & set(class_code.LETTERS) and {"H", "P"} <= set(planet_classes.RESERVE) and "O" not in planet_classes.RESERVE      # GEN.2084: retired into M; GEN.2288: O is the stand-alone molten class, a letter of `planet_classes`
     assert "hothouse" in class_code.LETTERS["R"] and "R" not in planet_classes.RESERVE and "R" in classes      # GEN.2195: the hothouse class is back

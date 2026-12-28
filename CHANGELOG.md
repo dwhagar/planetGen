@@ -2,6 +2,113 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5406+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A chemical class's production is no longer cut a second time by its share of Earth's fuel supply.
+
+### Changed
+- **Fuel supplies (GEN.2225).** `h2_supply`, `donor_supply` and `radiolytic_h2_supply` still gate whether a class is supported, but no longer multiply its production, which already counts the fuel's electrons. Class 2's `npp_per_unit` is removed.
+
+## [8.0.5405+db293.gen150.api15] - 2026-12-28
+
+**Headline:** `planetgen engine soak --matrix` fires each engine fault alone and says whether the engine held.
+
+### Added
+- `python3 -m planetgen.cli.engine soak --matrix` (OPS.438): the twin world is left alone; then each fault of the soak (a job killed, the engine killed, Redis restarted, MySQL restarted, a drain restart) is fired once, alone, about ten seconds into the same small mix of real jobs in a world of its own. The report has a line for each fault: held, or not held with the reason (a command did not end well, a unit finished twice, a light job's result differs from the twin's, the fault never fired, the world ran out of time). Exit code 0 only when every fault was held.
+
+### Fixed
+- A command that asked for a run (`runline.start_when_free`) died with a raw Redis connection error when Redis stopped while it asked; it now waits Redis out as the engine does and asks again from the moment Redis is back.
+- A light job that had done its work lost its result when Redis restarted as it wrote its end; it now waits for Redis (up to ten minutes) and writes the end it has.
+- The soak's `kill-worker` fault now aims at a unit (a process the ledger says runs), since a light job has no ledger row and is not handed out again; it fails with the words for how it died, as it should.
+
+## [8.0.5404+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A life class's energy is now the carbon its light or fuel can fix, worked out from physics, with no share of Earth's and no caps.
+
+### Changed
+- **Life power budget (GEN.2225).** `physics/life_power.py`: light classes fix carbon from the star's band power at the surface, chemical classes from the electrons of their fuel through the free energy of their couple. The old chemosynthesis share (1e-3) and the light and heat caps are gone; the Life energy setting still scales it.
+- **Oxygen source (GEN.2226).** No light clamp, no 1.3 cover cap, and the hot edge of the sea's temperature window moves from 343 K to 395 K.
+- **Carbon burial (GEN.2227).** The carbon the anoxic classes bury comes from the power budget and not from Earth's electron fluxes times a supply share.
+- **Nitrogen burial (GEN.2228).** The nitrogen that buried carbon takes from the air is a function the epoch model will read.
+
+## [8.0.5403+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A planet at a giant's L4 or L5 names its giant by object ID in the API, not by row number.
+
+### Changed
+- **`api/ids.py`**: `lagrange_host_id` is a planet key in `KEY_KINDS`, so `/api/systems/<id>` answers `planets[].lagrange_host_id` with the giant's printed object ID (API.40: no row number where an ID belongs). `test_api_link_ids` was red on main for it.
+
+**Generation affects:**
+- nothing (API answer only; nothing stored changes).
+
+## [8.0.5402+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A command that follows a run now waits out a stopped Redis instead of ending with a connection error.
+
+### Fixed
+- `units.follow_stage` (the loop every generation command follows its stages with) reads Redis at each look. When Redis was stopped or loading it raised the connection error and the command died, though the engine and the run went on. It now waits as the engine does (`waitfor.retrying`, 1 s doubling to 1 min, a line at each doubling and one when Redis is back) and goes on. The engine soak (OPS.444) found it.
+- A run begun just before the engine was restarted (`systemctl restart`, a crash, a reboot) stood for good. The unit the stop had ended closed its attempt `lost` and went back to `waiting`, the state a run held for an update waits in for Retry held, and a run that was never held has no Retry held to hand it out. `Launcher.recover` now makes such a unit `ready` again (its run live, its last attempt `lost`, no process of the launcher running it); a held run's units still wait. In the soak's fault order that stood 4 commands still for good (14 of 18 ended), 18 of 18 end now.
+
+## [8.0.5401+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The far-wing band-pair matrix is built from one edge table, 2.4 times faster for each starlight-aloft call, with the same numbers to the last bit.
+
+### Changed
+- `co2_far_wing._pair_matrix` looks up the second integral of the wing once for each pair of band edges (the lower triangle of one symmetric table) and takes its four terms from that table, in place of four full (bands, bands) lookups. Every number is bit-identical; a call of `starlight_aloft.of_air` for a 1,076 bar carbon dioxide air falls from 0.48 s to 0.20 s. No new epoch: no output moves.
+
+## [8.0.5400+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A molten world class (letter O) is designed and its four open build items are filed.
+
+### Changed
+- Design note docs/design/habitability/molten-world-class.md and items GEN.2289 to GEN.2292 filed; docs only.
+
+## [8.0.5399+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A giant's class will be named by what it is made of, and its line and templates now exist as numbers.
+
+### Changed
+- **Giant classes by composition, first slice (GEN.2218).** The design and its stand-in rows (GCL1 to GCL8, registry section 6.355) are in, and the pure module `giant_composition` holds the one line (heavy elements half of the mass) that will decide class J against class I, the rocky-giant line, the envelope templates and the conversion of an enrichment into an envelope's heavy-element share. Nothing reads it for output yet.
+
+## [8.0.5398+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The system page's Diagram/3D switch no longer ends up under the header's Menu, and the map and nebula browser tests match what the galaxy now does.
+
+### Changed
+- **`systemview3d.js`**: the 3D system view fills the window with the Diagram/3D switch row as part of its block (`watchWindowFit` `block`, as TEST.634 did for other maps), so the page rests with the switch below the held header. At 390 and 600 px the page used to scroll the switch under the header's Menu, which the layout test reported as an overlap.
+- **`test_web_browser_maps.py`**: the whole-galaxy tests open with `whole=1` (a galaxy with charted sectors opens flown in, MAP.189); the nebula page test gives the never-placed answer itself (the test galaxy's nebula is now placed); Back from the 81-block is checked as one step out.
+
+**Generation affects:**
+- nothing (page script and tests only).
+
+## [8.0.5397+db293.gen150.api15] - 2026-12-27
+
+**Headline:** `planetgen engine soak` tests the job engine under semi-real conditions, with faults fired at it, and writes a report.
+
+### Added
+- `planetgen engine soak` (`--quick` for minutes, the default for hours): a private Redis, MySQL and engine, the same real jobs run twice (left alone, and with a seeded schedule of faults: a job killed, the engine killed, Redis and MySQL restarted, an update-style drain), the results compared with the undisturbed run, and a written report that names each fault, the work redone, any unit finished twice and the memory gate's holds.
+- `PLANETGEN_MEMORY_LIMIT_MB` makes the engine's memory gate see a smaller machine, so an operator (or the soak) can keep the engine to part of a shared box.
+
+### Changed
+- The galaxy digest the engine's kill tests use moved from the tests into the product (`planetgen/db/galaxy_digest.py`) so the soak compares galaxies with the same code.
+
+## [8.0.5396+db293.gen150.api15] - 2026-12-27
+
+**Headline:** The engine's two long kill tests stay off the hosted PR check, as the other long generation tests do.
+
+### Changed
+- `test_engine_kill_sectors.py` and `test_engine_kill_backfill.py` (each draws a galaxy three times with units killed, 25 minutes or more) ran past the 1,500 s limit on the hosted machines and crashed their workers, which also took the control database of a neighbouring test with them. They are listed in `scripts/data/hosted_skip.txt`; they still run in the full suite and on the lane machines.
+
+## [8.0.5395+db293.gen150.api15] - 2026-12-27
+
+**Headline:** Space nothing has been built in now has a stored pull: one point mass for each 0.25 pc cell that holds a massive object.
+
+### Added
+- `galaxy_cell_gravity` (migration 0293, DB.155): for each 0.25 pc cell (the Morton `cell_key` the object tables already hold) the count of unbuilt massive objects of each kind (neutron star, black hole, other), their summed mass, their mass-weighted center and the epoch the positions hold at. `db/cell_gravity.py` makes it from the scatter and the bright stars (`rebuild`), checks it against them (`check`) and reads a row as the `CellSummary` the field evaluator uses (`summary_of`). No scatter row changes.
+
+### Changed
+- The cell gravity table is kept in step (GEN.2207): building a sector (its bright stars and scattered phenomena), deleting a sector, deleting a cell's unbuilt stars and pruning an unfinished band each bring only the cells they touch back to what the object tables hold, and a clear of the scatter ends by making the table again. The scatter stage that makes the block light totals (`refresh-block-lights`, `fill-block-totals`) ends by making the table from the finished scatter, with a progress line and its time in hours, minutes and seconds. Nothing reads the table yet (GEN.2208).
+
 ## [8.0.5394+db292.gen150.api15] - 2026-12-27
 
 **Headline:** The one air-loss law, per species and for every body mass: star pull, hydrodynamic outflow and Jeans escape summed, hydrogen and helium kept apart (slice E7d, nothing wired).

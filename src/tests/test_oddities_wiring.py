@@ -506,11 +506,11 @@ def _planet_at(star_type, distance_au, seed, force=(), dial=None, mass_earth=1.0
 
 
 def test_a_locked_planet_with_a_thin_air_loses_it_to_its_dark_side_and_is_left_airless():
-    # TEST.956: a pinned draw key, no run-time search. The key is the one a scan of keys 0 to 89 at 0.30 au found (GEN.2044, GEN.2023, GEN.2015): at 0.12 au a locked M3V planet holds its air (a nitrogen air of
-    # 26 to 560 kPa stands far over the 150 to 600 Pa the night side holds as ice, and a carbon dioxide one of 170 to 330 kPa over its 29 to 82 kPa), so no key of 400 collapses there; at the cool edge, 0.30 au, key 29 draws a
+    # TEST.956: a pinned draw key, no run-time search. The key is the first one of a scan of keys 0 to 250 at 0.30 au that did (GEN.2044, GEN.2023, GEN.2015; the physics of PR 7971 moved the draws, GEN.1937, GEN.1928): at 0.12 au a locked M3V planet holds its air (a nitrogen air of
+    # 26 to 560 kPa stands far over the 150 to 600 Pa the night side holds as ice, and a carbon dioxide one of 170 to 330 kPa over its 29 to 82 kPa), so no key of 400 collapses there; at the cool edge, 0.30 au, key 113 draws a
     # 598 Pa nitrogen air that freezes onto the dark side (the same draws with the lever off keep it). The draws behind a key move with every change to the generator: when this fails, scan the keys again and pin the next.
-    forced = _planet_at("M3V", 0.30, "w19-M3V-29", force=("W19",))
-    kept = _planet_at("M3V", 0.30, "w19-M3V-29", dial=0.0)
+    forced = _planet_at("M3V", 0.30, "w19-M3V-113", force=("W19",))
+    kept = _planet_at("M3V", 0.30, "w19-M3V-113", dial=0.0)
     assert forced.oddities == ("W19",) and forced.atmospheric_pressure == 0.0
     assert kept.oddities == () and kept.atmospheric_pressure > 0.0
 
@@ -528,9 +528,9 @@ def test_the_other_branch_of_a_bistable_climate_is_a_distinct_climate_from_the_f
     pair = lambda number: (_planet_at("G2V", 1.2, f"w20-G2V-{number}", force=("W20",)), _planet_at("G2V", 1.2, f"w20-G2V-{number}", dial=0.0))
     wanted = lambda both: ("W20" in both[0].oddities and both[1].oddities == ()
                            and abs(both[0].surface_temperature - both[1].surface_temperature) >= 20.0 and abs(both[0].bond_albedo - both[1].bond_albedo) >= 0.1)
-    # GEN.2044: the search ran 75 keys (22 minutes on a quiet core, over the 15-minute limit of the hosted run) before key 74 gave a second branch on the refitted table, so the test names that key
+    # GEN.2044: the search ran 75 keys (22 minutes on a quiet core, over the 15-minute limit of the hosted run) before key 74 gave a second branch on the refitted table; the physics of PR 7971 (GEN.1937, GEN.1928) moved the draws and a search of 200 keys gave key 82, so the test names that key
     # (a rare case found by search once, as the W19 test does, TEST.956); a change that moves the draws or the table moves it and the test says so
-    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(74, 75), what="a G2V planet with a second climate branch at key 74 (search the first 200 keys for the next one)")
+    _seed, (other, first) = first_seed_with(pair, wanted, seeds=range(133, 134), what="a G2V planet with a second climate branch at key 133 (search the first 200 keys for the next one)")
     assert "W20" in other.oddities and first.oddities == ()
     assert abs(other.surface_temperature - first.surface_temperature) >= 20.0 and abs(other.bond_albedo - first.bond_albedo) >= 0.1
 
@@ -560,7 +560,7 @@ def test_the_other_branch_is_the_same_world_with_the_same_inventory_and_draws():
     # TEST.714: a draw key whose planet has a second branch, found by search (the draws behind a key move with every change to the generator)
     # GEN.1715: W20 tries several starts and keeps the first answer that is a distinct branch, so the second air is the one kept: the first of the later solves that is 20 K or more from the first
     other_of = lambda airs: next((air for air in airs[1:] if abs(air.temperature_k - airs[0].temperature_k) >= air_branches.MIN_BRANCH_GAP_K), None)
-    _seed, (planet, airs) = first_seed_with(run, lambda both: "W20" in both[0].oddities and other_of(both[1]) is not None, seeds=range(200), what="a G2V planet with a second climate branch")
+    _seed, (planet, airs) = first_seed_with(run, lambda both: "W20" in both[0].oddities and other_of(both[1]) is not None, seeds=range(133, 134), what="a G2V planet with a second climate branch at key 133 (search the first 200 keys for the next one)")
     assert "W20" in planet.oddities and len(airs) >= 2
     first, second = airs[0], other_of(airs)
     assert first.entry_state is not None and second.entry_state == first.entry_state

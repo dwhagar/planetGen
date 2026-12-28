@@ -939,9 +939,10 @@ GIANT_CLASSES = frozenset("IJT")
 NEGLIGIBLE_TIDE_ECCENTRICITY = 1e-12
 """float: The eccentricity below which a body's tide heat is taken as nil and is not stored (`interior_heat.update_heat`): the heat goes as the
 square of it, so at 1e-12 it is 1e-24 of the heat at an eccentricity of 1, and the circularised orbits the generator draws are far smaller still (1e-170)."""
-HP_ICE_MIN_BASE_PA = water_layer.ICE_V_VI_TRIPLE_MPA * 1e6
-"""float: The pressure at the base of a body's water, Pa, from which ice VI (the first high-pressure ice that `water_layer.column` counts in `hp_ice_km`)
-forms: 632.4 MPa, the ice V, ice VI and liquid triple point (`water_layer.ICE_V_VI_TRIPLE_MPA`, [R4585])."""
+HP_ICE_MIN_BASE_PA = water_layer.melting_pressure_mpa(constants.WATER_MELTING_K) * 1e6
+"""float: The pressure at the base of a body's water, Pa, from which high-pressure ice (the ice V, VI and VII that `water_layer.column` counts in `hp_ice_km`) forms under an ocean
+whose bottom is at the melting point of water: 629 MPa, the melting pressure of the ice V line at 273.15 K (`water_layer.melting_pressure_mpa`, [R4585]; the V, VI and liquid triple
+point, 632.4 MPa, lies 0.16 K above it, so a base between the two holds a thin layer of ice V)."""
 POROSITY_MAX_MASS_KG = compaction.TAPER_END_KG
 """float: The mass, kg, below which a body keeps voids (1e21, the end of the compaction taper): `bulk_draw` stores a porosity for every body lighter than this and
 none for a heavier one."""
@@ -1076,7 +1077,7 @@ _BODY_RULES = [
      "underground water needs a layer between the freezing and the boiling line of water under the crust, which a body either has or lacks; a body without one stores none"),
     (("hp_ice_km",), lambda klass, row: row is None or (row.get("hydrosphere") in ICE_SHELL_STATES
                                                          and (row.get("water_base_pressure_pa") or 0.0) >= HP_ICE_MIN_BASE_PA),
-     "high-pressure ice (ice VI and VII) forms only where the water's weight reaches 632 MPa: a dry body, an open ocean, a vapor world and a "
+     "high-pressure ice (ice V, VI and VII) forms only where the water's weight reaches 629 MPa: a dry body, an open ocean, a vapor world and a "
      "body whose ice or ocean is too shallow for that pressure have none"),
     (CORE_FRACTIONS, lambda klass, row: row is None or (row.get("metal_mass_fraction") or 0.0) > 0.0 or row.get("core_light_fraction") is not None,
      "a body with no metal has no core to make up"),

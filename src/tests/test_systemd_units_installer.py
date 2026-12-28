@@ -16,7 +16,7 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 INSTALLER = os.path.join(REPO_DIR, "examples", "maintenance", "install-maintenance-timer.sh")
 DEFAULTS = ("/var/lib/planetGen", "/usr/local/planetgen/venv")
 UNITS = [
-    "planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer", "planetgen-update.service", "planetgen-update.timer",
+    "planetgen-console.service", "planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer", "planetgen-update.service", "planetgen-update.timer",
     "planetgen-update.path", "planetgen-tiles@.service", "planetgen-tiles@.timer",
 ]
 SMOKE = ["planetgen-smoke.service", "planetgen-smoke.timer"]
@@ -171,7 +171,7 @@ def test_a_path_with_a_space_or_special_character_is_refused_and_nothing_is_writ
 def test_the_options_leave_units_out_and_name_the_databases(host):
     result = _function(host, "--skip-update-timer --skip-update-button --skip-tiles-timer --enable-all alpha beta")
     assert result.returncode == 0, result.stderr
-    assert sorted(path.name for path in host["units"].iterdir()) == ["planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer"]
+    assert sorted(path.name for path in host["units"].iterdir()) == ["planetgen-console.service", "planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer"]
     calls = _calls(host)
     assert "enable --now planetgen-orbits@alpha.timer" in calls and "enable --now planetgen-orbits@beta.timer" in calls
     assert not any("update" in call or "tiles" in call for call in calls if call.startswith("enable"))

@@ -6,7 +6,7 @@
     "H",
     "P"
   ],
-  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free. GEN.2195 (Boss, 7:58 PM EST 12-21): R is the hothouse class again.",
+  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free. GEN.2195 (Boss, 7:58 PM EST 12-21): R is the hothouse class again. GEN.2288 (Boss, 6:53 PM EST 12-26): O is the molten world class.",
   "quantities": {
     "mass_earth": {
       "label": "mass",
@@ -211,7 +211,7 @@
       "name": "Molten world",
       "phrase": "a molten world whose surface is liquid rock",
       "kind": "t",
-      "sentence": "A molten world: its surface is an ocean of liquid rock, over half of it melted, under no air or an air of rock vapor and the gases the melt gave up. No life holds on it.",
+      "sentence": "A molten world: its surface is an ocean of liquid rock, over half of it melted. It lies under no air or an air of rock vapor and the gases the melt gave up. No life holds on it.",
       "basis": "design: the stored surface liquid is a lava covering at least half of the surface (GEN.2288, stand-in MC1); the melting itself is the liquidus of the ground's rock in surface_liquids.json"
     },
     {
@@ -299,7 +299,7 @@
       "name": "Temperate world",
       "phrase": "a temperate world with liquid water and breathable air",
       "kind": "t",
-      "sentence": "A temperate world, the oxygen-water world: breathable air with little carbon dioxide and liquid water, from a cool mean surface whose poles stay frozen to a mild one, and from a world of a few small seas to a global ocean.",
+      "sentence": "A temperate world, the oxygen-water world: breathable air with little carbon dioxide and liquid water. Its surface runs from cool, with frozen poles, to mild, and its water from a few small seas to a global ocean.",
       "basis": "design (GEN.2084, GEN.2195): the oxygen-water family with the Earth-like sweet spot and the cold, dry and wet ends that were classes P, H and O; the too-hot end is class R again; the conditions are its row of physics/data/planet_class_fit.json"
     },
     {

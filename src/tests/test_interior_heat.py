@@ -290,12 +290,12 @@ def test_gen1591_a_remade_air_is_solved_under_the_stagnant_lid_and_default_surfa
 
 def test_the_liquidus_is_manskes_fit_and_the_ceiling_follows_the_pressure_in_the_mantle():
     """[R2857: Table 1]: 1,874 K at the surface, 4,717 K at the Earth's core-mantle boundary (135 GPa). The Earth's mantle
-    ceiling is the liquidus at about 47 GPa, a Moon-sized body's is near the surface liquidus."""
+    ceiling is the liquidus at about 47 GPa, the solidus plus `tidal_heating.MELT_RANGE_K` there, because the fitted curve runs under the real solidus (GEN.1937); a Moon-sized body's is near the surface liquidus."""
     assert ih.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
     assert ih.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
-    assert 3000.0 <= EARTH_CEILING_K <= 3300.0
+    assert 3400.0 <= EARTH_CEILING_K <= 3800.0
     moon_g = constants.G * 7.3e22 / (1737e3) ** 2
-    assert 1900.0 <= ih.mantle_ceiling_k(moon_g, 1737e3 * 0.7) <= 2000.0
+    assert 2100.0 <= ih.mantle_ceiling_k(moon_g, 1737e3 * 0.7) <= 2350.0
     assert ih.mantle_ceiling_k(2 * _EARTH_G, 6371.0e3) > EARTH_CEILING_K
 
 

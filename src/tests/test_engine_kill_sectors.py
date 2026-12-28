@@ -9,6 +9,7 @@ import pytest
 
 from planetgen.cli import generate as generate_cli
 from planetgen.db import store
+from planetgen.db.galaxy_digest import digest_of_galaxy
 from planetgen.queue import runrecord, redisqueue
 from tests import kill_harness
 from tests.bughunt_support import mysql_argv
@@ -49,7 +50,7 @@ def undisturbed(mysql_config):
         _generate(mysql_config)
     finally:
         patch.undo()
-    return kill_harness.digest_of_galaxy(mysql_config), counter.seen
+    return digest_of_galaxy(mysql_config), counter.seen
 
 
 @pytest.mark.parametrize("seed", SEEDS, ids=lambda seed: f"seed_{seed}")
@@ -63,5 +64,5 @@ def test_sectors_made_with_killed_units_are_the_sectors_an_undisturbed_run_makes
     kill_harness.install(monkeypatch, plan)
     _generate(mysql_config)
     assert plan.fired or seed == "control", f"seed {seed}: no kill happened (commits {commits}, plan {kills})"
-    found = kill_harness.digest_of_galaxy(mysql_config)
+    found = digest_of_galaxy(mysql_config)
     assert found == expected, f"seed {seed}: kills {plan.fired} changed the galaxy"

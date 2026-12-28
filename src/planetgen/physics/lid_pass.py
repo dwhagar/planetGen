@@ -17,7 +17,7 @@ _kg_to_mearth = units.converter("kg", "Mearth")
 LID_CHANCE_TOLERANCE = 0.0
 """float: How far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again. At 0 any change of the chance that flips the regime of the body's own coin
 (`interior_heat.generate_lid`) asks for the second pass; the regime is a coin against the chance, so a body whose coin lies outside the two chances keeps its regime and needs no pass, whatever the
-tolerance. [Stand-in 6.351 LP1, tier T6, tweak L3.] Measured on the Earth analog and a census before it is raised."""
+tolerance. [Stand-in 6.356 LP1, tier T6, tweak L3.] Measured on the Earth analog and a census before it is raised."""
 
 second_passes = 0
 """int: How many second passes this process has made, for the log line's running count (GEN.2008); the status line reads it through `count`."""

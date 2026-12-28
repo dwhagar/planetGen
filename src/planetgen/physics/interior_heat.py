@@ -773,12 +773,19 @@ def heat_flow(content, interior, mass_kg, radius_km, age_gy, rock, forcing=None,
 
 def tide_temperature_k(body):
     """
-    The mantle temperature that sets a body's tidal `k2` and `Q`, K (GEN.955): the box run to the star's age with no tide, a stagnant lid and a surface of
-    `SURFACE_TEMPERATURE_K`, so it is a function of the body's stored content, mass, radius and age alone and the spin, the circularisation and the heat
-    agree whenever each is worked out. The tide warms the real mantle (the box in `heat` runs with it); this is the temperature it starts from. No draws.
+    The mantle temperature that sets a body's tidal `k2` and `Q`, K (GEN.955): `tide_temperature_at_k` at the star's age, so it is a function of the body's stored content,
+    mass, radius and age alone and the spin, the circularisation and the heat agree whenever each is worked out. The tide warms the real mantle (the box in `heat` runs with it);
+    this is the temperature it starts from. No draws.
+    """
+    return tide_temperature_at_k(body, star_age.of_body(body, "a body's tidal mantle temperature"))
+
+
+def tide_temperature_at_k(body, age_gy):
+    """
+    The mantle temperature of a body `age_gy` after it formed, K: the box run to that age with no tide, a stagnant lid and a surface of `SURFACE_TEMPERATURE_K`. A young mantle is
+    hotter, so it is nearer its melt and flexes more (the despin of a spin that runs through the body's whole history reads it, `body_spin.evolve`, GEN.1928). No draws.
     """
     content, interior = radiogenic.content_of(body), interior_of(body)
-    age_gy = star_age.of_body(body, "a body's tidal mantle temperature")
     return heat_flow(content, interior, body.mass, body.radius, age_gy, radiogenic.rock_of(body), None, STAGNANT,
                      SURFACE_TEMPERATURE_K).mantle_temperature_k
 

@@ -3815,7 +3815,7 @@
             ],
             [
               "The range it moves in",
-              "7.81e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling)"
+              "9.72e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling, 7.81e6 before GEN.1937 gave the mantle the peridotite solidus)"
             ],
             [
               "Where it holds",
@@ -8337,7 +8337,7 @@
           "fields": [
             [
               "Evidence",
-              "the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled)"
+              "the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled); the liquidus is the sourced curve of [R2857] (tuning.INTERIOR_LIQUIDUS_*, READ) or the solidus plus this where that curve runs lower, about 10 to 60 GPa (GEN.1937)"
             ],
             [
               "What it is",
@@ -8371,15 +8371,15 @@
           "fields": [
             [
               "Evidence",
-              "the solidus is the liquidus of [R2857] (tuning.INTERIOR_LIQUIDUS_*, READ) less MELT_RANGE_K (TH6): 1,425 K at the surface, 4,271 K at the core-mantle boundary; one melting-curve set for the interior ceiling, the tide's melt fraction and the lava surface (GEN.1937; was a Simon-Glatzel curve through 1393 K at the surface, 2200 K at 10 GPa and 4180 K at 135 GPa, [R1952], recalled, tier T3, tweak L2)"
+              "the solidus runs from 1393 K at the surface through 1750 K at 3 GPa and 2200 K at 10 GPa ([R1952], recalled) to 4180 K at the core-mantle boundary; the Simon-Glatzel curve fitted through the surface, 10 GPa and 135 GPa points gives 1750 K at 3 GPa without being fitted to it"
             ],
             [
               "What it is",
-              "tidal_heating.solidus_k"
+              "tidal_heating.SOLIDUS_SURFACE_K, SOLIDUS_PRESSURE_SCALE_GPA, SOLIDUS_EXPONENT"
             ],
             [
               "The range it moves in",
-              "none: derived from the liquidus and TH6"
+              "1393 K, 2.2 GPa, 0.267"
             ],
             [
               "Where it holds",
@@ -8392,13 +8392,13 @@
           ],
           "id": "TH13",
           "key": "6.13:TH13",
-          "kind": "T",
+          "kind": "P",
           "slug": "6-13-th13",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L0",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
           "unread": null,
-          "what": "tidal_heating.solidus_k"
+          "what": "tidal_heating.SOLIDUS_SURFACE_K, SOLIDUS_PRESSURE_SCALE_GPA, SOLIDUS_EXPONENT"
         },
         {
           "burn_down": null,
@@ -11341,11 +11341,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.LIFE_NPP (chemosynthesis_share 1e-3, light_ratio_max 3, tie_factor 2): the net primary production that picks the class that lives on a world"
+              "tuning.LIFE_NPP (tie_factor 2): the net primary production that picks the class that lives on a world; its chemosynthesis share and light ratio cap were removed by GEN.2225 for the power budget of 6.351"
             ],
             [
               "The range it moves in",
-              "chemosynthesis share 1e-4 to 1e-2; ratio cap 2 to 5; tie factor 1.5 to 4"
+              "tie factor 1.5 to 4"
             ],
             [
               "Where it holds",
@@ -11372,7 +11372,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "tuning.LIFE_NPP (chemosynthesis_share 1e-3, light_ratio_max 3, tie_factor 2): the net primary production that picks the class that lives on a world"
+          "what": "tuning.LIFE_NPP (tie_factor 2): the net primary production that picks the class that lives on a world; its chemosynthesis share and light ratio cap were removed by GEN.2225 for the power budget of 6.351"
         },
         {
           "burn_down": [
@@ -84129,6 +84129,166 @@
       "title": "Fiction-based values (F designations, Boss 12-19)"
     },
     {
+      "key": "6.353",
+      "number": "6.353",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3"
+            ],
+            [
+              "Where it holds",
+              "any air with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3"
+            ],
+            [
+              "What replaces it",
+              "a Parker wind solution with the XUV heating profile"
+            ],
+            [
+              "Evidence",
+              "the blow-off value of the isothermal Parker wind (recalled, not opened)"
+            ]
+          ],
+          "id": "AL1",
+          "key": "6.353:AL1",
+          "kind": "P",
+          "slug": "6-353-al1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 1"
+            ],
+            [
+              "Where it holds",
+              "a light species flowing through a heavier one"
+            ],
+            [
+              "What would show it wrong",
+              "a model of H and He escape from a hot Neptune that gives helium a different share"
+            ],
+            [
+              "What replaces it",
+              "the law read in the source"
+            ],
+            [
+              "Evidence",
+              "the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened)"
+            ]
+          ],
+          "id": "AL2",
+          "key": "6.353:AL2",
+          "kind": "P",
+          "slug": "6-353-al2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3"
+            ],
+            [
+              "Where it holds",
+              "XUV-heated thermospheres"
+            ],
+            [
+              "What would show it wrong",
+              "a measured mass loss of a hot planet outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the efficiency by regime"
+            ],
+            [
+              "Evidence",
+              "[R1280, R4637]; the value is the one the thermosphere model already registers"
+            ]
+          ],
+          "id": "AL3",
+          "key": "6.353:AL3",
+          "kind": "P",
+          "slug": "6-353-al3",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+            ],
+            [
+              "The range it moves in",
+              "6 to 15"
+            ],
+            [
+              "Where it holds",
+              "atmospheres and envelopes with an XUV-heated exobase"
+            ],
+            [
+              "What would show it wrong",
+              "a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival"
+            ],
+            [
+              "What replaces it",
+              "a hydrodynamic model of the heated thermosphere by composition"
+            ],
+            [
+              "Evidence",
+              "argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's lambda^2 exp(-lambda) fall"
+            ]
+          ],
+          "id": "AL4",
+          "key": "6.353:AL4",
+          "kind": "P",
+          "slug": "6-353-al4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2213",
+          "what": "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
+        }
+      ],
+      "slug": "6-353-stand-ins-of-the-one-air-loss-law-star-pull-hydrodynamic-outflow-jeans-escape-per-species-gen-2213-and-gen-2204",
+      "title": "Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)"
+    },
+    {
       "key": "6.351",
       "number": "6.351",
       "rows": [
@@ -84137,42 +84297,346 @@
           "fields": [
             [
               "What it is",
-              "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+              "life_power.json net_light_efficiency 1.7e-3: the share of in-band starlight absorbed at the surface (S (1 - A) / 4) that ends as net primary production"
             ],
             [
               "The range it moves in",
-              "0 to 0.6"
+              "5e-4 to 5e-3"
             ],
             [
               "Where it holds",
-              "rocky planets with a surface"
+              "every light class (1a, 1b, 1c, 2)"
             ],
             [
               "What would show it wrong",
-              "a census in which the second pass changes the stored class, temperature or pressure of under 1 percent of the bodies it is made for"
+              "a biosphere whose net production per absorbed band power is outside 3 times this, or a first-principles nutrient and water limit that gives another"
             ],
             [
               "What replaces it",
-              "the air and the lid solved together"
+              "the Liebig limit of a world's nutrients and water (the supply layer, GEN.2227 onward)"
             ],
             [
               "Evidence",
-              "design; the rate of second passes and the bodies they change is measured on the Earth analog and a census before the constant is raised"
+              "set so the Sun's Class 1a over a sea gives the ocean-mean 11.5 mol C/m2/yr (global production 50 Pg C/yr over the ocean, recalled; FU2); global photosynthetic efficiency of 0.1 to 1 percent is the usual statement (recalled)"
             ]
           ],
-          "id": "LP1",
-          "key": "6.351:LP1",
+          "id": "PW1",
+          "key": "6.351:PW1",
           "kind": "P",
-          "slug": "6-351-lp1",
-          "tier": "T6",
-          "tier_code": "T6",
-          "tweak": "L3",
+          "slug": "6-351-pw1",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L2",
           "unread": null,
-          "what": "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+          "what": "life_power.json net_light_efficiency 1.7e-3: the share of in-band starlight absorbed at the surface (S (1 - A) / 4) that ends as net primary production"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json growth_efficiency 0.19: the share of a couple's free energy that ends in new carbon"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.4"
+            ],
+            [
+              "Where it holds",
+              "every chemical class"
+            ],
+            [
+              "What would show it wrong",
+              "a measured growth yield per electron outside 0.01 to 0.04 for the hydrogen eaters"
+            ],
+            [
+              "What replaces it",
+              "a thermodynamic growth model with the energy of maintenance (a dissipation-energy growth model, recalled)"
+            ],
+            [
+              "Evidence",
+              "0.19 gives 0.026 C per electron for methanogenesis, inside [R5348] (0.04 to 0.15 C per O2-equivalent, read); FU1 held 0.1 per O2-equivalent"
+            ]
+          ],
+          "id": "PW2",
+          "key": "6.351:PW2",
+          "kind": "P",
+          "slug": "6-351-pw2",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L2",
+          "unread": null,
+          "what": "life_power.json growth_efficiency 0.19: the share of a couple's free energy that ends in new carbon"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json h2_electrons_per_joule and donor_electrons_per_joule: mol of electrons a year per joule a year of interior heat, from the ledger's measured 2.3 Tmol H2 and 80 Tmol of electrons a year over the heat of the body they were measured on"
+            ],
+            [
+              "The range it moves in",
+              "factor 2 each way"
+            ],
+            [
+              "Where it holds",
+              "every chemical class's fuel"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrogen or donor flux of a body that is not proportional to its heat flow"
+            ],
+            [
+              "What replaces it",
+              "a flux from the rock's own chemistry (serpentinisation by mass of olivine, GEN.2228)"
+            ],
+            [
+              "Evidence",
+              "[R3393] (read); CB5"
+            ]
+          ],
+          "id": "PW3",
+          "key": "6.351:PW3",
+          "kind": "P",
+          "slug": "6-351-pw3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
+          "unread": null,
+          "what": "life_power.json h2_electrons_per_joule and donor_electrons_per_joule: mol of electrons a year per joule a year of interior heat, from the ledger's measured 2.3 Tmol H2 and 80 Tmol of electrons a year over the heat of the body they were measured on"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json carbon_reduction_kj_per_mol 479 and electrons_per_carbon 4: CO2 to carbohydrate"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "every class"
+            ],
+            [
+              "What would show it wrong",
+              "none"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the balanced equation and standard free energies (475 to 479 kJ/mol)"
+            ]
+          ],
+          "id": "PW4",
+          "key": "6.351:PW4",
+          "kind": "P",
+          "slug": "6-351-pw4",
+          "tier": "T1",
+          "tier_code": "T1",
+          "tweak": "L0",
+          "unread": null,
+          "what": "life_power.json carbon_reduction_kj_per_mol 479 and electrons_per_carbon 4: CO2 to carbohydrate"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json reference_band_energy_share 0.43: the share of a 5772 K blackbody's power in 400 to 700 nm"
+            ],
+            [
+              "The range it moves in",
+              "0.40 to 0.46"
+            ],
+            [
+              "Where it holds",
+              "every light class"
+            ],
+            [
+              "What would show it wrong",
+              "the Planck integral"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "Planck's law"
+            ]
+          ],
+          "id": "PW5",
+          "key": "6.351:PW5",
+          "kind": "P",
+          "slug": "6-351-pw5",
+          "tier": "T1",
+          "tier_code": "T1",
+          "tweak": "L0",
+          "unread": null,
+          "what": "life_power.json reference_band_energy_share 0.43: the share of a 5772 K blackbody's power in 400 to 700 nm"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json power_floor_w_m2 1e-9 and power_full_w_m2 0.1: the power budget at which a class's energy term is 0 and 1"
+            ],
+            [
+              "The range it moves in",
+              "floor 1e-12 to 1e-6; full 0.01 to 1"
+            ],
+            [
+              "Where it holds",
+              "the energy term of every class"
+            ],
+            [
+              "What would show it wrong",
+              "a community that lives below the floor, or a likelihood that should not be full at the full power"
+            ],
+            [
+              "What replaces it",
+              "energy per genome and the basal power per cell of subsurface microbes (recalled), GEN.2107"
+            ],
+            [
+              "Evidence",
+              "replaces habitability.ENERGY_FLUX_MIN_W_M2 and ENERGY_FLUX_REF_W_M2 in the class's energy term; the index's own L_ener keeps them"
+            ]
+          ],
+          "id": "PW6",
+          "key": "6.351:PW6",
+          "kind": "P",
+          "slug": "6-351-pw6",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "life_power.json power_floor_w_m2 1e-9 and power_full_w_m2 0.1: the power budget at which a class's energy term is 0 and 1"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json couples dg_kj_per_electron of 3a, 3b, 6, 8 (16.4), 4a (100), 4b (70), 4c (100): the free energy per electron of each class's couple"
+            ],
+            [
+              "The range it moves in",
+              "each 30 percent"
+            ],
+            [
+              "Where it holds",
+              "the chemical classes"
+            ],
+            [
+              "What would show it wrong",
+              "a class's measured growth on its couple outside the range"
+            ],
+            [
+              "What replaces it",
+              "the Gibbs energy at the body's own temperature, pressure and activities from species_thermo (GEN.2228 and the epoch model's activities)"
+            ],
+            [
+              "Evidence",
+              "standard free energies of the couples from the microbial-energetics tables (recalled)"
+            ]
+          ],
+          "id": "PW7",
+          "key": "6.351:PW7",
+          "kind": "P",
+          "slug": "6-351-pw7",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L1",
+          "unread": null,
+          "what": "life_power.json couples dg_kj_per_electron of 3a, 3b, 6, 8 (16.4), 4a (100), 4b (70), 4c (100): the free energy per electron of each class's couple"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json couples of 5a, 5b, 9 (30 kJ per electron), 7 (40), and sulfur_and_haze_electrons_per_joule: the acid, sulfur and haze classes' energy and fuel"
+            ],
+            [
+              "The range it moves in",
+              "factor 3 each way"
+            ],
+            [
+              "Where it holds",
+              "classes 5, 7, 9"
+            ],
+            [
+              "What would show it wrong",
+              "a measured sulfur or haze chemistry"
+            ],
+            [
+              "What replaces it",
+              "the sulfur and haze fluxes of their own (GEN.2228)"
+            ],
+            [
+              "Evidence",
+              "none: a placeholder kept at the donor rate on the body's heat (the supply layer's share still multiplies the production) until the chemistry is a flux"
+            ]
+          ],
+          "id": "PW8",
+          "key": "6.351:PW8",
+          "kind": "P",
+          "slug": "6-351-pw8",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "life_power.json couples of 5a, 5b, 9 (30 kJ per electron), 7 (40), and sulfur_and_haze_electrons_per_joule: the acid, sulfur and haze classes' energy and fuel"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "life_power.json nitrogen_per_carbon 0.151: nitrogen buried with organic carbon (16 to 106)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.2"
+            ],
+            [
+              "Where it holds",
+              "every biosphere that buries carbon"
+            ],
+            [
+              "What would show it wrong",
+              "an organic burial with a nitrogen to carbon ratio outside 0.1 to 0.2"
+            ],
+            [
+              "What replaces it",
+              "a nitrogen cycle with fixation and denitrification per class (GEN.2228 onward, epoch slice E3)"
+            ],
+            [
+              "Evidence",
+              "Redfield ratio (recalled)"
+            ]
+          ],
+          "id": "PW9",
+          "key": "6.351:PW9",
+          "kind": "P",
+          "slug": "6-351-pw9",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "life_power.json nitrogen_per_carbon 0.151: nitrogen buried with organic carbon (16 to 106)"
         }
       ],
-      "slug": "6-351-stand-ins-of-the-lid-a-body-s-air-is-made-on-gen-2008",
-      "title": "Stand-ins of the lid a body's air is made on (GEN.2008)"
+      "slug": "6-351-stand-ins-of-the-life-power-budget-gen-2225-to-gen-2227",
+      "title": "Stand-ins of the life power budget (GEN.2225 to GEN.2227)"
     },
     {
       "key": "6.352",
@@ -84883,166 +85347,6 @@
       "title": "Stand-ins of the phosphorus supply law (nutrient supply, GEN.2131)"
     },
     {
-      "key": "6.353",
-      "number": "6.353",
-      "rows": [
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
-            ],
-            [
-              "The range it moves in",
-              "2 to 3"
-            ],
-            [
-              "Where it holds",
-              "any air with an XUV-heated exobase"
-            ],
-            [
-              "What would show it wrong",
-              "a hydrodynamic model that shows a heavy air held below lambda 2 or flowing above 3"
-            ],
-            [
-              "What replaces it",
-              "a Parker wind solution with the XUV heating profile"
-            ],
-            [
-              "Evidence",
-              "the blow-off value of the isothermal Parker wind (recalled, not opened)"
-            ]
-          ],
-          "id": "AL1",
-          "key": "6.353:AL1",
-          "kind": "P",
-          "slug": "6-353-al1",
-          "tier": "T6",
-          "tier_code": "T6",
-          "tweak": "L0",
-          "unread": "GEN.2213",
-          "what": "air_loss.LAMBDA_BLOWOFF 2.5: the escape parameter of the air's mean mass at the exobase under which the air leaves as one fluid"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
-            ],
-            [
-              "The range it moves in",
-              "0.5 to 1"
-            ],
-            [
-              "Where it holds",
-              "a light species flowing through a heavier one"
-            ],
-            [
-              "What would show it wrong",
-              "a model of H and He escape from a hot Neptune that gives helium a different share"
-            ],
-            [
-              "What replaces it",
-              "the law read in the source"
-            ],
-            [
-              "Evidence",
-              "the crossover-mass law of diffusion-limited escape (recalled, tier T2, not opened)"
-            ]
-          ],
-          "id": "AL2",
-          "key": "6.353:AL2",
-          "kind": "P",
-          "slug": "6-353-al2",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L0",
-          "unread": "GEN.2213",
-          "what": "air_loss.CROSSOVER_DRAG 1: the share of the crossover-mass drag law a heavier species gets, F_i = (X_i / X_L) F_cap (m_c - m_i) / (m_rest - m_L)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
-            ],
-            [
-              "The range it moves in",
-              "0.1 to 0.3"
-            ],
-            [
-              "Where it holds",
-              "XUV-heated thermospheres"
-            ],
-            [
-              "What would show it wrong",
-              "a measured mass loss of a hot planet outside the bracket"
-            ],
-            [
-              "What replaces it",
-              "the efficiency by regime"
-            ],
-            [
-              "Evidence",
-              "[R1280, R4637]; the value is the one the thermosphere model already registers"
-            ]
-          ],
-          "id": "AL3",
-          "key": "6.353:AL3",
-          "kind": "P",
-          "slug": "6-353-al3",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L0",
-          "unread": null,
-          "what": "air_loss.ENERGY_EFFICIENCY 0.15: the share of the absorbed XUV that lifts gas (the registered thermosphere.ENERGY_LIMITED_EFFICIENCY, not a second value)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
-            ],
-            [
-              "The range it moves in",
-              "6 to 15"
-            ],
-            [
-              "Where it holds",
-              "atmospheres and envelopes with an XUV-heated exobase"
-            ],
-            [
-              "What would show it wrong",
-              "a measured loss of a planet with lambda 20 or more, or a planet with lambda under 5 that keeps its envelope; the radius valley and hot-Jupiter survival"
-            ],
-            [
-              "What replaces it",
-              "a hydrodynamic model of the heated thermosphere by composition"
-            ],
-            [
-              "Evidence",
-              "argued from where planets are seen to lose envelopes (a Jeans parameter of a few) and not to; the form follows a Parker wind's lambda^2 exp(-lambda) fall"
-            ]
-          ],
-          "id": "AL4",
-          "key": "6.353:AL4",
-          "kind": "P",
-          "slug": "6-353-al4",
-          "tier": "T6",
-          "tier_code": "T6",
-          "tweak": "L0",
-          "unread": "GEN.2213",
-          "what": "air_loss.LAMBDA_FLOW 10: the scale of the escape parameter of the lightest species over which the XUV-driven outflow falls off as exp(-(lambda / 10)^2)"
-        }
-      ],
-      "slug": "6-353-stand-ins-of-the-one-air-loss-law-star-pull-hydrodynamic-outflow-jeans-escape-per-species-gen-2213-and-gen-2204",
-      "title": "Stand-ins of the one air-loss law (star pull, hydrodynamic outflow, Jeans escape per species, GEN.2213 and GEN.2204)"
-    },
-    {
       "key": "6.355",
       "number": "6.355",
       "rows": [
@@ -85119,7 +85423,7 @@
           "tier": "T1",
           "tier_code": "T1",
           "tweak": "L1",
-          "unread": null,
+          "unread": "GEN.2221",
           "what": "giant_composition.ENRICHMENT[GAS] 3 to 10 times the star's heavy elements: the envelope of a gas giant, log-uniform, replacing the old 1 to 8"
         },
         {
@@ -85157,7 +85461,7 @@
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L1",
-          "unread": null,
+          "unread": "GEN.2221",
           "what": "giant_composition.ENRICHMENT[ICE] 20 to 100 times: the envelope of an ice giant, log-uniform, replacing the old 5 to 30. The lower end is the old stand-in's, kept for a lighter hot Neptune (the widest range wins)"
         },
         {
@@ -85237,7 +85541,11 @@
           "what": "the old class T, the gas dwarf (mass under 10 Earth masses), is retired into I: a class has no mass edge, the kind gate is the floor (GIANT_CORE_CRITICAL_MASS_EARTH, 9)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "replace",
+            "GEN.2223",
+            "the rocky-giant ice line (a tenth of the heavy-element mass) is set from the paired census of the giant classes, which replaces it with the share the census gives"
+          ],
           "fields": [
             [
               "What it is",
@@ -85271,7 +85579,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L3",
-          "unread": "GEN.2223",
+          "unread": "GEN.2219",
           "what": "giant_composition.ROCKY_ICE_SHARE 0.1: a giant with ices under this share of its heavy-element mass is a rocky giant (class T, the letter reused), at or over it an ice giant (class I). Set from the census (GEN.2223)"
         },
         {
@@ -85353,6 +85661,52 @@
       ],
       "slug": "6-355-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
       "title": "Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)"
+    },
+    {
+      "key": "6.356",
+      "number": "6.356",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+            ],
+            [
+              "The range it moves in",
+              "0 to 0.6"
+            ],
+            [
+              "Where it holds",
+              "rocky planets with a surface"
+            ],
+            [
+              "What would show it wrong",
+              "a census in which the second pass changes the stored class, temperature or pressure of under 1 percent of the bodies it is made for"
+            ],
+            [
+              "What replaces it",
+              "the air and the lid solved together"
+            ],
+            [
+              "Evidence",
+              "design; the rate of second passes and the bodies they change is measured on the Earth analog and a census before the constant is raised"
+            ]
+          ],
+          "id": "LP1",
+          "key": "6.356:LP1",
+          "kind": "P",
+          "slug": "6-356-lp1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+        }
+      ],
+      "slug": "6-356-stand-ins-of-the-lid-a-body-s-air-is-made-on-gen-2008",
+      "title": "Stand-ins of the lid a body's air is made on (GEN.2008)"
     }
   ]
 }

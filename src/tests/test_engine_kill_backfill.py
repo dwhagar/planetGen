@@ -12,6 +12,7 @@ import pytest
 from planetgen.cli import generate as generate_cli
 from planetgen.db import sky_tier_ledger as ledger_module
 from planetgen.db import store
+from planetgen.db.galaxy_digest import digest_of_galaxy
 from planetgen.generation import bright_stars as brightStars
 from planetgen.generation import run_galaxy, sky_charting
 from tests import inline_queue, kill_harness
@@ -40,7 +41,7 @@ def _generate(config):
 def _digest(config):
     conn = store.get_connection(config)
     try:
-        found = kill_harness.digest_of_galaxy(config)
+        found = digest_of_galaxy(config)
         rows = sorted(repr(tuple(v for k, v in r.items() if k not in SKIPPED))
                       for r in conn.execute(f"SELECT {', '.join(store.BRIGHT_STAR_COLUMNS)} FROM bright_stars").fetchall())
         found["bright_stars"] = (len(rows), hashlib.sha256("\n".join(rows).encode()).hexdigest())

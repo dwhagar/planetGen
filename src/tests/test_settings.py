@@ -261,6 +261,7 @@ def test_secrets_are_never_web_editable_by_admins_and_database_options_never_edi
 # for one process, tools and tests.
 NON_OPTION_VARIABLES = {
     "PLANETGEN_WORKERS": "worker processes of one run",
+    "PLANETGEN_DATASET_BACKUP": "the backup copy of the downloaded datasets, a folder or https address (`datasets/fetch.py`)",
     "PLANETGEN_PROGRESS_FILE": "a worker's progress channel",
     "PLANETGEN_GENERATION_STATS": "off in the test suite",
     "PLANETGEN_OBJECT_TIMING_FULL": "a benchmark run keeps a timing row for every object (PERF.92)",
@@ -309,6 +310,9 @@ NON_OPTION_VARIABLES = {
                           "a credential read at setup only, never stored in the settings file",
     "PLANETGEN_CONFIG_FILE": "the settings file's path when it is not `config.json` at the repo root (TEST.919, util/logpaths.py; the test suite sets it to an empty file in a "
                              "throwaway folder so no site's settings reach a test or a program a test starts; an install does not set it)",
+    "PLANETGEN_MEMORY_LIMIT_MB": "caps the memory the gate sees as the machine's, in MB, for one process (OPS.444, queue/memorygate.py; the engine soak sets it so its private "
+                                 "engine and jobs stay inside a share of the machine, not a site setting)",
+    "PLANETGEN_SUBMITTER": "names the soak submitter that started a one-off command (OPS.444, queue/soak.py; set by the soak only, not a site setting)",
     "PLANETGEN_DATASET_BACKUP": "a folder (or https address) holding kept copies of the downloaded datasets and the NLTK words corpus, tried when a source is down "
                                 "(datasets/fetch.py, scripts/backup_datasets.py); read at setup only, so it is no setting of a running site",
     "PLANETGEN_ESA_PASSWORD": "the password of that ESA account (OPS.183); a credential, masked in every log (SEC.48), never stored in the settings file",
