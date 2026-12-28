@@ -248,8 +248,8 @@ def test_the_land_weathering_works_on_shrinks_with_the_ice_cover_of_the_bodys_ow
     law = climate_branches.IceAlbedoLaw(ice_free=0.3, ice_covered=0.62)
     held = _ocean_setting(0.4, 1.4e21)
     iced = dataclasses.replace(held, albedo_law=law)
-    wet = surface_pressure.wet_land_fraction(0.6, 0.4)
-    assert wet == pytest.approx(0.6 * 0.4 / surface_pressure.OCEAN_COVER_EARTH) and wet < 0.6
+    wet = surface_pressure.weathering_land_share(0.6, 0.4)
+    assert wet == pytest.approx(surface_pressure.LAND_FRACTION_EARTH * 0.4 / surface_pressure.OCEAN_COVER_EARTH)
     assert sa._weathering_land(held, 200.0) == pytest.approx(wet)
     assert sa._weathering_land(iced, 310.0) == pytest.approx(wet)
     assert sa._weathering_land(iced, 200.0) == 0.0
@@ -258,9 +258,9 @@ def test_the_land_weathering_works_on_shrinks_with_the_ice_cover_of_the_bodys_ow
 
 
 def test_the_land_of_a_dry_world_weathers_less_than_its_area_says_and_the_land_of_an_earth_sea_is_all_wet():
-    """GEN.1403: the land the sea does not water weathers nothing; with the Earth's sea cover or more all the land is wet."""
-    assert sa._weathering_land(_ocean_setting(0.2, 1.4e21), 288.0) == pytest.approx(0.8 * 0.2 / surface_pressure.OCEAN_COVER_EARTH)
-    assert sa._weathering_land(_ocean_setting(0.8, 1.4e21), 288.0) == pytest.approx(0.2)
+    """GEN.1403: the land the sea does not water weathers less; with the Earth's sea cover or more all the land is wet. GEN.2099: and less land is rained on harder, so the share is Earth's land, not the world's."""
+    assert sa._weathering_land(_ocean_setting(0.2, 1.4e21), 288.0) == pytest.approx(surface_pressure.LAND_FRACTION_EARTH * 0.2 / surface_pressure.OCEAN_COVER_EARTH)
+    assert sa._weathering_land(_ocean_setting(0.8, 1.4e21), 288.0) == pytest.approx(surface_pressure.LAND_FRACTION_EARTH)
     assert sa._weathering_land(_ocean_setting(0.0, 1.4e21), 288.0) == 0.0
 
 
@@ -501,7 +501,7 @@ def test_an_air_with_no_steady_state_is_stored_by_a_stated_rule_and_says_so(monk
         assert 250.0 < air.temperature_k < 335.0, (key, air.temperature_k)
 
 
-STEAM_FALL_KEYS = (46,)     # GEN.2044, GEN.2023, GEN.2028 (the table refitted on the new column; a scan of keys 0 to 599, /tmp scankeys): 46 is the one body of the scan with no cool air with an ocean from the steam start once the fall is off; (45, 142, 355) before it; TEST.867: (45, 169) before the refit of the table (169 now sits at 717 K); a scan of keys 0 to 500 with `STEAM_FALL_STARTS_K` emptied leaves 45, 142 and 355 with no cool air with an ocean from the steam start or 1,000 K (647 K, no ocean) and a cool one with it (398, 355 and 307 K); GEN.1894: (152, 213) before
+STEAM_FALL_KEYS = (422, 540)     # GEN.2099 (the weathering land share no longer follows the land: key 46 now ends frozen at 258 K; a scan of keys 0 to 600 finds 422 and 540, steam starts that end at 640 and 642 K with their ocean); (46,) before it; GEN.2044, GEN.2023, GEN.2028 (the table refitted on the new column; a scan of keys 0 to 599, /tmp scankeys): 46 is the one body of the scan with no cool air with an ocean from the steam start once the fall is off; (45, 142, 355) before it; TEST.867: (45, 169) before the refit of the table (169 now sits at 717 K); a scan of keys 0 to 500 with `STEAM_FALL_STARTS_K` emptied leaves 45, 142 and 355 with no cool air with an ocean from the steam start or 1,000 K (647 K, no ocean) and a cool one with it (398, 355 and 307 K); GEN.1894: (152, 213) before
 """tuple: Seeded keys of `_first_air_of` for steam-start bodies (past the runaway limit with water, `air_final.past_runaway_with_water`) whose hot branch has no steady state, so that the air that settles is the cool one with its ocean (GEN.1864):
 on the table of GEN.1868 a scan of keys 0 to 200 lists them with the answers 399, 403, 337 and 381 K from the steam start, where the iterate crossed the critical point of water, set the ocean on (4 flips made it permanent)
 and kept hot airs of 990 K and 551 K that carried an ocean's albedo, or left the air unsettled at 1,235 K. On the Train 65 head (the EUV law of GEN.1890 and the sulfur UV-C of GEN.1872 change the star and the air of the draws) the keys were 152 (337 K from 300 K, 1,235 K without an ocean from 1,000 K and the steam start) and 213 (301 K from 300 K and 1,000 K, 647 K without an ocean from the steam start). On the table of GEN.1894 a scan of keys 0 to 400 with `STEAM_FALL_STARTS_K` emptied finds 45 (406 K from the steam start and 1,000 K with its ocean, 647 K without an ocean from every start once the fall is off) and 169 (486 K from 1,000 K and the steam start, 525 K without an ocean from 300 K); 152 now has no cool answer from 1,000 K, and 213 and 349 depended on the start with the fall on (302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start) until every hot start became the steam start (GEN.1908, `BISTABLE_STEAM_KEYS`)."""
@@ -1100,3 +1100,17 @@ def test_hydrogen_chloride_and_fluoride_follow_their_water_into_a_frozen_sea_as_
     assert _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["Cl"] == 0.0 and _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["F"] == 0.0
     assert _acid_shares(ocean=False, weathers=False, temperature_k=259.0)["Cl"] > 0.0        # no water at the surface: nothing takes them
     assert _acid_shares(ocean=False, weathers=True, temperature_k=500.0)["Cl"] > 0.0         # steam over the boiling point: the vapor holds them
+
+
+def test_a_sealed_ocean_under_a_closed_ice_lid_keeps_the_carbon_and_an_open_one_does_not():
+    """GEN.1994: only the open water trades carbon with the air; a covered ocean (ice fraction 1) keeps all the carbon in the air, a partly covered one keeps more there than an open sea."""
+    law = climate_branches.IceAlbedoLaw(ice_free=0.3, ice_covered=0.62)
+    held = _ocean_setting(1.0, 4.0e23)
+    iced = dataclasses.replace(held, albedo_law=law)
+    sealed = sa.WaterWorld(True, sa.waterworld_carbon.draw_waterworld({}), sa.waterworld_carbon.draw_seafloor_law({}))
+    cold = law.covered_below_k - 5.0
+    assert _carbon_share(iced, sealed, cold, 1.0) > _carbon_share(held, sealed, cold, 1.0) * 1.5      # all the carbon the volcanoes gave, not what an open sea would take
+    half = 0.5 * (law.free_above_k + law.covered_below_k)
+    assert 0.0 < law.ice_fraction(half) < 1.0
+    assert _carbon_share(iced, sealed, half, 1.0) > _carbon_share(held, sealed, half, 1.0)
+    assert _carbon_share(iced, sealed, law.free_above_k + 10.0, 1.0e-2) == pytest.approx(_carbon_share(held, sealed, law.free_above_k + 10.0, 1.0e-2))

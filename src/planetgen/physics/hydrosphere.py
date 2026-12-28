@@ -239,7 +239,21 @@ def _filled_volume_km(level_km, relief):
     return total
 
 
-def ocean_fraction(layer_km, gravity_m_s2, icy=False):
+def relief_scale(gravity_m_s2, icy=False, radius_km=None):
+    """
+    How many times Earth's relief a body of `gravity_m_s2` has: 1 / g, at most 1 for `icy`, and (GEN.1951) no more than makes the deepest basin, or the highest ground, as far from the surface as the body's `radius_km` is (the relief of a small
+    water-rich body used to scale as 1 / g to land and water columns deeper than the body). `None` for `radius_km` leaves it unbounded.
+    """
+    scale = constants.EARTH_GRAVITY / gravity_m_s2
+    if icy:
+        scale = min(scale, 1.0)
+    if radius_km:
+        extent_km = max(max(abs(mean) + 6.0 * spread for _share, mean, spread in HYPSOMETRY), ISOSTATIC_BASIN_KM)
+        scale = min(scale, radius_km / extent_km)
+    return scale
+
+
+def ocean_fraction(layer_km, gravity_m_s2, icy=False, radius_km=None):
     """
     The share of the surface a global water layer of `layer_km` covers (GEN.1147): the level `z` at which the water fills the two-level surface of
     `HYPSOMETRY` (found by bisection, the volume rising with the level), and the share of the surface under `z`. The relief is scaled as 1 / g.
@@ -252,9 +266,7 @@ def ocean_fraction(layer_km, gravity_m_s2, icy=False):
     """
     if layer_km <= 0 or gravity_m_s2 <= 0:
         return 0.0
-    scale = constants.EARTH_GRAVITY / gravity_m_s2
-    if icy:
-        scale = min(scale, 1.0)
+    scale = relief_scale(gravity_m_s2, icy, radius_km)
     relief = _relief(layer_km, scale, deepen=not icy)
     low = min(mean - 6.0 * spread for _share, mean, spread in relief)
     high = max(mean + 6.0 * spread for _share, mean, spread in relief) + layer_km
@@ -308,7 +320,7 @@ def frozen_cover(body, gravity_m_s2):
     """
     area_m2 = 4 * math.pi * (body.radius * 1000.0) ** 2
     layer_km = (body.water_mass_fraction or 0.0) * body.mass / (ICE_DENSITY_KG_M3 * area_m2) / 1000.0
-    return ocean_fraction(layer_km, gravity_m_s2, icy=True)
+    return ocean_fraction(layer_km, gravity_m_s2, icy=True, radius_km=body.radius)
 
 
 def mantle_max_water_fraction(mass_kg, radius_m, rock_fraction):
@@ -431,7 +443,7 @@ def draw_surface_water(body):
 def ocean_cover(body, surface_w):
     """The share of the surface a body's surface water (mass fraction `surface_w`) would cover (rule 1 and 2: `ocean_fraction` of the
     layer it makes)."""
-    return ocean_fraction(water_layer_depth_km(body.mass, body.radius, surface_w), (body.gravity or 0.0) * constants.EARTH_GRAVITY)
+    return ocean_fraction(water_layer_depth_km(body.mass, body.radius, surface_w), (body.gravity or 0.0) * constants.EARTH_GRAVITY, radius_km=body.radius)
 
 
 def generate_hydrosphere(body, internal_flux_w_m2, surface_w):
@@ -476,7 +488,7 @@ def _generate_surface(body, internal_flux_w_m2, surface_w):
     w = body.water_mass_fraction
     gravity = (body.gravity or 0.0) * constants.EARTH_GRAVITY
     layer_km = water_layer_depth_km(body.mass, body.radius, surface_w)
-    covered = ocean_fraction(layer_km, gravity)
+    covered = ocean_fraction(layer_km, gravity, radius_km=body.radius)
     body.ocean_fraction = covered
     body.land_fraction = 1.0 - covered
     body.ice_cover_fraction = 0.0

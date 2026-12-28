@@ -252,18 +252,21 @@ def native_life(life_class, milestone, has_timeline):
 
 
 def saturation_kpa(temperature_c):
-    """Saturated water vapor pressure over liquid water, kPa (Magnus
-    formula, 6.1094 hPa at 0 deg C; temperatures clamped to -45 to 60)."""
-    t = min(max(temperature_c, -45.0), 60.0)
-    return 0.61094 * math.exp(17.625 * t / (t + 243.04))
+    """Saturated water vapor pressure over liquid water, kPa, from the table the air code holds (`atmosphere.vapor_pressure_kpa`, the
+    same curve the ocean and the clouds read; GEN.2078): it holds past the 60 C where the Magnus fit it replaces stops, so a 600 K
+    ocean world stores the humidity its sea gives (about 0.77 under the stored ocean law) and not 0.99. Infinite above water's critical
+    temperature, where no liquid stands to saturate against."""
+    return atmosphere.vapor_pressure_kpa("h2o", max(temperature_c, -45.0) + constants.CELSIUS_ZERO_K)      # the cold end stays clamped at -45 C as the Magnus fit was
 
 
 def relative_humidity(values):
-    """The air's water vapor against saturation at the surface temperature,
-    clamped to 5 to 99% (the range Stull's wet-bulb formula is fitted to)."""
+    """The air's water vapor against saturation at the surface temperature, clamped to 5 to 99% (the range Stull's wet-bulb formula is
+    fitted to; the whole 99% where no saturation exists, above water's critical temperature)."""
     temperature_c = values["surface_temperature_k"] - constants.CELSIUS_ZERO_K
-    share = atmosphere.partial_kpa(values, "h2o") / saturation_kpa(temperature_c)
-    return min(max(share, 0.05), 0.99)
+    saturation = saturation_kpa(temperature_c)
+    if not math.isfinite(saturation):
+        return 0.99
+    return min(max(atmosphere.partial_kpa(values, "h2o") / saturation, 0.05), 0.99)
 
 
 def groundwater(values):

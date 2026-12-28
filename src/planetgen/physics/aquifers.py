@@ -41,11 +41,11 @@ def _boils(temperature_k, pressure_pa):
     return saturation.pressure_pa("H2O", temperature_k) >= pressure_pa
 
 
-def layer_km(surface_temperature_k, surface_pressure_pa, gravity_m_s2, flux_w_m2, water_depth_m):
+def layer_km(surface_temperature_k, surface_pressure_pa, gravity_m_s2, flux_w_m2, water_depth_m, radius_km=None):
     """
     `(depth_km, thickness_km)` of the water-bearing layer of a world with a surface at `surface_temperature_k` and
     `surface_pressure_pa`, `gravity_m_s2`, a heat flow of `flux_w_m2` and a surface reservoir of water that is
-    `water_depth_m` deep over the whole surface; `(None, None)` for none.
+    `water_depth_m` deep over the whole surface; `(None, None)` for none. The layer ends at the body's `radius_km` at the deepest (GEN.1951: a layer has no depth below the center); `None` leaves it unbounded.
     """
     if not (surface_temperature_k and gravity_m_s2 > 0 and flux_w_m2 > 0 and water_depth_m > 0):
         return None, None
@@ -55,7 +55,7 @@ def layer_km(surface_temperature_k, surface_pressure_pa, gravity_m_s2, flux_w_m2
     life_km = (tuning.AQUIFER_LIFE_MAX_K - surface_temperature_k) / gradient
     scale_km = tuning.AQUIFER_POROSITY_SCALE_KM_MARS * tuning.AQUIFER_MARS_GRAVITY_M_S2 / gravity_m_s2
     closure_km = scale_km * math.log(tuning.AQUIFER_POROSITY_SURFACE / tuning.AQUIFER_POROSITY_MIN)
-    bottom_km = min(life_km, closure_km)
+    bottom_km = min(life_km, closure_km, radius_km or math.inf)
     top_km = max(0.0, (WATER_MELTING_K - surface_temperature_k) / gradient)
 
     def boils_at(depth_km):
@@ -95,4 +95,4 @@ def generate(body, surface_water_fraction, internal_flux_w_m2):
     water_depth_m = surface_water_fraction * body.mass / (LIQUID_WATER_DENSITY_KG_M3 * area_m2)
     flux = internal_flux_w_m2 + (getattr(body, "tidal_flux_w_m2", None) or 0.0)
     body.aquifer_depth_km, body.aquifer_thickness_km = layer_km(
-        body.surface_temperature, body.atmospheric_pressure, gravity, flux, water_depth_m)
+        body.surface_temperature, body.atmospheric_pressure, gravity, flux, water_depth_m, body.radius)

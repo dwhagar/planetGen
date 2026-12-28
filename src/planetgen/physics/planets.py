@@ -1528,6 +1528,7 @@ def draw_birth_spin(planet):
         rate, tilt = spin.accretion_spin(planet.mass, planet.radius)
     else:
         rate, tilt = 2.0 * math.pi / _h_to_s(spin.planet_day_hours(planet.body_type)), spin.rayleigh_tilt_deg()
+        rate = min(rate, spin.BREAKUP_FRACTION * spin.critical_spin_rad_s(planet.mass, planet.radius))      # GEN.2068: the day is drawn 8 to 20 hours for a giant whatever it can hold; a puffy one stood at 1.37 of its breakup. The draws are the same, only the rate is held
         if planet.body_type == "g" and not planet.is_moon:
             tilt = giant_tilt.tilt_after_merger_deg(planet.mass, planet.radius, tilt)    # GEN.1165: an ice giant's merger can lay it on its side
     return rate, tilt, tuple(draw.random() for _ in spin_torques.CAPTURE_RATIOS)

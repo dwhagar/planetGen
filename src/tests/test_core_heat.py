@@ -125,10 +125,15 @@ def test_the_cores_adiabat_follows_the_density_of_the_iron_with_the_gruneisen_pa
 
 
 def test_the_inner_core_shrinks_smoothly_with_the_mass_of_the_planet_and_does_not_vanish_at_once():
-    """GEN.1948: the straight adiabat gave the planets over about 1.2 Earth masses no inner core, the planets under it an inner core of 0.36 or more."""
-    fractions = [_heat(mass_earth=m, radius_km=6371.0 * m ** 0.27).core.inner_fraction for m in (0.8, 1.0, 1.2, 1.4, 1.6)]
-    assert all(a > b for a, b in zip(fractions, fractions[1:])) and fractions[-1] > 0.1
+    """GEN.1948: the straight adiabat gave the planets over about 1.2 Earth masses no inner core, the planets under it an inner core of 0.36 or more. GEN.1937 (the peridotite
+    solidus under a hotter young mantle, Boss 12:21 AM EST 12-27, "Keep it, re-pin the test"): the inner core shrinks to nothing near 1.3 Earth masses, with no step of more
+    than 0.15 of the core between planets 0.05 Earth masses apart, and a heavier planet's core stays liquid."""
+    masses = [0.8 + 0.05 * step for step in range(17)]
+    fractions = [_heat(mass_earth=m, radius_km=6371.0 * m ** 0.27).core.inner_fraction for m in masses]
+    assert all(a >= b - 0.02 for a, b in zip(fractions, fractions[1:])) and fractions[0] > 0.3      # 0.02: the stepping noise of the mantle box between neighbors (0.222 then 0.229 at 1.15 and 1.2)
+    assert fractions[0] > fractions[10] > fractions[11]
     assert max(a - b for a, b in zip(fractions, fractions[1:])) < 0.15
+    assert fractions[-1] == 0.0 and fractions[masses.index(min(masses, key=lambda m: abs(m - 1.0)))] > 0.25
 
 
 def test_a_thin_liquid_shell_stops_the_dynamo(monkeypatch):

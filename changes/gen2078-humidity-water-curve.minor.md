@@ -1,0 +1,5 @@
+**Headline:** A hot ocean world's stored relative humidity now comes from water's own saturation curve, not a fit that stopped at 60 C.
+
+### Fixed
+- `habitability_world.saturation_kpa` used the Magnus fit, valid to 60 C, clamped there, so a 600 K ocean world stored a humidity of 0.99 where the curve gives well under that (GEN.2078, from the Algini Sratas II check). It now reads the table the air code and the clouds read (`atmosphere.vapor_pressure_kpa`), and above water's critical temperature, where nothing saturates, the humidity is the 0.99 cap. The cold end stays clamped at minus 45 C as before. Stored `relative_humidity` and the wet bulb of hot wet worlds change; cool worlds change by the difference between the two fits (under 1 percent).
+- GEN.2124 does not reproduce here: the eight census seeds (51023, 51545, 52066, 52297, 53187, 53296, 54007, 54414) all build a default system on this branch, because `move_orbit` already returns early for a body with no state vector. It stays open until the census reruns on this branch.

@@ -215,13 +215,20 @@ def test_an_icy_body_on_an_orbit_so_round_the_tide_underflows_stores_zero():
     pytest.fail("no icy body on an orbit in these seeds")
 
 
-def test_the_solidus_runs_through_the_three_points_it_was_made_from():
-    """1393 K at the surface, 2200 K at 10 GPa and about 4180 K at the core-mantle boundary, and Hirschmann's 1750 K at 3 GPa without being fitted to it."""
+def test_the_solidus_is_the_real_one_and_the_liquidus_the_sources_where_it_lies_above_it():
+    """GEN.1937 (Boss, 12-26 card "Real solidus, new liquidus"): the solidus runs through 1393 K at the surface, 1750 K at 3 GPa, 2200 K at 10 GPa and about 4180 K at the core-mantle boundary; the
+    liquidus is the source's ([R2857]: 1,874 K at the surface, 4,717 K at the boundary) wherever that is `MELT_RANGE_K` or more over the solidus and the solidus plus that between, where the fitted curve
+    runs under the real solidus (about 10 to 60 GPa); the interior's ceiling reads the same function."""
     assert tidal_heating.solidus_k(0.0) == pytest.approx(1393.0)
     assert tidal_heating.solidus_k(3.0) == pytest.approx(1750.0, rel=0.02)
     assert tidal_heating.solidus_k(10.0) == pytest.approx(2200.0, rel=0.03)
     assert tidal_heating.solidus_k(135.0) == pytest.approx(4180.0, rel=0.03)
-    assert tidal_heating.liquidus_k(3.0) == tidal_heating.solidus_k(3.0) + tidal_heating.MELT_RANGE_K
+    assert tidal_heating.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
+    assert tidal_heating.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
+    assert interior_heat.liquidus_k(7.0) == tidal_heating.liquidus_k(7.0)
+    for pressure in (0.0, 1.0, 3.0, 10.0, 25.0, 40.0, 60.0, 100.0, 135.0):
+        assert tidal_heating.liquidus_k(pressure) >= tidal_heating.solidus_k(pressure) + tidal_heating.MELT_RANGE_K - 1e-9
+    assert tidal_heating.liquidus_k(10.0) == pytest.approx(tidal_heating.solidus_k(10.0) + tidal_heating.MELT_RANGE_K)      # under the real solidus the fitted curve is not used
 
 
 def test_the_heat_pipe_temperature_is_the_critical_melt_fraction_of_the_range():

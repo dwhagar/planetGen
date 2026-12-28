@@ -31,7 +31,7 @@ from planetgen.physics import air_state, constants, continental_weathering, elem
 EARTH_ANCHORS = {
     "reductant_flux": "biogenic_oxygen.EARTH_REDUCTANT_MOL_YR times heat over Earth's heat: the crustal ferrous supply of `oxidative_weathering_flux` has no law of its own yet (the fresh-rock supply follows from the tectonic rate and the crust's FeO)",
     "weathering_identity": "continental_weathering.rate_over_modern and the net burial share divide by the Earth's rate; `silicate_weathering_flux` uses the absolute rate and has no land fraction law except the caller's",
-    "processing_energy": "surface_pressure.degassed_share levels the melt processed to 7.81e6 J/kg; `outgassing_flux` takes the share from the caller",
+    "processing_energy": "surface_pressure.degassed_share levels the melt processed to 9.72e6 J/kg; `outgassing_flux` takes the share from the caller",
     "fire_limit": "biogenic_oxygen's 0.35 atm cap: slice E6 replaces it with the flame criterion",
     "exobase_density": "the number density at the exobase that `jeans_rate_mol_yr` reads comes from the caller's column model",
 }

@@ -181,7 +181,7 @@ def calculate_hill_sphere(distance_m, body_mass_kg, central_mass_kg):
     Returns:
         float: The radius of the Hill sphere in meters.
     """
-    return distance_m * (body_mass_kg / (3 * (central_mass_kg + body_mass_kg))) ** (1 / 3)
+    return relations.hill_radius(distance_m, body_mass_kg, central_mass_kg)      # GEN.2186: the one Hill formula, with the body's own mass in the denominator
 
 
 ROCHE_FLUID_COEFFICIENT = relations.ROCHE_FLUID_COEFFICIENT

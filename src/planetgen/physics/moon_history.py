@@ -285,7 +285,7 @@ def apply(planet, primary_mass_kg):
     if left_s > REMAINING_FRACTION * age_s:
         # GEN.1756: every moon was gone (fell or escaped) before the end of the age, and the planet's spin goes on under the star's tide and the air's for the rest of it, as that of a planet
         # that never had moons (the spin the last moon left is its start)
-        found = body_spin.evolve(planet, primary_mass_kg, semi_major_axis_m, rate, left_s, getattr(planet, "eccentricity", 0.0) or 0.0, capture_units=birth[2])
+        found = body_spin.evolve(planet, primary_mass_kg, semi_major_axis_m, rate, left_s, getattr(planet, "eccentricity", 0.0) or 0.0, capture_units=birth[2], start_age_s=result.time_s)
     elif abs(rate - star.orbital_rate) <= SYNCHRONOUS_TOLERANCE * star.orbital_rate:
         found = spin_torques.SpinResult(star.orbital_rate, 1.0, "synchronous")
     else:

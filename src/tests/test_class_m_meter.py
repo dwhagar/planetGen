@@ -77,12 +77,12 @@ def test_the_family_table_counts_the_worlds_the_shapes_and_the_air_limits_of_eac
         {"bodies": [_body(planet_class="C", found={**earth, "ocean_fraction": 0.1, "o2_partial_pa": 0.0}), _body(planet_class="T")]},
     ]
     numbers = meter.family(records)
-    assert list(numbers) == list(meter.FAMILY) == ["M"]
+    assert list(numbers) == list(meter.FAMILY) == ["M", "R"]
     row = lambda letter: [numbers[letter][key] for key in ("worlds", "systems", "shape", "pressure", "oxygen", "carbon dioxide", "all")]  # noqa: E731
     # GEN.2084: class M holds the cold, dry, wet and hot ends that were H, O, P and R, so a shape or an air limit passes when any one of M's lists passes it
     assert row("M") == [2, 1, 3, 2, 2, 2, 0] and numbers["M"]["got"] == {"C": 1, "G": 1, "M": 1}       # the moon counts as a world, not as a shape; `all` is 0: the small record stores none of the class's other quantities
     table = meter.family_table(numbers, 2)
-    assert table.count("\n") == 2 and "| M | 2 | 1 |" in table and "| C 1, G 1, M 1 |" in table
+    assert table.count("\n") == 3 and "| M | 2 | 1 |" in table and "| R | 0 | 0 |" in table and "| C 1, G 1, M 1 |" in table
 
 
 def test_the_wilson_interval_brackets_the_rate(meter):

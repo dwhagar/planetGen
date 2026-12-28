@@ -52,8 +52,8 @@ LIQUID_ROW = 5
 CLASS_M_ROW = 6
 
 
-FAMILY = ("M",)
-"""tuple: The classes of the habitable family: M alone since GEN.2084 (the cold, dry, wet and hot ends that were H, O, P and R are alternatives of M's own conditions)."""
+FAMILY = ("M", "R")
+"""tuple: The classes of the habitable family: M, with the cold, dry and wet ends that were H, O and P as alternatives of its own conditions since GEN.2084, and the hothouse class R (GEN.2195)."""
 
 SHAPE_QUANTITIES = ("temperature_k", "ocean_fraction", "gravity_g")
 """tuple: The quantities whose limits are the shape of a family class in the family table (mean temperature, water cover, gravity)."""
