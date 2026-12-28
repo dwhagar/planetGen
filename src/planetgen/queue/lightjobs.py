@@ -30,11 +30,14 @@ import time
 import traceback
 import types
 
-from planetgen.queue import dispatch, jobhost, memorygate, redisqueue, runrecord, template, work
+from planetgen.queue import dispatch, jobhost, memorygate, redisqueue, runrecord, template, waitfor, work
 from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
 RESULT_TTL_SECONDS = 86400
+
+WRITE_WAIT_SECONDS = 600.0
+"""float: How long a finished light job waits for a stopped Redis to take its end before it gives up and ends failed (OPS.438)."""
 """int: How long a finished job's result or error is kept."""
 
 UNESTIMATED_SECONDS = 3600
@@ -353,12 +356,18 @@ def run(job, link):
     except OSError:
         pass
     connection = redisqueue.connect(job.get("redis_url"))
+
+    def write_end(*args, **kwargs):
+        """Writes the end of the job, waiting out a Redis that is stopped or loading (OPS.438: the soak found a job that had done its work lose its result to a Redis restart) for up to `WRITE_WAIT_SECONDS`."""
+        until = time.monotonic() + WRITE_WAIT_SECONDS
+        waitfor.retrying(lambda: finish(connection, job["id"], *args, **kwargs), "writing the end of a light job", stop=lambda: time.monotonic() > until)
+
     try:
         outcome = api_jobs.execute(job["function"], job.get("args") or [])
         if "refused" in outcome:
-            finish(connection, job["id"], "failed", error=outcome["refused"], error_status=outcome.get("status"))
+            write_end("failed", error=outcome["refused"], error_status=outcome.get("status"))
         else:
-            finish(connection, job["id"], "succeeded", result=outcome.get("result"))
+            write_end("succeeded", result=outcome.get("result"))
         return 0
     except template.SupervisorGone:
         raise
