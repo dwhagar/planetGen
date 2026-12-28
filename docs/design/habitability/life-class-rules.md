@@ -110,7 +110,7 @@ Rule file version 1. Reference star 5772 K, reference band 400 to 700 nm.
 - gate band_light_vs_earth: T7, L3. Light in the pigment's band at least 1 percent of Earth's (life-classes.md 3.1); the 0.01 percent allowance for deep microbes waits for the habitat-depth model
 - gate o2_partial_pa: T9, L3. Free oxygen below 3 kPa (3 percent of an Earth atmosphere) poisons an anoxygenic or hydrogen-eating microbe: the existing gate (life-classes.md 3.1, Class 2 window), now a pressure (GEN.1321)
 - window temperature_k: T7, L3. Habitat 255 to 370 K (life-classes.md 3.1, Class 2 window)
-- supply donor_supply: T9, L4. The donor supply (hydrogen, Fe2+ or H2S delivered, GEN.887) must reach a twentieth of Earth's for the class to be fully supported; its mats are donor-limited to about 1 percent of an oxygenic biosphere per unit of Earth's supply (life-classes.md 4: 1e-4 to 1e-2 of today's biosphere)
+- supply donor_supply: T9, L4. The donor supply (hydrogen, Fe2+ or H2S delivered, GEN.887) must reach a twentieth of Earth's for the class to be fully supported; its production is donor-limited at four electrons a carbon (`life_power.donor_limited_carbon`, GEN.2225)
 - life anoxygenic: T7, L3. Anoxygenic photosynthesis needs one reaction center and no water splitting, so it comes first (0.6); its respiration is anaerobic, about a ninth of the aerobic yield (Gale and Wandel, read in the review)
 
 ### Class 3a: Hydrogen eaters: geochemical hydrogen (serpentinisation, vents)

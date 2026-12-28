@@ -330,8 +330,6 @@ def _check(row):
     for supply in supplies_of(row):
         if "quantity" not in supply or not 0.0 <= supply.get("placeholder", -1.0) <= 1.0 or not supply.get("ref", 0.0) > 0.0:
             raise LifeClassError(f"{owner}: a supply is a quantity, a ref over 0 and a placeholder from 0 to 1, got {supply!r}")
-        if "npp_per_unit" in supply and not supply["npp_per_unit"] > 0.0:
-            raise LifeClassError(f"{owner}: npp_per_unit is over 0, got {supply!r}")
         _check_standin(f"{owner} supply {supply['quantity']}", supply)
     life = row.get("life") or {}
     if life.get("metabolism") not in METABOLISMS or life.get("oxidant") not in OXIDANTS:
@@ -674,7 +672,7 @@ def score_class(row, found, world, values):
             placeholders.append(supply["quantity"])
         else:
             factor = min(1.0, stored / supply["ref"])
-            productive = min(1.0, stored * supply["npp_per_unit"]) if "npp_per_unit" in supply else factor
+            productive = 1.0 if supply["quantity"] in life_power.FUEL_SUPPLIES else factor      # GEN.2225: a fuel is already the electrons of the carbon the class fixes (`life_power`), not a share of Earth's to multiply it by again
         terms[f"supply:{supply['quantity']}"] = factor
         if factor <= 0.0:
             failed = failed + [f"supply:{supply['quantity']}"]        # GEN.1823: a class with none of a supply names it as what it lacked (a sealed ocean's nitrate)
