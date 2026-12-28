@@ -271,7 +271,7 @@ site from the example config (never done automatically, since
 ServerName/TLS/logging are your call):
 
   1. Copy the example and edit it (at minimum, set ServerName; add "ServerAlias localhost"
-     if api_base_url in config.json is http://localhost/api):
+     if the api_base_url in config.json names localhost):
 
        sudo cp "$SCRIPT_DIR/examples/apache/planetgen.conf.example" /etc/apache2/sites-available/planetgen.conf
        sudo \${EDITOR:-nano} /etc/apache2/sites-available/planetgen.conf
