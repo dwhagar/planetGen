@@ -101,6 +101,18 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>function</td>
+<td>planetgen.physics.carbon_burial.nitrogen_burial_mol_yr</td>
+<td>GEN.2228</td>
+<td>the nitrogen the life of a body buries with its organic carbon (<code>life_power.nitrogen_per_carbon</code>), the N<sub>2</sub> sink the epoch-stepped air model applies in each step (epoch slice E3, GEN.2239); the end-state air does not draw N<sub>2</sub> down</td>
+</tr>
+<tr>
+<td>function</td>
+<td>planetgen.physics.life_power.class_flux</td>
+<td>GEN.2227</td>
+<td>the carbon, power and fuel electrons of one class on a body: the <code>class_fluxes</code> interface of the epoch-stepped air model (docs/design/composition/epoch-stepped-air.md section 7), read by its life coupling (epoch slice E5, GEN.2241)</td>
+</tr>
+<tr>
+<td>function</td>
 <td>planetgen.physics.life_ages.from_entries</td>
 <td>GEN.1746</td>
 <td>the life ages read back from the stored entries of <code>FIELD</code> (slice 3 stores them in <code>planet_life_ages</code> and <code>moon_life_ages</code>); slice 4 (extinction effects on a stored body) reads it, and the tests hold it to <code>entries_of</code></td>
