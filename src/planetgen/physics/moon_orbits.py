@@ -54,7 +54,7 @@ FAR_DISTANCE_M = 1.0e15
 """float: The distance a moon is held at in the right-hand side when it has no Hill radius to escape through (a trial step past a terminal event is held at the edge of what it can reach). [Stand-in 6.25 TM10, tier T9, tweak L0.]"""
 MAX_EVENTS = 40
 """int: The most Roche falls and escapes handled in one run."""
-STRATEGIES = (("LSODA", RTOL, 40000), ("BDF", 1.0e-6, 20000), ("BDF", RTOL, 30000), ("BDF", 1.0e-4, 40000), ("Radau", RTOL, 60000), ("Radau", 1.0e-4, 60000))
+STRATEGIES = (("LSODA", RTOL, 40000), ("BDF", 1.0e-6, 20000), ("BDF", RTOL, 30000), ("BDF", 1.0e-4, 40000), ("Radau", RTOL, 60000), ("Radau", 1.0e-4, 60000), ("Radau", RTOL, 600000))
 """tuple: The integrators tried in turn, `(method, relative tolerance, most right-hand-side evaluations)`. A planet whose spin is held at a balance of the tides, or turns with
 a moon (corotation), is stiff: LSODA takes under a second for nearly every system and fails or crawls on about one in five hundred, which BDF finishes in a few seconds.
 A moon of a few percent of its planet's mass makes the problem so stiff that BDF at 1e-6 (and at 3e-6) never finishes, its steps held at the noise of the rheology (400000
@@ -64,7 +64,7 @@ moons as born (`IntegrationFailed`), as it did after 100 s. The last is Radau (G
 problem past all three BDF runs (seed 9101 of `tests/test_aquifers`), and the moons stayed as born over a spin that took no account of them, a tide of 1.6e22 W in the planet; Radau at 1e-5 finishes it in 1.4 s
 (the moon falls in 1.4 Gyr; 2.9 Gyr with the torque factor of GEN.1928, 22,600 evaluations) and a planet of that kind that none finishes is a ladder of about 190000 evaluations, about 40 s. The last rung is Radau at 1e-4
 (GEN.1928): on the hosted runner the same planet did not finish at 1e-5 (its rounding differs from ours, and a stiff step path is as sensitive to that as to a tolerance), and a different tolerance is a different path; it finishes the same planet here at 2.85 Gyr against 2.87.
-Source tier T6, tweak level L0."""
+The very last rung is Radau at the same tolerance with ten times the evaluations: a history whose evection resonance sweeps the moon at the very start (a moon born at the resonance, seed 9101 nudged by 5e-6 in the moon's mass, as the hosted runner's rounding nudges it) is held at the resonance and its right-hand side is noisy there, so Radau finishes it only after 490,000 evaluations (18 s) where the unnudged history takes 22,600 (a numerical setting of the integrator, derived: the evaluations a finished history of that kind needed, with a margin of a fifth). Source tier T6, tweak level L0."""
 
 
 HEAT_ATOL_SHARE = 1.0e-4
