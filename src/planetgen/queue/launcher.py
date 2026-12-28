@@ -347,9 +347,27 @@ class Launcher:
         self.control.commit()
         for row, text in failed:
             self._hold(row, text)           # OPS.349: with no retry left it failed for good, and its run is told
+        self._requeue_stopped()
         if self.redis is not None:
             pagerun.tidy(self.control, self.redis)
         return settled
+
+    def _requeue_stopped(self):
+        """
+        Hands out again the units a stop of the engine left `waiting` (OPS.438). A unit that was asked to stop (the engine ended on SIGTERM, which is a drain of what it started) closes its own attempt `lost`
+        and puts its row back to `waiting`, the state a held run's units wait in for Retry held (`held.retry_held`, `held.resume_after_update`). That is right for a run held for an update. But a service engine
+        that was restarted (`systemctl restart`, a crash, the reboot of the machine) has no update guard to end: the run was never held, its unit stood `waiting` and nothing handed it out (the engine soak,
+        a run begun just before a restart never ended). A `waiting` unit of a run that is live (not held, not over) whose last attempt ended `lost` and that no process of this launcher runs is `ready` again;
+        the attempt does not count against its retries (`ledger.uncounted_attempts`, a stop is not a failure).
+        """
+        rows = self.control.execute(
+            "SELECT j.id FROM engine_jobs j JOIN engine_attempts a ON a.job_id = j.id AND a.attempt = j.attempt"
+            " WHERE j.state = 'waiting' AND j.attempt > 0 AND a.outcome = 'lost' AND j.run_id IN (SELECT id FROM engine_runs WHERE state IN ('waiting', 'running'))").fetchall()
+        for row in rows:
+            if row["id"] not in self.running:
+                ledger.set_job_state(self.control, row["id"], "ready")
+        if rows:
+            self.control.commit()
 
     # -- tickets and dispatch --------------------------------------------------------------------------------------------------
 
