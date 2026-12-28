@@ -110,3 +110,23 @@ def test_every_number_of_the_rule_file_has_a_tier_and_a_tweak_and_a_bad_file_is_
     monkeypatch.setattr(fw, "DATA_FILE", str(path))
     with pytest.raises(fw.FarWingError):
         fw._load()
+
+
+def test_the_pair_matrix_is_the_four_term_double_integral_to_the_last_bit():
+    """`_pair_matrix` reads one symmetric edge table; it must equal the four direct (bands, bands) lookups of the double integral it is defined by."""
+    edges = np.cumsum(np.random.default_rng(7).uniform(5.0, 400.0, 40))
+
+    def tail(distance):
+        return np.where(distance > 25.0, 3.0 / (np.pi * (1.0 + distance ** 2 / 100.0)), 0.0)
+
+    step = fw.GRID_STEP_CM1
+    distance = np.arange(0.0, edges[-1] - edges[0] + 2.0 * step, step)
+    f2 = fw._second_integral(distance, tail(distance), step)
+    lower, upper = edges[:-1], edges[1:]
+    width = np.diff(edges)
+
+    def at(u):
+        return np.interp(np.abs(u), distance, f2)
+
+    direct = (at(upper[:, None] - lower[None, :]) - at(lower[:, None] - lower[None, :]) - at(upper[:, None] - upper[None, :]) + at(lower[:, None] - upper[None, :])) / (width[:, None] * width[None, :])
+    assert np.array_equal(fw._pair_matrix(edges, tail), direct)
