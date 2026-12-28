@@ -261,6 +261,7 @@ def test_secrets_are_never_web_editable_by_admins_and_database_options_never_edi
 # for one process, tools and tests.
 NON_OPTION_VARIABLES = {
     "PLANETGEN_WORKERS": "worker processes of one run",
+    "PLANETGEN_DATASET_BACKUP": "the backup copy of the downloaded datasets, a folder or https address (`datasets/fetch.py`)",
     "PLANETGEN_PROGRESS_FILE": "a worker's progress channel",
     "PLANETGEN_GENERATION_STATS": "off in the test suite",
     "PLANETGEN_OBJECT_TIMING_FULL": "a benchmark run keeps a timing row for every object (PERF.92)",

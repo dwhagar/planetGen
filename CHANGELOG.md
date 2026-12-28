@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5404+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A life class's energy is now the carbon its light or fuel can fix, worked out from physics, with no share of Earth's and no caps.
+
+### Changed
+- **Life power budget (GEN.2225).** `physics/life_power.py`: light classes fix carbon from the star's band power at the surface, chemical classes from the electrons of their fuel through the free energy of their couple. The old chemosynthesis share (1e-3) and the light and heat caps are gone; the Life energy setting still scales it.
+- **Oxygen source (GEN.2226).** No light clamp, no 1.3 cover cap, and the hot edge of the sea's temperature window moves from 343 K to 395 K.
+- **Carbon burial (GEN.2227).** The carbon the anoxic classes bury comes from the power budget and not from Earth's electron fluxes times a supply share.
+- **Nitrogen burial (GEN.2228).** The nitrogen that buried carbon takes from the air is a function the epoch model will read.
+
 ## [8.0.5403+db293.gen150.api15] - 2026-12-28
 
 **Headline:** A planet at a giant's L4 or L5 names its giant by object ID in the API, not by row number.
