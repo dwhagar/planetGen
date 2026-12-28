@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5421+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The install script's Apache hint no longer spells out `http://localhost/api`, which a deploy-script test reads as a hard-coded API address.
+
+### Changed
+- **`install.sh`**: the hint for step 1 says "if the api_base_url in config.json names localhost" instead of "is http://localhost/api". `test_no_deploy_script_reaches_the_api_on_a_literal_loopback_address` (OPS.86) read that line of help text as a script asking the API on a loopback address and was red on main.
+
+**Generation affects:**
+- nothing (install help text only).
+
 ## [8.0.5420+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The hothouse class (R) is back: a world that was Class M only through the hot-end list now reads Class R, and M means the 275 to 305 K sweet spot with its cold, dry and wet alternatives.
