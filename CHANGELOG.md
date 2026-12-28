@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5406+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A chemical class's production is no longer cut a second time by its share of Earth's fuel supply.
+
+### Changed
+- **Fuel supplies (GEN.2225).** `h2_supply`, `donor_supply` and `radiolytic_h2_supply` still gate whether a class is supported, but no longer multiply its production, which already counts the fuel's electrons. Class 2's `npp_per_unit` is removed.
+
 ## [8.0.5405+db293.gen150.api15] - 2026-12-28
 
 **Headline:** `planetgen engine soak --matrix` fires each engine fault alone and says whether the engine held.
