@@ -85,7 +85,10 @@ def test_calls_are_resolved_the_way_the_notes_say(data):
     assert ("planetgen.queue.redisqueue", "redis_url") in resolved        # `redisqueue.redis_url()`: a module alias
     assert ("planetgen.queue.api_jobs", "function_reference") in resolved         # a function of the module itself
     assert ("planetgen.queue.lightjobs", "ask_supervisor") in resolved            # `lightjobs.ask_supervisor()`
-    assert "connection.ping" in submit[7]                                 # a method on an unknown value stays text
+    # A method on an unknown value (`connection.ping()`) stays text, unless its name belongs to one method of the package (`cli/engine.py` has the one `ping`
+    # since the engine service), where it is resolved by name (kind 1) and never to a function of some other name.
+    by_name = {functions[t][1].rpartition(".")[2] for t, kind in submit[6] if kind == 1}
+    assert "connection.ping" in submit[7] or "ping" in by_name
     assert not any(t in ("len", "int") for t in submit[7])                # builtins are left out
 
 
