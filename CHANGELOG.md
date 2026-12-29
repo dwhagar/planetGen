@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5424+db293.gen150.api15] - 2026-12-29
+
+**Headline:** Roche-lobe overflow as a pure module: gas that reaches a body's lobe goes to the star, whether or not the star could capture the body (nothing wired).
+
+### Added
+- **`physics/roche_overflow.py`** (GEN.2214): the Eggleton lobe of a body about its star (reusing `roche`), the mass rate above and under the lobe (a power of the excess radius above, the scale-height tail under, continuous at the lobe), and `strip`, which follows the gas through the time at a separation with the radius from the caller's structure law and ends in a bare core, a body that never reached the lobe, or a disrupted body whose core fills the lobe. Stand-ins ROV1 and ROV2 (registry section 6.356). Nothing reads the module yet.
+
+**Generation affects:**
+- nothing (a module and its tests; nothing wired).
+
 ## [8.0.5423+db293.gen150.api15] - 2026-12-29
 
 **Headline:** The full CI suite runs on 64 shards so each fits GitHub's job cap.

@@ -85707,6 +85707,90 @@
       ],
       "slug": "6-356-stand-ins-of-roche-lobe-overflow-gen-2214",
       "title": "Stand-ins of Roche-lobe overflow (GEN.2214)"
+    },
+    {
+      "key": "6.357",
+      "number": "6.357",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "planet_spiral_in.STELLAR_Q_PRIME 1e7: the modified tidal quality factor of the star for the tide a planet raises on it"
+            ],
+            [
+              "The range it moves in",
+              "1e5 to 1e9"
+            ],
+            [
+              "Where it holds",
+              "main-sequence hosts of close giants"
+            ],
+            [
+              "What would show it wrong",
+              "a measured orbital decay of a hot Jupiter (a period change) outside the bracket, or the survival of the hot Jupiters at the observed ages"
+            ],
+            [
+              "What replaces it",
+              "a Q' by the star's mass and age from the measured decays"
+            ],
+            [
+              "Evidence",
+              "argued from the survival of hot Jupiters (a range of five orders of magnitude), not read; the value stays at the middle until a source is read"
+            ]
+          ],
+          "id": "TSI1",
+          "key": "6.357:TSI1",
+          "kind": "P",
+          "slug": "6-357-tsi1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2215",
+          "what": "planet_spiral_in.STELLAR_Q_PRIME 1e7: the modified tidal quality factor of the star for the tide a planet raises on it"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "planet_spiral_in.ROCHE_LIMIT_FACTOR 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio"
+            ],
+            [
+              "The range it moves in",
+              "2.0 to 2.5"
+            ],
+            [
+              "Where it holds",
+              "a self-gravitating fluid body"
+            ],
+            [
+              "What would show it wrong",
+              "a measured disruption distance of a gas giant about a star outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the limit of a body with its own rigidity and density profile"
+            ],
+            [
+              "Evidence",
+              "the fluid Roche limit (recalled, not opened)"
+            ]
+          ],
+          "id": "TSI2",
+          "key": "6.357:TSI2",
+          "kind": "P",
+          "slug": "6-357-tsi2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2215",
+          "what": "planet_spiral_in.ROCHE_LIMIT_FACTOR 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio"
+        }
+      ],
+      "slug": "6-357-stand-ins-of-the-tidal-spiral-in-of-close-planets-gen-2215",
+      "title": "Stand-ins of the tidal spiral-in of close planets (GEN.2215)"
     }
   ]
 }
