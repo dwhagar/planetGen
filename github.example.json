@@ -5,8 +5,15 @@
   "auth": "gh",
   "token_env": "GH_TOKEN",
   "token": "",
-  "protected_branches": ["main"],
+  "protected_branches": [
+    "main"
+  ],
   "protected_prefixes": [],
   "dry_run": true,
-  "restore_log": "github-cleanup-restore.tsv"
+  "restore_log": "github-cleanup-restore.tsv",
+  "keep_branches": [
+    "claude/project-thread-ekbfd8"
+  ],
+  "keep_recent_days": 3,
+  "workers": 8
 }
