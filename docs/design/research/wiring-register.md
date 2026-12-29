@@ -273,3 +273,6 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.air_epoch_body | GEN.2243 | the swap's per-body adapter of the epoch-stepped air; `air_epoch` reads it when GEN.2243 wires the swap |
 | row | 6.355:GCL6 | GEN.2223 | the rocky-ice share is set from the census (GEN.2223); `giant_composition.ROCKY_ICE_SHARE` is read by the draw once it wires |
 | row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (`planet_class_fit.json`) in the output-moving slice |
+| module | planetgen.physics.roche_overflow | GEN.2214 | Roche-lobe overflow is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) hands a body whose gas fills its lobe from `air_loss` to `strip`, and the settle pass of a giant reads the core it leaves |
+| row | 6.356:ROV1 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |
+| row | 6.356:ROV2 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |

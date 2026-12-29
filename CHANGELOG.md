@@ -2,6 +2,26 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5423+db293.gen150.api15] - 2026-12-29
+
+**Headline:** The full CI suite runs on 64 shards so each fits GitHub's job cap.
+
+### Changed
+- **`ci.yml`** splits the full suite over 64 machines instead of 32. With the 3x hosted limits, 18 of 32 shards hit the 5h 45m job cap in the 12-28 run and lost their unfinished files; each shard now holds half the files. The tests and limits are unchanged.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5422+db293.gen150.api15] - 2026-12-29
+
+**Headline:** The deploy-script tests run as root on GitHub's machines, as they do on a server.
+
+### Changed
+- **`scripts/train_gate.py`**: the files of the new `scripts/data/needs_root.txt` (`tests/test_deploy_scripts.py`) run under `sudo env` with the job's whole environment set again when the gate itself is not root (a hosted runner's user). `rootpaths.py` trusts only root for the log folders, so the log-folder test warned on the runner and was red there (TEST.966). On a lane machine the gate is root and nothing changes. The check in `rootpaths.py` is untouched.
+
+**Generation affects:**
+- nothing (test tooling only).
+
 ## [8.0.5421+db293.gen150.api15] - 2026-12-28
 
 **Headline:** The install script's Apache hint no longer spells out `http://localhost/api`, which a deploy-script test reads as a hard-coded API address.
