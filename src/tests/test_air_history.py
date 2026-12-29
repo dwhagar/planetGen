@@ -432,3 +432,12 @@ def test_a_temperature_history_reads_the_anchors_a_followed_air_settled_at_and_s
     unmatched = ((ages[0], 250.0), (ages[3] * 1.01, 255.0), (ages[-1], 260.0))        # an age the schedule has no step at: the history is solved in full as before
     monkeypatch.setattr(air_history, "_solved_temperature", lambda aged, start_k, entry_state: 200.0)
     assert all(step.temperature_k == 200.0 for step in air_history.run(body, air_input=(setting, start_k, state, unmatched)) if step.anchor)
+
+
+def test_a_thick_air_keeps_half_the_anchors_and_the_first_and_the_last():
+    steps = list(range(60))
+    light = [1.0 + 0.05 * k for k in range(60)]          # moves by more than the anchor step at every step: far over the cap
+    thin = air_history._anchor_indices(steps, light, [1.0] * 60)
+    thick = air_history._anchor_indices(steps, light, [1.0] * 60, air_history.THICK_MAX_ANCHORS)
+    assert len(thin) == air_history.MAX_ANCHORS and len(thick) == air_history.THICK_MAX_ANCHORS == air_history.MAX_ANCHORS // 2
+    assert thick[0] == 0 and thick[-1] == 59 and set(thick) <= set(range(60))

@@ -17,7 +17,7 @@ import os
 from typing import Optional
 
 from planetgen import tuning
-from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, runaway_history, surface_air
+from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, runaway_history, starlight_aloft, surface_air
 from planetgen.physics import unit_registry as units
 from planetgen.util import log
 
@@ -99,7 +99,8 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     if not giant and air is not None and (air.converged or air.jump) and air.pressure_pa > 0.0 and air_record.can_hold_air(planet, starlight_w_m2):       # (an air the equilibrium failed on is kept as it is: no history follows a failure)
         # GEN.1921, GEN.2097: an air a body can hold (`air_record.can_hold_air`, whatever its pressure) has a history (`air_record`), and a body with more than one steady state takes the one its own history reaches (hot at its formation, cooling as the star brightens
         # and the air evolves), not the one the solver's start number lands on; a body that cannot hold an air is airless at once and built as it was (GEN.1745)
-        followed = air_history.follow(planet, setting, air.entry_state, lambda aged: past_runaway_with_water(planet, aged.starlight_w_m2, aged.water_kg / planet.mass))
+        followed = air_history.follow(planet, setting, air.entry_state, lambda aged: past_runaway_with_water(planet, aged.starlight_w_m2, aged.water_kg / planet.mass),
+                                       air_history.THICK_MAX_ANCHORS if air.pressure_pa >= starlight_aloft.THICK_AIR_PA else air_history.MAX_ANCHORS)
         if followed is not None and followed.air.converged and followed.air.partials_pa:
             air = followed.air
         else:
