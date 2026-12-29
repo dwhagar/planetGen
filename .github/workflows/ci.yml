@@ -7,7 +7,7 @@ name: CI
 #   2. The scheduled run also dispatches this workflow (workflow_dispatch) on every remote branch named dev-* (the
 #      trigger-dev-branches job).
 #   3. By hand: Actions > CI > Run workflow, on any branch. A manual run also runs THE FULL SUITE (the `full-suite` job below,
-#      sharded over 32 machines), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
+#      sharded over 64 machines), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
 # No push or pull request starts this workflow.
 on:
   schedule:
@@ -15,12 +15,12 @@ on:
   workflow_dispatch:
     inputs:
       full-suite:
-        description: "Run the full test suite, sharded (32 machines, each about an hour of lane time and about three hours on a hosted machine)"
+        description: "Run the full test suite, sharded (64 machines, each about half an hour of lane time and about an hour and a half to three hours on a hosted machine)"
         type: boolean
         default: true
       shards:
-        description: "Which of the 32 shards to run, as a JSON list (to run one again, e.g. [7])"
-        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]"
+        description: "Which of the 64 shards to run, as a JSON list (to run one again, e.g. [7])"
+        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64]"
       python-version:
         description: "Python for the full suite"
         default: "3.12"
@@ -91,7 +91,7 @@ jobs:
   rich-galaxy:
     needs: mathcheck
     # About twenty test files (and the browser job's map tests) read one galaxy that takes longer to build than the 900 s or 1,500 s a test is held
-    # to (77 minutes and more on a hosted machine, 12-22). Every shard that built its own was killed at its limit, so each of the 32 spent 78 minutes
+    # to (77 minutes and more on a hosted machine, 12-22). Every shard that built its own was killed at its limit, so each of the 32 then spent 78 minutes
     # for nothing and then timed out every file that needed it (12-23, run 51471078723). It is built here once, with the time it needs, and kept in
     # the cache under a key of the source; the shards and the browser job load it (`tests/rich_galaxy_cache.py` loads a dump when there is one).
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
@@ -172,15 +172,15 @@ jobs:
 
   full-suite:
     # The dedicated full run before a version bump (Boss, 2026-12-15). By hand only. The 1,770 test files add up to about 28 hours of
-    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 32 machines by their last durations
+    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 64 machines by their last durations
     # (scripts/train_gate.py shard), each file in a pytest of its own (scripts/train_gate.py run), the way the train gate runs them.
     # A shard is red when a file fails that scripts/data/known_reds.json does not list; the log of each failing file is in the
     # job's log and, with the results, in the shard's artifact. To run one shard again: Run workflow, shards [N].
     if: ${{ !cancelled() && needs.mathcheck.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.full-suite }}
     needs: [mathcheck, rich-galaxy]
-    name: full suite, shard ${{ matrix.shard }} of 32
+    name: full suite, shard ${{ matrix.shard }} of 64
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
-    # GitHub stops any job at 6 hours; a shard is about 1.8 hours of estimated test time.
+    # GitHub stops any job at 6 hours. With 32 shards and the 3x limits 18 of 32 hit that cap (12-29, Boss chose 64 shards); a shard is now about 0.9 hours of estimated test time.
     timeout-minutes: 345
     strategy:
       # One shard's red never cancels the others: the point is the whole list of reds.
@@ -249,7 +249,7 @@ jobs:
       - name: Every test file, and this shard's share of them
         run: |
           (cd src && ls tests/test_*.py) > all-files.txt
-          python3 scripts/train_gate.py shard --files all-files.txt --of 32 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
+          python3 scripts/train_gate.py shard --files all-files.txt --of 64 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
           echo "$(wc -l < all-files.txt) test files, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
 
       - name: Run the files, one pytest each
@@ -261,7 +261,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Full suite, shard ${{ matrix.shard }} of 32"
+            echo "### Full suite, shard ${{ matrix.shard }} of 64"
             echo "$(wc -l < gate-files.txt) files in the shard, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
             echo '```'
             grep '^FAIL' gate-results.txt || true
