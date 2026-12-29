@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5425+db293.gen150.api15] - 2026-12-29
+
+**Headline:** The tidal spiral-in of close planets as a pure module: the star's tide moves a planet in or out, and the planet ends kept, stripping, disrupted or engulfed (nothing wired).
+
+### Added
+- **`physics/planet_spiral_in.py`** (GEN.2215): the constant-Q tide on the star, `da/dt` with the star's spin (a planet outside corotation moves out, at corotation none), stepped with a small share of the orbit so the fast last part of the fall is followed, the closed form of a slow-spinning star as its check, and the fate at an orbit (engulfed at the star's radius, disrupted inside the fluid Roche limit, stripping once the gas fills the lobe, kept). Stand-ins TSI1 and TSI2 (registry section 6.357). Nothing reads the module yet.
+
+**Generation affects:**
+- nothing (a module and its tests; nothing wired).
+
 ## [8.0.5424+db293.gen150.api15] - 2026-12-29
 
 **Headline:** Roche-lobe overflow as a pure module: gas that reaches a body's lobe goes to the star, whether or not the star could capture the body (nothing wired).
