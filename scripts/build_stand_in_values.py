@@ -700,7 +700,9 @@ SECTIONS = (
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.356", "6.356 Stand-ins of Roche-lobe overflow (GEN.2214)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
-    ("6.357", "6.357 Stand-ins of the lid a body's air is made on (GEN.2008)",
+    ("6.357", "6.357 Stand-ins of the tidal spiral-in of close planets (GEN.2215)",
+     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
+    ("6.358", "6.358 Stand-ins of the lid a body's air is made on (GEN.2008)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
 )
 """tuple: Each registry table: the plan's section number, its title here, the columns that go in the list."""

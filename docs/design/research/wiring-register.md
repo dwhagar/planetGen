@@ -276,3 +276,6 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.roche_overflow | GEN.2214 | Roche-lobe overflow is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) hands a body whose gas fills its lobe from `air_loss` to `strip`, and the settle pass of a giant reads the core it leaves |
 | row | 6.356:ROV1 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |
 | row | 6.356:ROV2 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.planet_spiral_in | GEN.2215 | the tidal spiral-in of close planets is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) steps a close planet's orbit with `evolve`, hands a stripping planet to `roche_overflow` and removes an engulfed or disrupted one |
+| row | 6.357:TSI1 | GEN.2215 | the constant is read by `planet_spiral_in` only, which waits for its reader (see the module's row) |
+| row | 6.357:TSI2 | GEN.2215 | the constant is read by `planet_spiral_in` only, which waits for its reader (see the module's row) |

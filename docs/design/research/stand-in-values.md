@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2191 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2193 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2164 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2166 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 235 | 26 | 12 | 1 | 0 | 274 |
-| T2 | 207 | 82 | 5 | 0 | 0 | 294 |
+| T2 | 208 | 82 | 5 | 0 | 0 | 295 |
 | T3 | 155 | 83 | 15 | 10 | 0 | 263 |
 | T4 | 100 | 17 | 13 | 27 | 15 | 172 |
 | T5 | 127 | 31 | 7 | 1 | 2 | 168 |
-| T6 | 272 | 152 | 47 | 92 | 8 | 571 |
+| T6 | 273 | 152 | 47 | 92 | 8 | 572 |
 | T7 | 80 | 50 | 12 | 37 | 0 | 179 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 48 | 261 |
-| All | 1234 | 464 | 119 | 300 | 74 | 2191 |
+| All | 1236 | 464 | 119 | 300 | 74 | 2193 |
 
 ## How the labels were given
 
@@ -3876,7 +3876,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 | ROV1 | P | T2 | L0 | `roche_overflow.OVERFLOW_EXPONENT` 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2) | 2.5 to 4 | a gas filling or overfilling its lobe | a hydrodynamic mass-transfer model of a hot giant whose rate follows another power of the excess | the rate law read in the source (the optically thick isothermal and polytropic laws) | the polytropic mass-transfer law of Roche-lobe overflow (recalled, not opened); the exponential tail under the lobe is the isothermal photosphere's scale-height law | predicted only | GEN.2214 | - |
 | ROV2 | P | T6 | L0 | `roche_overflow.OVERFLOW_SCALE` 1: the prefactor of the rate in gas masses per free-fall time | 0.1 to 10 | a gas filling or overfilling its lobe | a mass-transfer rate of a hot giant outside a factor of ten of one gas mass per free-fall time at an excess of the radius | the rate read in the source | physics argument: gas above the lobe falls inward in about the free-fall time of the gas | predicted only | GEN.2214 | - |
 
-## 6.357 Stand-ins of the lid a body's air is made on (GEN.2008)
+## 6.357 Stand-ins of the tidal spiral-in of close planets (GEN.2215)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| TSI1 | P | T6 | L0 | `planet_spiral_in.STELLAR_Q_PRIME` 1e7: the modified tidal quality factor of the star for the tide a planet raises on it | 1e5 to 1e9 | main-sequence hosts of close giants | a measured orbital decay of a hot Jupiter (a period change) outside the bracket, or the survival of the hot Jupiters at the observed ages | a Q' by the star's mass and age from the measured decays | argued from the survival of hot Jupiters (a range of five orders of magnitude), not read; the value stays at the middle until a source is read | predicted only | GEN.2215 | - |
+| TSI2 | P | T2 | L0 | `planet_spiral_in.ROCHE_LIMIT_FACTOR` 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio | 2.0 to 2.5 | a self-gravitating fluid body | a measured disruption distance of a gas giant about a star outside the bracket | the limit of a body with its own rigidity and density profile | the fluid Roche limit (recalled, not opened) | predicted only | GEN.2215 | - |
+
+## 6.358 Stand-ins of the lid a body's air is made on (GEN.2008)
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
