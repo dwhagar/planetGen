@@ -2483,7 +2483,7 @@ main{padding:16px 16px 60px}}
 | AM23 | P | T7 | L0 | numerical cutoff (GEN.738) | mixture_escape.LOST_TOTAL | 1e-2 of the gas | the escape filter (GEN.738: a numerical cutoff) | test_atmosphere_mixture_escape::test_a_small_warm_body_loses_the_hydrogen_it_would_outgas | a numerical cutoff stays |
 | AM24 | P | T7 | L0 | design | mixture_evolved.TITAN_MAX_METHANE | 0.5 of the gas | nitrogen-methane air when the saturation exceeds the pressure | test_atmosphere_mixture_evolved::test_a_titan_like_air_is_nitrogen_with_methane_at_the_saturation_and_a_hydrogen_trace | a methane cycle model |
 | AM25 | P | T7 | L0 | design | mixture_oxygen.INERT_FLOOR | 0.5 percent nitrogen plus argon | any air with oxygen above a few percent | test_atmosphere_mixture_escape::test_a_lifeless_oxygen_world_is_capped_at_95_percent_with_a_nitrogen_argon_floor | the volcanic delivery and noble-gas inventory (GEN.481) |
-| AM27 | D | T5 | L1 | CALIBRATED on the Earth and Venus surface carbon, 1e22 mol each (source tier 5, tweak level 1; [R4413] picture) | surface_pressure.PROCESSING_ENERGY_J_PER_KG | 7.81e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling) | rocky bodies with a stored interior (<code>interior_heat</code>) | test_surface_pressure::test_venus_degasses_about_what_the_earth_does_and_its_air_asks_for | the melt-production model of [R4413] (equations 15 to 19) |
+| AM27 | D | T5 | L1 | CALIBRATED on the Earth and Venus surface carbon, 1e22 mol each (source tier 5, tweak level 1; [R4413] picture) | surface_pressure.PROCESSING_ENERGY_J_PER_KG | 9.72e6 J per kg of mantle, fixed (9.17e6 before GEN.735 moved the mantle's ceiling, 7.81e6 before GEN.1937 gave the mantle the peridotite solidus) | rocky bodies with a stored interior (<code>interior_heat</code>) | test_surface_pressure::test_venus_degasses_about_what_the_earth_does_and_its_air_asks_for | the melt-production model of [R4413] (equations 15 to 19) |
 | AM28 | B | T6 | L1 | design (source tier 6, tweak level 1; [R2923] up to 90 percent of the water in the mantle, [R0501] magma-ocean retention) | surface_pressure.DEGAS_EFFICIENCY_H | 0.05 to 0.5, log | rocky bodies | test_surface_air::test_the_shares_the_surface_holds_start_from_the_heat_released_times_each_elements_degassing_efficiency | the water solubility of the melt [R4153] in a melt-production model |
 | AM29 | P | T6 | L0 | design (source tier 6, tweak level 0; sulfide stays in the melt) | surface_pressure.DEGAS_EFFICIENCY | C, N, Ar 1; S 0.5 | rocky bodies | test_surface_air::test_the_shares_the_surface_holds_start_from_the_heat_released_times_each_elements_degassing_efficiency | sulfur solubility in basalt (a melt model) |
 | AM32 | B | T1 | L0 | READ ([R2628: Table 1]: 1 to 2; source tier 1, tweak level 0) | surface_pressure.OUTGASSING_EXPONENT | 1 to 2, uniform | bodies with liquid water at the surface | test_continental_weathering::test_the_cycle_draws_stay_in_their_brackets_and_are_recorded | the same |
@@ -3068,7 +3068,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T2</td>
 <td>L0</td>
-<td>the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled)</td>
+<td>the peridotite liquidus lies 400 to 500 K above its solidus ([R1952], recalled); the liquidus is the sourced curve of [R2857] (<code>tuning.INTERIOR_LIQUIDUS_*</code>, READ) or the solidus plus this where that curve runs lower, about 10 to 60 GPa (GEN.1937)</td>
 <td>tidal_heating.MELT_RANGE_K</td>
 <td>450, fixed</td>
 <td>a mantle between its solidus and its liquidus</td>
@@ -5008,6 +5008,18 @@ main{padding:16px 16px 60px}}
 <td>educated guess from needed output (the generator's Earth gives the Earth's water only 0.55 of sea, GEN.1830, so with the real 0.71 it made 0.79 of Earth's source and a fifth too little oxygen: GEN.1835), tuned to the Earth copy's source, the Earth analog the statistic</td>
 </tr>
 <tr>
+<td>BO17</td>
+<td>P</td>
+<td>T8</td>
+<td>L1</td>
+<td>biogenic_oxygen.MAT_DAY_EXPORT ((12 h, 0), (16 h, 1/3), (21 h, 2/3), (24 h, 1)) (GEN.2103, fringe F30): the share of Earth's net oxygen export that a benthic mat makes in a solar day of that length, linear between the points, 1 past 24 h and for a body with no solar day (locked or standing still), so the source S of a world with a day under 24 h is cut and one under 12 h makes none</td>
+<td>the points are the study's 12, 16, 21 and 24 h ratios; the 24 h cap is a choice (longer days are untested)</td>
+<td>worlds with oxygenic life in a sea or a refuge</td>
+<td>a measured mat that exports net oxygen in a day under 12 h, or one whose export keeps rising past 24 h</td>
+<td>a model of the mat's oxygen diffusion by day length</td>
+<td>single study with microsensor measurements and a model [R5427]; the Proterozoic 21 h plateau it suggests is a model hypothesis and is not used</td>
+</tr>
+<tr>
 <td>RW1</td>
 <td>P</td>
 <td>T6</td>
@@ -5690,12 +5702,12 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T3</td>
 <td>L0</td>
-<td>spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3 (the built despinning's constant; Murray and Dermott and Leconte et al. write 3/2 for the same constant-Q result; the thermal torque is scaled with it so their ratio stays the paper's)</td>
+<td>spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3/2 (GEN.1928: Murray and Dermott and Leconte et al. for <code>b_g = k2/Q</code> with the standard Q; it was 3, the despinning's old constant; the thermal torque is scaled with it so their ratio stays the paper's)</td>
 <td>1.5 or 3</td>
 <td>every tide</td>
 <td>test_spin_torques::test_the_moon_slows_the_earth_by_the_measured_two_milliseconds_a_century</td>
 <td>one definition of Q for the whole chain (GEN.957 decides with the rheology)</td>
-<td>the 3 is [R1584] as SP7 has it; at 3/2 the lunar torque gives the Earth's measured 2.0 ms per century</td>
+<td>the old 3 was [R1584] as SP7 has it; at 3/2 the lunar torque gives the Earth's measured 2.0 ms per century</td>
 </tr>
 <tr>
 <td>TQ2</td>
@@ -29689,7 +29701,7 @@ main{padding:16px 16px 60px}}
 <td>T</td>
 <td>T6</td>
 <td>L1</td>
-<td><code>surface_pressure.wet_land_fraction</code>: the weathering land is <code>land x min(1, ocean_cover / OCEAN_COVER_EARTH)</code>; rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it</td>
+<td><code>surface_pressure.weathering_land_share</code> (GEN.2099; was <code>wet_land_fraction</code>, linear in land): the weathering land is Earth's land x <code>min(1, ocean_cover / OCEAN_COVER_EARTH)</code> whatever the land share down to <code>LAND_INSENSITIVE_MIN</code>; rain on land comes from the sea, so a world with less ocean than the Earth's waters less of its land and one with the Earth's or more waters all of it</td>
 <td>the cover that saturates it (0.5 to 0.8)</td>
 <td>worlds with a liquid ocean and some land</td>
 <td>a measured planet whose weathering does not fall with its sea (the insensitivity to land fraction of [R0009] is at a given sea)</td>
@@ -30117,7 +30129,7 @@ main{padding:16px 16px 60px}}
 <td>T</td>
 <td>T6</td>
 <td>L0</td>
-<td>the molten layer reaches the pressure where the solidus of the tidal heating (<code>tidal_heating.solidus_k</code>, TH13) has risen to the surface temperature, at most the base of the body's magma ocean (<code>magma_ocean_redox.base_pressure_gpa</code>, MR1 and MR2); the melt is taken at the surface temperature all the way down</td>
+<td>the molten layer reaches the pressure where the solidus of the tidal heating (<code>tidal_heating.solidus_k</code>, TH13: the liquidus of one melting-curve set less its melt range) has risen to the surface temperature, at most the base of the body's magma ocean (<code>magma_ocean_redox.base_pressure_gpa</code>, MR1 and MR2); the melt is taken at the surface temperature all the way down</td>
 <td>none</td>
 <td>a surface over 1,400 K; the melt is a lower bound of the capacity (it gets hotter with depth and SCSS rises with temperature)</td>
 <td>an interior model of a star-heated lava world with a molten depth, or a measured depth</td>

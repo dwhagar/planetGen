@@ -2,6 +2,125 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5421+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The install script's Apache hint no longer spells out `http://localhost/api`, which a deploy-script test reads as a hard-coded API address.
+
+### Changed
+- **`install.sh`**: the hint for step 1 says "if the api_base_url in config.json names localhost" instead of "is http://localhost/api". `test_no_deploy_script_reaches_the_api_on_a_literal_loopback_address` (OPS.86) read that line of help text as a script asking the API on a loopback address and was red on main.
+
+**Generation affects:**
+- nothing (install help text only).
+
+## [8.0.5420+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The hothouse class (R) is back: a world that was Class M only through the hot-end list now reads Class R, and M means the 275 to 305 K sweet spot with its cold, dry and wet alternatives.
+
+### Changed
+- `planet_class_fit.json`: M's fourth alternative (mean 312 to 345 K, hottest at least 315 K, coldest at least 295 K, wet bulb at least 31 C, any cover) is its own class R, "Hothouse world"; `planet_classes.json` has the R row and R leaves the reserve list (GEN.2195, Boss's 7:58 PM EST 12-21 card, option 2). It reverses part of GEN.2084.
+- The nearest-class and limited-by-another-domain lists, the system-map colour, the class code letters and the Class M meter and census scripts carry R beside M.
+- Stored classes change for the worlds that read M by the hot-end list (about 18 of 29 old M expected): the derived class refill re-derives them; a paired census and a new epoch (cloud).
+
+## [8.0.5419+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The life readings of a locked world no longer say its sea is lost at 1.25 times Earth's light.
+
+### Fixed
+- `life_readings._ocean_lost` asked the one-dimensional runaway limit, so a locked world that generation keeps wet read "Declining, Dying out, conditions last about 0.1 Gyr". It now asks the rotation-aware limit generation asks (`orbits.runaway_limit_flux`), with the world's own spin (a moon is locked to its planet; a planet by the tide of its star at its stored distance).
+
+## [8.0.5418+db293.gen150.api15] - 2026-12-28
+
+**Headline:** One Hill formula for the three places that had their own, with the body's own mass in the denominator.
+
+### Changed
+- `scatter.hill_radius_au`, `body_status.hill_radius_au` and `orbits.calculate_hill_sphere` call `relations.hill_radius` (GEN.2186). The first two had left the body's own mass out of the denominator, which is 0.03 percent for a Jupiter; where a screen lands within that of its threshold the result can move. Paired census and epoch (cloud).
+
+## [8.0.5417+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A fast-spinning world makes less oxygen: a day under 24 hours cuts what its mats export, and under 12 hours they export none.
+
+### Changed
+- `biogenic_oxygen.day_export_factor` (GEN.2103, fringe F30, stand-in BO17, source R5427) multiplies the oxygen source of a sea or a refuge by the share of Earth's mat export a solar day of that length gives; a world with no solar day keeps the full share. Worlds with a day under 24 hours move: a paired census and an epoch (cloud).
+
+## [8.0.5416+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The continental weathering of a world no longer falls as its land shrinks: less land is rained on harder.
+
+### Changed
+- `surface_pressure.weathering_land_share` replaces `wet_land_fraction` (GEN.2099, Boss's card option "paper's two-term law"): the continental term counts Earth's land times the wet share of the sea for any land share above a tenth of the surface, and the seafloor term (already in `continental_weathering.pco2_bar`) is the paper's other term. Frozen seas and Class M cover move: a paired census and an epoch (cloud).
+
+## [8.0.5415+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A hot ocean world's stored relative humidity now comes from water's own saturation curve, not a fit that stopped at 60 C.
+
+### Fixed
+- `habitability_world.saturation_kpa` used the Magnus fit, valid to 60 C, clamped there, so a 600 K ocean world stored a humidity of 0.99 where the curve gives well under that (GEN.2078, from the Algini Sratas II check). It now reads the table the air code and the clouds read (`atmosphere.vapor_pressure_kpa`), and above water's critical temperature, where nothing saturates, the humidity is the 0.99 cap. The cold end stays clamped at minus 45 C as before. Stored `relative_humidity` and the wet bulb of hot wet worlds change; cool worlds change by the difference between the two fits (under 1 percent).
+- GEN.2124 does not reproduce here: the eight census seeds (51023, 51545, 52066, 52297, 53187, 53296, 54007, 54414) all build a default system on this branch, because `move_orbit` already returns early for a body with no state vector. It stays open until the census reruns on this branch.
+
+## [8.0.5414+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A gas giant's day is no longer allowed to be faster than the giant can hold together; a puffy giant that turned at 1.37 of its breakup rate is held at 0.85.
+
+### Fixed
+- `planets.draw_birth_spin` drew a giant's or moon's day (8 to 20 hours for a giant) with no check against breakup (GEN.2068, SP5). The rate is now held at `spin.BREAKUP_FRACTION` of `critical_spin_rad_s`, the cap a rocky planet's draw and the tide's balance already have. The random draws are the same, only the rate is held, so only giants that drew a day past their limit change; a Jupiter-like giant is untouched. The cap itself, 0.85, is past what a balanced body holds (0.58 with even density, 0.74 centrally condensed); lowering it moves 110 stored rocky planets and the Class M and Earth analog counts, so it waits for a paired census and a Boss choice and is not part of this change.
+
+## [8.0.5413+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A sealed ocean world that freezes over keeps its carbon in the air, so the ice lid can melt itself.
+
+### Changed
+- The carbon balance of a sealed ocean (`surface_air`, `kept_at`) takes only the open water's column and its share of the leached cations (GEN.1994, Boss's 12-22 card): the share the ice has not covered (the albedo law's `ice_fraction`, the share `ICE_CUT_GASES` already uses). A closed lid keeps all the carbon the volcanoes gave in the air. Frozen sealed worlds move: a paired census and an epoch (cloud, inside epoch 2).
+
+## [8.0.5412+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The sea relief and the water layer of a small body no longer reach deeper than the body is wide.
+
+### Fixed
+- `hydrosphere.relief_scale` bounds the relief (1 / g) so the deepest basin or highest ground is no farther than the body's radius (GEN.1951): water-rich small bodies had land and water columns deeper than the body. `ocean_fraction` and its four readers pass the radius.
+- `aquifers.layer_km` ends the water layer at the body's radius (GEN.1952, merged into GEN.1951): nine class D bodies had a layer below their centre.
+Small water-rich bodies change: a paired census and an epoch (cloud).
+
+## [8.0.5411+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The interior, the tide and the lava surface now read one liquidus; the solidus stays the real peridotite curve.
+
+### Changed
+- `tidal_heating.liquidus_k` is the liquidus of the source ([R2857]: 1,875 K at the surface, 4,721 K at the core-mantle boundary), or the solidus plus `MELT_RANGE_K` where that source curve runs under the real solidus (about 10 to 60 GPa), and `interior_heat.liquidus_k` is the same function. `solidus_k` stays the Simon-Glatzel peridotite curve (1,393 K at the surface, 1,750 K at 3 GPa, 2,200 K at 10 GPa, 4,180 K at the boundary), so the Moon and Mercury keep the tide Love numbers they had (GEN.1937, Boss 12-01 and the 12-26 card "Real solidus, new liquidus"; registry rows TH6 and TH13). Tide heat at a hot surface, melt fractions and the interior's ceiling move: a paired census and an epoch (cloud).
+
+## [8.0.5410+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The spin and moon tide torque is half as strong as it was, matching the standard Q the rest of the tide chain uses.
+
+### Fixed
+- `spin_torques.GRAVITATIONAL_TORQUE_FACTOR` is 3/2, not 3 (GEN.1928; stand-in TQ1 changed in place): the torque with `b_g = k2/Q` carries 3/2, so spin and moon tides ran twice too fast against the eccentricity tide. Earth and Moon: the lunar torque now gives the measured 2 ms per century. Locked planets and moon orbits change: a paired census and an epoch (cloud).
+
+## [8.0.5409+db293.gen150.api15] - 2026-12-28
+
+**Headline:** A rocky planet's spin now runs through the history of its mantle, so Mercury is caught in 3:2 with the standard tide torque.
+
+### Changed
+- `body_spin.evolve` cuts the age of a rocky body into `DESPIN_EPOCHS` (24) stretches and takes the tide's `k2/Q` of each from the mantle temperature of its middle (`interior_heat.tide_temperature_at_k`); a spin that goes on after a planet's moons are gone starts at the age they left it (`start_age_s`). A young mantle near its melt flexes ten times as much as the cold one, and the despin that the halved torque (GEN.1928) leaves too slow for today's mantle is done by it: Mercury is caught in 3:2 at 4.5 Gyr, the same for 6 to 48 stretches. Gas giants and icy bodies keep one torque. Spins, locks and the days of rocky planets move: a paired census and an epoch (cloud).
+
+## [8.0.5408+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The molten world's class page sentence is two sentences, so it keeps the plain-words length limit.
+
+### Changed
+- **`physics/data/planet_classes.json`**: the Class O sentence ("A molten world: its surface is an ocean of liquid rock, over half of it melted, under no air or an air of rock vapor and the gases the melt gave up.") was 31 words against the limit of 30 (UX.252); the same words now read as two sentences. `test_plain_words` was red on main for it.
+
+**Generation affects:**
+- nothing (class page text only; no stored value changes).
+
+## [8.0.5407+db293.gen150.api15] - 2026-12-28
+
+**Headline:** The architecture map test no longer depends on no method being called `ping`.
+
+### Changed
+- **`test_architecture_map.py`**: `submit`'s `connection.ping()` is text only while no method of the package is called `ping`; the engine service added one (`cli/engine.py`), so the map now resolves it by name (kind 1, the rule the next test checks). The test accepts either, and still fails for a call resolved to a function of another name.
+
+**Generation affects:**
+- nothing (test only).
+
 ## [8.0.5406+db293.gen150.api15] - 2026-12-28
 
 **Headline:** A chemical class's production is no longer cut a second time by its share of Earth's fuel supply.
