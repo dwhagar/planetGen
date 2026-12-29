@@ -16,7 +16,7 @@ import pytest
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.star import Star
 from planetgen.generation.system import StarSystem
-from planetgen.physics import constants, eclipses, giant_draw, giant_radius, interior_heat, orbit_elements, planets, radiation_field, tidal_heating
+from planetgen.physics import constants, eclipses, giant_draw, giant_radius, interior_heat, orbit_elements, planets, radiation_field, star_age, tidal_heating
 from planetgen.util import draw
 from tests import class_support
 
@@ -155,9 +155,11 @@ def test_a_close_in_planet_is_circularised_for_the_final_age(host_star):
     host_star.age = 13.8
     assert planets.settle_orbit(planet) is True
     time_yr = orbit_elements.circularisation_time_yr(planet, planet.primary_mass_kg, planet.distance)
-    cold = orbit_elements.circularised(planet.build.orbit_birth, 13.8e9, time_yr)
+    age_yr = star_age.of_body(planet, "a test", zero_is_age=True) * 1.0e9          # GEN.2142: the planet's own clock, the star's 13.8 Gyr less the time its disk and its assembly took
+    assert age_yr < 13.8e9
+    cold = orbit_elements.circularised(planet.build.orbit_birth, age_yr, time_yr)
     # GEN.1351: the orbit decays at the faster of the cold rheology's time and the one the tide the body really feels gives
-    assert planet.eccentricity == pytest.approx(orbit_elements.settled_eccentricity(planet, planet.build.orbit_birth, 13.8e9, planet.primary_mass_kg, planet.distance), rel=1e-9)
+    assert planet.eccentricity == pytest.approx(orbit_elements.settled_eccentricity(planet, planet.build.orbit_birth, age_yr, planet.primary_mass_kg, planet.distance), rel=1e-9)
     assert planet.eccentricity <= cold * (1.0 + 1e-9)
     assert planet.eccentricity < drawn
     assert planet.orbit_from_vector()["eccentricity"] == pytest.approx(planet.eccentricity, abs=1e-7)
