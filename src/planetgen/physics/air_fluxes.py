@@ -26,7 +26,7 @@ slice E4 and the adapters that read a body) pass the numbers. Nothing reads this
 
 import math
 
-from planetgen.physics import air_state, constants, continental_weathering, elements, thermosphere
+from planetgen.physics import air_state, carbon_burial, constants, continental_weathering, elements, thermosphere, waterworld_carbon
 
 EARTH_ANCHORS = {
     "reductant_flux": "biogenic_oxygen.EARTH_REDUCTANT_MOL_YR times heat over Earth's heat: the crustal ferrous supply of `oxidative_weathering_flux` has no law of its own yet (the fresh-rock supply follows from the tectonic rate and the crust's FeO)",
@@ -111,6 +111,22 @@ def silicate_weathering_flux(state, temperature_k, pco2_bar, absorbed_flux_w_m2,
     rate = continental_weathering.rate_mol_m2_yr(temperature_k, pco2_bar, absorbed_flux_w_m2, lambda_scale)
     moles = min(rate * land_area_m2 * years, state.held(air_state.AIR, "CO2"), state.held(air_state.CRUST, "CaSiO3"))
     moles = max(moles, 0.0)
+    return air_state.Flux(name, (air_state.Term(air_state.AIR, "CO2", -moles), air_state.Term(air_state.CRUST, "CaSiO3", -moles),
+                                 air_state.Term(air_state.CRUST, "CaCO3", moles), air_state.Term(air_state.CRUST, "SiO2", moles)))
+
+
+EARTH_OCEAN_FLOOR_M2 = 3.61e14
+"""float: The area of Earth's ocean floor, m2: the area the seafloor law's modern reference rate is over (`waterworld_carbon.SEAFLOOR_SHARE_OF_OUTGASSING` of 6.6 Tmol a year [R2489], defined by the law's own reference, so a rate per unit area over the modern one is an absolute rate per m2)."""
+
+
+def seafloor_weathering_flux(state, temperature_k, pco2_bar, heat_flux_w_m2, ocean_floor_m2, law, years, name="seafloor weathering"):
+    """
+    The `Flux` of the seafloor sink over `years` under `ocean_floor_m2` of ocean: basalt dissolving in the pore water takes carbon dioxide into carbonate, `CO2 + CaSiO3 -> CaCO3 + SiO2`, at `waterworld_carbon.seafloor_rate_over_modern`
+    (the per-area rate over the modern one; `law` the body's `SeafloorLaw`) times the modern absolute rate per m2 of ocean floor. Held to the air's carbon dioxide and the crust's calcium silicate. A sealed seafloor (the caller's) takes none.
+    """
+    modern_mol_yr_m2 = waterworld_carbon.SEAFLOOR_SHARE_OF_OUTGASSING * carbon_burial.OUTGASSING_EARTH_MOL_YR / EARTH_OCEAN_FLOOR_M2
+    rate = modern_mol_yr_m2 * waterworld_carbon.seafloor_rate_over_modern(pco2_bar, temperature_k, heat_flux_w_m2, law)
+    moles = max(min(rate * ocean_floor_m2 * years, state.held(air_state.AIR, "CO2"), state.held(air_state.CRUST, "CaSiO3")), 0.0)
     return air_state.Flux(name, (air_state.Term(air_state.AIR, "CO2", -moles), air_state.Term(air_state.CRUST, "CaSiO3", -moles),
                                  air_state.Term(air_state.CRUST, "CaCO3", moles), air_state.Term(air_state.CRUST, "SiO2", moles)))
 

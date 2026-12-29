@@ -73,6 +73,18 @@ def test_the_weathering_law_buries_air_carbon_as_carbonate_faster_when_warm_and_
     assert warm.elements() == pytest.approx(start.elements(), abs=1.0e-9 * 1.0e23)
 
 
+def test_the_seafloor_law_takes_carbon_dioxide_from_a_world_with_no_land_when_warm_and_nothing_when_sealed():
+    from planetgen.physics import air_integrator, waterworld_carbon
+    law = waterworld_carbon.SeafloorLaw(activation_j_mol=7.0e4, ph_exponent=0.25, spreading_exponent=0.5)
+    def run(temperature, sealed):
+        step = air_epoch.seafloor_law(lambda age: temperature, lambda age: 0.08, 3.6e14, law, sealed, 9.8, 6.371e6)
+        return air_integrator.run(_air_world(), [step], [0.0, 1.0e-6, 3.0e-6])[-1].state
+    warm, cool, sealed = run(300.0, False), run(275.0, False), run(300.0, True)
+    assert warm.get(AIR, "CO2") < cool.get(AIR, "CO2") < sealed.get(AIR, "CO2") == _air_world().get(AIR, "CO2")
+    assert warm.get(ledger.CRUST, "CaCO3") == pytest.approx(2.0e18 - warm.get(AIR, "CO2"), rel=1e-6)
+    assert warm.elements() == pytest.approx(_air_world().elements(), abs=1.0e-9 * 1.0e23)
+
+
 def test_the_saturation_settle_holds_water_vapor_at_its_saturation_pressure_over_a_warm_and_over_a_cold_surface():
     from planetgen.physics import surface_air
     for temperature in (280.0, 330.0):
@@ -83,6 +95,21 @@ def test_the_saturation_settle_holds_water_vapor_at_its_saturation_pressure_over
         assert state.elements() == pytest.approx(_air_world().elements(), abs=1.0e-9 * 1.0e23)
     cold = air_epoch.saturation_settle(lambda age: 230.0, 9.8, 6.371e6)(_air_world())
     assert cold.get(AIR, "H2O") < 1.0e19 * 0.05, "a cold air condenses nearly all its water"
+
+
+def test_the_saturation_settle_freezes_the_carbon_dioxide_and_nitrogen_of_a_cold_air_out_and_gives_them_back_when_it_warms():
+    from planetgen.physics import surface_air
+    state = _air_world()
+    state.add(AIR, "CO2", 5.0e19)
+    state.add(AIR, "N2", 5.0e19)
+    cold = air_epoch.saturation_settle(lambda age: 60.0, 9.8, 6.371e6)(state)
+    for gas in ("CO2", "N2"):
+        held = air_epoch.column_pa(cold.get(AIR, gas), 9.8, 6.371e6, gas)
+        assert held == pytest.approx(surface_air.saturation_limit_pa(gas, 60.0), rel=1e-6)
+        assert cold.get(ledger.CRUST, gas) > 0.0
+    assert cold.elements() == pytest.approx(state.elements(), abs=1.0e-9 * 1.0e23)
+    warm = air_epoch.saturation_settle(lambda age: 300.0, 9.8, 6.371e6)(cold)
+    assert warm.get(ledger.CRUST, "CO2") == 0.0 and warm.get(ledger.CRUST, "N2") == 0.0
 
 
 def test_the_escape_law_takes_hydrogen_from_a_hot_air_far_faster_than_nitrogen_and_conserves_everything():

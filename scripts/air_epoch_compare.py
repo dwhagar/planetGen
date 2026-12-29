@@ -78,7 +78,7 @@ def epoch_partials(body):
     try:
         state, _ = air_epoch_body.history(body, setting, air, body.build.air_input)
     except (ValueError, air_state.LedgerError, ArithmeticError) as error:
-        failed[type(error).__name__] += 1
+        failed[f"{type(error).__name__}: {str(error)[:90]}"] += 1
         return None
     return air_state.read(state, setting.gravity_m_s2, setting.radius_m).partial_pa
 

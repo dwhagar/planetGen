@@ -11,7 +11,7 @@ final `AirState` and the records. It reads the body and draws nothing; nothing r
 
 import math
 
-from planetgen.physics import air_epoch, air_history, air_integrator, air_loss, air_state, constants, interior_heat, surface_pressure, thermosphere
+from planetgen.physics import air_epoch, air_history, air_integrator, air_loss, air_state, constants, interior_heat, surface_air, surface_pressure, thermosphere
 
 CRUST_SILICATE_MOL = 1.0e30
 """float: The calcium silicate the crust offers the weathering law, mol: far more than any air's carbon dioxide can use in a history, so the weathering is set by the rate law and the carbon dioxide and not by the rock (stand-in AE2, tier G, tweak level L3, until the fresh-rock supply of the tectonic rate is a law: `air_fluxes.EARTH_ANCHORS`)."""
@@ -48,7 +48,7 @@ def history(body, setting, air, air_input):
     """
     star_age = body.star.age
     if air_input is None or air_input[2] is None:
-        raise ValueError("the body's air solve kept no entry state, so no temperature history can be made")
+        raise ValueError("the body's final air solve is airless (a captured envelope or no air), so it has no outgassed-air history")
     steps = [s for s in air_history.run(body, air_input=air_input) if s.temperature_k is not None]
     if not steps:
         raise ValueError("the body has no temperature history")
@@ -69,8 +69,12 @@ def history(body, setting, air, air_input):
     loss_body = air_loss.Body(mass_kg=body.mass, xuv_radius_m=exobase_m, exobase_radius_m=exobase_m,
                               host_mass_kg=(mass_sol or 0.0) * constants.SOLAR_MASS_TO_KG, semi_major_axis_m=(body.distance or 0.0) * constants.AU_M)
     land = setting.area_m2 * max(1.0 - setting.ocean_cover, 0.0)
+    floor = setting.area_m2 * setting.ocean_cover
+    water_world = surface_air.water_world_of(setting, dict(air.constants))
+    heat_at = _interpolated(steps, lambda s: s.heat_w_m2 if s.heat_w_m2 is not None else setting.heat_flux_w_m2)
     laws = [air_epoch.outgassing_law(lambda age: interior_heat.released_by(body, age), setting.mantle_kg, efficiencies),
             air_epoch.weathering_law(temperature_at, absorbed_at, land, setting.gravity_m_s2, setting.radius_m, air.constants.get("weathering_lambda_scale", 1.0)),
+            air_epoch.seafloor_law(temperature_at, heat_at, floor, water_world.law, water_world.sealed, setting.gravity_m_s2, setting.radius_m),
             air_epoch.escape_law(loss_body, setting.gravity_m_s2, setting.radius_m, xuv_at, teq_at)]
     events = [air_epoch.late_event(pulses, air_history.FIRST_STEP_GYR)]
     ages = [0.0] + sorted({s.age_gyr for s in steps if s.age_gyr > 0.0})

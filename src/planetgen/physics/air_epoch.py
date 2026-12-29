@@ -124,20 +124,50 @@ def weathering_law(temperature_at, absorbed_flux_at, land_area_m2, gravity_m_s2,
     return law
 
 
-def saturation_settle(temperature_at, gravity_m_s2, radius_m, species="H2O"):
+def seafloor_law(temperature_at, heat_flux_at, ocean_floor_m2, law, sealed, gravity_m_s2, radius_m):
     """
-    The fast-species hold of vapor at saturation (`air_integrator.run`'s `settle`): after each step the vapor of `species` over its saturation pressure at the step's temperature (`surface_air.saturation_limit_pa`) condenses to the ocean,
-    and the ocean evaporates into an air under it, so the vapor stands at the saturation or at what the ocean has.
+    The law of the seafloor sink at the step temperature and heat flow (`air_fluxes.seafloor_weathering_flux`, the law's own `waterworld_carbon` draws): the sink of a world with an ocean floor to react with, whether or not it has land. A sealed
+    seafloor (an ocean so deep its floor pressure shuts the pore water off from the mantle's supply, `waterworld_carbon.is_sealed`) takes nothing.
+    """
+    def apply_law(state, years):
+        if sealed or ocean_floor_m2 <= 0.0:
+            return air_state.Flux("seafloor weathering", ())
+        age = state.age_gyr or 0.0
+        pco2_bar = column_pa(state.get(AIR, "CO2"), gravity_m_s2, radius_m, "CO2") / BAR_PA
+        return air_fluxes.seafloor_weathering_flux(state, temperature_at(age), pco2_bar, heat_flux_at(age), ocean_floor_m2, law, years)
+
+    return apply_law
+
+
+CONDENSING_SPECIES = ("H2O", "CO2", "CH4", "NH3", "N2", "CO", "H2S", "SO2")
+"""tuple: The gases of the air that stand at their saturation pressure over a cold enough surface and condense (each has a curve in `saturation`; defined by the gases the ledger carries that freeze or liquefy in the temperatures of a generated body)."""
+
+
+def saturation_settle(temperature_at, gravity_m_s2, radius_m, species=CONDENSING_SPECIES):
+    """
+    The fast-species hold of vapor at saturation (`air_integrator.run`'s `settle`): after each step the vapor of each of `species` over its saturation pressure at the step's temperature (`surface_air.saturation_limit_pa`) condenses (water to the
+    ocean, the rest as ice on the ground, the crust place), and the condensate evaporates into an air under it, so each vapor stands at the saturation or at what its condensate has. A gas with no curve, or above its critical point, never condenses.
+    A cold body's carbon dioxide and nitrogen freeze out here instead of piling up in an air nothing takes them from.
     """
     from planetgen.physics import surface_air
+    names = (species,) if isinstance(species, str) else tuple(species)
 
     def settle(state):
-        limit = surface_air.saturation_limit_pa(species, temperature_at(state.age_gyr or 0.0))
-        held = column_pa(state.get(AIR, species), gravity_m_s2, radius_m, species)
-        wanted_mol = (limit - held) / column_pa(1.0, gravity_m_s2, radius_m, species)
-        if wanted_mol < 0.0:
-            return air_state.apply(state, air_fluxes.phase_flux(state, species, -wanted_mol, AIR, OCEAN, "condensation"))
-        return air_state.apply(state, air_fluxes.phase_flux(state, species, wanted_mol, OCEAN, AIR, "evaporation"))
+        temperature = temperature_at(state.age_gyr or 0.0)
+        for name in names:
+            limit = surface_air.saturation_limit_pa(name, temperature)
+            ground = OCEAN if name == "H2O" else CRUST
+            if limit == math.inf:      # over its critical point (or no curve): nothing stands as condensate, what the ground held is vapor again
+                if state.get(ground, name) > 0.0:
+                    state = air_state.apply(state, air_fluxes.phase_flux(state, name, state.get(ground, name), ground, AIR, "evaporation"))
+                continue
+            held = column_pa(state.get(AIR, name), gravity_m_s2, radius_m, name)
+            wanted_mol = (limit - held) / column_pa(1.0, gravity_m_s2, radius_m, name)
+            if wanted_mol < 0.0:
+                state = air_state.apply(state, air_fluxes.phase_flux(state, name, -wanted_mol, AIR, ground, "condensation"))
+            elif state.get(ground, name) > 0.0:
+                state = air_state.apply(state, air_fluxes.phase_flux(state, name, wanted_mol, ground, AIR, "evaporation"))
+        return state
 
     return settle
 
