@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5428+db293.gen150.api15] - 2026-12-29
+
+**Headline:** Two new items: GEN.2313 (moons held at the evection resonance are heated beyond the energy their sources can supply) and GEN.2314 (thick CO2 airs with a haze settle on two branches).
+
+### Changed
+- **`docs/TODO.md`**: GEN.2313 and GEN.2314 filed (fix after the census, part of the census two bundle). `docs/plan/todo-number-map.md` moves the GEN next free ID to GEN.2315.
+
+**Generation affects:**
+- nothing (documentation only).
+
 ## [8.0.5427+db293.gen150.api15] - 2026-12-29
 
 **Headline:** The haze test compares the ground's heat at one air with and without the haze, not two settled airs that can sit on different branches.
