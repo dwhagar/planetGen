@@ -173,3 +173,4 @@ def test_a_file_of_the_needs_root_list_runs_under_sudo_only_when_the_gate_is_not
     rooted = gate.pytest_command("tests/test_x.py", 3, 5400, 1500, as_root=True, env={"PLANETGEN_DATA_DIR": "/d", "HOME": "/home/u"})
     assert rooted[:2] == ["sudo", "env"] and rooted[-len(plain):] == plain
     assert "PLANETGEN_DATA_DIR=/d" in rooted and "HOME=/home/u" in rooted and "PYTHONDONTWRITEBYTECODE=1" in rooted
+    assert "USER=root" in rooted and "LOGNAME=root" in rooted and rooted.index("USER=root") > rooted.index("HOME=/home/u")

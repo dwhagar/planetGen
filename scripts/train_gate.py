@@ -344,13 +344,13 @@ def needs_root(path, listed=None):
 
 def pytest_command(path, workers, limit, test_limit, as_root=False, env=None):
     """The command of one file's pytest. As root it runs under `sudo env NAME=value ...` with every variable of the job's environment `env` set again after sudo
-    (sudo on a hosted runner dropped some: the datasets folder of the job was not found), and writes no bytecode, so the checkout keeps no file the runner cannot remove."""
+    (sudo on a hosted runner dropped some: the datasets folder of the job was not found), is root for pytest's own temporary folder (`/tmp/pytest-of-<user>`, which the runner's own earlier runs own), and writes no bytecode, so the checkout keeps no file the runner cannot remove."""
     command = [sys.executable, "-m", "pytest", path, "-n", str(workers), "--dist", "worksteal", "--tb=short", "-rfE",
                "-o", f"timeout={min(limit, test_limit)}", "-p", "no:cacheprovider", "-q"]
     if not as_root:
         return command
     carried = [f"{name}={value}" for name, value in sorted((env or {}).items()) if name and "=" not in name and "\0" not in value]
-    return ["sudo", "env"] + carried + ["PYTHONDONTWRITEBYTECODE=1"] + command
+    return ["sudo", "env"] + carried + ["USER=root", "LOGNAME=root", "PYTHONDONTWRITEBYTECODE=1"] + command
 
 
 def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=None, say=print, claims=None, owner=None, slot=None, test_limit=1500):
