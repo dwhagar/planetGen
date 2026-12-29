@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2187 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2189 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2160 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2162 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 235 | 26 | 12 | 1 | 0 | 274 |
-| T2 | 206 | 82 | 5 | 0 | 0 | 293 |
+| T2 | 207 | 82 | 5 | 0 | 0 | 294 |
 | T3 | 155 | 83 | 15 | 10 | 0 | 263 |
 | T4 | 100 | 17 | 13 | 27 | 15 | 172 |
 | T5 | 127 | 31 | 7 | 1 | 2 | 168 |
-| T6 | 271 | 152 | 47 | 91 | 8 | 569 |
+| T6 | 272 | 152 | 47 | 91 | 8 | 570 |
 | T7 | 80 | 49 | 12 | 37 | 0 | 178 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 48 | 261 |
-| All | 1232 | 463 | 119 | 299 | 74 | 2187 |
+| All | 1234 | 463 | 119 | 299 | 74 | 2189 |
 
 ## How the labels were given
 
@@ -3867,3 +3867,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 | GCL6 | B | T6 | L3 | `giant_composition.ROCKY_ICE_SHARE` 0.1: a giant with ices under this share of its heavy-element mass is a rocky giant (class T, the letter reused), at or over it an ice giant (class I). Set from the census (GEN.2223) | 0.05 to 0.3 | giants with heavy elements at or over the line | a census where the T bodies hold ices, or the I bodies none | the share the paired census gives | Uranus and Neptune hold about a half; a giant that formed inside the snow line gets no ices (`giant_draw._ice_shares`); the value is a stand-in | predicted only | GEN.2219 | replace (GEN.2223) |
 | GCL7 | B | T6 | L0 | class P, the ice-rich helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices at or over GCL6's line | 0.4 to 0.6 | giants that lost hydrogen to their star | the loss law gives a helium share under the line for a giant that has lost most of its envelope | the helium share the built loss law gives | the helium history of a sub-Neptune ([R2839], recalled): a planet loses at least half its envelope to reach 0.4 | predicted only | - | - |
 | GCL8 | B | T6 | L0 | class H, the rocky helium giant (GEN.2224, not built): helium over half the envelope's hydrogen and helium, ices under GCL6's line | 0.4 to 0.6 | the same | the same | the same | the same | predicted only | - | - |
+
+## 6.356 Stand-ins of Roche-lobe overflow (GEN.2214)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ROV1 | P | T2 | L0 | `roche_overflow.OVERFLOW_EXPONENT` 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2) | 2.5 to 4 | a gas filling or overfilling its lobe | a hydrodynamic mass-transfer model of a hot giant whose rate follows another power of the excess | the rate law read in the source (the optically thick isothermal and polytropic laws) | the polytropic mass-transfer law of Roche-lobe overflow (recalled, not opened); the exponential tail under the lobe is the isothermal photosphere's scale-height law | predicted only | GEN.2214 | - |
+| ROV2 | P | T6 | L0 | `roche_overflow.OVERFLOW_SCALE` 1: the prefactor of the rate in gas masses per free-fall time | 0.1 to 10 | a gas filling or overfilling its lobe | a mass-transfer rate of a hot giant outside a factor of ten of one gas mass per free-fall time at an excess of the radius | the rate read in the source | physics argument: gas above the lobe falls inward in about the free-fall time of the gas | predicted only | GEN.2214 | - |

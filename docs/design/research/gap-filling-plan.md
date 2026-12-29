@@ -5045,6 +5045,14 @@ What `physics/nutrient_supply.py` sets: the reactive phosphorus the rock of a la
 | PSP16 | P | T9 | L4 | `nutrient_supply.ORGANIC_BURIAL_SCALE` 6 and `MAXIMUM_ORGANIC_SHARE` 0.5: the organic burial share = scale times the Martin share. EARTH-ANCHORED | scale 2 to 10 | oceans of 1 to 6 km | a sedimentation and redox burial model that gives another share | the sedimentation and redox model | fitted to 23 of 92 Gmol a year (Watson et al., read) over the Martin share at 4 km; the one Earth fit of the law |
 | PSP17 | P | T3 | L0 | `nutrient_supply.C_TO_P_BURIAL` 250: the C to P ratio of buried organic matter | 106 to 1000 | marine burial | a measured burial ratio outside the bracket | a ratio rule with the phosphorus stress | Redfield 106 (Kipp and Stuekeen, read), 400 to 1000 for stressed cells (read); 250 is the preferential regeneration figure, recalled |
 | PSP18 | P | T3 | L0 | `nutrient_supply.METEORITIC_P_MASS_FRACTION` 1e-3: the phosphorus share of chondritic dust | 5e-4 to 2e-3 | any surface | a measured composition of the body's infall | the body's own infall composition | Lodders, recalled, not opened |
+### 6.356 Stand-ins of Roche-lobe overflow (GEN.2214)
+
+What `physics/roche_overflow.py` sets: how fast the star takes gas that reaches a body's lobe. The lobe geometry is the registered Eggleton one of `roche`; the numerical settings are derived.
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| ROV1 | P | T2 | L0 | `roche_overflow.OVERFLOW_EXPONENT` 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2) | 2.5 to 4 | a gas filling or overfilling its lobe | a hydrodynamic mass-transfer model of a hot giant whose rate follows another power of the excess | the rate law read in the source (the optically thick isothermal and polytropic laws) | the polytropic mass-transfer law of Roche-lobe overflow (recalled, not opened); the exponential tail under the lobe is the isothermal photosphere's scale-height law |
+| ROV2 | P | T6 | L0 | `roche_overflow.OVERFLOW_SCALE` 1: the prefactor of the rate in gas masses per free-fall time | 0.1 to 10 | a gas filling or overfilling its lobe | a mass-transfer rate of a hot giant outside a factor of ten of one gas mass per free-fall time at an excess of the radius | the rate read in the source | physics argument: gas above the lobe falls inward in about the free-fall time of the gas |
 <!-- dry-oxidation-standins:end -->
 
 ### 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)

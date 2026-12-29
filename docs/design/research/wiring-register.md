@@ -261,3 +261,6 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | row | 6.355:GCL2 | GEN.2221 | the gas giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
 | row | 6.355:GCL3 | GEN.2221 | the ice giant's envelope enrichment range, read by `giant_draw._envelope_z` in the output-moving slice |
 | row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (`planet_class_fit.json`) in the output-moving slice |
+| module | planetgen.physics.roche_overflow | GEN.2214 | Roche-lobe overflow is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) hands a body whose gas fills its lobe from `air_loss` to `strip`, and the settle pass of a giant reads the core it leaves |
+| row | 6.356:ROV1 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |
+| row | 6.356:ROV2 | GEN.2214 | the constant is read by `roche_overflow` only, which waits for its reader (see the module's row) |
