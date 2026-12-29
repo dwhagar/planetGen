@@ -227,6 +227,7 @@ def state(mass_sol, age_yr, fe_h=0.0):
             "disk_class": disk_class(age_yr, dispersal_yr(mass_sol))}
 
 
+@functools.lru_cache(maxsize=4096)
 def dispersal_yr(mass_sol, close_companion=False):
     """
     The age at which this star loses its disk, years (GEN.1551): its own time (`disk_dispersal.draw_dispersal_time_yr`), drawn from the stream of its initial mass and no
