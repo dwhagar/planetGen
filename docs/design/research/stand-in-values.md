@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2182 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2184 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2155 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2157 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 155 | 83 | 14 | 10 | 0 | 262 |
 | T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 127 | 30 | 7 | 1 | 2 | 167 |
-| T6 | 273 | 152 | 47 | 91 | 8 | 571 |
-| T7 | 80 | 49 | 12 | 37 | 0 | 178 |
+| T6 | 274 | 152 | 47 | 91 | 8 | 572 |
+| T7 | 81 | 49 | 12 | 37 | 0 | 179 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
 | T9 | 57 | 22 | 8 | 126 | 46 | 259 |
-| All | 1233 | 462 | 116 | 299 | 72 | 2182 |
+| All | 1235 | 462 | 116 | 299 | 72 | 2184 |
 
 ## How the labels were given
 
@@ -3867,3 +3867,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | TSI1 | P | T6 | L0 | `planet_spiral_in.STELLAR_Q_PRIME` 1e7: the modified tidal quality factor of the star for the tide a planet raises on it | 1e5 to 1e9 | main-sequence hosts of close giants | a measured orbital decay of a hot Jupiter (a period change) outside the bracket, or the survival of the hot Jupiters at the observed ages | a Q' by the star's mass and age from the measured decays | argued from the survival of hot Jupiters (a range of five orders of magnitude), not read; the value stays at the middle until a source is read | predicted only | GEN.2215 | - |
 | TSI2 | P | T2 | L0 | `planet_spiral_in.ROCHE_LIMIT_FACTOR` 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio | 2.0 to 2.5 | a self-gravitating fluid body | a measured disruption distance of a gas giant about a star outside the bracket | the limit of a body with its own rigidity and density profile | the fluid Roche limit (recalled, not opened) | predicted only | GEN.2215 | - |
+
+## 6.358 Stand-ins of the wind and ejection erosion of an unshielded air (GEN.2216)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| WE1 | P | T7 | L0 | `wind_erosion.WIND_EFFICIENCY` 1.2e-5: the share of the wind's power on the surface it reaches that lifts gas (the ion channel's `ion_escape.ION_ESCAPE_EFFICIENCY`, stand-in ION1, reused: the same kind of coupling) | 1e-6 to 1e-4 | winds of a main-sequence star on a body with an air | a measured wind-driven loss of an unshielded body (Mars's by MAVEN) that differs from the law by more than a factor of 10 | an efficiency by the wind's pressure and the body's exobase from a sputtering or pickup model | one number for two couplings until a source is read; ION1 was set to what the spacecraft saw at Venus and Mars (second-hand) | predicted only | GEN.2216 | - |
+| WE2 | P | T6 | L0 | `wind_erosion.CME_MEAN_POWER_FACTOR` 1.2: the mean power of the wind plus its ejections over the quiet wind's, for the Sun, scaled linearly with the star's ejection rate | 1.05 to 3 | stars with an ejection rate scaled from the Sun's | a measured ejection mass and speed history of a star that gives a mean power factor outside the bracket | the ejection rate and speed of a star from its activity history | an ejection mass of about a tenth of the wind's by mass and a speed above it: the mean ram power rises by about a fifth (recalled, not opened) | predicted only | GEN.2216 | - |
