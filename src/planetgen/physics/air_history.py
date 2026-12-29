@@ -60,6 +60,10 @@ ANCHOR_HEAT_STEP = 0.25
 MAX_ANCHORS = 12
 """int: The most full air solves of one history, the first and the last included (a full solve is 60 to 600 ms; the cost guard of GEN.1745). (a numerical setting of the history's steps, defined by the integration: GEN.1739)"""
 
+THICK_MAX_ANCHORS = 6
+"""int: The most full air solves of the history of a thick air (`starlight_aloft.THICK_AIR_PA` or more): every solve of one is hundreds of starlight-aloft calls (GEN.1964), a quarter of a minute to a minute, so the history keeps half the anchors. STAND-IN
+(tier educated guess from needed output, L3): of 90 bodies solved at 6 anchors in place of 12, 87 were identical and 3 within 0.05 K; at 4 one body reached another steady state (Boss card, 12-29)."""
+
 NO_OXYGEN, RISE, BALANCE = "none", "rise", "balance"
 OXYGEN_LAWS = (NO_OXYGEN, RISE, BALANCE)
 """tuple: The labels of `Step.oxygen_law`."""
@@ -184,8 +188,8 @@ def _with_water_of_age(aged, body, age_gyr):
     return surface_air.setting_with_water(aged, body, max(surface_w, final), lost > 0.0)
 
 
-def _anchor_indices(steps, scale_of, heat_of):
-    """The indices of the steps solved in full: the first step with a light and a heat, the last, and each step where the light or the heat has moved by `ANCHOR_*_STEP` since the last one (at most `MAX_ANCHORS`: the ones left out are the ones
+def _anchor_indices(steps, scale_of, heat_of, max_anchors=MAX_ANCHORS):
+    """The indices of the steps solved in full: the first step with a light and a heat, the last, and each step where the light or the heat has moved by `ANCHOR_*_STEP` since the last one (at most `max_anchors`, `MAX_ANCHORS` or `THICK_MAX_ANCHORS`: the ones left out are the ones
     nearest their neighbours)."""
     chosen = [0]
     for index in range(1, len(steps) - 1):
@@ -195,7 +199,7 @@ def _anchor_indices(steps, scale_of, heat_of):
         if light_moved > ANCHOR_LIGHT_STEP or heat_moved > ANCHOR_HEAT_STEP:
             chosen.append(index)
     chosen.append(len(steps) - 1)
-    while len(chosen) > MAX_ANCHORS:
+    while len(chosen) > max_anchors:
         gaps = [(max(abs(math.log(max(scale_of[chosen[k + 1]], 1e-30) / max(scale_of[chosen[k - 1]], 1e-30))),
                      abs(math.log(max(heat_of[chosen[k + 1]], 1e-30) / max(heat_of[chosen[k - 1]], 1e-30)))), k) for k in range(1, len(chosen) - 1)]
         turning = {k for _, k in gaps if (scale_of[chosen[k]] - scale_of[chosen[k - 1]]) * (scale_of[chosen[k + 1]] - scale_of[chosen[k]]) < 0.0}
@@ -227,7 +231,7 @@ SCALE_AT_AGE_TOLERANCE = 0.01
 """float: How far the starlight the history gives the star's own age may be from the one the final setting was made with before the history is not the final air's (a moon whose exposure is its planet's, a distance override); the body then keeps its air as the solver found it. A guard, not a physical value: source tier T9 (a code tolerance), measured: on the 22 bodies with an air history of seeds 0 to 13 the history's light at the star's age differs from the final setting's by at most 3.1e-4 (the median 4e-16, 21 of 22 under 1e-6, the rounding of fields stored apart), so 1 percent keeps 30 times the largest of them."""
 
 
-def follow(body, setting, entry_state, past_runaway=None):
+def follow(body, setting, entry_state, past_runaway=None, max_anchors=MAX_ANCHORS):
     """
     The air of `body` as its own history leaves it (GEN.1921): the air solved at the anchors of its history in order, the first from the steam start (`tuning.RUNAWAY_START_TEMPERATURE_K`, the body that has just formed and is hot) and each
     later one from the temperature the one before it settled at (a step whose light is past the water's runaway limit, `past_runaway(aged setting)`, is the steam start again: no ocean stands there, and the cool air a cold start finds is the greenhouse table having no limit, GEN.1238), so a body with more than one steady state takes the one the path of the star's brightening and the interior's cooling reaches, and not the one a number the caller
@@ -247,7 +251,7 @@ def follow(body, setting, entry_state, past_runaway=None):
         return None
     if abs(aged[-1].absorbed_flux_w_m2 / setting.absorbed_flux_w_m2 - 1.0) > SCALE_AT_AGE_TOLERANCE:
         return None
-    anchors = _anchor_indices(ages, [item.absorbed_flux_w_m2 for item in aged], [item.heat_flux_w_m2 for item in aged])
+    anchors = _anchor_indices(ages, [item.absorbed_flux_w_m2 for item in aged], [item.heat_flux_w_m2 for item in aged], max_anchors)
     aged[-1] = setting
     air, path = None, []
     for index in anchors:
