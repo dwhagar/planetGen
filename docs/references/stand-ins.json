@@ -85481,7 +85481,7 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L0",
-          "unread": "GEN.2216",
+          "unread": null,
           "what": "wind_erosion.WIND_EFFICIENCY 1.2e-5: the share of the wind's power on the surface it reaches that lifts gas (the ion channel's ion_escape.ION_ESCAPE_EFFICIENCY, stand-in ION1, reused: the same kind of coupling)"
         },
         {
