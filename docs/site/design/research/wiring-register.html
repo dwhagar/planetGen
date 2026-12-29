@@ -446,7 +446,10 @@ main{padding:16px 16px 60px}}
 | row | 6.355:GCL6 | GEN.2219 | the rocky giant's ice line, read by the class rows of T and I (<code>planet_class_fit.json</code>) in the output-moving slice |
 | module | planetgen.physics.roche_overflow | GEN.2214 | Roche-lobe overflow is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) hands a body whose gas fills its lobe from <code>air_loss</code> to <code>strip</code>, and the settle pass of a giant reads the core it leaves |
 | row | 6.356:ROV1 | GEN.2214 | the constant is read by <code>roche_overflow</code> only, which waits for its reader (see the module's row) |
-| row | 6.356:ROV2 | GEN.2214 | the constant is read by <code>roche_overflow</code> only, which waits for its reader (see the module's row) |</p>
+| row | 6.356:ROV2 | GEN.2214 | the constant is read by <code>roche_overflow</code> only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.planet_spiral_in | GEN.2215 | the tidal spiral-in of close planets is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) steps a close planet's orbit with <code>evolve</code>, hands a stripping planet to <code>roche_overflow</code> and removes an engulfed or disrupted one |
+| row | 6.357:TSI1 | GEN.2215 | the constant is read by <code>planet_spiral_in</code> only, which waits for its reader (see the module's row) |
+| row | 6.357:TSI2 | GEN.2215 | the constant is read by <code>planet_spiral_in</code> only, which waits for its reader (see the module's row) |</p>
 
 </main>
 </div>

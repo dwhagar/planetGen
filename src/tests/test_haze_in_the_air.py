@@ -12,7 +12,7 @@ import pytest
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
-from planetgen.physics import aerosols, constants, planet_type, surface_air as sa
+from planetgen.physics import aerosols, atmosphere_state, constants, planet_type, surface_air as sa
 from planetgen.util import draw
 
 
@@ -88,16 +88,28 @@ def hazy_with_ground():
 
 
 def test_taking_the_haze_out_of_the_air_warms_the_ground_and_never_cools_it(hazy_with_ground):
-    """A haze that absorbs sunlight aloft shields the ground (the anti-greenhouse): the same air, solved on the same stream without the haze,
-    is as warm or warmer. A body with ground: a planet under a deep envelope takes one step of the solve from its starting temperature (GEN.1334, GEN.1394) and is
-    not a fixed point to compare."""
+    """
+    A haze that absorbs sunlight aloft shields the ground (the anti-greenhouse): the same air, with the same gases at the same pressure and temperature, is as warm or warmer
+    without the haze. A body with ground: a planet under a deep envelope takes one step of the solve from its starting temperature (GEN.1334, GEN.1394) and is not a fixed point to compare.
+
+    The comparison is at fixed air (`atmosphere_state.greenhouse_warming` of the gases the hazy air settled on, with the haze's share of the sunlight and without it), not between the
+    two settled airs: a thick carbon dioxide air can settle on a cold branch without the haze and a warm one with it (seed 28 of this fixture's seeds: 179.0 K and 0.94 MPa clear, 221.8 K
+    and 1.84 MPa hazy, from every starting temperature), a two-branch air that is the solver's open item (GEN.2314, after the census), not the haze's warming.
+    """
     _, captured, (with_haze, clear) = hazy_with_ground
     # TEST.778: both solves repeat every draw of the body's own solve (`Air.entry_state`, as `air_branches.other_branch` does), so they are the same world: with a stream of its own the
     # replay drew another inventory and ended with no haze at all (a replayed tau of 0.0 in every body tried), and the test compared two airs that did not differ.
     assert with_haze.converged and clear.converged
     assert with_haze.haze.tau > 0.0, "the replay holds the haze the body stores, or the comparison says nothing"
     assert clear.haze is aerosols.NO_HAZE
-    assert clear.temperature_k >= with_haze.temperature_k - 0.5
+    setting = captured["setting"]
+    absorbed_w_m2 = setting.absorbed_flux_at(with_haze.temperature_k, with_haze.ocean_present)
+    radiated_w_m2 = absorbed_w_m2 + setting.internal_flux_w_m2
+    aloft_share = with_haze.haze.absorbed_share * absorbed_w_m2 / radiated_w_m2
+    shielded = atmosphere_state.greenhouse_warming(with_haze.partials_pa, setting.gravity_m_s2, radiated_w_m2, aloft_share, with_haze.haze.pressure_pa)
+    open_air = atmosphere_state.greenhouse_warming(with_haze.partials_pa, setting.gravity_m_s2, radiated_w_m2, 0.0, with_haze.haze.pressure_pa)
+    assert aloft_share > 0.0
+    assert open_air.surface_temperature_k >= shielded.surface_temperature_k
 
 
 def test_an_air_of_gases_with_no_rayleigh_entry_has_no_haze():
