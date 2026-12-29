@@ -85273,6 +85273,90 @@
       ],
       "slug": "6-355-stand-ins-of-the-giant-classes-by-composition-gen-2218-to-gen-2224",
       "title": "Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)"
+    },
+    {
+      "key": "6.356",
+      "number": "6.356",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "roche_overflow.OVERFLOW_EXPONENT 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2)"
+            ],
+            [
+              "The range it moves in",
+              "2.5 to 4"
+            ],
+            [
+              "Where it holds",
+              "a gas filling or overfilling its lobe"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrodynamic mass-transfer model of a hot giant whose rate follows another power of the excess"
+            ],
+            [
+              "What replaces it",
+              "the rate law read in the source (the optically thick isothermal and polytropic laws)"
+            ],
+            [
+              "Evidence",
+              "the polytropic mass-transfer law of Roche-lobe overflow (recalled, not opened); the exponential tail under the lobe is the isothermal photosphere's scale-height law"
+            ]
+          ],
+          "id": "ROV1",
+          "key": "6.356:ROV1",
+          "kind": "P",
+          "slug": "6-356-rov1",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": "GEN.2214",
+          "what": "roche_overflow.OVERFLOW_EXPONENT 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "roche_overflow.OVERFLOW_SCALE 1: the prefactor of the rate in gas masses per free-fall time"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10"
+            ],
+            [
+              "Where it holds",
+              "a gas filling or overfilling its lobe"
+            ],
+            [
+              "What would show it wrong",
+              "a mass-transfer rate of a hot giant outside a factor of ten of one gas mass per free-fall time at an excess of the radius"
+            ],
+            [
+              "What replaces it",
+              "the rate read in the source"
+            ],
+            [
+              "Evidence",
+              "physics argument: gas above the lobe falls inward in about the free-fall time of the gas"
+            ]
+          ],
+          "id": "ROV2",
+          "key": "6.356:ROV2",
+          "kind": "P",
+          "slug": "6-356-rov2",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2214",
+          "what": "roche_overflow.OVERFLOW_SCALE 1: the prefactor of the rate in gas masses per free-fall time"
+        }
+      ],
+      "slug": "6-356-stand-ins-of-roche-lobe-overflow-gen-2214",
+      "title": "Stand-ins of Roche-lobe overflow (GEN.2214)"
     }
   ]
 }
