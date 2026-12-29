@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5427+db293.gen150.api15] - 2026-12-29
+
+**Headline:** The haze test compares the ground's heat at one air with and without the haze, not two settled airs that can sit on different branches.
+
+### Fixed
+- `test_haze_in_the_air` asked whether the air solved without its haze ends as warm as the air solved with it; a thick carbon dioxide air can settle on a cold branch without the haze and a warm one with it, so the test failed on main since the life and air merges. It now compares the greenhouse of the same gases at the same pressure with the haze's share of the sunlight and without it, where the haze does shield the ground. The two-branch air stays an open item for after the census (GEN.2314).
+
 ## [8.0.5426+db293.gen150.api15] - 2026-12-29
 
 **Headline:** The job engine command takes `--debug` before or after its subcommand, like every other command.
