@@ -76,11 +76,21 @@ def test_a_ground_planets_thick_air_takes_starlight_aloft_and_an_earth_like_air_
     assert 1.0e5 < starlight_aloft.THICK_AIR_PA
 
 
-def test_reuse_hands_back_the_last_deposit_only_for_a_near_identical_air():
+def test_reuse_hands_back_the_last_deposit_only_for_a_near_identical_air(monkeypatch):
+    """The reuse rule alone, with `of_air` replaced by one that makes a new deposit at every call (the real one hands back the shared `NONE` where the runner's k-tables are the small fixtures)."""
+    made = []
+
+    def fresh(partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k):
+        deposit = starlight_aloft.Deposit(0.4, 2.0e4 + temperature_k)
+        made.append(deposit)
+        return deposit
+
+    monkeypatch.setattr(starlight_aloft, "of_air", fresh)
     air = {"CO2": 1.0e8, "H2O": 1.0e6, "N2": 5.0e5}
     memo = starlight_aloft.Reuse()
     first = memo.of_air(air, 9.0, 5700.0, 1500.0)
     assert memo.of_air({**air, "CO2": 1.0e8 * (1.0 + 0.5 * starlight_aloft.REUSE_PARTIAL)}, 9.0, 5700.0, 1500.0 + 0.5 * starlight_aloft.REUSE_TEMPERATURE_K) is first
     assert memo.of_air(air, 9.0, 5700.0, 1500.0 + 2.0 * starlight_aloft.REUSE_TEMPERATURE_K) is not first      # a warmer air is asked afresh
     assert memo.of_air({**air, "CO2": 1.1e8}, 9.0, 5700.0, 1500.0 + 2.0 * starlight_aloft.REUSE_TEMPERATURE_K) is not first
-    assert memo.of_air(air, 9.0, 5700.0, 1500.0) == starlight_aloft.of_air(air, 9.0, 5700.0, 1500.0)
+    assert len(made) == 3
+    assert memo.of_air(air, 9.0, 5700.0, 1500.0) is made[-1]

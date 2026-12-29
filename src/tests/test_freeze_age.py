@@ -21,11 +21,17 @@ def test_the_freeze_is_the_age_the_mantle_comes_down_to_the_heat_pipe():
     assert ih.heat_at(body, frozen * 0.99).mantle_temperature_k > heat_pipe > ih.heat_at(body, frozen * 1.01).mantle_temperature_k
 
 
-def test_a_small_body_that_stays_hot_for_gigayears_waits_that_long_to_start_its_life_clock():
-    """No cap (Boss, 2026-12-26): the one-box mantle of a Mars-sized body is under its heat pipe only after gigayears, and its life clock starts then."""
-    small = ih.freeze_age_gyr(rocky(0.1 * EARTH, 3390.0))
-    assert small > 10.0 * tuning.LIFE_START_AGE_GYR
-    assert life_timeline.start_gyr(0.0, small) == small
+def test_a_small_body_stays_hot_longer_than_an_earth_and_starts_its_life_clock_after_the_flat_time():
+    """
+    No cap (Boss, 2026-12-26): a small body's one-box mantle comes down to its heat pipe only after the time it takes to lose its heat, and its life clock starts then. With the real peridotite
+    solidus (Boss, 2026-12-27, GEN.1937) a Mars-sized body freezes at 0.24 Gyr (2.4 times the flat time), no longer after gigayears; the smaller the body the longer the wait.
+    """
+    mars = ih.freeze_age_gyr(rocky(0.1 * EARTH, 3390.0))
+    earth = ih.freeze_age_gyr(rocky(EARTH, 6371.0))
+    smaller = ih.freeze_age_gyr(rocky(0.05 * EARTH, 2400.0))
+    assert mars > 2.0 * tuning.LIFE_START_AGE_GYR
+    assert smaller > mars > 5.0 * earth
+    assert life_timeline.start_gyr(0.0, mars) == mars
 
 
 def test_a_body_with_no_interior_history_has_none_and_the_life_clock_keeps_the_flat_time():
