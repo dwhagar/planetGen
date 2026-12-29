@@ -84483,7 +84483,11 @@
           "what": "life_power.json reference_band_energy_share 0.43: the share of a 5772 K blackbody's power in 400 to 700 nm"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "L4, no measurement of the least power a community lives on or of the power at which its energy is no longer the limit is in hand; the floor and the full-power value bound the term between 0 and 1"
+          ],
           "fields": [
             [
               "What it is",
@@ -84559,7 +84563,11 @@
           "what": "life_power.json couples dg_kj_per_electron of 3a, 3b, 6, 8 (16.4), 4a (100), 4b (70), 4c (100): the free energy per electron of each class's couple"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "L4, the energy a cell takes from the acid, sulfur and haze chemistries of classes 5, 7 and 9 is not measured for the communities these classes stand for; the electron yields are set from the reactions' free energy at a factor of 3"
+          ],
           "fields": [
             [
               "What it is",
@@ -85667,7 +85675,11 @@
       "number": "6.356",
       "rows": [
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "L3, the chance the lid's regime changes between the predicted ocean and the real one is not measured; the tolerance of 0 asks for the second air pass at any change of the regime the body's own coin gives"
+          ],
           "fields": [
             [
               "What it is",
