@@ -342,11 +342,15 @@ def needs_root(path, listed=None):
     return path in listed
 
 
-def pytest_command(path, workers, limit, test_limit, as_root=False):
-    """The command of one file's pytest. As root (`sudo --preserve-env`, which keeps the job's environment) it writes no bytecode, so the checkout keeps no file the runner cannot remove."""
+def pytest_command(path, workers, limit, test_limit, as_root=False, env=None):
+    """The command of one file's pytest. As root it runs under `sudo env NAME=value ...` with every variable of the job's environment `env` set again after sudo
+    (sudo on a hosted runner dropped some: the datasets folder of the job was not found), and writes no bytecode, so the checkout keeps no file the runner cannot remove."""
     command = [sys.executable, "-m", "pytest", path, "-n", str(workers), "--dist", "worksteal", "--tb=short", "-rfE",
                "-o", f"timeout={min(limit, test_limit)}", "-p", "no:cacheprovider", "-q"]
-    return ["sudo", "--preserve-env", "env", "PYTHONDONTWRITEBYTECODE=1"] + command if as_root else command
+    if not as_root:
+        return command
+    carried = [f"{name}={value}" for name, value in sorted((env or {}).items()) if name and "=" not in name and "\0" not in value]
+    return ["sudo", "env"] + carried + ["PYTHONDONTWRITEBYTECODE=1"] + command
 
 
 def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=None, say=print, claims=None, owner=None, slot=None, test_limit=1500):
@@ -385,7 +389,7 @@ def run(files, results, shard=(1, 1), workers=3, limit=DEFAULT_LIMIT_S, logdir=N
         log = os.path.join(logdir, path.replace("/", "_") + ".log")
         started = time.monotonic()
         with open(log, "w", encoding="utf-8") as handle:
-            code = run_pytest(pytest_command(path, workers, limit, test_limit, as_root=needs_root(path)), SRC, env, handle, limit)
+            code = run_pytest(pytest_command(path, workers, limit, test_limit, as_root=needs_root(path), env=env), SRC, env, handle, limit)
         seconds = time.monotonic() - started
         with open(log, encoding="utf-8", errors="replace") as handle:
             last = (handle.read().strip().splitlines() or [""])[-1][:100]
