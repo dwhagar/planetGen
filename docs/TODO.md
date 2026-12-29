@@ -7066,6 +7066,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (coordinator, 2026-12-28): unassigned; fix after the census, part of the census two bundle (it moves moon heat output). Prerequisites: none.
   Filed by the coordinator (Boss, 12-28). Stored output change: moon tidal heat of held moons. Size guess M.
 
+- [ ] **GEN.2314 Thick CO2 airs with a haze settle on two branches: fix the air solver so one air has one answer**
+  Boss, 12-29 (via the coordinator; fix after census one, part of the census two bundle). Source: a thick CO2 air with a haze can settle on two branches from every start: the clear air at 179.0 K and 0.94 MPa, or the hazy air at 221.8 K and 1.84 MPa. The same inputs should give one answer. Do: find why the solver has two fixed points here (the haze's effect on the temperature feeds back on the pressure the haze needs) and make the solve pick one air, by a stated rule, from any start. Done: a test that starts the solve from several points and gets one temperature and pressure, and a list of the bodies whose air moves.
+  Version 8.1. Owner (coordinator, 2026-12-29): unassigned; fix after census one, part of the census two bundle. Prerequisites: none.
+  Filed by the coordinator (Boss, 12-29). Stored output change: the air of thick CO2 bodies with a haze. Size guess M.
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**

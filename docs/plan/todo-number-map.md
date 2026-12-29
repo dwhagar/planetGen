@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.372 |
 | MAP | MAP.444 |
 | NAV | NAV.85 |
-| GEN | GEN.2314 |
+| GEN | GEN.2315 |
 | PERF | PERF.307 |
 | DB | DB.156 |
 | API | API.63 |
