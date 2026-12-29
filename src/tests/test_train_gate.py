@@ -158,3 +158,19 @@ def test_a_busy_run_is_not_stalled_and_one_past_its_limit_is_ended_with_its_chil
     with _spawn_log(tmp_path) as handle:
         code = gate.run_pytest([sys.executable, "-c", program], str(tmp_path), dict(os.environ), handle, limit=3, stall=1.0, poll=0.3)
     assert code == 124 and "gave up after 3 s" in (tmp_path / "log.txt").read_text()
+
+
+def test_a_file_of_the_needs_root_list_runs_under_sudo_only_when_the_gate_is_not_root(monkeypatch):
+    """TEST.966: the deploy-script tests expect the user a server runs them as; the gate runs them as root when it is not root itself."""
+    assert gate.needs_root("tests/test_deploy_scripts.py", listed={"tests/test_deploy_scripts.py"}) is (os.geteuid() != 0)
+    monkeypatch.setattr(gate.os, "geteuid", lambda: 1001)
+    assert gate.needs_root("tests/test_deploy_scripts.py", listed={"tests/test_deploy_scripts.py"})
+    assert not gate.needs_root("tests/test_other.py", listed={"tests/test_deploy_scripts.py"})
+    assert gate.needs_root("tests/test_deploy_scripts.py"), "the shipped list names the file"
+    monkeypatch.setattr(gate.os, "geteuid", lambda: 0)
+    assert not gate.needs_root("tests/test_deploy_scripts.py", listed={"tests/test_deploy_scripts.py"})
+    plain = gate.pytest_command("tests/test_x.py", 3, 5400, 1500)
+    rooted = gate.pytest_command("tests/test_x.py", 3, 5400, 1500, as_root=True, env={"PLANETGEN_DATA_DIR": "/d", "HOME": "/home/u"})
+    assert rooted[:2] == ["sudo", "env"] and rooted[-len(plain):] == plain
+    assert "PLANETGEN_DATA_DIR=/d" in rooted and "HOME=/home/u" in rooted and "PYTHONDONTWRITEBYTECODE=1" in rooted
+    assert "USER=root" in rooted and "LOGNAME=root" in rooted and rooted.index("USER=root") > rooted.index("HOME=/home/u")

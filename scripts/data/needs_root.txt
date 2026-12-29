@@ -1,0 +1,4 @@
+# Test files whose pytest the gate runs as root when it does not run as root itself (scripts/train_gate.py, needs_root; Boss, 2026-12-28, TEST.966).
+# They run the deploy scripts as the user that runs them on a server: the log folder check of rootpaths.py trusts only root, so a hosted runner's own
+# user got a warning the tests do not expect. One file a line (the first word), a hash starts a comment.
+tests/test_deploy_scripts.py
