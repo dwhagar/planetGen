@@ -1175,5 +1175,6 @@ def summarize_interior(body):
     keys = interior_wording_keys(body)
     kind, features = keys[0], keys[1:]
     pressure = body.metallization_pressure_gpa
-    sentences = [INTERIOR_KIND_WORDING[kind]] + [INTERIOR_FEATURE_WORDING[key].format(pressure=_pressure_text(pressure)) for key in features]
+    pressure_words = "" if pressure is None else _pressure_text(pressure)       # an ice giant has none (GEN.2220) and no wording that names one
+    sentences = [INTERIOR_KIND_WORDING[kind]] + [INTERIOR_FEATURE_WORDING[key].format(pressure=pressure_words) for key in features]
     return " ".join(sentences)
