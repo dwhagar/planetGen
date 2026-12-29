@@ -5053,6 +5053,14 @@ What `physics/roche_overflow.py` sets: how fast the star takes gas that reaches 
 |---|---|---|---|---|---|---|---|---|---|
 | ROV1 | P | T2 | L0 | `roche_overflow.OVERFLOW_EXPONENT` 3: the power of the excess radius in the rate above the lobe (a convective gas of polytropic index 3/2) | 2.5 to 4 | a gas filling or overfilling its lobe | a hydrodynamic mass-transfer model of a hot giant whose rate follows another power of the excess | the rate law read in the source (the optically thick isothermal and polytropic laws) | the polytropic mass-transfer law of Roche-lobe overflow (recalled, not opened); the exponential tail under the lobe is the isothermal photosphere's scale-height law |
 | ROV2 | P | T6 | L0 | `roche_overflow.OVERFLOW_SCALE` 1: the prefactor of the rate in gas masses per free-fall time | 0.1 to 10 | a gas filling or overfilling its lobe | a mass-transfer rate of a hot giant outside a factor of ten of one gas mass per free-fall time at an excess of the radius | the rate read in the source | physics argument: gas above the lobe falls inward in about the free-fall time of the gas |
+### 6.357 Stand-ins of the tidal spiral-in of close planets (GEN.2215)
+
+What `physics/planet_spiral_in.py` sets: the star's tidal quality factor and the planet's Roche limit. The lobe geometry is the registered Eggleton one of `roche`; the numerical settings are derived.
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| TSI1 | P | T6 | L0 | `planet_spiral_in.STELLAR_Q_PRIME` 1e7: the modified tidal quality factor of the star for the tide a planet raises on it | 1e5 to 1e9 | main-sequence hosts of close giants | a measured orbital decay of a hot Jupiter (a period change) outside the bracket, or the survival of the hot Jupiters at the observed ages | a Q' by the star's mass and age from the measured decays | argued from the survival of hot Jupiters (a range of five orders of magnitude), not read; the value stays at the middle until a source is read |
+| TSI2 | P | T2 | L0 | `planet_spiral_in.ROCHE_LIMIT_FACTOR` 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio | 2.0 to 2.5 | a self-gravitating fluid body | a measured disruption distance of a gas giant about a star outside the bracket | the limit of a body with its own rigidity and density profile | the fluid Roche limit (recalled, not opened) |
 <!-- dry-oxidation-standins:end -->
 
 ### 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)
