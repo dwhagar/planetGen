@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5431+db293.gen150.api15] - 2026-12-30
+
+**Headline:** Class O has its marker colour and its place in the galaxy map's class letters.
+
+### Fixed
+- **`systemmap.py`** gives Class O (the molten world, GEN.2287) a marker colour of its own, and **`galaxymarkers.js`** lists O and R among the class letters the map draws, as `tuning.PLANET_CLASSES` does. The class census script's test expects the new `normal` sample (5,000 systems) in its list.
+
+**Generation affects:**
+- nothing (map and test only).
+
 ## [8.0.5430+db293.gen150.api15] - 2026-12-30
 
 **Headline:** Wind and ejection erosion of an unshielded air as a pure module: the share of the wind's power on the surface the field leaves open lifts gas out of the well (nothing wired).
