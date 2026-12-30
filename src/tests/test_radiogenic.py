@@ -192,18 +192,19 @@ def test_every_generated_body_stores_one_set_of_concentrations_that_its_heat_and
             content = radiogenic.content_of(body)
             assert content is not None
             assert content.th0_ppm > 0 and content.u0_ppm > 0 and content.k0_ppm > 0
-            from planetgen.physics import interior_heat
+            from planetgen.physics import interior_heat, star_age
             from planetgen.physics import planets as planet_physics
             rock = radiogenic.rock_of(body)
             from planetgen.physics import tidal_heating
+            age_gyr = star_age.of_body(body, "a test", zero_is_age=True)         # GEN.2142: the interior ages on the body's own clock, its star's age less its formation delay
             forcing = None if interior_heat.is_ice_bound(body) else tidal_heating.forcing_of(body)  # GEN.737: the tide of the stored orbit; GEN.1760: a warm water body takes the box's
-            found = interior_heat.heat_flow(content, interior_heat.interior_of(body), body.mass, body.radius, body.star.age, rock, forcing,
+            found = interior_heat.heat_flow(content, interior_heat.interior_of(body), body.mass, body.radius, age_gyr, rock, forcing,
                                             interior_heat.lid_of(body), interior_heat.surface_of(body))
             assert planet_physics.internal_heat_flux_w_m2(body) == pytest.approx(found.own_flux_w_m2)
             assert body.internal_heat_flux_w_m2 == pytest.approx(found.own_flux_w_m2) and body.urey_ratio == pytest.approx(found.urey_ratio)
             # the heat of the interior is the radiogenic heat of the stored concentrations and the cooling of the rest
             silicate_kg = body.mass * rock.silicate
-            assert found.radiogenic_w == pytest.approx(radiogenic.heat_w(content, silicate_kg, body.star.age, rock.aluminium))
+            assert found.radiogenic_w == pytest.approx(radiogenic.heat_w(content, silicate_kg, age_gyr, rock.aluminium))
             assert found.total_w == pytest.approx(found.radiogenic_w + found.primordial_w + found.tidal_w)
             assert (body.dose_ground_msv_yr > 0) if planet_type.has_ground(body) else body.dose_ground_msv_yr is None      # a planet under a deep envelope has no ground (GEN.1334)
     assert seen > 8

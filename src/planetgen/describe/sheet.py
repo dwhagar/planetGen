@@ -336,7 +336,6 @@ _BELT = (
     *_rows("physical", ("density", "Density", TEXT), ("mass_kg", "Mass"), ("density_g_cm3", "Mean bulk density of its members"), ("largest_body_km", "Largest body", "radius"),
            ("primordial_mass_earth", "Mass it formed with"), ("cleared_mass_earth", "Mass the giants cleared"), ("scattered_mass_earth", "Mass an instability scattered"),
            ("thrown_inward_kg", "Mass its star's mass loss threw inward"),
-           ("event_age_yr", "Time since the collision or event that made it"),
            ("stirred", "Stirred by a giant", FLAG)),
     *_rows("composition", ("composition_summary", "Composition", TEXT), ("ice_mass_fraction", "Mean ice share of the mass of its members"),
            ("chondrite_group", "Nearest meteorite group", TEXT)),
@@ -712,6 +711,7 @@ NOT_SHOWN = {
         "host_node_id": "the orbit tree node; bookkeeping",
         **{column: "of a trojan region of a giant: its page prints them under the belt's rows (`describe/build.py` `_belt_section`: the point, the libration, the mean eccentricity and inclination)"
            for column in ("lagrange_point", "libration_amplitude_deg", "libration_phase_deg", "mean_eccentricity", "mean_inclination_deg")},
+        "event_age_yr": "the years since the collision or event that made a belt (GEN.2143); it sets the belt's age and is read by `belt.belt_age_gy`, and the origin sentence names the event, so the sheet does not repeat it",
         "co_causes": "the other formation causes that coincide with the first; the origin sentence names them",
         "origin_history": "the sentences of what shaped the belt, a list; the belt page prints them whole under the origin sentence",
         "scatter_fates": "the share of an outer disk in each population after the scatter step, a mapping; the belt's information page lists the shares (`belt_page.fates_list`)",

@@ -87,8 +87,12 @@ def test_every_rule_has_a_breaker_the_check_reports():
 def test_the_conditions_letter_is_the_best_fit_class_with_its_digit_match_and_runner_up():
     assert rules._conditions_letter(_body()) == ("M", 0, 1.0, None, 0.0, None, 0)
     assert rules._conditions_letter(_body())[0] == pc.classify(_body()) == "M"
-    giant = _body(body_type="g", mass=20.0 * constants.EARTH_MASS_TO_KG)
+    # GEN.2219: a giant's class is named by what it is made of, not by its mass: an ice-rich composition is an ice giant, a body with no composition stored is a gas giant
+    ice_rich = dict(metal_mass_fraction=0.03, rock_mass_fraction=0.07, water_mass_fraction=0.3, ice_mass_fraction=0.3, envelope_mass_fraction=0.3, envelope_z_fraction=0.1)
+    giant = _body(body_type="g", mass=20.0 * constants.EARTH_MASS_TO_KG, **ice_rich)
     assert rules._conditions_letter(giant)[0] == pc.classify(giant) == "I"
+    bare = _body(body_type="g", mass=20.0 * constants.EARTH_MASS_TO_KG)
+    assert rules._conditions_letter(bare)[0] == pc.classify(bare) == "J"
 
 
 def test_the_share_of_met_requests_counts_aim_and_fallback():

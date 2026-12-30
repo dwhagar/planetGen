@@ -11,7 +11,9 @@ final `AirState` and the records. It reads the body and draws nothing; nothing r
 
 import math
 
-from planetgen.physics import air_epoch, air_history, air_integrator, air_loss, air_state, constants, interior_heat, surface_air, surface_pressure, thermosphere
+from planetgen.physics import air_epoch, air_history, air_integrator, air_loss, air_state, constants, interior_heat, surface_air, surface_pressure, thermosphere, unit_registry
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 CRUST_SILICATE_MOL = 1.0e30
 """float: The calcium silicate the crust offers the weathering law, mol: far more than any air's carbon dioxide can use in a history, so the weathering is set by the rate law and the carbon dioxide and not by the rock (stand-in AE2, tier G, tweak level L3, until the fresh-rock supply of the tectonic rate is a law: `air_fluxes.EARTH_ANCHORS`)."""
@@ -67,7 +69,7 @@ def history(body, setting, air, air_input):
     xuv_at = (lambda age: 0.0) if not (mass_sol and luminosity_w and xuv_now) else (lambda age: xuv_now * thermosphere.xuv_ratio(mass_sol, luminosity_w, star_age, max(age, 1.0e-4)))
     exobase_m = setting.radius_m * EXOBASE_OVER_RADIUS
     loss_body = air_loss.Body(mass_kg=body.mass, xuv_radius_m=exobase_m, exobase_radius_m=exobase_m,
-                              host_mass_kg=(mass_sol or 0.0) * constants.SOLAR_MASS_TO_KG, semi_major_axis_m=(body.distance or 0.0) * constants.AU_M)
+                              host_mass_kg=_msun_to_kg(mass_sol or 0.0), semi_major_axis_m=(body.distance or 0.0) * constants.AU_M)
     land = setting.area_m2 * max(1.0 - setting.ocean_cover, 0.0)
     floor = setting.area_m2 * setting.ocean_cover
     water_world = surface_air.water_world_of(setting, dict(air.constants))

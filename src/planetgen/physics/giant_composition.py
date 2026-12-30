@@ -95,10 +95,12 @@ def envelope_z_of(enrichment, star_z):
 
     Args:
         enrichment (float): A multiple of the star's heavy-element share.
-        star_z (float): The star's heavy-element mass fraction, under 1.
+        star_z (float): The star's heavy-element mass fraction, 1 or under (1 for a compact remnant's disk).
 
     Returns:
         float: Between 0 and 1.
     """
+    if star_z >= 1.0:
+        return 1.0          # a remnant's disk (`bulk_draw.REMNANT_DISK_RATIOS`) has no hydrogen or helium at all: any enrichment of it is all heavy elements
     ratio = enrichment * star_z / (1.0 - star_z)
     return ratio / (1.0 + ratio)
