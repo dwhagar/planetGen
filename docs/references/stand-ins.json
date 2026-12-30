@@ -85441,6 +85441,90 @@
       ],
       "slug": "6-357-stand-ins-of-the-tidal-spiral-in-of-close-planets-gen-2215",
       "title": "Stand-ins of the tidal spiral-in of close planets (GEN.2215)"
+    },
+    {
+      "key": "6.358",
+      "number": "6.358",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "wind_erosion.WIND_EFFICIENCY 1.2e-5: the share of the wind's power on the surface it reaches that lifts gas (the ion channel's ion_escape.ION_ESCAPE_EFFICIENCY, stand-in ION1, reused: the same kind of coupling)"
+            ],
+            [
+              "The range it moves in",
+              "1e-6 to 1e-4"
+            ],
+            [
+              "Where it holds",
+              "winds of a main-sequence star on a body with an air"
+            ],
+            [
+              "What would show it wrong",
+              "a measured wind-driven loss of an unshielded body (Mars's by MAVEN) that differs from the law by more than a factor of 10"
+            ],
+            [
+              "What replaces it",
+              "an efficiency by the wind's pressure and the body's exobase from a sputtering or pickup model"
+            ],
+            [
+              "Evidence",
+              "one number for two couplings until a source is read; ION1 was set to what the spacecraft saw at Venus and Mars (second-hand)"
+            ]
+          ],
+          "id": "WE1",
+          "key": "6.358:WE1",
+          "kind": "P",
+          "slug": "6-358-we1",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "wind_erosion.WIND_EFFICIENCY 1.2e-5: the share of the wind's power on the surface it reaches that lifts gas (the ion channel's ion_escape.ION_ESCAPE_EFFICIENCY, stand-in ION1, reused: the same kind of coupling)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "wind_erosion.CME_MEAN_POWER_FACTOR 1.2: the mean power of the wind plus its ejections over the quiet wind's, for the Sun, scaled linearly with the star's ejection rate"
+            ],
+            [
+              "The range it moves in",
+              "1.05 to 3"
+            ],
+            [
+              "Where it holds",
+              "stars with an ejection rate scaled from the Sun's"
+            ],
+            [
+              "What would show it wrong",
+              "a measured ejection mass and speed history of a star that gives a mean power factor outside the bracket"
+            ],
+            [
+              "What replaces it",
+              "the ejection rate and speed of a star from its activity history"
+            ],
+            [
+              "Evidence",
+              "an ejection mass of about a tenth of the wind's by mass and a speed above it: the mean ram power rises by about a fifth (recalled, not opened)"
+            ]
+          ],
+          "id": "WE2",
+          "key": "6.358:WE2",
+          "kind": "P",
+          "slug": "6-358-we2",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "GEN.2216",
+          "what": "wind_erosion.CME_MEAN_POWER_FACTOR 1.2: the mean power of the wind plus its ejections over the quiet wind's, for the Sun, scaled linearly with the star's ejection rate"
+        }
+      ],
+      "slug": "6-358-stand-ins-of-the-wind-and-ejection-erosion-of-an-unshielded-air-gen-2216",
+      "title": "Stand-ins of the wind and ejection erosion of an unshielded air (GEN.2216)"
     }
   ]
 }

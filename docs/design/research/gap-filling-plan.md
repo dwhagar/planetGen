@@ -5061,6 +5061,14 @@ What `physics/planet_spiral_in.py` sets: the star's tidal quality factor and the
 |---|---|---|---|---|---|---|---|---|---|
 | TSI1 | P | T6 | L0 | `planet_spiral_in.STELLAR_Q_PRIME` 1e7: the modified tidal quality factor of the star for the tide a planet raises on it | 1e5 to 1e9 | main-sequence hosts of close giants | a measured orbital decay of a hot Jupiter (a period change) outside the bracket, or the survival of the hot Jupiters at the observed ages | a Q' by the star's mass and age from the measured decays | argued from the survival of hot Jupiters (a range of five orders of magnitude), not read; the value stays at the middle until a source is read |
 | TSI2 | P | T2 | L0 | `planet_spiral_in.ROCHE_LIMIT_FACTOR` 2.16: the fluid Roche limit in planet radii times the cube root of the mass ratio | 2.0 to 2.5 | a self-gravitating fluid body | a measured disruption distance of a gas giant about a star outside the bracket | the limit of a body with its own rigidity and density profile | the fluid Roche limit (recalled, not opened) |
+### 6.358 Stand-ins of the wind and ejection erosion of an unshielded air (GEN.2216)
+
+What `physics/wind_erosion.py` sets: how much of the wind's power on the surface it reaches lifts gas, and how much the ejections add. The wind's pressure and speed, the field's open share and the well are the models `magnetism`, `stellar_wind` and `ion_escape` already carry.
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| WE1 | P | T7 | L0 | `wind_erosion.WIND_EFFICIENCY` 1.2e-5: the share of the wind's power on the surface it reaches that lifts gas (the ion channel's `ion_escape.ION_ESCAPE_EFFICIENCY`, stand-in ION1, reused: the same kind of coupling) | 1e-6 to 1e-4 | winds of a main-sequence star on a body with an air | a measured wind-driven loss of an unshielded body (Mars's by MAVEN) that differs from the law by more than a factor of 10 | an efficiency by the wind's pressure and the body's exobase from a sputtering or pickup model | one number for two couplings until a source is read; ION1 was set to what the spacecraft saw at Venus and Mars (second-hand) |
+| WE2 | P | T6 | L0 | `wind_erosion.CME_MEAN_POWER_FACTOR` 1.2: the mean power of the wind plus its ejections over the quiet wind's, for the Sun, scaled linearly with the star's ejection rate | 1.05 to 3 | stars with an ejection rate scaled from the Sun's | a measured ejection mass and speed history of a star that gives a mean power factor outside the bracket | the ejection rate and speed of a star from its activity history | an ejection mass of about a tenth of the wind's by mass and a speed above it: the mean ram power rises by about a fifth (recalled, not opened) |
 <!-- dry-oxidation-standins:end -->
 
 ### 6.355 Stand-ins of the giant classes by composition (GEN.2218 to GEN.2224)

@@ -267,3 +267,5 @@ What counts as read: the app is every module outside `physics`, `generation`, `g
 | module | planetgen.physics.planet_spiral_in | GEN.2215 | the tidal spiral-in of close planets is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) steps a close planet's orbit with `evolve`, hands a stripping planet to `roche_overflow` and removes an engulfed or disrupted one |
 | row | 6.357:TSI1 | GEN.2215 | the constant is read by `planet_spiral_in` only, which waits for its reader (see the module's row) |
 | row | 6.357:TSI2 | GEN.2215 | the constant is read by `planet_spiral_in` only, which waits for its reader (see the module's row) |
+| module | planetgen.physics.wind_erosion | GEN.2216 | the wind and ejection erosion of an unshielded air is built ahead of its reader: the swap (slice E7e of the epoch-stepped air plan) calls `erosion_kg_s` per step with the wind of `magnetism.wind_pressure_at` and `stellar_wind.wind` and adds it to the escape flux of `air_loss` |
+| row | 6.358:WE2 | GEN.2216 | the constant is read by `wind_erosion` only, which waits for its reader (see the module's row) |
