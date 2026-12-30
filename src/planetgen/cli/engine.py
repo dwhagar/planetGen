@@ -194,7 +194,6 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     runner = sub.add_parser("run", help="run the job engine until stopped")
     runner.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
-    log.add_debug_arguments(runner)
     asker = sub.add_parser("status", help="say whether the job engine is running (exit 0 when it is)")
     asker.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     tester = sub.add_parser("soak", help="test the engine under semi-real conditions, in a private world, and write a report")
@@ -204,6 +203,7 @@ def main(argv=None):
     tester.add_argument("--memory-mb", type=float, default=None, help="the memory the engine's gate may use (default: the machine's own)")
     tester.add_argument("--folder", help="where the private world and its logs are kept (default: a new folder under the temporary folder)")
     tester.add_argument("--report", help="where the report is written (default: report.txt in the folder)")
+    log.add_debug_arguments(parser)
     args = parser.parse_args(argv)
     if args.command == "status":
         return status(args)

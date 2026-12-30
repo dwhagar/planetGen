@@ -292,7 +292,7 @@ def test_every_planetgen_command_takes_debug_and_debug_areas():
 # stop-all works when the rest of the install is in trouble, and so it has no debug flag.
 _STANDALONE = ["accounts", "backup", "benchmark", "clear_caches", "config", "datasets", "forget_devices",
                "lift_lockout", "lockouts", "maintenance", "migrate", "orbits", "pressure", "query", "reset",
-               "reset_jobs", "reset_two_factor", "smoke", "species_check", "supervisor", "tiles", "update_guard",
+               "reset_jobs", "reset_two_factor", "smoke", "species_check", "engine", "tiles", "update_guard",
                "version_history", "warm_shape"]
 
 
