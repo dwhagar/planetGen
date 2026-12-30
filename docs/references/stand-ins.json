@@ -84017,7 +84017,11 @@
           "what": "life_power.json reference_band_energy_share 0.43: the share of a 5772 K blackbody's power in 400 to 700 nm"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2225: the power at which a class's energy term is 0 and 1 (1e-9 and 0.1 W per square metre) is a design threshold of the life score, not a measured quantity; no survey of the lowest power a biosphere lives on exists for other worlds; tier T9 stays"
+          ],
           "fields": [
             [
               "What it is",
@@ -84093,7 +84097,11 @@
           "what": "life_power.json couples dg_kj_per_electron of 3a, 3b, 6, 8 (16.4), 4a (100), 4b (70), 4c (100): the free energy per electron of each class's couple"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2225: no measured free energy per electron or fuel supply exists for acid, sulfur and haze biochemistries on other worlds, so the couples of classes 5a, 5b, 7 and 9 are set by hand inside a factor of 3; a measured yield of any such biochemistry replaces them"
+          ],
           "fields": [
             [
               "What it is",
