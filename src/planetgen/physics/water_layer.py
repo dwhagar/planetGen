@@ -207,7 +207,7 @@ def column(mass_kg, radius_km, water_kg, *, covered=1.0, shell_km=0.0, bottom_te
     """The water of a body of `mass_kg` and `radius_km`: `water_kg` of it over `covered` of the surface, under an ice lid
     `shell_km` thick (ice Ih), with `pressure_pa` of air on top and `bottom_temperature_k` where the liquid meets the ice below
     it. Returns the `Column`: lid, liquid, high-pressure ice and the base pressure. A lid heavier than the water is the whole
-    column (ice Ih down to the ice III triple point, `ICE_IH_III_TRIPLE_MPA`, and high-pressure ice under it: a cold body of little heat has a lid as thick as it likes); a liquid column already past the liquidus at the lid's base is high-pressure ice all the way."""
+    column (the ice down to the pressure where `bottom_temperature_k` melts it, `liquidus_pressure_pa`, and high-pressure ice under it: a cold body of little heat has a lid as thick as it likes); a liquid column already past the liquidus at the lid's base is high-pressure ice all the way."""
     area_m2 = 4.0 * math.pi * (radius_km * 1000.0) ** 2
     total = water_kg / (covered * area_m2)
     gravity = surface_gravity_m_s2(mass_kg, radius_km)
@@ -216,14 +216,14 @@ def column(mass_kg, radius_km, water_kg, *, covered=1.0, shell_km=0.0, bottom_te
         steps = SHALLOW_STEPS if gravity * total < SHALLOW_PRESSURE_PA else STEPS
     if lid >= total:
         base_pressure = pressure_pa + gravity * total
-        ih_limit_pa = ICE_IH_III_TRIPLE_MPA * 1e6
+        ih_limit_pa = liquidus_pressure_pa(bottom_temperature_k)     # the ice under the pressure where it would meet a liquid is the lid; past it, the high-pressure ice
         if base_pressure <= ih_limit_pa:
             return Column(total / ICE_LID_DENSITY_KG_M3 / 1000.0, 0.0, 0.0, base_pressure)
-        nodes = integrate(mass_kg, radius_km, 0.0, total, covered=covered, pressure_pa=pressure_pa, steps=steps)     # ice Ih bears no more than the ice III triple point: the ice under it is high-pressure ice
+        nodes = integrate(mass_kg, radius_km, 0.0, total, covered=covered, pressure_pa=pressure_pa, steps=steps)
         base_pressure, base_depth = nodes[-1][1], nodes[-1][2]
         if pressure_pa >= ih_limit_pa:
             return Column(0.0, 0.0, base_depth / 1000.0, base_pressure)
-        ih_mass = (ih_limit_pa - pressure_pa) / gravity     # the lid's Ih, kg/m2, at the lid's own density
+        ih_mass = (ih_limit_pa - pressure_pa) / gravity     # the lid's ice, kg/m2, at the lid's own density
         return Column(ih_mass / ICE_LID_DENSITY_KG_M3 / 1000.0, 0.0, (base_depth - depth_at_pressure_m(nodes, ih_limit_pa)) / 1000.0, base_pressure)
     start_pressure = pressure_pa + gravity * lid
     nodes = integrate(mass_kg, radius_km, lid, total, covered=covered, pressure_pa=start_pressure, depth_m=shell_km * 1000.0,
