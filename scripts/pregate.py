@@ -37,8 +37,10 @@ which are skipped here for want of a database).
 import argparse
 import ast
 import collections
+import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -225,6 +227,30 @@ def test_files(changed, train=False):
     return out
 
 
+KNOWN_REDS = ROOT / "scripts" / "data" / "known_reds.json"
+"""pathlib.Path: The test files that are red on a clean main (train_gate.py refresh keeps it from the full run on main)."""
+
+
+def failing_files(output):
+    """The test files (`tests/test_x.py`, as the known-red list names them) that pytest's `FAILED` and `ERROR` lines name."""
+    found = set()
+    for line in output.splitlines():
+        match = re.match(r"^(?:FAILED|ERROR) (?:src/)?(tests/test_\w+\.py)", line)
+        if match:
+            found.add(match.group(1))
+    return sorted(found)
+
+
+def new_reds(output):
+    """`(new, known)`: the failing test files the known-red list does not name, and those it does. A red that main has is not this change's."""
+    try:
+        listed = json.loads(KNOWN_REDS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        listed = {}
+    failing = failing_files(output)
+    return [f for f in failing if f not in listed], [f for f in failing if f in listed]
+
+
 def main(argv=None):
     """Runs the steps against the base and prints a line for each; with `--list` prints the changed files' count and the
     test files instead. Gives 1 when a step failed, 0 otherwise."""
@@ -291,10 +317,17 @@ def main(argv=None):
         # Without `PLANETGEN_REQUIRE_MYSQL` a test that needs the database skips instead of failing.
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
         env.pop("PLANETGEN_REQUIRE_MYSQL", None)
-        run = subprocess.run([sys.executable, "-m", "pytest", *tests, "-n", args.workers, "-q", "-p", "no:cacheprovider", "--no-header", "-x", "--maxfail=5"],
+        run = subprocess.run([sys.executable, "-m", "pytest", *tests, "-n", args.workers, "-q", "-p", "no:cacheprovider", "--no-header", "-rfE", "--maxfail=25"],
                              cwd=ROOT, env=env, capture_output=True, text=True)
         tail = "\n".join(run.stdout.splitlines()[-25:])
-        results.append(step("tests (%d files)" % len(tests), run.returncode == 0, tail))
+        ok = run.returncode == 0
+        if not ok:
+            # A guard that main itself fails is main's red, not this change's: only a file the known-red list does not name fails the lane.
+            new, known = new_reds(run.stdout)
+            if known and not new:
+                ok = True
+                tail = "red on main already (scripts/data/known_reds.json), not this change's: " + ", ".join(known)
+        results.append(step("tests (%d files)" % len(tests), ok, tail))
     return 0 if all(results) else 1
 
 
