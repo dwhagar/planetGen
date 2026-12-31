@@ -72,7 +72,11 @@ def test_the_draw_reads_its_heavy_share_from_the_module():
 
 
 
-@pytest.mark.parametrize("enrichment,star_z", [(-1.0, 0.019), (10.0, 1.0), (10.0, -0.1), (10.0, float("nan"))])
+@pytest.mark.parametrize("enrichment,star_z", [(-1.0, 0.019), (float("nan"), 0.019), (10.0, 1.5), (10.0, -0.1), (10.0, float("nan"))])
 def test_an_extreme_input_to_the_envelope_conversion_raises(enrichment, star_z):
     with pytest.raises(ValueError):
         giant_composition.envelope_z_of(enrichment, star_z)
+
+
+def test_a_star_of_all_heavy_elements_makes_an_all_heavy_envelope():
+    assert giant_composition.envelope_z_of(10.0, 1.0) == 1.0
