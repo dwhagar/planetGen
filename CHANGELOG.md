@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5432+db293.gen150.api15] - 2026-12-31
+
+**Headline:** One new item: UX.372 (the cloud chemistry row on the planet page reads as jargon and names Venus in its label and evidence tags).
+
+### Changed
+- **`docs/TODO.md`**: UX.372 filed (wording only, no stored value changes). `docs/plan/todo-number-map.md` moves the UX next free ID to UX.373.
+
+**Generation affects:**
+- nothing (documentation only).
+
 ## [8.0.5431+db293.gen150.api15] - 2026-12-30
 
 **Headline:** Class O has its marker colour and its place in the galaxy map's class letters.
