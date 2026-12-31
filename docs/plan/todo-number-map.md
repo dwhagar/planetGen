@@ -13,7 +13,7 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.372 |
+| UX | UX.373 |
 | MAP | MAP.444 |
 | NAV | NAV.85 |
 | GEN | GEN.2315 |
@@ -6121,6 +6121,7 @@ Each citation below resolves to one item by its date.
 | UX.369 | (bug) More contrast between the dots of an asteroid belt and the galaxy background in the 3D system view | none | done (retired in the TODO docs pass of 2026-12-22, PR 7917) |
 | UX.370 | (bug) The sensor view paints a world with no solid surface as red ground with a blue limb glow (Elyumion I, a hydrogen and helium envelope at 1,355 K) | none | done (retired in the TODO docs pass of 2026-12-23, PR 7936) |
 | UX.371 | (bug) The stage number is shown differently in the header, the run list and the log | none | open (unassigned) |
+| UX.372 | (bug) The cloud chemistry row on the planet page reads as jargon and names Venus in its label and evidence tags | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 
