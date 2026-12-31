@@ -99,6 +99,11 @@ def envelope_z_of(enrichment, star_z):
 
     Returns:
         float: Between 0 and 1.
+
+    Raises:
+        ValueError: A star Z outside [0, 1) or a negative enrichment (an extreme input is refused, never clamped).
     """
+    if not 0.0 <= star_z < 1.0 or enrichment < 0.0:
+        raise ValueError(f"an envelope needs a star Z in [0, 1) and an enrichment of 0 or more, got Z {star_z} and {enrichment} times")
     ratio = enrichment * star_z / (1.0 - star_z)
     return ratio / (1.0 + ratio)
