@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2184 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2193 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,23 +42,23 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2157 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2166 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
 
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
-| T1 | 233 | 26 | 12 | 1 | 0 | 272 |
-| T2 | 207 | 82 | 5 | 0 | 0 | 294 |
-| T3 | 155 | 83 | 14 | 10 | 0 | 262 |
-| T4 | 100 | 17 | 11 | 27 | 15 | 170 |
-| T5 | 127 | 30 | 7 | 1 | 2 | 167 |
+| T1 | 235 | 26 | 12 | 1 | 0 | 274 |
+| T2 | 208 | 82 | 5 | 0 | 0 | 295 |
+| T3 | 155 | 83 | 15 | 10 | 0 | 263 |
+| T4 | 100 | 17 | 13 | 27 | 15 | 172 |
+| T5 | 127 | 31 | 7 | 1 | 2 | 168 |
 | T6 | 274 | 152 | 47 | 91 | 8 | 572 |
 | T7 | 81 | 49 | 12 | 37 | 0 | 179 |
 | T8 | 1 | 1 | 0 | 6 | 1 | 9 |
-| T9 | 57 | 22 | 8 | 126 | 46 | 259 |
-| All | 1235 | 462 | 116 | 299 | 72 | 2184 |
+| T9 | 57 | 22 | 8 | 126 | 48 | 261 |
+| All | 1238 | 463 | 119 | 299 | 74 | 2193 |
 
 ## How the labels were given
 
@@ -3792,6 +3792,20 @@ The tier says how good the source of a number is; the **evidence status** says w
 | IM1 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE` 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform | 1e-7 to 1e-1 | inner and belt small bodies of 13 km across and over | a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside) | the debiased ratio distribution from a survey of the large asteroids | [R2874] Sec 2.5 and 5 ("mass ratios between 1e-6 and 1e-2" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess | predicted only | - | - |
 | IM2 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE` 3 to 14 primary radii: the satellite's orbit, drawn log-uniform | 2 to 20 | the same bodies | a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii | the debiased distribution of the satellites' orbits | observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414] | predicted only | - | - |
 | IM3 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite | 3 to 10 hours | the same bodies | a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones | the spin the impact leaves, from its angular momentum | [R2874] Sec 5 ("the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3 | predicted only | - | - |
+
+## 6.351 Stand-ins of the life power budget (GEN.2225 to GEN.2227)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PW1 | P | T4 | L2 | `life_power.json` `net_light_efficiency` 1.7e-3: the share of in-band starlight absorbed at the surface (S (1 - A) / 4) that ends as net primary production | 5e-4 to 5e-3 | every light class (1a, 1b, 1c, 2) | a biosphere whose net production per absorbed band power is outside 3 times this, or a first-principles nutrient and water limit that gives another | the Liebig limit of a world's nutrients and water (the supply layer, GEN.2227 onward) | set so the Sun's Class 1a over a sea gives the ocean-mean 11.5 mol C/m2/yr (global production 50 Pg C/yr over the ocean, recalled; FU2); global photosynthetic efficiency of 0.1 to 1 percent is the usual statement (recalled) | predicted only | - | - |
+| PW2 | P | T4 | L2 | `life_power.json` `growth_efficiency` 0.19: the share of a couple's free energy that ends in new carbon | 0.1 to 0.4 | every chemical class | a measured growth yield per electron outside 0.01 to 0.04 for the hydrogen eaters | a thermodynamic growth model with the energy of maintenance (a dissipation-energy growth model, recalled) | 0.19 gives 0.026 C per electron for methanogenesis, inside [R5348] (0.04 to 0.15 C per O2-equivalent, read); FU1 held 0.1 per O2-equivalent | predicted only | - | - |
+| PW3 | P | T3 | L2 | `life_power.json` `h2_electrons_per_joule` and `donor_electrons_per_joule`: mol of electrons a year per joule a year of interior heat, from the ledger's measured 2.3 Tmol H2 and 80 Tmol of electrons a year over the heat of the body they were measured on | factor 2 each way | every chemical class's fuel | a hydrogen or donor flux of a body that is not proportional to its heat flow | a flux from the rock's own chemistry (serpentinisation by mass of olivine, GEN.2228) | [R3393] (read); CB5 | predicted only | - | - |
+| PW4 | P | T1 | L0 | `life_power.json` `carbon_reduction_kj_per_mol` 479 and `electrons_per_carbon` 4: CO2 to carbohydrate | none | every class | none | none | the balanced equation and standard free energies (475 to 479 kJ/mol) | predicted only | - | - |
+| PW5 | P | T1 | L0 | `life_power.json` `reference_band_energy_share` 0.43: the share of a 5772 K blackbody's power in 400 to 700 nm | 0.40 to 0.46 | every light class | the Planck integral | none | Planck's law | predicted only | - | - |
+| PW6 | P | T9 | L4 | `life_power.json` `power_floor_w_m2` 1e-9 and `power_full_w_m2` 0.1: the power budget at which a class's energy term is 0 and 1 | floor 1e-12 to 1e-6; full 0.01 to 1 | the energy term of every class | a community that lives below the floor, or a likelihood that should not be full at the full power | energy per genome and the basal power per cell of subsurface microbes (recalled), GEN.2107 | replaces `habitability.ENERGY_FLUX_MIN_W_M2` and `ENERGY_FLUX_REF_W_M2` in the class's energy term; the index's own `L_ener` keeps them | predicted only | - | no data |
+| PW7 | P | T5 | L1 | `life_power.json` `couples` `dg_kj_per_electron` of 3a, 3b, 6, 8 (16.4), 4a (100), 4b (70), 4c (100): the free energy per electron of each class's couple | each 30 percent | the chemical classes | a class's measured growth on its couple outside the range | the Gibbs energy at the body's own temperature, pressure and activities from `species_thermo` (GEN.2228 and the epoch model's activities) | standard free energies of the couples from the microbial-energetics tables (recalled) | predicted only | - | - |
+| PW8 | P | T9 | L4 | `life_power.json` `couples` of 5a, 5b, 9 (30 kJ per electron), 7 (40), and `sulfur_and_haze_electrons_per_joule`: the acid, sulfur and haze classes' energy and fuel | factor 3 each way | classes 5, 7, 9 | a measured sulfur or haze chemistry | the sulfur and haze fluxes of their own (GEN.2228) | none: a placeholder kept at the donor rate on the body's heat (the supply layer's share still multiplies the production) until the chemistry is a flux | predicted only | - | no data |
+| PW9 | P | T2 | L0 | `life_power.json` `nitrogen_per_carbon` 0.151: nitrogen buried with organic carbon (16 to 106) | 0.1 to 0.2 | every biosphere that buries carbon | an organic burial with a nitrogen to carbon ratio outside 0.1 to 0.2 | a nitrogen cycle with fixation and denitrification per class (GEN.2228 onward, epoch slice E3) | Redfield ratio (recalled) | predicted only | - | - |
 
 ## 6.349 Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)
 
