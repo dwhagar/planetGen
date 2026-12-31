@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5434+db293.gen150.api15] - 2026-12-31
+
+**Headline:** The stand-in registry reads the life power budget table (6.351) again.
+
+### Changed
+- **`scripts/build_stand_in_values.py`**: the list of registry sections names 6.351 (the life power budget, GEN.2225 to GEN.2227), whose nine rows PW1 to PW9 were in the plan but not in the registry, so `test_stand_in_tags` found them outside it. Its two hand-tuned rows (PW6, PW8 at L4) get their lines in the burn-down register, which `test_burn_down_register` asks of every L3 or L4 row. The stand-in list and the reference pages (`docs/references/overview.json`, `stand-ins.json`) are rebuilt from the plan.
+
+**Generation affects:**
+- nothing (documents and the registry reader only).
+
 ## [8.0.5433+db293.gen150.api15] - 2026-12-31
 
 **Headline:** The full CI suite runs on 128 shards and leaves out the 19 files that still time out on a hosted machine.
