@@ -1085,6 +1085,11 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-22): unassigned. Plan order: bundle B1, after GEN.2195 and beside UX.365. Prerequisites: GEN.2195.
   Filed by the coordinator (relayed by another thread, 7:58 PM EST 12-21: Boss answered the hot-end card with option 2, "Bring back a hothouse class", card cmsg_01RuNTFUNB92A8cm5CbojQAiFUYgXqGJAJSQePdzz6PLqw).
 
+- [ ] **UX.372 (bug) The cloud chemistry row on the planet page reads as jargon and names Venus in its label and evidence tags**
+  Boss, 1:09 AM EST 12-31, asking about a Class N planet's "Sulfur-cloud chemistry (the Venus set the air, light and ground allow)" row, which reads "observed in a planet (Venus)", "predicted only" and "predicted only (its identity)". Not a physics bug: `physics/sulfur_cloud_set.py` `sentence()` prints the evidence tags of the research register (`physics/data/sulfur_cloud_set.json`, V1 to V10) as they are, and `describe/sheet.py` labels the row "the Venus set". The generator logic never names a body, but the shown text does, so it reads like fixed Solar System content, and "predicted only (its identity)" is unclear (V10 is a measured band whose substance is unknown). Do: wording only, no stored value changes. Relabel the row "Possible cloud and haze chemistry"; show the tags as "seen in a real planet's clouds", "expected from physics, not yet seen" and "a real absorber whose identity is unknown" (the V4 and V8 notes fold in the same way); keep Venus and the source names in the evidence register and the rule file's `evidence` field only. Update the tests that pin the old text. Reuse: `sulfur_cloud_set.sentence`, `describe/sheet.py` row table.
+  Version 8.1. Owner (TODO, 2026-12-31): unassigned. Plan order: with the other property-sheet wording items. Prerequisites: none.
+  Filed by the coordinator and the thread that traced the text (Boss, 1:09 AM EST 12-31).
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
