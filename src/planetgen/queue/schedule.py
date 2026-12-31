@@ -33,6 +33,9 @@ STATE_PATH = "/var/lib/planetGen"
 OUTPUT_TAIL = 2000
 """int: How many characters of a command's output the job keeps in its result."""
 
+UNNAMED_SECONDS = 120.0
+"""float: How long a start that never named its job (the engine was killed between the record and the queueing) is waited for before it counts as lost."""
+
 DONE, FAILED, LOST = "done", "failed", "lost"
 """str: The results the table records for an entry that ended."""
 
@@ -201,9 +204,14 @@ class Schedule:
         """Records how each job that was started ended; a job Redis no longer knows is lost."""
         from planetgen.queue import lightjobs
         for key, row in rows.items():
-            if not row["job_id"] or row["ended_at"] is not None and row["ended_at"] >= (row["started_at"] or 0):
+            if row["ended_at"] is not None and row["ended_at"] >= (row["started_at"] or 0):
                 continue
-            state = lightjobs.status(self.connection, row["job_id"], ask=False)
+            if not row["job_id"]:
+                if row["started_at"] is None or now - row["started_at"] < UNNAMED_SECONDS:
+                    continue
+                state = None
+            else:
+                state = lightjobs.status(self.connection, row["job_id"], ask=False)
             if state is not None and state["state"] in ("queued", "running"):
                 continue
             if state is None:
@@ -249,13 +257,21 @@ class Schedule:
             for database in places:
                 if not self._due(entry, rows, database, now):
                     continue
+                # The start is written down before the job is queued (and committed), so an engine killed between the two does not queue the same upkeep twice after it comes back: the row
+                # says it began, and `_settle` calls it lost, and starts it again, only when no job was ever named after `UNNAMED_SECONDS`.
+                conn.execute("INSERT INTO engine_schedule (name, database_name, started_at, ended_at, result, job_id) VALUES (?, ?, ?, NULL, NULL, NULL) "
+                             "ON DUPLICATE KEY UPDATE started_at = VALUES(started_at), ended_at = NULL, result = NULL, job_id = NULL", (entry.name, database, now))
+                conn.commit()
                 try:
                     job_id = self._submit(entry.name, database or None)
                 except api_jobs.NoQueue as exc:                 # an update is running, or Redis is away: the next look tries again
                     log.get("queue").info(f"The schedule did not start {entry.name}: {exc}")
+                    conn.execute("UPDATE engine_schedule SET started_at = ?, ended_at = ?, result = ? WHERE name = ? AND database_name = ?", (0.0, now, LOST, entry.name, database))
+                    conn.commit()
+                    rows[(entry.name, database)] = {"name": entry.name, "database_name": database, "started_at": 0.0, "ended_at": now, "result": LOST, "job_id": None}
                     continue
-                conn.execute("INSERT INTO engine_schedule (name, database_name, started_at, ended_at, result, job_id) VALUES (?, ?, ?, NULL, NULL, ?) "
-                             "ON DUPLICATE KEY UPDATE started_at = VALUES(started_at), ended_at = NULL, result = NULL, job_id = VALUES(job_id)", (entry.name, database, now, job_id))
+                conn.execute("UPDATE engine_schedule SET job_id = ? WHERE name = ? AND database_name = ?", (job_id, entry.name, database))
+                conn.commit()
                 rows[(entry.name, database)] = {"name": entry.name, "database_name": database, "started_at": now, "ended_at": None, "result": None, "job_id": job_id}
                 started += 1
                 self._act(f"{entry.name} started", database)

@@ -146,3 +146,28 @@ def test_the_command_is_niced_and_names_its_module_and_the_database_is_in_the_en
     result = schedule.run_entry("orbits", "alpha")
     assert result["ok"] and seen["env"]["PLANETGEN_MYSQL_DATABASE"] == "alpha"
     assert "planetgen.cli.orbits" in seen["argv"] and seen["timeout"] == 6 * 3600
+
+
+def test_an_engine_killed_between_the_record_and_the_queueing_queues_nothing_twice_and_starts_it_again_later(control, monkeypatch):
+    world = World(control, monkeypatch)
+    real = world.submit
+
+    def killed(name, database):
+        raise KeyboardInterrupt            # the process is gone: the record was written, the job never queued
+
+    world.duty._submit = killed
+    with pytest.raises(KeyboardInterrupt):
+        world.look()
+    world.duty._submit = real
+    assert world.look() == [("smoke", "")], "orbits is on record: a new engine does not queue it again at once"
+    assert ("orbits", "alpha") in world.look(later=schedule.UNNAMED_SECONDS + 1)
+
+
+def test_a_refused_queueing_is_tried_again_at_the_next_look(control, monkeypatch):
+    from planetgen.queue import api_jobs
+    world = World(control, monkeypatch)
+    real = world.submit
+    world.duty._submit = lambda name, database: (_ for _ in ()).throw(api_jobs.NoQueue("an update is running"))
+    assert world.look() == []
+    world.duty._submit = real
+    assert ("orbits", "alpha") in world.look()
