@@ -1,0 +1,23 @@
+# Test files the full suite of ci.yml leaves out on GitHub's own machines, and lists in each shard's summary (Boss, 2026-12-31 card "List them as slow on hosted").
+# Each one still timed out at 4500 s a test on a hosted machine (4 cores, 16 GB) in full run 52736265007, though a lane machine or the cloud box
+# finishes it. No time limit is raised and no test is changed or disabled: they run on the cloud box with `scripts/chunked_test.py run` and on the lane machines.
+# One file a line (the first word), a hash starts a comment.
+tests/test_radius_valley_sweep.py
+tests/test_generation_mix.py
+tests/test_census_catalogue.py
+tests/test_nebula_field_table.py
+tests/test_life_text_consistency.py
+tests/test_engine_kill_population.py
+tests/test_population_progress.py
+tests/test_parallel_names.py
+tests/test_web_nearby.py
+tests/test_species_limits.py
+tests/test_prevalence_systems_census.py
+tests/test_prevalence_galaxy_census.py
+tests/test_prevalence_census.py
+tests/test_oddity_plausibility.py
+tests/test_nebula_field_composition.py
+tests/test_life_schedule.py
+tests/test_gen_debris_disk.py
+tests/test_gen_cell_resolution.py
+tests/test_gen_bright_scatter_edges.py

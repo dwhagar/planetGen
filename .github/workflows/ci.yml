@@ -7,7 +7,7 @@ name: CI
 #   2. The scheduled run also dispatches this workflow (workflow_dispatch) on every remote branch named dev-* (the
 #      trigger-dev-branches job).
 #   3. By hand: Actions > CI > Run workflow, on any branch. A manual run also runs THE FULL SUITE (the `full-suite` job below,
-#      sharded over 64 machines), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
+#      sharded over 128 machines), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
 # No push or pull request starts this workflow.
 on:
   schedule:
@@ -15,12 +15,12 @@ on:
   workflow_dispatch:
     inputs:
       full-suite:
-        description: "Run the full test suite, sharded (64 machines, each about half an hour of lane time and about an hour and a half to three hours on a hosted machine)"
+        description: "Run the full test suite, sharded (128 machines, each about a quarter of an hour of lane time and about an hour on a hosted machine)"
         type: boolean
         default: true
       shards:
-        description: "Which of the 64 shards to run, as a JSON list (to run one again, e.g. [7])"
-        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64]"
+        description: "Which of the 128 shards to run, as a JSON list (to run one again, e.g. [7])"
+        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128]"
       python-version:
         description: "Python for the full suite"
         default: "3.12"
@@ -172,15 +172,15 @@ jobs:
 
   full-suite:
     # The dedicated full run before a version bump (Boss, 2026-12-15). By hand only. The 1,770 test files add up to about 28 hours of
-    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 64 machines by their last durations
+    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 128 machines by their last durations
     # (scripts/train_gate.py shard), each file in a pytest of its own (scripts/train_gate.py run), the way the train gate runs them.
     # A shard is red when a file fails that scripts/data/known_reds.json does not list; the log of each failing file is in the
     # job's log and, with the results, in the shard's artifact. To run one shard again: Run workflow, shards [N].
     if: ${{ !cancelled() && needs.mathcheck.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.full-suite }}
     needs: [mathcheck, rich-galaxy]
-    name: full suite, shard ${{ matrix.shard }} of 64
+    name: full suite, shard ${{ matrix.shard }} of 128
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
-    # GitHub stops any job at 6 hours. With 32 shards and the 3x limits 18 of 32 hit that cap (12-29, Boss chose 64 shards); a shard is now about 0.9 hours of estimated test time.
+    # GitHub stops any job at 6 hours. With 32 shards and the 3x limits 18 of 32 hit that cap (12-29, Boss chose 64 shards); 12 of 64 still hit it (12-31, Boss chose 128), so a shard is now about 0.45 hours of estimated test time.
     timeout-minutes: 345
     strategy:
       # One shard's red never cancels the others: the point is the whole list of reds.
@@ -248,20 +248,25 @@ jobs:
 
       - name: Every test file, and this shard's share of them
         run: |
-          (cd src && ls tests/test_*.py) > all-files.txt
-          python3 scripts/train_gate.py shard --files all-files.txt --of 64 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
-          echo "$(wc -l < all-files.txt) test files, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
+          (cd src && ls tests/test_*.py) > all-full.txt
+          # Boss, 12-31: the files that still timed out at 4500 s a test on a hosted machine are left out here and listed below; they run on the cloud
+          # box (scripts/chunked_test.py) and the lane machines (scripts/data/hosted_full_skip.txt).
+          awk '!/^#/ && NF {sub("^tests/", "", $1); print $1}' scripts/data/hosted_full_skip.txt | sed 's#^#tests/#' > hosted-full-skip.txt
+          grep -vxFf hosted-full-skip.txt all-full.txt > all-files.txt || true
+          python3 scripts/train_gate.py shard --files all-files.txt --of 128 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
+          echo "$(wc -l < all-files.txt) test files ($(wc -l < hosted-full-skip.txt) left to the cloud box and the lane machines), $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
+          if [ "${{ matrix.shard }}" = "1" ]; then { echo "**Left out of this run (still timed out at 4500 s a test on a hosted machine; scripts/data/hosted_full_skip.txt):**"; echo '```'; cat hosted-full-skip.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Run the files, one pytest each
         # Boss, 12-26: a hosted machine is about three times slower than the lane machines these limits were set on, so the full suite allows three
-        # times as much: 4500 s a test (1500 on a lane machine) and 16200 s a file (5400). The tests are the same; nothing is skipped.
+        # times as much: 4500 s a test (1500 on a lane machine) and 16200 s a file (5400). The tests are the same; only the files of scripts/data/hosted_full_skip.txt are left out.
         run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3 --limit 16200 --test-limit 4500
 
       - name: What failed, and the log of each failing file
         if: always()
         run: |
           {
-            echo "### Full suite, shard ${{ matrix.shard }} of 64"
+            echo "### Full suite, shard ${{ matrix.shard }} of 128"
             echo "$(wc -l < gate-files.txt) files in the shard, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
             echo '```'
             grep '^FAIL' gate-results.txt || true
