@@ -2,23 +2,17 @@
 #
 # examples/maintenance/install-maintenance-timer.sh
 #
-# Sets up planetGen's periodic maintenance as systemd timers: the monthly
-# orbit update (planetgen.cli.orbits; docs/reference/database-schema.md has
-# the cron entry it replaces), plus (by default) the same `sudo ./update.sh`
-# a human would otherwise have to remember to run, the nightly map tile
-# rebuild and the admin Update button's unit, packaged the
-# Ubuntu/Debian-native way (systemd units + journald logging) instead of
-# hand-added crontab lines and logfiles.
+# Sets up planetGen's periodic maintenance on Linux as systemd units: the same `sudo ./update.sh`
+# a human would otherwise have to remember to run (a timer) and the admin Update button's unit, packaged the
+# Ubuntu/Debian-native way (systemd units + journald logging). The orbit update, the nightly map tile
+# rebuild and the smoke run are not units: the job engine's calendar runs them (OPS.442, planetgen/queue/schedule.py),
+# and this script, like every deploy, removes the units of an older install. On macOS the orbit update stays a launchd daemon.
 #
 # Usage:
-#   sudo examples/maintenance/install-maintenance-timer.sh [--skip-update-timer] [--skip-update-button] [--skip-tiles-timer] [--with-smoke-timer] [database ...]
+#   sudo examples/maintenance/install-maintenance-timer.sh [--skip-update-timer] [--skip-update-button] [database ...]
 #
-# Each remaining argument is a database name to enable a monthly orbit
-# update timer for (a deployment with more than one game database, see
-# `PLANETGEN_MYSQL_DATABASE_PREFIX` in docs/reference/config.md, gets one
-# timer instance per database), and a nightly tile rebuild timer too
-# (unless --skip-tiles-timer). Defaults to $PLANETGEN_MYSQL_DATABASE, or
-# "planetgen" if that's unset too, matching planetgen.cli.orbits's own default.
+# Each remaining argument is a database name; on macOS it gets a monthly orbit update daemon (default $PLANETGEN_MYSQL_DATABASE, or
+# "planetgen"), and on Linux the arguments are ignored (the engine updates every galaxy database).
 #
 # --skip-update-timer: do not install planetgen-update.timer (the other
 # units are installed as usual). Use this if this deployment's branch should
@@ -31,14 +25,6 @@
 # pages' Update button drops <state folder>/update.request. The button never gets a root shell: the web user only creates that
 # empty file, and the unit starts planetgen-update.service, whose command takes nothing from the file. install.sh and update.sh
 # keep the unit's paths right; this installs it for a host that only ran this script (Linux (systemd) only).
-#
-# --skip-tiles-timer: do not install planetgen-tiles@.service/.timer (PERF.233), the nightly rebuild of the whole Galaxy Map
-# tile cache at 05:00, after the orbit update (`planetgen.cli.tiles`; Linux only). It needs room on the cache's disk for the new
-# cache beside the live one.
-#
-# --with-smoke-timer: also install planetgen-smoke.service/.timer (PERF.183), the nightly New galaxy smoke run at 04:30
-# that fails when a step of a small New galaxy peaks above its memory budget. Linux (systemd) only; the account in
-# /etc/planetgen/maintenance.env must be allowed to create and drop databases.
 #
 # This script and install.sh/update.sh share one function, `install_maintenance_units` (scripts/deploy-common.sh): every unit is
 # rendered for the checkout this script lives in (OPS.110). The example files say /var/lib/planetGen and
@@ -53,18 +39,16 @@
 # installed by either: copy it by hand, changing its two paths (see its own header).
 #
 # What it does:
-#   1. Installs planetgen-orbits@.service/.timer (always), planetgen-update.service/.timer (unless --skip-update-timer),
-#      planetgen-update.path (unless --skip-update-button), the tiles units (unless --skip-tiles-timer) and, with
-#      --with-smoke-timer, the smoke units, into /etc/systemd/system/.
-#   2. Installs /etc/planetgen/maintenance.env (mode 600, since it holds a
-#      DB password) from maintenance.env.example, but only if it doesn't
+#   1. Installs the job engine and console units, planetgen-update.service/.timer (unless --skip-update-timer) and
+#      planetgen-update.path (unless --skip-update-button) into /etc/systemd/system/, and removes the units of the orbit
+#      update, the tile rebuild and the smoke run an older install made.
+#   2. Installs /etc/planetgen/maintenance.env (mode 640, group www-data, since it holds a
+#      DB password and the engine, which runs as www-data, reads it for the upkeep) from maintenance.env.example, but only if it doesn't
 #      already exist: it never overwrites credentials a previous run or a
 #      human already set up here.
 #   3. `systemctl daemon-reload` (only when a unit file changed), then
 #      `enable --now` for planetgen-update.timer (unless --skip-update-timer),
-#      planetgen-update.path (unless --skip-update-button), each requested
-#      database's orbit timer instance and tile timer instance (unless
-#      --skip-tiles-timer) and, with --with-smoke-timer, planetgen-smoke.timer.
+#      planetgen-update.path (unless --skip-update-button).
 #
 # On macOS, the same schedule as launchd daemons instead:
 # /Library/LaunchDaemons/org.planetgen.orbits.<database>.plist per
@@ -72,8 +56,7 @@
 # org.planetgen.update.plist (unless --skip-update-timer), with the
 # checkout's and the virtual environment's paths put in. No credentials
 # file there: the orbit update reads config.json. An existing plist is left
-# alone. The tile rebuild, the smoke run and the Update button are systemd
-# only.
+# alone. The Update button is systemd only, and the engine's calendar is Linux's.
 #
 
 set -euo pipefail
@@ -84,18 +67,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # What to install, from the options; every other argument is a database name.
 install_update_timer=1
 install_update_button=1
-install_smoke_timer=0
-install_tiles_timer=1
 args=()
 for arg in "$@"; do
     if [[ "$arg" == "--skip-update-timer" ]]; then
         install_update_timer=0
     elif [[ "$arg" == "--skip-update-button" ]]; then
         install_update_button=0
-    elif [[ "$arg" == "--skip-tiles-timer" ]]; then
-        install_tiles_timer=0
-    elif [[ "$arg" == "--with-smoke-timer" ]]; then
-        install_smoke_timer=1
     else
         args+=("$arg")
     fi
@@ -130,9 +107,6 @@ if [[ "$(uname -s)" == Darwin ]]; then
     SCRIPT_DIR="$REPO_DIR"  # what deploy-common.sh's helpers expect
     # shellcheck source=../../scripts/deploy-common.sh
     source "$REPO_DIR/scripts/deploy-common.sh"
-    if [[ "$install_smoke_timer" -eq 1 ]]; then
-        echo "  --with-smoke-timer is for systemd only; run 'python -m planetgen.cli.smoke' by hand on macOS."
-    fi
     # The daemons' log folder (MACOS_LOG_DIR, from deploy-common.sh), given to the web server's account.
     mkdir -p "$MACOS_LOG_DIR"
     chown _www:_www "$MACOS_LOG_DIR"
@@ -170,10 +144,8 @@ source "$REPO_DIR/scripts/deploy-common.sh"
 options=(--enable-all --credentials)
 [[ "$install_update_timer" -eq 1 ]] || options+=(--skip-update-timer)
 [[ "$install_update_button" -eq 1 ]] || options+=(--skip-update-button)
-[[ "$install_tiles_timer" -eq 1 ]] || options+=(--skip-tiles-timer)
-[[ "$install_smoke_timer" -eq 0 ]] || options+=(--with-smoke-timer)
 echo "== Installing systemd units for $REPO_DIR (virtual environment $VENV) =="
-install_maintenance_units ${options[@]+"${options[@]}"} "${databases[@]}" || { echo "error: the units were not all installed (see above)." >&2; exit 1; }
+install_maintenance_units ${options[@]+"${options[@]}"} || { echo "error: the units were not all installed (see above)." >&2; exit 1; }
 
 # Where to look next.
 echo
@@ -183,7 +155,4 @@ if [[ "$install_update_timer" -eq 1 ]]; then
     echo "Check the last deployment update with:"
     echo "  journalctl -u planetgen-update.service"
 fi
-echo "Check a specific database's last orbit update with, e.g.:"
-echo "  journalctl -u planetgen-orbits@${databases[0]}.service"
-echo "Run one immediately (without waiting for the schedule) with, e.g.:"
-echo "  sudo systemctl start planetgen-orbits@${databases[0]}.service"
+echo "The orbit update, the tile rebuild and the smoke run are the engine's: see the Queue page, or journalctl -u planetgen-engine.service"

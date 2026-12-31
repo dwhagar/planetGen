@@ -257,8 +257,7 @@ so a scheduled unit shows as failed.</p>
 <h3 id="what-already-exists">What already exists</h3>
 <p><code>examples/maintenance/</code> has <code>install-maintenance-timer.sh</code> (systemd and
 launchd),
-<code>planetgen-update.{service,timer}</code>, <code>planetgen-orbits@.{service,timer}</code>
-(one per database) and <code>examples/macos/org.planetgen.{orbits,update}.plist</code>.
+<code>planetgen-update.{service,timer}</code> (the orbit update, tile rebuild and smoke run are the engine's calendar since OPS.442) and <code>examples/macos/org.planetgen.{orbits,update}.plist</code>.
 All run monthly on the 1st (update 03:00, orbits 03:30) as root
 with catch-up. The installer header says <code>install.sh</code> and <code>update.sh</code>
 deliberately do not call it. So OPS.17 means: call the existing installers

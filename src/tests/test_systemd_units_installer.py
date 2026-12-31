@@ -16,10 +16,10 @@ REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 INSTALLER = os.path.join(REPO_DIR, "examples", "maintenance", "install-maintenance-timer.sh")
 DEFAULTS = ("/var/lib/planetGen", "/usr/local/planetgen/venv")
 UNITS = [
-    "planetgen-console.service", "planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer", "planetgen-update.service", "planetgen-update.timer",
-    "planetgen-update.path", "planetgen-tiles@.service", "planetgen-tiles@.timer",
+    "planetgen-console.service", "planetgen-engine.service", "planetgen-update.service", "planetgen-update.timer", "planetgen-update.path",
 ]
-SMOKE = ["planetgen-smoke.service", "planetgen-smoke.timer"]
+RETIRED = ["planetgen-orbits@.service", "planetgen-orbits@.timer", "planetgen-tiles@.service", "planetgen-tiles@.timer", "planetgen-smoke.service", "planetgen-smoke.timer"]
+"""list: The units of the orbit update, the tile rebuild and the smoke run, which the engine's calendar replaced (OPS.442)."""
 
 
 @pytest.fixture
@@ -77,29 +77,30 @@ def test_every_unit_is_rendered_for_the_checkout_and_the_venv_with_no_default_pa
         for default in DEFAULTS:
             assert default not in text, f"{path.name} still names {default}"
         assert stat.S_IMODE(path.stat().st_mode) == 0o644
-    service = (host["units"] / "planetgen-orbits@.service").read_text()
-    assert f"WorkingDirectory={checkout}/src" in service
-    assert f"ExecStart={venv}/bin/python -m planetgen.cli.orbits" in service
     assert f"ExecStart={venv}/bin/python -m planetgen.cli.engine run" in (host["units"] / "planetgen-engine.service").read_text()
     assert f"WorkingDirectory={checkout}/src" in (host["units"] / "planetgen-engine.service").read_text()
     assert f"ExecStart={checkout}/update.sh" in (host["units"] / "planetgen-update.service").read_text()
     assert f"PathExists={host['state']}/update.request" in (host["units"] / "planetgen-update.path").read_text()
-    assert f"ExecStartPost=-{venv}/bin/python -m planetgen.cli.generate warm --progress" in (host["units"] / "planetgen-tiles@.service").read_text()
 
 
-def test_the_smoke_units_render_with_their_option_and_the_output_path_follows_the_checkout(host):
-    assert _function(host, "--with-smoke-timer").returncode == 0
-    for name in SMOKE:
-        text = (host["units"] / name).read_text()
-        for default in DEFAULTS:
-            assert default not in text, f"{name} still names {default}"
-    assert f"--output {host['checkout']}/smoke-last.json" in (host["units"] / "planetgen-smoke.service").read_text()
+def test_the_units_of_the_orbit_update_the_tiles_and_the_smoke_run_are_removed_and_their_timers_stopped(host):
+    for name in RETIRED:
+        (host["units"] / name).write_text("[Unit]\n")
+    instances = host["units"] / "timers.target.wants"
+    instances.mkdir()
+    (instances / "planetgen-orbits@alpha.timer").write_text("")
+    result = _function(host)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not any((host["units"] / name).exists() for name in RETIRED)
+    calls = _calls(host)
+    assert "disable --now planetgen-orbits@alpha.timer" in calls and "disable --now planetgen-smoke.timer" in calls
+    assert "daemon-reload" in calls
 
 
 def test_a_deploy_enables_what_it_installs_but_never_the_unattended_update_and_says_how(host):
     result = _function(host)
     calls = _calls(host)
-    for name in ("planetgen-engine.service", "planetgen-update.path", "planetgen-orbits@planetgen.timer", "planetgen-tiles@planetgen.timer"):
+    for name in ("planetgen-engine.service", "planetgen-update.path"):
         assert f"enable --now {name}" in calls, name
     assert "enable --now planetgen-update.timer" not in calls
     assert (host["units"] / "planetgen-update.timer").is_file()              # installed, off
@@ -134,24 +135,16 @@ def test_the_installer_script_enables_the_update_timer_when_asked(host):
 
 def test_a_unit_that_differs_is_replaced_and_the_replacement_is_logged(host):
     _function(host)
-    stale = host["units"] / "planetgen-orbits@.service"
+    stale = host["units"] / "planetgen-engine.service"
     stale.write_text(stale.read_text().replace(str(host["checkout"]), "/var/lib/planetGen"))
     host["log"].unlink()
     result = _function(host)
     assert result.returncode == 0
-    assert "replaced" in result.stdout + result.stderr and "planetgen-orbits@.service" in result.stdout + result.stderr
+    assert "replaced" in result.stdout + result.stderr and "planetgen-engine.service" in result.stdout + result.stderr
     assert str(host["checkout"]) in stale.read_text() and "/var/lib/planetGen" not in stale.read_text()
     calls = _calls(host)
     assert "daemon-reload" in calls
     assert not any(call.startswith("enable") for call in calls)     # a replaced unit keeps the state the host gave it
-
-
-def test_an_installed_optional_unit_is_kept_right_even_when_not_asked_for(host):
-    _function(host, "--with-smoke-timer")
-    smoke = host["units"] / "planetgen-smoke.service"
-    smoke.write_text(smoke.read_text().replace(str(host["checkout"]), "/elsewhere"))
-    assert _function(host).returncode == 0              # a later deploy: no option, the unit is still there
-    assert "/elsewhere" not in smoke.read_text() and str(host["checkout"]) in smoke.read_text()
 
 
 def test_a_path_with_a_space_or_special_character_is_refused_and_nothing_is_written(host):
@@ -168,18 +161,16 @@ def test_a_path_with_a_space_or_special_character_is_refused_and_nothing_is_writ
     assert result.returncode == 1 and not list(host["units"].iterdir())
 
 
-def test_the_options_leave_units_out_and_name_the_databases(host):
-    result = _function(host, "--skip-update-timer --skip-update-button --skip-tiles-timer --enable-all alpha beta")
+def test_the_options_leave_units_out(host):
+    result = _function(host, "--skip-update-timer --skip-update-button --enable-all")
     assert result.returncode == 0, result.stderr
-    assert sorted(path.name for path in host["units"].iterdir()) == ["planetgen-console.service", "planetgen-engine.service", "planetgen-orbits@.service", "planetgen-orbits@.timer"]
-    calls = _calls(host)
-    assert "enable --now planetgen-orbits@alpha.timer" in calls and "enable --now planetgen-orbits@beta.timer" in calls
-    assert not any("update" in call or "tiles" in call for call in calls if call.startswith("enable"))
+    assert sorted(path.name for path in host["units"].iterdir()) == ["planetgen-console.service", "planetgen-engine.service"]
+    assert not any("update" in call for call in _calls(host) if call.startswith("enable"))
     assert "To turn it on" not in result.stdout + result.stderr          # the update timer was left out on purpose: nothing to offer
 
 
 def test_the_gunicorn_unit_is_never_installed(host):
-    _function(host, "--enable-all --with-smoke-timer")
+    _function(host, "--enable-all")
     assert not (host["units"] / "planetgen-gunicorn.service").exists()
     for path in (INSTALLER, os.path.join(REPO_DIR, "scripts", "deploy-common.sh")):
         with open(path, encoding="utf-8") as f:
@@ -188,15 +179,14 @@ def test_the_gunicorn_unit_is_never_installed(host):
 
 def test_the_installer_script_is_a_thin_caller_of_the_same_function(host):
     env = dict(_env(host), PATH=f"{host['bin']}:{os.environ['PATH']}")
-    result = subprocess.run(["bash", INSTALLER, "--with-smoke-timer", "orbitdb"], capture_output=True, text=True, env=env, timeout=60)
+    result = subprocess.run(["bash", INSTALLER, "orbitdb"], capture_output=True, text=True, env=env, timeout=60)
     if os.geteuid() != 0:
         assert result.returncode == 1 and "must be run as root" in result.stderr
         pytest.skip("the installer script insists on root")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "enable --now planetgen-orbits@orbitdb.timer" in _calls(host)
     assert (host["tmp"] / "etc" / "maintenance.env").is_file()
-    assert stat.S_IMODE((host["tmp"] / "etc" / "maintenance.env").stat().st_mode) == 0o600
-    for name in UNITS + SMOKE:
+    assert stat.S_IMODE((host["tmp"] / "etc" / "maintenance.env").stat().st_mode) in (0o640, 0o600)     # 640 for the engine's group, 600 where there is none
+    for name in UNITS:
         assert (host["units"] / name).is_file(), name
     with open(INSTALLER, encoding="utf-8") as f:
         text = f.read()
