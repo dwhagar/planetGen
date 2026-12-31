@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5435+db293.gen150.api15] - 2026-12-31
+
+**Headline:** A thick ice lid over a cold, low-heat water world is ice only down to the melting pressure of its base; the water under it is stored as high-pressure ice.
+
+### Fixed
+- A body whose water is all lid (little internal heat, a lid heavier than the water) kept the whole column as lid under hundreds of megapascals and stored no high-pressure ice, so its base pressure read 660 MPa with `hp_ice_km` empty. The lid now ends at the pressure where its base temperature melts ice (`liquidus_pressure_pa`, about 630 MPa at the melting point) and the rest is stored as high-pressure ice.
+
 ## [8.0.5434+db293.gen150.api15] - 2026-12-31
 
 **Headline:** The stand-in registry reads the life power budget table (6.351) again.
