@@ -103,6 +103,17 @@ def test_a_lid_heavier_than_the_water_freezes_it_solid_and_a_second_run_is_the_s
     assert again == frozen
 
 
+def test_a_lid_heavier_than_the_water_is_ice_ih_only_down_to_the_ice_iii_triple_point_and_high_pressure_ice_under_it():
+    mass, radius_km = 1.5 * EARTH, 7500.0
+    water_kg = 4.4e22                                  # about 30 oceans: the base of the water lies near 660 MPa
+    column = wl.column(mass, radius_km, water_kg, shell_km=1.0e5, bottom_temperature_k=273.16, pressure_pa=1.0e5)
+    assert column.base_pressure_pa > wl.ICE_IH_III_TRIPLE_MPA * 1e6 and column.liquid_km == 0.0
+    assert column.hp_ice_km > 0.0, "a lid that holds all the water under 660 MPa is not all ice Ih"
+    gravity = wl.surface_gravity_m_s2(mass, radius_km)
+    assert column.ice_shell_km == pytest.approx((wl.ICE_IH_III_TRIPLE_MPA * 1e6 - 1.0e5) / gravity / 917.0 / 1000.0, rel=1e-6)
+    assert wl.column(mass, radius_km, water_kg, shell_km=1.0e5, bottom_temperature_k=273.16, pressure_pa=1.0e5) == column
+
+
 def test_a_partly_covered_planet_holds_its_water_in_a_deeper_column():
     full = wl.column(EARTH, R_EARTH_KM, 2.34e-4 * EARTH, bottom_temperature_k=285.0)
     covered = wl.column(EARTH, R_EARTH_KM, 2.34e-4 * EARTH, covered=0.5, bottom_temperature_k=285.0)
