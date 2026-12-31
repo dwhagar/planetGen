@@ -645,6 +645,65 @@ jobs:
         # install-python-deps.sh, --require-hashes); same ignore as above.
         run: pip-audit --require-hashes -r requirements.lock --ignore-vuln PYSEC-2026-3740 --ignore-vuln CVE-2026-137940
 
+  known-reds:
+    # The known-red list kept up to date (the 12-31 red analysis: 63% of red PR checks were reds main already had). After a full suite run on main, this job reads
+    # every shard's results, adds each file that failed and takes off each listed file that passed (scripts/train_gate.py refresh), and opens a pull request with
+    # the new scripts/data/known_reds.json, so a pull request's check is red only for a red its own change brings. A file whose shard was cancelled is left as it was.
+    # It only runs on main (a branch's reds are the branch's), and it never changes the tests or their limits. If the repository does not let Actions open pull
+    # requests, the new list is in this job's artifact and its summary says so.
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.full-suite && github.ref == 'refs/heads/main' && needs.full-suite.result != 'skipped' }}
+    needs: [full-suite]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Every shard's results
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'full-suite-shard-*' --dir shard-results
+
+      - name: The new known-red list
+        run: |
+          python3 scripts/train_gate.py refresh --results shard-results/*/gate-results.txt --label "the full run of $(date -u +%m-%d) on main (run $GITHUB_RUN_ID)" --write | tee refresh.txt
+          { echo "### Known reds after this run"; echo '```'; cat refresh.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open a pull request with it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- scripts/data/known_reds.json; then echo "The list is already right."; exit 0; fi
+          branch="known-reds-refresh-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          cp scripts/data/known_reds.json "$RUNNER_TEMP/known_reds.json"
+          # The release note step wants a note on every change that is not labelled no-release.
+          printf '**Headline:** A pull request is red only for the reds its own change brings.\n\n### Changed\n- The known-red list follows the full suite run on main (run %s).\n' "$GITHUB_RUN_ID" > changes/known-reds-refresh-$GITHUB_RUN_ID.patch.md
+          git add scripts/data/known_reds.json changes
+          git commit -q -m "Known reds: follow the full suite run on main (run $GITHUB_RUN_ID)"
+          if git push -q origin "$branch" && gh pr create --base main --head "$branch" --title "Known reds: follow the full suite run on main" --body "$(cat refresh.txt)"; then
+            echo "A pull request was opened on $branch." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Actions could not open the pull request; the new list is in the artifact known-reds."
+            echo "Could not open the pull request (Settings > Actions > General > Allow GitHub Actions to create pull requests). The new list is in the artifact known-reds." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "KNOWN_REDS_FILE=$RUNNER_TEMP/known_reds.json" >> "$GITHUB_ENV"
+
+      - name: Keep the new list
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: known-reds
+          path: |
+            refresh.txt
+            ${{ env.KNOWN_REDS_FILE }}
+          if-no-files-found: ignore
+
   trigger-dev-branches:
     # Scheduled run only: start this workflow on every dev-* branch, so the
     # branches under work get a nightly run without a push trigger. A manual
