@@ -2,6 +2,36 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5433+db293.gen150.api15] - 2026-12-31
+
+**Headline:** The full CI suite runs on 128 shards and leaves out the 19 files that still time out on a hosted machine.
+
+### Changed
+- **`ci.yml`** splits the full suite over 128 machines (12 of 64 still hit the 5h 45m job cap in run 52736265007) and leaves out the files of the new `scripts/data/hosted_full_skip.txt`: 19 files that still timed out at 4500 s a test on a hosted machine. They are listed in shard 1's summary and run on the cloud box (`scripts/chunked_test.py`) and the lane machines. No limit is raised and no test is changed.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5432+db293.gen150.api15] - 2026-12-31
+
+**Headline:** One new item: UX.372 (the cloud chemistry row on the planet page reads as jargon and names Venus in its label and evidence tags).
+
+### Changed
+- **`docs/TODO.md`**: UX.372 filed (wording only, no stored value changes). `docs/plan/todo-number-map.md` moves the UX next free ID to UX.373.
+
+**Generation affects:**
+- nothing (documentation only).
+
+## [8.0.5431+db293.gen150.api15] - 2026-12-30
+
+**Headline:** Class O has its marker colour and its place in the galaxy map's class letters.
+
+### Fixed
+- **`systemmap.py`** gives Class O (the molten world, GEN.2287) a marker colour of its own, and **`galaxymarkers.js`** lists O and R among the class letters the map draws, as `tuning.PLANET_CLASSES` does. The class census script's test expects the new `normal` sample (5,000 systems) in its list.
+
+**Generation affects:**
+- nothing (map and test only).
+
 ## [8.0.5430+db293.gen150.api15] - 2026-12-30
 
 **Headline:** Wind and ejection erosion of an unshielded air as a pure module: the share of the wind's power on the surface the field leaves open lifts gas out of the well (nothing wired).
