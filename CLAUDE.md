@@ -24,7 +24,7 @@ Run, in this order, and fix every red on your branch:
    - New env var: add it to the settings model (`test_architecture_map`, `PLANETGEN_DATASET_BACKUP`).
    - New module nothing reads yet: `python scripts/wiring_guard.py --check` and `docs/design/research/wiring-register.md`.
    - New stand-in or plan row: `docs/design/research/stand-in-values.md` (`test_stand_in_tags`, rows 4771 to 4779).
-   - Citations: use the `[R0123]` id, never "Abbot 2012" (`test_citations_outside_the_registry`).
+   - Citations: use the `[R0123]` id, never the author and year of a source (`test_citations_outside_the_registry`).
    - User-visible text: American spelling and the plain-words guide (`test_american_spelling`, `test_plain_words`); no TODO codes shown (`test_no_todo_codes_shown`).
    - A sleeping wait in a command (`test_no_sleep_in_commands`), a new writer of a checksummed table (`test_storage_checksum`), a module that reads star age (`test_star_age_refused`).
    - Generated files: `python scripts/regenerate_generated.py --check`.
