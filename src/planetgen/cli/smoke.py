@@ -12,8 +12,8 @@ how a change that makes a step hold far more memory is caught the night it merge
 no memory to judge. The scratch databases are dropped at the end (`--keep` leaves them).
 
 The "workers" figure counts every planetgen worker on the host, the site's own included, as the host's memory does:
-run it on a quiet host. The result also goes to `--output` as JSON. A systemd timer for it is in
-`examples/maintenance/planetgen-smoke.timer`.
+run it on a quiet host. The result also goes to `--output` as JSON. The job engine's calendar runs it every night
+(`planetgen/queue/schedule.py`).
 
     python -m planetgen.cli.smoke [--budget GROUP=MB ...] [--radius-pc N] [--output FILE] [--keep]
 """

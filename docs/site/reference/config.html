@@ -123,10 +123,8 @@ create nothing.</li>
 <p>Environment variables are still checked <em>before</em> <code>config.json</code> rather than
 being replaced by it, so a single shared <code>config.json</code> can still be
 overridden per-process where that's needed -- most notably
-<code>planetgen-orbits@.service</code>'s per-instance <code>PLANETGEN_MYSQL_DATABASE=%i</code>
-(see <a href="https://github.com/dwhagar/planetGen/tree/main/examples/maintenance"><code>../examples/maintenance/</code></a>), which relies on
-one templated systemd unit overriding just the database name per timer
-instance while everything else comes from the shared credentials file (or
+the job engine's calendar (<code>planetgen/queue/schedule.py</code>), which sets <code>PLANETGEN_MYSQL_DATABASE</code>
+for each galaxy database's upkeep command while everything else comes from the shared credentials file (or
 now, <code>config.json</code>).</p>
 <h2 id="saving-settings">Saving settings</h2>
 <p>The writer (<code>planetgen.util.settings_writer</code>) is the only thing that writes
@@ -1647,7 +1645,7 @@ service's own environment -- not an Apache <code>SetEnv</code>, which never reac
 <code>os.environ</code> under mod_wsgi -- a systemd <code>EnvironmentFile</code>, a launchd
 <code>EnvironmentVariables</code>, or a shell export) remain the way to override
 one of those defaults for a single process, most importantly the
-per-instance database name <code>planetgen-orbits@.service</code> needs.</p>
+per-command database name the engine's calendar sets.</p>
 <h3 id="planetgen_workers-not-a-configjson-option"><code>PLANETGEN_WORKERS</code>: not a <code>config.json</code> option</h3>
 <p>The number of worker processes a generation run uses is set by <code>--workers N</code> on the <code>planetgen</code> command, else by the
 <code>PLANETGEN_WORKERS</code> environment variable (a number, or <code>auto</code>); with neither, a run uses 80% of the cores (one fewer when

@@ -29,7 +29,7 @@ import time
 from planetgen import _version
 from planetgen.admin import updateguard
 from planetgen.db import store
-from planetgen.queue import controls, dbsignal, diskgate, jobhost, lightjobs, pressure, pressurelearn, redisqueue, supervisor, waitfor
+from planetgen.queue import controls, dbsignal, diskgate, jobhost, lightjobs, pressure, pressurelearn, redisqueue, schedule, supervisor, waitfor
 from planetgen.util import log, sdnotify
 
 WAIT_SECONDS = 2.0
@@ -102,6 +102,11 @@ def wait_to_start(stopping, watchdog, sleep=time.sleep):
     return None
 
 
+def galaxy_databases():
+    """The names of the galaxy databases on the server, which the calendar's upkeep runs for one by one."""
+    return [entry["name"] for entry in store.list_databases(store.DEFAULT_MYSQL_CONFIG)]
+
+
 def build(args, stopping, watchdog):
     """The supervisor with its duties, made once MySQL and Redis answer (waited for, never given up on); returns `(loop, parts)` where `parts` are what must be closed at the end."""
     stop = lambda: bool(stopping)  # noqa: E731
@@ -125,7 +130,8 @@ def build(args, stopping, watchdog):
     lights.also_held = launches.holders      # each hand-out is judged against the claims of the other (OPS.230)
     lights.hold = hold
     requests = controls.Controls(connection, launches=launches)     # before the launcher: a request to stop is seen before the next hand-out (OPS.234)
-    duties = (supervisor.LostRuns(connection), supervisor.Reconciler(connection), supervisor.RunStarts(connection), supervisor.RunWatches(connection), controller, database, disk, requests, lights, launches)
+    calendar = schedule.Schedule(connection, store.get_control_connection, galaxy_databases)      # OPS.442: the orbits, tiles, smoke and warm-up timers
+    duties = (supervisor.LostRuns(connection), supervisor.Reconciler(connection), supervisor.RunStarts(connection), supervisor.RunWatches(connection), controller, database, disk, requests, lights, calendar, launches)
     loop = supervisor.Supervisor(supervisor.SystemClock(), supervisor.RedisStore(connection), supervisor.ProcessTable(), duties=duties,
                                  stop=lambda: should_stop(stopping), on_turn=watchdog.ping)
     watchdog.supervisor = loop

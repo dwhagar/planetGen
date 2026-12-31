@@ -3,8 +3,8 @@
 """
 The whole-galaxy build of the Galaxy Map's node cache (PERF.233): every node of every level the database holds, built into a
 new cache beside the live one and swapped in when it is complete, so visitors never meet an empty cache and a killed run
-leaves the old cache serving. Its own nightly timer runs it through `planetgen.cli.tiles`
-(`examples/maintenance/planetgen-tiles@.timer`, at 05:00, after the hour of the monthly orbital update).
+leaves the old cache serving. The job engine's calendar runs it through `planetgen.cli.tiles`
+(`planetgen/queue/schedule.py`, at 05:00, after the monthly orbital update has ended).
 
 A "tile" is a node (`planetgen.db.nodes`, `web/lib/tilecache.py`): one per block of each level of the ladder that holds a
 generated sector or a pre-placed object, and one per generated sector. The map's address space is 23.9 billion cells, so

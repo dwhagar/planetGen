@@ -643,3 +643,17 @@ CREATE TABLE IF NOT EXISTS engine_run_records (
 
     KEY idx_engine_run_records_updated (updated_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- v28 (OPS.442): the engine's calendar (`planetgen/queue/schedule.py`). One row for each piece of upkeep (orbits, tiles, the warm-up after the tiles, smoke) and galaxy database (the empty name for a
+-- piece that is not per database): when it last started and ended (Unix seconds), how it ended (`done`, `failed`, `lost`) and the light job it was. The last start is what catches up a night the host or
+-- the engine was down, as `Persistent=true` of the timers did.
+CREATE TABLE IF NOT EXISTS engine_schedule (
+    name           VARCHAR(32) NOT NULL,
+    database_name  VARCHAR(64) NOT NULL,
+    started_at     DOUBLE NULL,
+    ended_at       DOUBLE NULL,
+    result         VARCHAR(16) NULL,
+    job_id         VARCHAR(32) NULL,
+
+    PRIMARY KEY (name, database_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

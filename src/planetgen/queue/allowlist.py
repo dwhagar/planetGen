@@ -51,6 +51,7 @@ API_FUNCTIONS = frozenset({
     "planetgen.queue.api_jobs:generate_neighborhood",
     "planetgen.queue.api_jobs:regenerate_sector",
     "planetgen.queue.api_jobs:run_command",
+    "planetgen.queue.schedule:run_entry",              # the engine's calendar (OPS.442): the orbits, tiles, smoke and warm-up the timers used to start
     "planetgen.queue.pagejobs:build_answer",
     "planetgen.web.system_page:generate_in_process",    # the one-off system page (OPS.244)
     "planetgen.web.lib.estimatejob:work",               # the Generate size estimate (ADM.141)

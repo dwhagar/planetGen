@@ -200,43 +200,65 @@ render_systemd_unit() {
 #
 #   the job engine                planetgen-engine.service (examples/systemd; always on, restarts itself, OPS.434)
 #   the engine console            planetgen-console.service (examples/systemd; the live engine page and its event stream, OPS.437)
-#   the monthly orbit update       planetgen-orbits@.service/.timer (one timer instance per database)
 #   the unattended update          planetgen-update.timer (and the service it and the Update button start)
 #   the admin Update button        planetgen-update.path: the web user only creates <state folder>/update.request, this root-owned
 #                                  unit starts planetgen-update.service, which removes the request and runs update.sh
-#   the nightly map tile rebuild   planetgen-tiles@.service/.timer
-#   the nightly smoke run          planetgen-smoke.service/.timer, only with --with-smoke-timer (it needs a database account that
-#                                  may create and drop databases); once installed it is kept rendered like the others
+#   (the orbit update, the nightly tile rebuild and the smoke run are not units any more: the engine's calendar runs them, OPS.442, and a deploy
+#   stops, disables and removes the units of an older install: `retire_maintenance_units`)
 #
-# Options: --skip-update-timer, --skip-update-button, --skip-tiles-timer, --with-smoke-timer; --enable-all enables every requested
-# timer, the update timer too (a deploy enables only the orbit, tile, Update button and smoke units it installs for the first time, so a timer an
+# Options: --skip-update-timer, --skip-update-button; --enable-all enables every requested
+# timer, the update timer too (a deploy enables only the Update button unit it installs for the first time, so a timer an
 # operator disabled stays disabled, and never the update timer);
 # --credentials writes /etc/planetgen/maintenance.env (mode 600, MAINTENANCE_ENV_FILE overrides it) from the example when it is
-# missing; the remaining arguments are the databases to update monthly (default $PLANETGEN_MYSQL_DATABASE, then planetgen).
+# missing; the remaining arguments are ignored.
 # A unit already installed that differs from the rendered one (an older copy of the example, or another checkout) is replaced, and
 # the replacement is logged. A checkout, environment or state path that is empty or has a space or a special character is refused
 # (nothing is written). UNIT_STATE_DIR overrides the state folder deploy-paths.py gives. Linux with systemd only. Returns 1 when
 # something was refused or could not be done (it has said what); a deploy only warns.
 # The empty file the admin pages' Update button makes in the state folder; planetgen-update.path watches for it.
 UPDATE_REQUEST_NAME=update.request
+# OPS.442: the orbit update, the tile rebuild and the smoke run are the engine's calendar now. A host that had their units has them stopped, disabled and removed (no copy is kept
+# running beside the engine's, which would run each twice). Returns 0 when it removed something, 1 when there was nothing.
+retire_maintenance_units() {
+    local unit_dir="$1" found=1 file unit
+    for file in "$unit_dir"/planetgen-orbits@.service "$unit_dir"/planetgen-orbits@.timer "$unit_dir"/planetgen-tiles@.service "$unit_dir"/planetgen-tiles@.timer \
+                "$unit_dir"/planetgen-smoke.service "$unit_dir"/planetgen-smoke.timer; do
+        [[ -f "$file" ]] || continue
+        found=0
+        unit="$(basename "$file")"
+        case "$unit" in
+            *.timer)
+                local instance
+                if [[ "$unit" == *@.timer ]]; then
+                    for instance in "$unit_dir"/timers.target.wants/"${unit%@.timer}@"*.timer; do
+                        [[ -e "$instance" || -L "$instance" ]] || continue
+                        systemctl disable --now "$(basename "$instance")" >/dev/null 2>&1 || true
+                    done
+                else
+                    systemctl disable --now "$unit" >/dev/null 2>&1 || true
+                fi
+                ;;
+        esac
+        rm -f "$file" && log_info "systemd: removed $file (the engine's calendar runs it now)"
+    done
+    return "$found"
+}
+
 install_maintenance_units() {
     is_macos && return 0
     command -v systemctl >/dev/null 2>&1 || return 0
     local unit_dir="${SYSTEMD_UNIT_DIR:-/etc/systemd/system}" example="$SCRIPT_DIR/examples/maintenance"
-    local state="${UNIT_STATE_DIR:-}" update_timer=1 update_button=1 tiles_timer=1 smoke_timer=0 enable_all=0 credentials=0
-    local databases=() arg name db failed=0 changed=0 to_enable=() orbits_new=0 tiles_new=0
+    local state="${UNIT_STATE_DIR:-}" update_timer=1 update_button=1 enable_all=0 credentials=0
+    local arg name failed=0 changed=0 to_enable=()
     for arg in "$@"; do
         case "$arg" in
             --skip-update-timer) update_timer=0 ;;
             --skip-update-button) update_button=0 ;;
-            --skip-tiles-timer) tiles_timer=0 ;;
-            --with-smoke-timer) smoke_timer=1 ;;
             --enable-all) enable_all=1 ;;
             --credentials) credentials=1 ;;
-            *) databases+=("$arg") ;;
+            *) ;;
         esac
     done
-    (( ${#databases[@]} )) || databases=("${PLANETGEN_MYSQL_DATABASE:-planetgen}")
     [[ -n "$state" ]] || state="$(deploy_state_folder "$SCRIPT_DIR" "$PYTHON")"
     if ! unit_paths_are_safe "$SCRIPT_DIR" "$VENV" "$state"; then
         log_warning "the systemd units were not installed: the checkout ($SCRIPT_DIR), the virtual environment ($VENV) or the state folder ($state) is empty or has a space or a special character, which a unit file cannot hold safely."
@@ -273,36 +295,24 @@ install_maintenance_units() {
         return 0
     }
 
-    # The units in turn. The orbit and tile timers are templates, enabled once per database further down; orbits_new
-    # and tiles_new remember that a template was installed just now, which a deploy enables (and nothing else).
+    # The units in turn.
     # The job engine (OPS.434): always on, started now when it is new. A deploy renders it again when the example changed and leaves it running; stage 1 (OPS.435) drains and restarts it when queue or generator code changed.
     place_unit planetgen-engine.service 1 planetgen-engine.service
     place_unit planetgen-console.service 1 planetgen-console.service          # OPS.437: the live engine page; a console that is down never touches a run
-    place_unit planetgen-orbits@.service 1
-    place_unit planetgen-orbits@.timer 1
-    [[ "$UNIT_ACTION" == installed ]] && orbits_new=1
     # The update service is what both the timer and the Update button start, so it is wanted when either is; the timer
     # itself is switched on only with --enable-all (the installer script, run by a person).
     place_unit planetgen-update.service $(( update_timer || update_button ))
     place_unit planetgen-update.timer "$update_timer"
     (( update_timer )) && (( enable_all )) && to_enable+=(planetgen-update.timer)
     place_unit planetgen-update.path "$update_button" planetgen-update.path
-    place_unit planetgen-tiles@.service "$tiles_timer"
-    place_unit planetgen-tiles@.timer "$tiles_timer"
-    [[ "$UNIT_ACTION" == installed ]] && tiles_new=1
-    place_unit planetgen-smoke.service "$smoke_timer"
-    place_unit planetgen-smoke.timer "$smoke_timer" planetgen-smoke.timer
-    for db in "${databases[@]}"; do
-        if (( enable_all || orbits_new )); then to_enable+=("planetgen-orbits@${db}.timer"); fi
-        if (( tiles_timer )) && (( enable_all || tiles_new )); then to_enable+=("planetgen-tiles@${db}.timer"); fi
-    done
+    retire_maintenance_units "$unit_dir" && changed=1
 
     if (( credentials )); then
         local env_file="${MAINTENANCE_ENV_FILE:-/etc/planetgen/maintenance.env}"
         if [[ -f "$env_file" ]]; then
             log_info "$env_file already exists; left alone."
-        elif mkdir -p "$(dirname "$env_file")" && install -m 600 "$example/maintenance.env.example" "$env_file"; then
-            log_info "wrote $env_file (mode 600) from maintenance.env.example: edit it with the read-write MySQL account before the first scheduled run."
+        elif mkdir -p "$(dirname "$env_file")" && { install -m 640 -g www-data "$example/maintenance.env.example" "$env_file" 2>/dev/null || install -m 600 "$example/maintenance.env.example" "$env_file"; }; then
+            log_info "wrote $env_file (mode 640 and group www-data, which the engine reads; mode 600 where there is no such group) from maintenance.env.example: edit it with the read-write MySQL account before the first scheduled run."
         else
             log_warning "could not write $env_file."
             failed=1

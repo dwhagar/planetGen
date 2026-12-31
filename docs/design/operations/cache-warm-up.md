@@ -101,7 +101,7 @@ Every `planetgen warm` that runs a warm-up appends it to `warmup.log` in the log
 - It checks the data's stamp before the swap: a change meanwhile deletes just the nodes it touched, and those are built again.
 - It refuses to start unless twice the projected size is free, saying the figures.
 - `prune` counts only the nodes a visit asked for: the built-ahead ones (this build's and the warm-up's) carry their own bound, the galaxy, so `cache.max_mb` is the allowance of what visits add on top; a cache of nothing but built-ahead nodes past the budget still stops the warm-up.
-- `examples/maintenance/planetgen-tiles@.timer` runs it at 05:00 and then `planetgen warm` rebuilds the lists, objects and search.
+- The job engine's calendar (`planetgen/queue/schedule.py`) runs it at 05:00 and then `planetgen warm` rebuilds the lists, objects and search.
 
 ## Done when
 
