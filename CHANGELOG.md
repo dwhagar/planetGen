@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5456+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The Earth-analog baseline is renewed on the shared train: an Earth twin 4.1 K warm and 10.4 kPa high, class M 86 of 140.
+
+### Changed
+- `scripts/data/earth_analog_baseline.json` is drawn again (800 sample trials, 140 Earth-water trials) with the body clock, the life start, the air history and the epoch-stepped air modules; the Earth-water row is 292.1 K, 111.7 kPa and class M 86 of 140 (the head before gave 294.1 K, 104.5 kPa and 76), an open finding.
+
 ## [8.0.5455+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A star's disk-loss time is drawn once per mass instead of on every read of a body's age.
