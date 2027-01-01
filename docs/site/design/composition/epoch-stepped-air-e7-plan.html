@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E7 (GEN.2243): the swap, read and sliced (build plan, 12-26) - planetGen docs</title>
+<meta name="description" content="Written 7:30 PM EST 12-26 after reading the end-only path, to say what the swap touches and to cut it into pieces that each merge without moving output until the last.">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/composition/epoch-stepped-air-e7-plan.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/composition/epoch-stepped-air-e7-plan.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="e7-gen2243-the-swap-read-and-sliced-build-plan-12-26">E7 (GEN.2243): the swap, read and sliced (build plan, 12-26)</h1><p class="meta">docs/design/composition/epoch-stepped-air-e7-plan.md</p><details class="toc"><summary>On this page (5 headings)</summary><ul><li style="margin-left:0px"><a href="#what-the-end-only-path-is-today">What the end-only path is today</a></li><li style="margin-left:0px"><a href="#what-the-swap-replaces-and-what-it-keeps">What the swap replaces, and what it keeps</a></li><li style="margin-left:0px"><a href="#slices-each-merges-alone-only-e7e-moves-output">Slices (each merges alone; only E7e moves output)</a></li><li style="margin-left:0px"><a href="#prerequisites-from-the-census-plan">Prerequisites, from the census plan</a></li><li style="margin-left:0px"><a href="#cost-and-risk">Cost and risk</a></li></ul></details>
+<p>Written 7:30 PM EST 12-26 after reading the end-only path, to say what the swap touches and to cut it into pieces that each merge without moving output until the last. E1 to E6 are in PR 8004 (modules nothing reads). Nothing here is built yet.</p>
+<h2 id="what-the-end-only-path-is-today">What the end-only path is today</h2>
+<ul>
+<li><code>air_final.make</code> (219 lines) solves one air at the star's present age: it calls <code>surface_air.solve(setting, start_k)</code> once, then, for an air of 500 Pa or more, <code>air_history.follow</code> (GEN.1921) to pick the steady state its own history reaches, keeps <code>air_replay</code>, <code>air_input</code>, <code>retention_cap_pa</code> and <code>co2_sink</code> on the planet for the life stage, applies an oddity's air (<code>air_branches</code>) and stores the greenhouse factor.</li>
+<li><code>surface_air._solve</code> (about 300 lines, <code>surface_air.py</code> 1433 in all) is a balance, not a history: each step takes <code>_shares</code> (the share of each delivered element the surface holds at the step's temperature: <code>surface_pressure.degassed_share</code> times an efficiency per element), the late accretion (<code>_late_accretion</code>), freeze-out (<code>freeze_out</code>), dissolution (<code>_dissolve</code>), hydrate holding, photolysis (<code>_photolysed</code>), weathering and the carbon sink, then the greenhouse table (<code>atmosphere_state</code>) for the temperature, and repeats damped to a fixed point.</li>
+<li>The life stage then adds to that air after the fact: <code>biogenic_oxygen.apply</code> (oxygen, capped at 35.5 kPa by the fire limit), <code>life_air.apply_gases</code> (the ledger gases), <code>biogenic_oxygen.rebalance_co2</code> (the carbon balance again at the new temperature).</li>
+<li><code>air_history</code> already holds the clocks (E0 of the old plan), the temperature path, an oxygen trajectory and a ledger-gas trajectory, read by nothing but tests.</li>
+</ul>
+<h2 id="what-the-swap-replaces-and-what-it-keeps">What the swap replaces, and what it keeps</h2>
+<p>Keep: <code>surface_air.Setting</code>, the greenhouse table and <code>atmosphere_state</code> (the temperature of a given gas set and light), <code>gas_equilibrium</code> (speciation), <code>air_branches</code> (oddities, a label of the final state), the <code>Planet</code> fields the air is stored in. Replace: the <strong>gas inventory</strong> (which gases, how much), which today is the balance of <code>_shares</code> and the post-hoc life stage, with the end state of the epoch history of <code>air_integrator</code> over the laws of <code>air_fluxes</code>, <code>air_nitrogen</code> and <code>air_life</code>. The final climate solve stays and reads the history's last state.</p>
+<h2 id="slices-each-merges-alone-only-e7e-moves-output">Slices (each merges alone; only E7e moves output)</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Slice</th>
+<th>What</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E7a</td>
+<td><code>air_epoch.initial_state(body, setting)</code>: the formation inventory of a body as an <code>AirState</code> (mantle volatiles from <code>mixture_rocky.rocky_inventory</code>, the nebula inheritance and the late accretion as <code>delivery_flux</code> pulses, the core's nitrogen share from <code>nitrogen_budget</code>); test: the element totals equal the present path's inventory</td>
+<td>none</td>
+</tr>
+<tr>
+<td>E7b</td>
+<td><code>air_epoch.laws(body, setting, steps)</code>: the laws of a body at each step from its clocks (<code>air_history.Step</code>): outgassing share from <code>interior_heat</code>, escape from <code>thermosphere</code> through <code>air_fluxes</code>, weathering at the step's temperature, photolysis, and the class fluxes of <code>life_power.class_flux</code> through <code>air_life</code> once GEN.2226 and 2228 are merged; temperatures from the anchored solves of <code>air_history.temperatures</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>E7c</td>
+<td><strong>The comparison harness</strong> (<code>scripts/air_epoch_compare.py</code>, no stored change): for N generated systems run the history beside the present path and report, per body, the dominant gas, N<sub>2</sub>, O<sub>2</sub>, CO<sub>2</sub>, Ar partials and the element balance of each; this is E0 and the 200-system check of E2 in one tool, and it is the meter the mini loops read</td>
+<td>none</td>
+</tr>
+<tr>
+<td>E7d</td>
+<td>Loss law (GEN.2213, GEN.2204) as one per-species module on <code>air_fluxes.escape_flux</code>, called by E7b</td>
+<td>none until E7e</td>
+</tr>
+<tr>
+<td>E7e</td>
+<td>The swap: <code>air_final.make</code> takes the history's last state as the air before the climate solve; remove <code>life._build_oxygen</code>'s counterpart <code>biogenic_oxygen.apply</code> cap path, <code>life_air.apply_gases</code>, the backwards <code>air_history</code>, the Earth levelling (<code>EARTH_ANCHORS</code> of <code>air_fluxes</code>: <code>rate_over_modern</code>, the net burial share, <code>EARTH_REDUCTANT_MOL_YR</code>, <code>HEAT_FLUX_EARTH_W_M2</code> as divisor, the cycle-share dial of GEN.1720), the 0.35 atm cap for <code>flame_limit</code>, the class edge test; store the history (GEN.1745 slice 4); new epoch</td>
+<td><strong>moves everything about an air</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="prerequisites-from-the-census-plan">Prerequisites, from the census plan</h2>
+<p>GEN.2226 and GEN.2228 (life power's oxygen source and nitrogen fluxes, PRs 7997 and 8000), GEN.2203 (the class label reads the finished body), GEN.2145 and the clock items on the shared branch, the loss law module (GEN.2213) for E7d. The Earth anchors above each need a registered stand-in with its tier before E7e (<code>air_fluxes.EARTH_ANCHORS</code> names them).</p>
+<h2 id="cost-and-risk">Cost and risk</h2>
+<p><code>air_final.make</code> calls the solver once; the history calls the greenhouse table at the anchored steps (at most <code>air_history.MAX_ANCHORS</code> full solves, 60 to 600 ms each) and the integrator between them. The design's ceiling (1.5 s median, 10 s worst per body) is the test of E7b; the thick-air slowness of the census plan (seed 50045) must be fixed first or the history will multiply it. The riskiest piece is the temperature coupling inside a Newton step: E7b reads the temperature from the anchored path (as <code>air_history.temperatures</code> does) and does not solve the greenhouse inside the integrator.</p>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>
