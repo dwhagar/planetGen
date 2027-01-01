@@ -148,7 +148,7 @@ def test_gates_are_kinds_not_degrees():
 
 
 def test_the_ice_gas_giant_overlap_is_a_shoulder_not_a_cut():
-    scored = cf.scores(body(body_type="g", mass_earth=40.0))
+    scored = cf.scores(body(body_type="g", mass_earth=40.0, heavy_share=0.45, ice_share=0.4))       # GEN.2219: the line is the heavy-element share, not the mass
     assert scored["J"] == 1.0 and 0.0 < scored["I"] < 1.0
 
 

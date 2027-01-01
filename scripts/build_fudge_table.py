@@ -61,11 +61,12 @@ TOP_CONTRIBUTORS = 5
 """int: How many rows are named as the makers of a width."""
 FALLBACK_SCORES = {
     "mass_earth": 5.2, "gravity_g": 3.3, "temperature_k": 3.9, "pressure_pa": 3.3, "ocean_fraction": 3.6, "water_mass_fraction": 3.6, "ammonia_water_mass_fraction": 3.6,
+    "heavy_element_fraction": 5.2, "ice_share_of_heavy": 5.2,
     "o2_partial_pa": 3.5, "co2_partial_pa": 3.5, "share_co2": 3.5, "share_h2": 3.5, "share_so2": 3.5, "share_ch4": 3.5, "reducing_share": 3.5,
     "hottest_region_k": 5.1, "coldest_region_k": 5.1, "day_temperature_k": 5.1, "night_temperature_k": 5.1, "wet_bulb_c": 5.1, "relative_humidity": 5.1,
 }
 """dict: The mean unreliability score of the area that makes each quantity (the ranking report of 11-06, section 2b): the stand-in of registry row FT1."""
-FALLBACK_BASE = {"mass_earth": 0.510826, "gravity_g": 0.105361}
+FALLBACK_BASE = {"mass_earth": 0.510826, "gravity_g": 0.105361, "heavy_element_fraction": 0.05, "ice_share_of_heavy": 0.03}
 """dict: The hand shoulders the class fit had before the table (a mass, 40 percent: the log of 1 / 0.6; a gravity, 10 percent: the log of 1 / 0.9), in the width's unit. The frozen
 sample cannot move the mass or the gravity (both are fixed before the end stages it makes again), so they keep these, scaled by `1 + score / 12` (registry row FT1); a measured run that moves the
 mass law and the radius law with the population held (GEN.1318) replaces them."""
@@ -77,7 +78,7 @@ LOG_QUANTITIES = ("gravity_g", "pressure_pa", "mass_earth", "o2_partial_pa", "co
 """tuple: The quantities that move by orders of magnitude: their movement and width are natural logs of a ratio (the same list as `stand_in_sensitivity.LOG_QUANTITIES`)."""
 EPSILON = 1.0e-9
 """float: A movement no larger than this is no movement."""
-SHARES = ("ocean_fraction", "water_mass_fraction", "ammonia_water_mass_fraction", "share_co2", "share_h2", "share_so2", "share_ch4", "reducing_share", "relative_humidity")
+SHARES = ("heavy_element_fraction", "ice_share_of_heavy", "ocean_fraction", "water_mass_fraction", "ammonia_water_mass_fraction", "share_co2", "share_h2", "share_so2", "share_ch4", "reducing_share", "relative_humidity")
 """tuple: The quantities that are shares or fractions: they stop at 0 and at 1, and the nearer stop acts as an edge when a cap is worked out (registry row FT4)."""
 
 

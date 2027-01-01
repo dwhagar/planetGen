@@ -755,7 +755,13 @@ def test_a_pressure_that_falls_to_a_vacuum_is_airless(monkeypatch):
     monkeypatch.setattr(sa.mixture_draw, "draw_mixture", fails_after_the_first)
     solved = []
     real_solve = sa.solve
-    monkeypatch.setattr(sa, "solve", lambda *args: solved.append(real_solve(*args)) or solved[-1])
+
+    def solve_counting_its_own_calls(*args):
+        calls.clear()          # GEN.2008: the air can be made a second time on the regime the real ocean gives; each solve has its own first equilibrium that succeeds, then the failure
+        solved.append(real_solve(*args))
+        return solved[-1]
+
+    monkeypatch.setattr(sa, "solve", solve_counting_its_own_calls)
     planet = _earth_like_planet()                  # GEN.1580: at an Earth-like pressure a failure is not a vacuum: the body keeps the last air the equilibrium solved, unsettled
     assert planet.atmospheric_pressure > 0.0 and solved and not solved[0].converged
     assert len(calls) == 2 + sa.MAX_EQUILIBRIUM_STALLS                # the fixed point stepped back a few times first

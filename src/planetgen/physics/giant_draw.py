@@ -35,7 +35,7 @@ import math
 from planetgen import tuning
 from planetgen.physics import star_age
 from planetgen.physics import (bulk_composition, bulk_draw, climate_draws, composition_text, constants, eclipses, giant_interior,
-                               giant_radius, orbit_elements, radiation_field, rogue_surface, unit_registry as units)
+                               giant_composition, giant_radius, orbit_elements, radiation_field, rogue_surface, unit_registry as units)
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -47,7 +47,7 @@ SOURCES = {
     "sestovic2018": "[R4029]:A74 (hot-giant inflation)",
 }
 
-ICE, GAS = "ice", "gas"
+ICE, GAS = giant_composition.ICE, giant_composition.GAS
 """str: The two regimes of a giant (`regime_of`)."""
 ICE_GIANT_MAX_EARTH = tuning.GIANT_NO_GAS_CORE_MAX_EARTH
 """float: The heaviest ice giant, Earth masses: a core that found no gas stops growing here (`planet_mass`); heavier is a gas giant."""
@@ -57,12 +57,9 @@ HEAVY_FRACTION = (0.75, 0.95)
 ([R0710] give M_Z = M below 14.7). Ice giants are 5 to 25 percent hydrogen and helium (Uranus and Neptune about 10 to 20
 percent, [R1892], READ as a range, not a fit). A gas giant takes the law."""
 
-ENVELOPE_Z = {ICE: (5.0, 30.0), GAS: (1.0, 8.0)}
-"""dict: The envelope's heavy-element mass fraction as a multiple of the star's Z, log-uniform, by regime; a stand-in range (Jupiter's
-atmosphere is 3 to 4 times solar, Saturn's about 10, Uranus and Neptune 20 to 100 in carbon) until a source gives the law."""
-
 MAX_ENVELOPE_Z = 0.5
-"""float: The most heavy elements an envelope holds, as a fraction of its mass."""
+"""float: The most heavy elements an envelope holds, as a fraction of its mass: a layer more than half heavy elements is a mantle, not an envelope. An ice giant's
+enrichment of 80 times (`giant_composition.ENRICHMENT`) at a Sun-like Z is 0.61 by `giant_composition.envelope_z_of`; the cap holds the top of the range at this (GEN.2221)."""
 
 WATER_SHARE_OF_HEAVY = {ICE: (0.30, 0.60), GAS: (0.10, 0.30)}
 """dict: For a giant born beyond the snow line, the water's share of its heavy elements, uniform; a stand-in range. Ammonia and
@@ -103,9 +100,7 @@ def heavy_fraction_of(planet):
     """The heavy elements' share of a giant's mass from its stored bulk composition (the metal, rock, water and ice and the envelope's
     own heavy elements), or `None` where none is stored yet."""
     bulk = bulk_composition.bulk_fractions(planet)
-    if bulk is None:
-        return None
-    return bulk.metal + bulk.rock + bulk.water + bulk.ice + bulk.envelope * (bulk.envelope_z or 0.0)
+    return None if bulk is None else giant_composition.heavy_element_fraction(bulk)
 
 
 def own_flux_w_m2(planet, heavy_fraction=None):
@@ -131,16 +126,22 @@ def effective_temperature_k(flux_w_m2, own_w_m2):
     return (starlight_k ** 4 + own_w_m2 / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25
 
 
-def regime_of(mass_earth):
-    """`ICE` for a giant of at most `ICE_GIANT_MAX_EARTH` Earth masses, else `GAS`."""
-    return ICE if mass_earth <= ICE_GIANT_MAX_EARTH else GAS
+def found_no_gas(mass_earth):
+    """Whether a giant is a core that found no gas (at most `ICE_GIANT_MAX_EARTH` Earth masses, `planet_mass`): its heavy elements are nearly all its mass. Heavier ones ran away."""
+    return mass_earth <= ICE_GIANT_MAX_EARTH
 
 
-def _heavy_mass_earth(regime, mass_earth):
-    if regime == GAS:
+def _heavy_mass_earth(mass_earth):
+    """A giant's heavy-element mass, Earth masses, by how it formed: a core that found no gas takes `HEAVY_FRACTION` of its mass, a runaway giant the [R0710] law with its scatter (GEN.2220: the regime is read from this)."""
+    if not found_no_gas(mass_earth):
         return giant_radius.heavy_mass_earth(mass_earth)
     low, high = HEAVY_FRACTION
     return draw.uniform(low, high) * mass_earth
+
+
+def _envelope_z(regime, ratios):
+    """The envelope's heavy-element mass fraction: the regime's enrichment over the star's, log-uniform (`giant_composition.ENRICHMENT`, GEN.2221), as a mass fraction (`envelope_z_of`), held at `MAX_ENVELOPE_Z`."""
+    return min(MAX_ENVELOPE_Z, giant_composition.envelope_z_of(log_uniform(*giant_composition.ENRICHMENT[regime]), ratios.z))
 
 
 def _table_core_earth(mass_earth, heavy_earth, envelope_z):
@@ -228,15 +229,14 @@ def draw_giant(planet, radius_given, fallback_radius_km):
     """
     mass_earth = _kg_to_mearth(planet.mass)
     ratios = bulk_draw.host_ratios(planet.star)
-    regime = regime_of(mass_earth)
-    z_low, z_high = ENVELOPE_Z[regime]
-    envelope_z = min(MAX_ENVELOPE_Z, ratios.z * log_uniform(z_low, z_high))
-    heavy_earth = _heavy_mass_earth(regime, mass_earth)
+    heavy_earth = _heavy_mass_earth(mass_earth)
+    regime = giant_composition.regime_of_share(heavy_earth / mass_earth)         # GEN.2220: the heavy elements decide the regime, not the mass
+    envelope_z = _envelope_z(regime, ratios)
     flux_w_m2 = starlight_w_m2(planet)
     ice_shares = None
     setattr(planet, SETTLE_ATTRIBUTE, None)
     if not radius_given:
-        core_earth = None if flux_w_m2 is None else _table_core_earth(mass_earth, heavy_earth, envelope_z)
+        core_earth = None if flux_w_m2 is None or regime == ICE else _table_core_earth(mass_earth, heavy_earth, envelope_z)       # GEN.2220: the tables are a gas giant's, the structure an ice giant's
         radius_km = None
         if core_earth is None and regime == ICE:
             ice_shares = _ice_shares(planet, regime)
@@ -246,7 +246,7 @@ def draw_giant(planet, radius_given, fallback_radius_km):
         elif core_earth is None:
             planet.radius = fallback_radius_km(planet.mass)
         else:
-            planet.radius = _table_radius_km(mass_earth, core_earth, flux_w_m2, planet.star.age)
+            planet.radius = _table_radius_km(mass_earth, core_earth, flux_w_m2, star_age.of_body(planet, "a giant's radius table", zero_is_age=True))
             setattr(planet, SETTLE_ATTRIBUTE, DrawnGiant(ratios, envelope_z, heavy_earth, planet.radius))
     _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2, ice_shares)
 
@@ -301,7 +301,7 @@ def settle(planet):
     if drawn is None or planet.is_moon:
         return False
     mass_earth = _kg_to_mearth(planet.mass)
-    regime = regime_of(mass_earth)
+    regime = giant_composition.regime_of_share(drawn.heavy_earth / mass_earth)
     core_earth = _table_core_earth(mass_earth, drawn.heavy_earth, drawn.envelope_z)
     if core_earth is None:
         return False
@@ -309,7 +309,7 @@ def settle(planet):
     flux_w_m2 = climate_draws.starlight_w_m2(planet.star.luminosity, light_au * constants.AU_TO_KM) \
         + radiation_field.companion_light_w_m2(planet.star, light_au)       # GEN.1441: the other stars' light too
     flux_w_m2 *= eclipses.kept_share(eclipses.light_factor_of(planet))       # GEN.1484: a circumbinary giant keeps the share its two stars' eclipses leave
-    radius_km = _table_radius_km(mass_earth, core_earth, flux_w_m2, planet.star.age)
+    radius_km = _table_radius_km(mass_earth, core_earth, flux_w_m2, star_age.of_body(planet, "a giant's radius table", zero_is_age=True))
     if abs(radius_km - drawn.radius_km) <= SETTLE_TOLERANCE * drawn.radius_km:
         return False
     stream = settle_stream(planet)

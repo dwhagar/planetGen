@@ -80,6 +80,7 @@ asteroid_belts = sa.Table(
     sa.Column('libration_phase_deg', mysql.DOUBLE(), nullable=True),
     sa.Column('mean_eccentricity', mysql.DOUBLE(), nullable=True),
     sa.Column('mean_inclination_deg', mysql.DOUBLE(), nullable=True),
+    sa.Column('event_age_yr', mysql.DOUBLE(), nullable=True),
     sa.Index('idx_asteroid_belts_density', 'density'),
     sa.Index('idx_asteroid_belts_parent', 'parent_type', 'parent_id'),
     sa.Index('idx_asteroid_belts_star_id', 'star_id'),

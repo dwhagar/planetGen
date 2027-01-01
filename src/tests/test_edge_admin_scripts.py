@@ -373,18 +373,19 @@ def test_update_orbits_first_run_sets_a_starting_point_then_advances(seeded, mon
     second = capsys.readouterr().out
     assert "years elapsed since the last update" in second
     lines = second.strip().splitlines()
-    assert lines[-3].startswith("Updated:")
-    assert lines[-2].startswith("Moved ")  # galactic motion, after the phases
+    assert lines[-4].startswith("Updated:")
+    assert lines[-3].startswith("Moved ")  # galactic motion, after the phases
+    assert lines[-2].startswith("Screened ")  # GEN.2160: the crossing screen, after the motion
     assert "entered a nebula" in lines[-1] and "left one" in lines[-1]  # GEN.107
 
 
-def test_update_orbits_reports_its_five_steps_to_the_progress_file(seeded, monkeypatch, tmp_path):
+def test_update_orbits_reports_its_six_steps_to_the_progress_file(seeded, monkeypatch, tmp_path):
     path = tmp_path / "progress.json"
     monkeypatch.setenv("PLANETGEN_PROGRESS_FILE", str(path))
     assert _run_main(orbits, mysql_argv(seeded), monkeypatch) == 0
     body = json.loads(path.read_text())
-    assert body["completed"] == body["total"] == len(orbits.STAGES) == 5
-    assert body["description"].startswith("Stage 5 of 5: ")
+    assert body["completed"] == body["total"] == len(orbits.STAGES) == 6
+    assert body["description"].startswith("Stage 6 of 6: ")
 
 
 def test_the_orbit_steps_report_how_far_they_are(seeded):

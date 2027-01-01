@@ -21,7 +21,9 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 | co2_partial_pa | 1.843 | ln of a ratio | measured | 18 | 0% | PT1 (30%) |
 | coldest_region_k | 2.347 | plain | measured | 15 | 0% | AM22 (32%) |
 | gravity_g | 0.1343 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
+| heavy_element_fraction | 0.07167 | plain | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
 | hottest_region_k | 4.839 | plain | measured | 15 | 0% | AM22 (28%) |
+| ice_share_of_heavy | 0.043 | plain | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
 | mass_earth | 0.7322 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
 | night_temperature_k | 2.366 | plain | measured | 15 | 0% | AM22 (31%) |
 | o2_partial_pa | 0.1394 | ln of a ratio | measured | 7 | 0% | AM23 (44%) |
@@ -36,7 +38,7 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 
 ## The stand-ins, largest share of any quantity first
 
-Every stand-in that makes at least 1 percent of the variance of a class quantity (20 of the 2058 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
+Every stand-in that makes at least 1 percent of the variance of a class quantity (20 of the 2069 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
 
 | Rank | Id | Section | Tier | Tweak | Score | Largest share | Width falls by | Shares of the quantities it moves | What it is |
 |---|---|---|---|---|---|---|---|---|---|

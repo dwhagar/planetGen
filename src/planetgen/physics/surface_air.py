@@ -123,6 +123,9 @@ ROOT_WIDENING_K = (0.5, 2.0, 8.0, 32.0)
 ROOT_XTOL_K = 1.0e-4
 """float: How close the root find brackets the temperature, K. The step map is as steep as 400 K per K at a carbon switch (GEN.1718), so a residual of `TOLERANCE_K` wants the iterate to 3e-4 K."""
 
+JUMP_RECHECK_K = 0.01
+"""float: The half width, K, of the bracket a root find tries first around the jump the one before it ended on (a numerical setting of the solver, derived: the jump does not move while the air swings across it)."""
+
 ROOT_RESIDUAL_K = 1.0
 """float: The residual, K, the root find accepts at a bracket it has closed to `ROOT_XTOL_K`. The step has steps in it where a threshold of the draw is crossed (a mixture switches, a hydrate holds), sub-K at the largest measured (0.6 K at key 20, GEN.1718);
 no temperature is its own answer closer than the step itself, so the root is that temperature. A jump of tens of K, or a pressure that is not its own answer, is not a root."""
@@ -955,6 +958,8 @@ def _solve(setting, start_temperature_k):
     """dict: What one step leaves to the next besides the temperature and the pressure it ends on (the water left over the ground, the flips of the ocean, the recipe kept from
     `FREEZE_AFTER`, the share of the sulfur that is oxidized, the escape pressure, and the carbon sink of the latest step for the life stage's second balance, GEN.1309 A), so a step can be
     run from a copy of it (GEN.1718)."""
+    aloft_memo = starlight_aloft.Reuse() if not setting.giant else starlight_aloft          # GEN.1964: a ground body's deposit is reused between near-identical airs (`starlight_aloft.Reuse`); a giant's is asked every time, as before
+
     def evaluate(temperature, ln_pressure, step, st, last):
         """One step of the fixed point from `temperature` and `ln_pressure`, with what the steps before left in `st` (which it updates): `("air", air)` when the air ends here (airless),
         `("stalled", None)` when the equilibrium of the gas stalls, and `("stepped", (mixture, partials, pressure, temperature, warming, condensed_kg, ocean, haze, albedo, ceiling_k, subject))`."""
@@ -1049,10 +1054,10 @@ def _solve(setting, start_temperature_k):
         albedo_of_step = setting.albedo_at(temperature, ocean)
         radiated_w_m2 = absorbed_w_m2 + setting.internal_flux_w_m2
         aloft_share, aloft_pressure_pa = haze.absorbed_share, haze.pressure_pa
-        if setting.giant and absorbed_w_m2 > 0.0:
-            # GEN.1717: a body with no ground has no surface to take the starlight the air's own gases took on the way down (the near-infrared bands of its water, methane and
+        if (setting.giant or (new_pressure >= starlight_aloft.THICK_AIR_PA and partials.get("H2O", 0.0) < tuning.ENVELOPE_WATER_SHARE * new_pressure)) and absorbed_w_m2 > 0.0:
+            # GEN.1964: a body with ground under a thick air (starlight_aloft.THICK_AIR_PA) takes the same share aloft (a steam-dominated air is left out: its table and its steady states are the GEN.1910 and GEN.2099 ones), GEN.1717: a body with no ground has no surface to take the starlight the air's own gases took on the way down (the near-infrared bands of its water, methane and
             # ammonia), so that share is deposited where it was taken, with the haze's
-            taken = starlight_aloft.combine(aloft_share, aloft_pressure_pa, starlight_aloft.of_air(partials, setting.gravity_m_s2, setting.star_temperature_k, temperature))
+            taken = starlight_aloft.combine(aloft_share, aloft_pressure_pa, aloft_memo.of_air(partials, setting.gravity_m_s2, setting.star_temperature_k, temperature))
             aloft_share, aloft_pressure_pa = taken.share, taken.pressure_pa or aloft_pressure_pa
         aloft_share = aloft_share * absorbed_w_m2 / radiated_w_m2
         warming = atmosphere_state.greenhouse_warming(partials, setting.gravity_m_s2, radiated_w_m2, aloft_share, aloft_pressure_pa)
@@ -1064,6 +1069,9 @@ def _solve(setting, start_temperature_k):
         if held_cool:       # GEN.1579: the hottest surface a moist state of this air can have, not one number for every air
             new_temperature = min(new_temperature, moist_limit.limit_k(partials, setting.gravity_m_s2))
         return "stepped", (mixture, partials, new_pressure, new_temperature, warming, condensed_kg, ocean, haze, albedo_of_step, ceiling_of_step, subject)
+
+    known_jump = []         # [temperature] of the jump the latest root find of this solve ended on
+    seen = {}               # (temperature, state, last air) -> what a run of `seek_root` found there, kept for the later root finds of this solve (a swinging air asks the same temperatures again)
 
     def seek_root(last, st_start, visited, center):
         """
@@ -1077,11 +1085,24 @@ def _solve(setting, start_temperature_k):
         """
         cache = {}
 
+        state_key = repr(sorted(st_start.items()))
+        last_key = last is None        # the step reads the last air only to answer an airless or stalled step
+
         def run(temperature):
+            key = (temperature, state_key, last_key)
+            if temperature not in cache and key in seen:
+                record, ln_in, state = seen[key]
+                cache[temperature] = (record, ln_in, _copy_state(state))        # the map is a function of the temperature and the state the steps left: a root find that asks again gets the answer it got
             if temperature not in cache:
                 guess = min(visited, key=lambda point: abs(point[0] - temperature))[3]
                 first = _copy_state(st_start)
-                outcome, record = evaluate(temperature, guess, ROOT_STEP, first, last)
+                if hasattr(aloft_memo, "holding"):
+                    aloft_memo.holding = True        # this run is read only for the pressure the step ends on (`record[2]`), which no deposit moves
+                try:
+                    outcome, record = evaluate(temperature, guess, ROOT_STEP, first, last)
+                finally:
+                    if hasattr(aloft_memo, "holding"):
+                        aloft_memo.holding = False
                 if outcome != "stepped":
                     raise _NoRoot()
                 ln_in = math.log(record[2])
@@ -1090,14 +1111,21 @@ def _solve(setting, start_temperature_k):
                 if outcome != "stepped":
                     raise _NoRoot()
                 cache[temperature] = (record, ln_in, state)
+                seen[key] = (record, ln_in, _copy_state(state))
             return cache[temperature][0][3] - temperature
 
         try:
-            recent = visited[-2 * SWING_STEPS:]
-            pairs = [(abs(a[0] - b[0]), min(a[0], b[0]), max(a[0], b[0])) for a in recent for b in recent if (a[2] - a[0]) * (b[2] - b[0]) < 0.0]
-            if not pairs:
-                return None
-            _width, cold, hot = min(pairs)        # the closest two starts of the swing that were answered on opposite sides
+            cold = hot = None
+            if known_jump:
+                cold, hot = known_jump[0] - JUMP_RECHECK_K, known_jump[0] + JUMP_RECHECK_K        # the jump the last root find ended on: a swinging air meets it again, so look there first
+                if cold == hot or run(cold) * run(hot) > 0.0:
+                    cold = hot = None
+            if cold is None:
+                recent = visited[-2 * SWING_STEPS:]
+                pairs = [(abs(a[0] - b[0]), min(a[0], b[0]), max(a[0], b[0])) for a in recent for b in recent if (a[2] - a[0]) * (b[2] - b[0]) < 0.0]
+                if not pairs:
+                    return None
+                _width, cold, hot = min(pairs)        # the closest two starts of the swing that were answered on opposite sides
             if cold == hot or run(cold) * run(hot) > 0.0:
                 for half in ROOT_WIDENING_K:       # the map has moved since (the escape is in the air now): look around the last iterate
                     cold, hot = center - half, center + half
@@ -1111,6 +1139,7 @@ def _solve(setting, start_temperature_k):
                 if abs(math.log(record[2]) - ln_in) < TOLERANCE_LN_P:
                     return record, ln_in, state, False, root
             above = root + 10.0 * ROOT_XTOL_K
+            known_jump[:] = [root]
             run(above)
             record, ln_in, state = cache[above]
             return record, ln_in, state, True, above

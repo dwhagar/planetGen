@@ -74,15 +74,22 @@ def test_a_world_whose_air_does_not_move_packs_under_the_limit_however_many_gase
     assert len(air_record.pack(air_record.Record(steps, ()))) < 8000 / 2
 
 
-def test_a_thin_air_a_giant_or_a_world_with_no_star_age_gets_no_record():
+def test_a_thin_air_gets_a_record_and_a_giant_or_a_body_that_cannot_hold_air_gets_none():
+    """GEN.2097: any pressure above nothing has a history; the quick gate (the cosmic shoreline) is what leaves a body out."""
     body = _a_world_with_air()
     assert air_record.record_of(body) is not None
     saved = body.atmospheric_pressure
-    body.atmospheric_pressure = air_record.MIN_AIR_PA - 1.0
+    body.atmospheric_pressure = 100.0
+    try:
+        assert air_record.record_of(body) is not None
+    finally:
+        body.atmospheric_pressure = saved
+    saved_gate = air_record.can_hold_air
+    air_record.can_hold_air = lambda body, starlight_w_m2=None: False
     try:
         assert air_record.record_of(body) is None
     finally:
-        body.atmospheric_pressure = saved
+        air_record.can_hold_air = saved_gate
     body.body_type = "g"
     try:
         assert air_record.record_of(body) is None
@@ -97,3 +104,14 @@ def test_the_steps_are_thinned_to_the_limit_keeping_the_first_the_last_and_the_s
     assert len(kept) <= air_record.MAX_STEPS + 1
     assert kept[0] is steps[0] and kept[-1] is steps[-1] and steps[40] in kept and steps[90] in kept
     assert [step.age_gyr for step in kept] == sorted(step.age_gyr for step in kept)
+
+
+def test_the_shoreline_gate_lets_an_earth_pass_and_stops_a_small_hot_rock():
+    """GEN.2097: an Earth at 1 AU holds an air; a body of a hundredth of a lunar mass in full sunlight past the shoreline does not."""
+    import types
+    from planetgen.physics import constants, radiation_field
+    star = types.SimpleNamespace(temperature=5772.0, luminosity=3.828e26, mass=1.989e30, age=4.6)
+    earth = types.SimpleNamespace(star=star, mass=5.972e24, radius=6371.0, distance=1.0, build=types.SimpleNamespace(air_light_au=1.0))
+    rock = types.SimpleNamespace(star=star, mass=7.0e20, radius=300.0, distance=0.3, build=types.SimpleNamespace(air_light_au=0.3))
+    assert air_record.can_hold_air(earth, constants.SOLAR_CONSTANT_W_M2)
+    assert not air_record.can_hold_air(rock, constants.SOLAR_CONSTANT_W_M2 / 0.09)

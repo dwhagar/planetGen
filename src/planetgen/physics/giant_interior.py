@@ -328,14 +328,14 @@ class GiantInterior:
         layers (tuple): `Layer`s from the top down.
         total_mass_earth (float): The body's mass.
         kind (str): `gas_giant`, `ice_giant` or `brown_dwarf`.
-        metallization_pressure_gpa (float): The drawn molecular-to-metallic pressure.
+        metallization_pressure_gpa (float or None): The drawn molecular-to-metallic pressure; `None` for an ice giant, which has no metallic hydrogen (GEN.2220).
         helium_depletion (float): The molecular envelope's helium share against the natal share; 1 with no rain.
     """
 
     layers: tuple
     total_mass_earth: float
     kind: str
-    metallization_pressure_gpa: float
+    metallization_pressure_gpa: float | None
     helium_depletion: float
 
     def layer(self, kind):
@@ -979,7 +979,6 @@ def _ice_giant(subject):
     heavy = subject.heavy_mass_earth
     z_out = min(subject.envelope_z, 0.5)
     envelope = (mass - heavy) / (1.0 - z_out)
-    p_mm_gpa = _log_uniform(*METALLIZATION_PRESSURE_RANGE_GPA)
     rock_fraction = draw.uniform(*ICE_GIANT_ROCK_FRACTION_RANGE) if subject.ice_shares else 1.0
     bin_ = _Bin(subject, refractory_share=rock_fraction)
     envelope_take = bin_.take(z_out * envelope, "ice")
@@ -1024,20 +1023,10 @@ def _ice_giant(subject):
     def inner_of(kind):
         return outer[index[kind] - 1] / radius_1bar if index[kind] > 0 else 0.0
 
-    radius_mm = profile.radius_at_pressure(p_mm_gpa * 1e9)
     envelope_inner = inner_of("molecular_envelope")
-    if radius_mm is not None and radius_mm > envelope_inner * radius_1bar:
-        upper = (profile.inner_mass[index["molecular_envelope"]] - profile.mass_inside(radius_mm)) / kg
-        mm_fraction = radius_mm / radius_1bar
-        parts = [("molecular_envelope", "molecular_fluid", upper, env_top, p_mm_gpa * 1e9, 1.0, mm_fraction),
-                 ("metallic_envelope", "metallic_fluid", envelope - upper, p_mm_gpa * 1e9, env_bottom, mm_fraction, envelope_inner)]
-    elif env_top >= p_mm_gpa * 1e9:
-        parts = [("metallic_envelope", "metallic_fluid", envelope, env_top, env_bottom, 1.0, envelope_inner)]
-    else:
-        parts = [("molecular_envelope", "molecular_fluid", envelope, env_top, env_bottom, 1.0, envelope_inner)]
-    for kind, state, layer_mass, top, bottom, top_radius, bottom_radius in parts:
-        heavy_part, helium, hydrogen = envelope_part(layer_mass)
-        layers.append(_layer(kind, state, top, bottom, heavy_part, helium, hydrogen, top_radius, bottom_radius))
+    # GEN.2220 (registry row GCL4): an ice giant's hydrogen is too little and too mixed with ices to reach the metallization pressure, so its envelope stays molecular
+    heavy_part, helium, hydrogen = envelope_part(envelope)
+    layers.append(_layer("molecular_envelope", "molecular_fluid", env_top, env_bottom, heavy_part, helium, hydrogen, 1.0, envelope_inner))
     if mantle > 0:
         top, bottom = profile.boundary_pressures(index["ice_mantle"])
         layers.append(_layer("ice_mantle", "ionic_fluid",       # `_fix_water` reads the boundary table for the state (GEN.1422)
@@ -1045,7 +1034,7 @@ def _ice_giant(subject):
     if core > 0:
         top, bottom = profile.boundary_pressures(index["rock_core"])
         layers.append(_layer("rock_core", "molten", top, bottom, core_take, 0.0, 0.0, outer[index["rock_core"]] / radius_1bar, 0.0))
-    return GiantInterior(tuple(_fix_water(layers, _temperature_function(profile))), mass, "ice_giant", p_mm_gpa, 1.0)
+    return GiantInterior(tuple(_fix_water(layers, _temperature_function(profile))), mass, "ice_giant", None, 1.0)
 
 
 def _brown_dwarf(subject):
@@ -1186,5 +1175,6 @@ def summarize_interior(body):
     keys = interior_wording_keys(body)
     kind, features = keys[0], keys[1:]
     pressure = body.metallization_pressure_gpa
-    sentences = [INTERIOR_KIND_WORDING[kind]] + [INTERIOR_FEATURE_WORDING[key].format(pressure=_pressure_text(pressure)) for key in features]
+    pressure_words = "" if pressure is None else _pressure_text(pressure)       # an ice giant has none (GEN.2220) and no wording that names one
+    sentences = [INTERIOR_KIND_WORDING[kind]] + [INTERIOR_FEATURE_WORDING[key].format(pressure=pressure_words) for key in features]
     return " ".join(sentences)

@@ -135,9 +135,11 @@ class AirState:
 
     Attributes:
         moles (dict): `{(place, species): mol}`; `DELIVERED` holds the negative of what has been delivered, every other place is never negative.
+        age_gyr (float or None): The age of the body at the start of the step the state is read in (set by `air_integrator.run`), for the laws that read a clock; `None` outside a run.
     """
 
     moles: dict = field(default_factory=dict)
+    age_gyr: object = None
 
     def get(self, place, species):
         """The moles of `species` in `place`; 0 for a pair not held."""
@@ -148,7 +150,7 @@ class AirState:
         return self.get(place, species)
 
     def copy(self):
-        return AirState(dict(self.moles))
+        return AirState(dict(self.moles), self.age_gyr)
 
     def add(self, place, species, moles):
         """Adds `moles` (negative: takes) to a pair, refusing an unknown place or species and a reservoir (any place but `DELIVERED`) that would go below zero by more than rounding."""

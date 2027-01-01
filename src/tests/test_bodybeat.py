@@ -37,6 +37,13 @@ def test_a_phase_of_generation_that_ends_is_progress_and_a_save_is_a_count_of_it
         assert beat.longest_gap() == 3.0
 
 
+def test_the_airs_made_again_on_a_second_lid_are_a_phase_with_their_real_count(redis_server):
+    now = [0.0]
+    with _beat(redis_server, now) as beat:
+        bodybeat.air_passes(1234)
+        assert beat.record()["phase"] == "Airs made again on a second lid: 1,234"
+
+
 def test_outside_a_unit_every_call_does_nothing():
     bodybeat.system("x")
     bodybeat.made()

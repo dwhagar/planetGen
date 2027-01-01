@@ -29,7 +29,7 @@
  },
  "inputs": {
   "registry": "acbad26127fc0cd3a94a38ce85f23c107a95afe1049264ce2ee6857601b74085",
-  "class_table": "2c91ce381d4af09b4f193dfd33d3106b86d4de62cd7e1166b6e4e28c75d025cf",
+  "class_table": "3311ed79ce4cfb54884ac81b03b3a9a63d2e785e5df0957aa97be74350c417f4",
   "matrix": "049545f797478f1a43659191671c706f41a3f7898af97a171d31d41b4357a132",
   "matrix_epoch": 150
  },
@@ -336,6 +336,27 @@
     }
    ]
   },
+  "heavy_element_fraction": {
+   "unit": "plain",
+   "basis": "fallback",
+   "rows": 0,
+   "clip": 0.25,
+   "sigma": 0.0,
+   "width": 0.071667,
+   "fallback_base": 0.05,
+   "tier": "T6",
+   "tweak": "L0",
+   "tuned_share": 0.0,
+   "contributors": [],
+   "edges": [
+    {
+     "edge": 0.5,
+     "cap": 0.25,
+     "binds": false,
+     "width": 0.071667
+    }
+   ]
+  },
   "hottest_region_k": {
    "unit": "plain",
    "basis": "measured",
@@ -411,11 +432,32 @@
     }
    ]
   },
+  "ice_share_of_heavy": {
+   "unit": "plain",
+   "basis": "fallback",
+   "rows": 0,
+   "clip": 0.05,
+   "sigma": 0.0,
+   "width": 0.043,
+   "fallback_base": 0.03,
+   "tier": "T6",
+   "tweak": "L0",
+   "tuned_share": 0.0,
+   "contributors": [],
+   "edges": [
+    {
+     "edge": 0.1,
+     "cap": 0.05,
+     "binds": false,
+     "width": 0.043
+    }
+   ]
+  },
   "mass_earth": {
    "unit": "ln",
    "basis": "fallback",
    "rows": 0,
-   "clip": 0.787471,
+   "clip": 1.354025,
    "sigma": 0.0,
    "width": 0.732184,
    "fallback_base": 0.510826,
@@ -432,21 +474,9 @@
     },
     {
      "edge": 1.5,
-     "cap": 0.94856,
+     "cap": 1.354025,
      "binds": false,
      "width": 0.732184
-    },
-    {
-     "edge": 10.0,
-     "cap": 0.626381,
-     "binds": true,
-     "width": 0.626381
-    },
-    {
-     "edge": 35.0,
-     "cap": 0.626381,
-     "binds": true,
-     "width": 0.626381
     }
    ]
   },

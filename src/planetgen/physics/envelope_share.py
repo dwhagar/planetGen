@@ -6,7 +6,7 @@ The envelope share of every body: the mass of a hydrogen-rich air over the mass 
 
 `envelope_mass_fraction` is the share of a body's mass that is a hydrogen-helium envelope. A giant stores the envelope its interior model
 holds (`giant_draw`). A rocky planet or moon was drawn with none (`bulk_draw`), but a small world can keep a deep hydrogen air (the
-class T gas dwarfs), and the body types (`planet_type`, GEN.1219) cut on this share, so a hydrogen-air dwarf must store the share its air
+gas dwarfs, classes I and T since GEN.2219), and the body types (`planet_type`, GEN.1219) cut on this share, so a hydrogen-air dwarf must store the share its air
 holds, not 0. Boss, 1:56 PM EDT 2026-10-31: store the true air share, the hydrogen-rich air's mass over the body's mass, not a class-based stand-in.
 
 For a rocky body the air column is its surface pressure times the area over the gravity, `4 pi R^4 P / (G M)`, over the mass `M`:

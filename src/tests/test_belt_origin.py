@@ -481,3 +481,22 @@ def test_a_joined_belt_sits_where_half_its_solids_are_and_a_single_stretch_is_dr
     assert joined.center_au > SNOW, "a disk with its tail is drawn out where its cold solids are, not at its inner edge"
     (belt,) = [b for b in build([rocky(1.0), giant(5.2)]) if b.origin == "outer-disk"]
     assert belt.center_au is None
+
+
+def test_a_collision_has_a_time_from_the_draw_that_said_it_happened():
+    """GEN.2143 (age fix C): the time is the law's own inverse, before the system's age, later for a larger draw, and no second draw is taken."""
+    age_yr = 4.0e9
+    chance = bo.collisional_debris_chance(age_yr)
+    early = bo.collisional_debris(1.0, 0.05, age_yr, 0.1 * chance)
+    late = bo.collisional_debris(1.0, 0.05, age_yr, 0.9 * chance)
+    assert 0.0 < early.age_yr < late.age_yr < age_yr
+    assert bo.collisional_debris_chance(late.age_yr) == pytest.approx(0.9 * chance)
+    assert bo.collisional_debris(1.0, 0.05, age_yr, chance * 1.01) is None
+
+
+def test_the_origin_of_a_debris_belt_carries_its_time_and_another_belt_carries_none():
+    debris = bo.Debris("collisional-debris", bo.COLLISIONAL_DEBRIS_MASS_EARTH, 0.5, 0.02, 1.5e9)
+    belts = build([rocky(1.0), giant(8.0)], debris=[debris])
+    rubble = [b for b in belts if b.origin == "collisional-debris"]
+    assert [b.event_age_yr for b in rubble] == [1.5e9]
+    assert all(b.event_age_yr is None for b in belts if b.origin != "collisional-debris")

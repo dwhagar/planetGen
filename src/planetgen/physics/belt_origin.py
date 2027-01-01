@@ -135,16 +135,17 @@ Jupiter), where it formed, its radius (km; `JUPITER_RADIUS_KM` for a giant that 
 (`Planet.min_orbit_distance`, AU; `None` where only the mass is known and five Hill radii are worked out from it) and the core it grew from
 (kg, `Planet.plan_core_kg` from the architecture's seed; `None` where the plan holds none, as for a body a request named)."""
 
-Debris = collections.namedtuple("Debris", ("cause", "mass_earth", "distance_au", "eccentricity"), defaults=(0.0,))
+Debris = collections.namedtuple("Debris", ("cause", "mass_earth", "distance_au", "eccentricity", "age_yr"), defaults=(0.0, None))
 """The event behind a belt of rubble: `cause` is 'collisional-debris', `mass_earth` the mass of the belt, `distance_au` the
-distance of the event."""
+distance of the event and `age_yr` its time on the system's clock, years since the star formed (`None` where the caller names none: the belt then
+grinds from the star's birth)."""
 
 Event = collections.namedtuple("Event", ("cause", "mass_earth", "giant_au", "text"))
 """One shaping cause of a belt: what it took (Earth masses), the giant that did it and the sentence."""
 
 BeltOrigin = collections.namedtuple("BeltOrigin", (
     "origin", "co_causes", "inner_au", "outer_au", "formation_snow_line_au", "primordial_mass_earth", "mass_earth", "cleared_earth",
-    "scattered_earth", "stirred", "history", "sentence", "cleared_spans", "center_au"), defaults=((), None))
+    "scattered_earth", "stirred", "history", "sentence", "cleared_spans", "center_au", "event_age_yr"), defaults=((), None, None))
 """A belt and where it came from: the formation cause, the others that coincide with it, the stretch, the snow line at formation, the mass it
 formed with, what is left, what the giants cleared, what an instability scattered, whether a giant stirs it, the shaping causes in order and
 the sentence for its page. `center_au` is the distance with half of its solids inside it, for a belt that joined several stretches of the disk (GEN.2196; None for one that is one stretch: it is drawn at its inner edge)."""
@@ -318,10 +319,16 @@ def collisional_debris_chance(age_yr):
     return 1.0 - math.exp(-COLLISIONAL_DEBRIS_PER_GYR * age_yr / 1.0e9)
 
 
+def collisional_debris_age_yr(u):
+    """The time of a collision on the system's clock, years, from the same draw `u` that said it happened (GEN.2143, age fix C): the draw is below the chance for the age, and `-ln(1 - u)` over the rate
+    is the time at which the cumulative chance `1 - exp(-rate t)` reaches `u`, so the time is the law's own (the chance of one before `t` is as `t` grows) and no second draw is taken."""
+    return -math.log1p(-u) / COLLISIONAL_DEBRIS_PER_GYR * 1.0e9
+
+
 def collisional_debris(distance_au, eccentricity, age_yr, u):
-    """The `Debris` of a collision at `distance_au` if the draw `u` (uniform, 0 to 1) is under the chance for `age_yr`, else `None`."""
+    """The `Debris` of a collision at `distance_au` if the draw `u` (uniform, 0 to 1) is under the chance for `age_yr`, else `None`; it carries its time (`collisional_debris_age_yr`)."""
     if u < collisional_debris_chance(age_yr):
-        return Debris("collisional-debris", COLLISIONAL_DEBRIS_MASS_EARTH, distance_au, eccentricity)
+        return Debris("collisional-debris", COLLISIONAL_DEBRIS_MASS_EARTH, distance_au, eccentricity, collisional_debris_age_yr(u))
     return None
 
 
@@ -330,7 +337,7 @@ def _debris_candidate(debris):
         raise BeltOriginError(f"debris cause {debris.cause!r} is not collisional-debris")
     width = max(debris.eccentricity, DEBRIS_MIN_WIDTH)
     return _candidate(debris.cause, debris.distance_au * (1.0 - width), debris.distance_au * (1.0 + width), event_au=debris.distance_au,
-                      mass_earth=debris.mass_earth)
+                      mass_earth=debris.mass_earth, event_age_yr=debris.age_yr)
 
 
 # --- the shaping causes -----------------------------------------------------------------------------------------------------------------
@@ -503,7 +510,7 @@ def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au,
     taken_spans = _gaps_between(lower, upper, remaining)
     center = _center_au(lower, upper, mass) if joined else None
     return BeltOrigin(candidate["cause"], tuple(candidate["co"]), lower, upper, formation_snow_line_au, primordial, left, cleared, scattered,
-                      stirred, tuple(history), sentence, taken_spans, center)
+                      stirred, tuple(history), sentence, taken_spans, center, fields.get("event_age_yr") if candidate["cause"] == "collisional-debris" else None)
 
 
 def build(chain, star_mass_kg, snow_line_au, formation_snow_line_au, growth_limit_au, disk_edge_au, u=0.5, debris=(), metal_ratio=1.0,

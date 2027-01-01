@@ -28415,7 +28415,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L1",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.SHORELINE_K 3.85e-4: the geometric middle of the window 3.0e-4 to 6.6e-4 that Titan, Pluto and Triton (lower bound) and Ganymede (upper bound) leave"
         },
         {
@@ -28453,7 +28453,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L2",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.VERDICT_EDGES (0.7, 1.0, 2.5, 30.0): the shoreline ratios under which a body holds a dense, moderate, tenuous or trace air and over which it holds none"
         },
         {
@@ -28495,7 +28495,7 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L3",
-          "unread": "by design",
+          "unread": null,
           "what": "RETIRED (GEN.1558: the stepped caps are not wired, and the recipe row d6 lost its d3 and d4 caps; supply, sinks and escape set the pressure): atmosphere_retention.PRESSURE_CAPS_PA (none, 1e4, 1e3, 1, 0): the surface pressure each verdict allows, 0.1 bar, 10 mbar, 10 micro-bar"
         },
         {
@@ -28533,7 +28533,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L0",
-          "unread": "by design",
+          "unread": null,
           "what": "atmosphere_retention.JEANS_KEEP 30: a gas of this Jeans parameter or more at the exobase stays for the age of a body"
         }
       ],
@@ -75383,6 +75383,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "starlight_aloft.MAX_SHARE 0.9: the most the gases take aloft; the model needs a share under 1 and the table was fitted up to 0.9"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "starlight_aloft.THICK_AIR_PA 10 bar (steam-dominated airs left out): the surface pressure from which a body with ground has its starlight taken aloft by the air (GEN.1964); under it the greenhouse table holds the air's near-infrared absorption"
+            ],
+            [
+              "The range it moves in",
+              "the Earth analog and every air under 10 bar stay as they were; a Venus-like air puts 0.32 of its starlight aloft"
+            ],
+            [
+              "Where it holds",
+              "a thick air whose table value already holds the absorption (double counting)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured Venus-like air whose 1 bar level takes the full absorbed flux"
+            ],
+            [
+              "What replaces it",
+              "a table refitted with the starlight aloft for ground"
+            ],
+            [
+              "Evidence",
+              "none"
+            ]
+          ],
+          "id": "SA4",
+          "key": "6.296:SA4",
+          "kind": "P",
+          "slug": "6-296-sa4",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L1",
+          "unread": null,
+          "what": "starlight_aloft.THICK_AIR_PA 10 bar (steam-dominated airs left out): the surface pressure from which a body with ground has its starlight taken aloft by the air (GEN.1964); under it the greenhouse table holds the air's near-infrared absorption"
         }
       ],
       "slug": "6-296-stand-ins-of-the-starlight-an-air-takes-before-its-reference-level-gen-1717",
@@ -85393,7 +85431,7 @@
           "tier": "T1",
           "tier_code": "T1",
           "tweak": "L1",
-          "unread": "GEN.2221",
+          "unread": null,
           "what": "giant_composition.ENRICHMENT[GAS] 3 to 10 times the star's heavy elements: the envelope of a gas giant, log-uniform, replacing the old 1 to 8"
         },
         {
@@ -85431,7 +85469,7 @@
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L1",
-          "unread": "GEN.2221",
+          "unread": null,
           "what": "giant_composition.ENRICHMENT[ICE] 20 to 100 times: the envelope of an ice giant, log-uniform, replacing the old 5 to 30. The lower end is the old stand-in's, kept for a lighter hot Neptune (the widest range wins)"
         },
         {
@@ -85883,6 +85921,56 @@
       ],
       "slug": "6-358-stand-ins-of-the-wind-and-ejection-erosion-of-an-unshielded-air-gen-2216",
       "title": "Stand-ins of the wind and ejection erosion of an unshielded air (GEN.2216)"
+    },
+    {
+      "key": "6.359",
+      "number": "6.359",
+      "rows": [
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "L3, the chance the lid's regime changes between the predicted ocean and the real one is not measured; the tolerance of 0 asks for the second air pass at any change of the regime the body's own coin gives"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+            ],
+            [
+              "The range it moves in",
+              "0 to 0.6"
+            ],
+            [
+              "Where it holds",
+              "rocky planets with a surface"
+            ],
+            [
+              "What would show it wrong",
+              "a census in which the second pass changes the stored class, temperature or pressure of under 1 percent of the bodies it is made for"
+            ],
+            [
+              "What replaces it",
+              "the air and the lid solved together"
+            ],
+            [
+              "Evidence",
+              "design; the rate of second passes and the bodies they change is measured on the Earth analog and a census before the constant is raised"
+            ]
+          ],
+          "id": "LP1",
+          "key": "6.359:LP1",
+          "kind": "P",
+          "slug": "6-359-lp1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "lid_pass.LID_CHANCE_TOLERANCE 0: how far the mobile-lid chance of the real ocean may lie from the chance of the predicted one before the air is made again (any change of the regime the body's own coin gives asks for the pass)"
+        }
+      ],
+      "slug": "6-359-stand-ins-of-the-lid-a-body-s-air-is-made-on-gen-2008",
+      "title": "Stand-ins of the lid a body's air is made on (GEN.2008)"
     }
   ]
 }

@@ -11,7 +11,7 @@ from planetgen import tuning
 from planetgen.generation import evolution
 from planetgen.generation import life as planet_life
 from planetgen.generation import validation
-from planetgen.physics import atmosphere, biogenic_oxygen, life_classes, life_timeline
+from planetgen.physics import atmosphere, biogenic_oxygen, interior_heat, life_classes, life_timeline, star_age
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen.util import draw
@@ -44,11 +44,13 @@ def _ages(body):
     return tuple(getattr(body, field) for field in evolution.SCHEDULE_FIELDS)
 
 
-def _in_order(ages):
-    """Each age that is set is later than the one before it; once one is `None` (the oxygen never came) the rest are."""
+def _in_order(ages, body=None):
+    """Each age that is set is later than the one before it; once one is `None` (the oxygen never came) the rest are. The first is no earlier than the start of the body's life clock: its own (the body whole and its magma ocean frozen,
+    `life_timeline.start_gyr`, GEN.2145) for a `body`, the flat `tuning.LIFE_START_AGE_GYR` for a bare schedule."""
     reached = [age for age in ages if age is not None]
     assert ages[:len(reached)] == tuple(reached), "an age is missing before a later one"
-    return reached == sorted(reached) and (not reached or reached[0] >= tuning.LIFE_START_AGE_GYR)
+    start = tuning.LIFE_START_AGE_GYR if body is None else life_timeline.start_gyr(star_age.formation_delay_yr(body), interior_heat.freeze_age_gyr(body))
+    return reached == sorted(reached) and (not reached or reached[0] >= start)
 
 
 def test_the_schedule_fields_are_one_age_for_each_milestone():
@@ -72,7 +74,7 @@ def test_a_body_has_a_pace_and_a_schedule_exactly_when_it_has_a_class():
         stored = _ages(body)
         if body.life_class:
             assert body.evolutionary_pace in tuning.EVOLUTIONARY_TIMELINES, body.name
-            assert stored[0] is not None and stored[1] is not None and _in_order(stored), body.name
+            assert stored[0] is not None and stored[1] is not None and _in_order(stored, body), body.name
             if _short_of_oxygen(body):
                 assert stored[2:] == (None, None, None), f"{body.name}: complex cells without oxygen"
             with_life += 1
@@ -119,7 +121,7 @@ def test_an_edit_draws_a_class_again_only_when_the_old_one_no_longer_fits(monkey
     assert body.life_class_id != old
     if body.life_class_id is not None:
         assert body.evolutionary_pace in tuning.EVOLUTIONARY_TIMELINES
-        assert _in_order(_ages(body))
+        assert _in_order(_ages(body), body)
         assert body.reflection_spectrum_visible == (life_classes.describe(body.life_class_id).life["reflection_spectrum_visible"] or None)
 
 
@@ -148,7 +150,7 @@ def test_a_class_whose_own_air_takes_its_solvent_does_not_live_on_the_world(monk
     planet_life.apply_life_data(body)
     assert body.life_class_id != old, "the class kept a world its own air took the solvent of"
     assert body.life_class_id is None or body.evolutionary_pace in tuning.EVOLUTIONARY_TIMELINES
-    assert body.life_class_id is None or _in_order(_ages(body))
+    assert body.life_class_id is None or _in_order(_ages(body), body)
 
 
 def test_a_class_whose_own_air_leaves_it_too_little_carbon_dioxide_does_not_live_on_the_world(monkeypatch):
@@ -177,7 +179,7 @@ def test_a_class_whose_own_air_leaves_it_too_little_carbon_dioxide_does_not_live
     planet_life.apply_life_data(body)
     assert body.life_class_id != old, "the class kept a world whose own air left it too little carbon dioxide"
     assert body.life_class_id is None or body.evolutionary_pace in tuning.EVOLUTIONARY_TIMELINES
-    assert body.life_class_id is None or _in_order(_ages(body))
+    assert body.life_class_id is None or _in_order(_ages(body), body)
 
 
 @pytest.mark.parametrize("failed", [["supply:nitrate_supply"], ["lit_liquid_hours", "band_light_vs_earth", "energy"]])
@@ -207,7 +209,7 @@ def test_a_class_whose_own_air_takes_a_supply_or_its_light_does_not_live_on_the_
     planet_life.apply_life_data(body)
     assert body.life_class_id != old, "the class kept a world whose own air took what it needs"
     assert body.life_class_id is None or body.evolutionary_pace in tuning.EVOLUTIONARY_TIMELINES
-    assert body.life_class_id is None or _in_order(_ages(body))
+    assert body.life_class_id is None or _in_order(_ages(body), body)
 
 
 def test_every_class_that_lives_on_a_body_is_supported_by_its_final_air_on_seed_5007():

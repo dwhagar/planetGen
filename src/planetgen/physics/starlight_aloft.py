@@ -48,6 +48,10 @@ COVERED_BELOW_CM1 = float(line_opacity.EDGES_CM1[-1])
 MAX_SHARE = 0.9
 """float: STAND-IN (SA3, tier T7, L0): The most the gases take aloft, as a share of the absorbed starlight: the model needs a share under 1, and the
 table that stands for it was fitted up to 0.9 (`greenhouse_table`)."""
+THICK_AIR_PA = 1.0e7
+"""float: STAND-IN (SA4, tier T7, L1): the surface pressure from which a body with ground has its starlight taken aloft by its air (10 bar, GEN.1964). Under it the
+greenhouse table already holds the near-infrared absorption of the air (it is fitted to airs up to about this thick), over it the table's single reference level
+for the starlight is too deep and the gases take part of it high up, as for a giant."""
 MIN_SHARE = 1.0e-3
 """float: A share under this is no sunlight aloft at all (the bands the air has no gas for, or too little of)."""
 LAYERS = 40
@@ -124,6 +128,38 @@ def of_air(partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k
         return NONE
     pressure = math.exp(float(np.sum(heating * np.log(pressure)) / share))
     return Deposit(min(share, MAX_SHARE), pressure)
+
+
+REUSE_PARTIAL = 1.0e-3
+"""float: STAND-IN (SA5, tier educated guess from needed output, L3): the relative change of every gas's partial pressure under which `Reuse` hands back the last deposit. The deposit is a smooth
+function of the air (it moves by a fraction of the change in the air), and the solver's root find asks it hundreds of times about airs that differ by far less than this."""
+REUSE_TEMPERATURE_K = 0.5
+"""float: STAND-IN (SA5, tier educated guess from needed output, L3): the change of temperature, K, under which `Reuse` hands back the last deposit."""
+
+
+class Reuse:
+    """
+    The deposit of the last air `of_air` was asked about, kept for the next ask (one per air solve, GEN.1964): an air whose every gas is within `REUSE_PARTIAL` of it, at a temperature within
+    `REUSE_TEMPERATURE_K`, takes the same share aloft at the same pressure. One call of `of_air` for a thick carbon dioxide air costs 0.2 s and a solve asks it hundreds of times, at 1,076 bar
+    seed 50045 took 87 minutes; the answers of those asks differ by far less than the table that uses them is fitted to.
+    """
+
+    def __init__(self):
+        self.air = None
+        self.holding = False
+        """bool: While true the last deposit is handed back for any air (a step whose answer's deposit is not read: `surface_air`'s root find asks the first run of a start only for the pressure the step ends on, which no deposit moves)."""
+
+    def of_air(self, partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k):
+        """`of_air`, or the deposit of the last air asked about when this one is within the reuse limits of it (the same gases, gravity and star)."""
+        air = self.air
+        if self.holding and air is not None:
+            return air[4]
+        if air is not None and air[1] == gravity_m_s2 and air[2] == star_temperature_k and abs(air[3] - temperature_k) <= REUSE_TEMPERATURE_K and air[0].keys() == partial_pressures_pa.keys() \
+                and all(abs(value - air[0][gas]) <= REUSE_PARTIAL * air[0][gas] for gas, value in partial_pressures_pa.items()):
+            return air[4]
+        deposit = of_air(partial_pressures_pa, gravity_m_s2, star_temperature_k, temperature_k)
+        self.air = (dict(partial_pressures_pa), gravity_m_s2, star_temperature_k, temperature_k, deposit)
+        return deposit
 
 
 def combine(haze_share, haze_pressure_pa, gas):

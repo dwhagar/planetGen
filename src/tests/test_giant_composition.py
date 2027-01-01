@@ -71,6 +71,29 @@ def test_the_draw_reads_its_heavy_share_from_the_module():
     assert giant_draw.ICE == giant_composition.ICE and giant_draw.GAS == giant_composition.GAS
 
 
+def test_the_class_rows_carry_the_same_lines_as_the_module():
+    import json
+    from planetgen.physics import class_fit
+    rows = {cls.letter: cls for cls in class_fit.CLASSES if cls.kind == "g"}
+    edge = lambda cls, quantity, key: next(c[key] for c in cls.when if c["quantity"] == quantity and key in c)
+    assert edge(rows["J"], "heavy_element_fraction", "lt") == giant_composition.HEAVY_LINE
+    assert edge(rows["I"], "heavy_element_fraction", "min") == edge(rows["T"], "heavy_element_fraction", "min") == giant_composition.HEAVY_LINE
+    assert edge(rows["I"], "ice_share_of_heavy", "min") == edge(rows["T"], "ice_share_of_heavy", "lt") == giant_composition.ROCKY_ICE_SHARE
+    assert not any(c["quantity"] == "mass_earth" for letter in "TIJ" for c in rows[letter].when)
+
+
+@pytest.mark.parametrize("fractions,letter", [
+    (dict(metal=0.05, rock=0.2, water=0.35, ice=0.15, envelope=0.25, envelope_z=0.1), "I"),
+    (dict(metal=0.3, rock=0.6, water=0.01, ice=0.0, envelope=0.09, envelope_z=0.1), "T"),
+    (dict(metal=0.02, rock=0.03, water=0.02, ice=0.0, envelope=0.93, envelope_z=0.05), "J"),
+])
+def test_a_giant_is_named_by_its_composition_whatever_its_mass(fractions, letter):
+    from planetgen.physics import planet_classes
+    for mass_earth in (6.0, 25.0, 60.0, 300.0):
+        values = {"body_type": "g", "mass_kg": mass_earth * 5.972e24, "atmospheric_pressure_pa": 0.0, "gravity_g": 1.0, "surface_temperature_k": 100.0,
+                  "metal_mass_fraction": fractions["metal"], "rock_mass_fraction": fractions["rock"], "water_mass_fraction": fractions["water"],
+                  "ice_mass_fraction": fractions["ice"], "envelope_mass_fraction": fractions["envelope"], "envelope_z_fraction": fractions["envelope_z"]}
+        assert planet_classes.classify(values) == letter
 
 @pytest.mark.parametrize("enrichment,star_z", [(-1.0, 0.019), (float("nan"), 0.019), (10.0, 1.5), (10.0, -0.1), (10.0, float("nan"))])
 def test_an_extreme_input_to_the_envelope_conversion_raises(enrichment, star_z):

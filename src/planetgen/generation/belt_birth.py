@@ -141,7 +141,7 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
         if upper < lower * belt_origin.MIN_BELT_RATIO or not origin.mass_earth > 0.0:       # a stretch the giants cleared of everything is no belt
             continue
         center = lower if origin.center_au is None else min(max(origin.center_au, lower), upper)      # GEN.2196: a belt of several joined stretches is drawn where half its solids are
-        _, mass_kg, _ = present_state(star, center, lower, upper, origin.mass_earth)
+        _, mass_kg, _ = present_state(star, center, lower, upper, origin.mass_earth, origin.event_age_yr)
         found.append((_kg_to_mearth(mass_kg), origin, lower, upper, center))
     kept = [item for item in found if item[0] >= MIN_PRESENT_MASS_EARTH]
     if not kept and found and system_config.ASTEROID_BELT is True:

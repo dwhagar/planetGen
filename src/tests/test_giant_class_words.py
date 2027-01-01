@@ -35,12 +35,12 @@ def test_the_no_surface_line_says_any_rock_lies_under_the_envelope():
 
 
 def test_the_stored_gas_dwarfs_are_mostly_solid_under_a_small_share_of_envelope():
-    """The claim of the class T sentence, on the bodies a generated system stores (seed 2001 has several)."""
+    """The claim of the sentences of classes I and T (GEN.2219: the old gas dwarf, class T, is folded into them), on the bodies a generated system stores (seed 2002 has several)."""
     config = SystemConfig()
     config.STAR_TYPE, config.PLANETS, config.COMETS, config.BINARY_SYSTEM = "G2V", True, False, False
-    with draw.bound(2001):
+    with draw.bound(2002):
         system = StarSystem(system_config=config)
-    dwarfs = [p for p in system.primary.orbiters if getattr(p, "planet_class", "") == "T"]
+    dwarfs = [p for p in system.primary.orbiters if getattr(p, "planet_class", "") in ("I", "T") and p.mass / 5.972e24 < 10.0]
     assert dwarfs, "the seed no longer makes a gas dwarf; pick another"
     for body in dwarfs:
         solids = 1.0 - (body.envelope_mass_fraction or 0.0)

@@ -222,6 +222,16 @@ COLD_GEN_FAMILIES = (
                                                      "Ar": (0.0, 0.01), "CH4": (0.0, 0.01)}, (3.0e5, 3.0e6), (0.3, 30.0), 0.0, (3.0, 16.0)),
 )
 """tuple: GEN.1796: the families of `cold --gen`, cold dense nitrogen airs with the minor gases the generator's own airs of that kind carry (the held-out airs of the generator's seeds, 2.7 and 5.1 MPa of nitrogen at an effective temperature of 69 and 131 K, which the hand-made families left 60 to 70 K off): more gases at a few parts in a thousand, water vapor from nothing to 2e-3."""
+THICK_MILD_FAMILIES = (
+    ("thick-nitrogen-carbon-dioxide-mild", {"N2": (0.7, 0.99), "CO2": (0.005, 0.2), "Ar": (0.0, 0.01), "H2O": (1.0e-4, 2.0e-2)}, (5.0e5, 3.0e7), (100.0, 320.0), 0.1, (5.0, 20.0)),
+    ("thick-carbon-dioxide-mild", {"CO2": (0.5, 0.99), "N2": (0.005, 0.4), "Ar": (0.0, 0.01), "H2O": (1.0e-4, 2.0e-2)}, (5.0e5, 3.0e7), (100.0, 320.0), 0.1, (5.0, 20.0)),
+)
+"""tuple: GEN.2033: the families of `cold --thick`, nitrogen and carbon dioxide airs of 0.5 to 30 MPa under the light of a wet temperate world (100 to 320 W/m2 absorbed): the 10 bar and denser airs the table read up to 131 K warmer than the model
+(`reports/gen2033-audit-2026-12-25`: 2.9 MPa of nitrogen with 3 percent carbon dioxide gave 551 K against the model's 420 K)."""
+ARGON_FAMILIES = (
+    ("argon-nitrogen-temperate", {"N2": (0.1, 0.9), "Ar": (0.05, 0.8), "CO2": (1.0e-4, 1.0e-2), "H2O": (1.0e-4, 1.0e-2)}, (5.0e4, 5.0e5), (100.0, 320.0), 0.1, (5.0, 15.0)),
+)
+"""tuple: GEN.2033: the families of `cold --argon`, argon-rich nitrogen airs of 0.05 to 0.5 MPa under temperate light: the table has no argon input of its own and read argon seas 11 to 13 K colder than the model at 30 to 60 percent argon."""
 COLD_MORE_FAMILIES = (
     ("cold-hydrogen-sulfide-rich", {"H2S": (0.05, 0.9), "N2": (0.05, 0.9), "SO2": (0.0, 0.1), "CO2": (0.0, 0.05), "H2": (0.0, 0.01), "H2O": (0.0, 2.0e-3), "Ar": (0.0, 0.01)},
      (1.0e5, 1.5e6), (1.0, 90.0), 0.0, (3.0, 16.0)),
@@ -634,7 +644,7 @@ def cold(args):
     if os.path.exists(path):
         with open(path, "rb") as handle:
             samples = pickle.load(handle)
-    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), SILICATE_VAPOR_FAMILIES if args.silicate else STEAM_HOT_FAMILIES if args.steam else BAND_FAMILIES if args.band else DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
+    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), SILICATE_VAPOR_FAMILIES if args.silicate else THICK_MILD_FAMILIES if args.thick else ARGON_FAMILIES if args.argon else STEAM_HOT_FAMILIES if args.steam else BAND_FAMILIES if args.band else DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
     with open(path, "wb") as handle:
         pickle.dump(samples, handle)
     print(f"{args.count} cold dense airs added, {len(samples)} samples in {path}")
@@ -1406,6 +1416,8 @@ def main():
     parser.add_argument("--band-boost", type=float, default=1.0, help="fit: how much more the errors of the airs the model puts at 300 to 500 K count (TEST.867: the band the habitability reads warm)")
     parser.add_argument("--steam", action="store_true", help="cold: the hot dense steam airs of small worlds (TEST.867)")
     parser.add_argument("--silicate", action="store_true", help="cold: the rock-vapor airs of lava worlds (`SILICATE_VAPOR_FAMILIES`, GEN.2048)")
+    parser.add_argument("--thick", action="store_true", help="cold: the thick temperate nitrogen and carbon dioxide families (`THICK_MILD_FAMILIES`, GEN.2033)")
+    parser.add_argument("--argon", action="store_true", help="cold: the argon-rich nitrogen families (`ARGON_FAMILIES`, GEN.2033)")
     parser.add_argument("--tight", action="store_true", help="slope --near-file: scatter the bases by 5 percent, not by a factor of 3, and double each infrared gas alone (TEST.867: the air of the SO2 doubling test)")
     parser.add_argument("--band", action="store_true", help="cold: the airs of the 300 to 500 K band the generator makes (TEST.867)")
     parser.add_argument("--start", action="store_true", help="fit: begin from the weights and standardisation of the file --out")

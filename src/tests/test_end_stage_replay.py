@@ -90,7 +90,8 @@ def test_a_remade_body_makes_the_same_streams_when_it_moved_by_a_hair(rocky):
     before, after = _streams_made(still), _streams_made(moved)
     # `abundance` is the star's makeup (keyed on its mass and galactic distance, never its age); it is made once per age in a cache, so only the moved copy makes the stream again
     # `ice-giant-heat` is keyed on the body's mass alone (`ice_giant_heat.SEED_DIGITS`) and made once per mass in the same cache, so only the first copy makes it
-    offenders = sorted({s.split(":")[0] for s in (before - after) | (after - before)} - {"abundance", "ice-giant-heat"})
+    # `disk-dispersal` is keyed on the star's initial mass alone (`pre_main_sequence.dispersal_yr`) and made once per mass in its cache, so only the first copy makes it
+    offenders = sorted({s.split(":")[0] for s in (before - after) | (after - before)} - {"abundance", "ice-giant-heat", "disk-dispersal"})
     assert not offenders, f"streams keyed on the body's present state: {offenders}"
 
 

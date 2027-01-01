@@ -899,3 +899,17 @@ def test_the_queue_page_lists_the_waiting_light_jobs(admin_client, conn):
     assert sum(item["count"] for item in body["light"]["lanes"]) == 3
     html = admin_client.get("/admin/queue").get_data(as_text=True)
     assert "Light jobs not started, by lane" in html and "the memory gate keeps the lane" in html and waiting.NO_REASON in html
+
+
+def test_the_engine_event_stream_needs_an_admin_starts_from_a_snapshot_and_replays_after_the_last_id(admin_client, web_app, conn, monkeypatch):
+    """OPS.436: `GET /api/admin/work/events` is Server-Sent Events: a `snapshot` for a first connection, the events after `Last-Event-ID` for a reconnect."""
+    from planetgen.queue import eventstream, events
+    monkeypatch.setattr(eventstream, "SECONDS", 0.2)
+    monkeypatch.setattr(eventstream, "POLL_SECONDS", 0.05)
+    assert web_app.test_client().get("/api/admin/work/events").status_code == 401
+    first = events.emit(conn, "unit.done", unit=1)
+    second = events.emit(conn, "unit.done", unit=2)
+    fresh = admin_client.get("/api/admin/work/events")
+    assert fresh.mimetype == "text/event-stream" and "event: snapshot" in fresh.get_data(as_text=True)
+    again = admin_client.get("/api/admin/work/events", headers={"Last-Event-ID": first}).get_data(as_text=True)
+    assert f"id: {second}" in again and f"id: {first}" not in again and "event: snapshot" not in again
