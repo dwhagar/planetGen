@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5473+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The state and conservation ledger of the epoch-stepped air model (slice E1, no flux yet).
+
+### Added
+- **`physics/air_state.py`** (GEN.2237, E1 of the epoch-stepped air design): the moles of every species in every reservoir (air, ocean, crust, mantle, core, lost to space, delivered from outside), a ledger that counts each element and the reducing equivalents (electrons) over all places, `check_balanced` and `apply` that refuse a flux that drops an atom or an electron or empties a reservoir below zero, and `read`, the labels (dominant gas, partial pressures at the body's gravity and radius, reduced or oxidized) computed from the finished state. No gas is the inert one. Nothing reads the module yet, so no stored output moves.
+
+**Generation affects:**
+- nothing (a module and its tests; no flux law, nothing wired).
+
 ## [8.0.5472+db294.gen150.api15] - 2027-01-01
 
 **Headline:** Two belts of one star that share a border, or have no planet's orbit between them, are now one belt.
