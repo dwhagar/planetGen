@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5460+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A planet with ground under a thick air gets the starlight its gases take high up deposited where it was taken, not all at the ground.
+
+### Changed
+
+- GEN.1964: a body with ground under an air of 10 bar or more now has the starlight its gases take high up (the near-infrared bands, `starlight_aloft`, GEN.1717) deposited where it was taken, as a giant's already is; it was all put at the ground. Airs under 10 bar and steam-dominated airs are unchanged. Needs a paired census and epoch.
+
 ## [8.0.5459+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A ground planet's thick air takes its starlight aloft with the last answer reused between near-identical airs, so a 1,076 bar carbon dioxide seed draws in 14m 14s, not 87m 31s.
