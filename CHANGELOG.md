@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5472+db294.gen150.api15] - 2027-01-01
+
+**Headline:** Two belts of one star that share a border, or have no planet's orbit between them, are now one belt.
+
+### Changed
+- `belt_origin.build` joins every run of candidate stretches that no planet's orbit separates (the tail and the outer disk meeting at the growth limit, a snow-line bump beside a gap or the tail, rubble that overlaps a gap) into one belt before tracing. The mass is the sum of the parts, the cause is the outer disk's if a part is the outer disk (else the heaviest part's), the other causes become co-causes, and the origin sentence says the belt joined them. The belt count drops, so stored belts change: a new epoch and a paired census (cloud).
+
 ## [8.0.5471+db294.gen150.api15] - 2027-01-01
 
 **Headline:** Every mass object now answers where it will be, what it weighs, its Hill radius, its Roche limit and what point of mass it is, and the life ledger's loops can be read.
