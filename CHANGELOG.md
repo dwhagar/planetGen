@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5443+db294.gen150.api15] - 2027-01-01
+
+**Headline:** TODO now carries the air-loss items (GEN.2213 to GEN.2217) so any body with air can lose it to a close star.
+
+### Changed
+- TODO: filed GEN.2213 to GEN.2217 (one air-loss law for every body mass built with GEN.2204, Roche-lobe overflow, tidal spiral-in, wind and CME erosion, read-only audit of moons, small bodies and remnant hosts).
+
 ## [8.0.5442+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A design note for an epoch-stepped coupled air model, so the dominant gas comes out of physics and not Earth's order.
