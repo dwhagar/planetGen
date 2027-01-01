@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5467+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A belt of collisional rubble grinds from its collision, not from the star's birth.
+
+### Changed
+- A collision of large bodies now has a time (GEN.2143, age fix C): `belt_origin.collisional_debris` takes it from the same draw that said the collision happened (`collisional_debris_age_yr`, the law's own inverse, no second draw), `Debris.age_yr` and `BeltOrigin.event_age_yr` carry it, and `AsteroidBelt` settles the rubble over the time since the collision (`belt.belt_age_gy`) in place of the star's age: such a belt keeps more of its mass and its largest body is bigger than before. A belt of any other cause is unchanged. Output-moving for the systems that have rubble: a paired census and an epoch (cloud). The stored column for the event time (so a belt read back keeps it) follows with the clock bundle's migration; the other late events (an instability, an asteroid family) follow.
+
 ## [8.0.5466+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A belt of collisional rubble keeps the time of its collision in the database.
