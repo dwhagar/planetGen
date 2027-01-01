@@ -214,6 +214,7 @@ class Watch:
         elapsed = time.monotonic() - self.started
         if self.stage == 0:
             self.stage = 1
+            say(stacks_of_threads())            # where the test waits: the run's output had only that it did, and a hung hosted job left nothing to find it by
             self.killed = kill_children()
             say(f"\nHUNG TEST {self.nodeid} (worker {self.worker}) is still running after {elapsed:.0f} s, its limit being "
                 f"{self.limit_s:.0f} s plus {self.grace_s:.0f} s: killed {self.killed} child process(es) of the worker (TEST.621).")
@@ -222,6 +223,19 @@ class Watch:
         say(f"\nHUNG TEST {self.nodeid} (worker {self.worker}) is still running after {elapsed:.0f} s and waits on nothing a child "
             f"process can end: ending the worker (TEST.621).")
         os._exit(EXIT_CODE)
+
+
+def stacks_of_threads():
+    """The Python stack of every thread of this process as text (`faulthandler`), for the line that says a test hung."""
+    import faulthandler
+    import tempfile
+    try:
+        with tempfile.TemporaryFile("w+b") as handle:
+            faulthandler.dump_traceback(file=handle, all_threads=True)
+            handle.seek(0)
+            return "The stacks of the hung test's process:\n" + handle.read().decode("utf-8", "replace")
+    except (OSError, ValueError):
+        return "The stacks of the hung test's process could not be read."
 
 
 def limit_of(item):
