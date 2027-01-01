@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5462+db294.gen150.api15] - 2027-01-01
+
+**Headline:** Every body that can hold an air gets an air history, whatever its pressure; a body that cannot is airless at once.
+
+### Changed
+- The 500 Pa rule that skipped the air history of a thin air is replaced by one decision tree (GEN.2097): a quick gate first (`air_record.can_hold_air`, the cosmic shoreline of `atmosphere_retention`: starlight over the escape velocity to the fourth power), then the full history for every body above it, whatever its pressure. Generation is slower by the stage time of the thin airs, measured in the paired census. Needs the paired census and an epoch.
+
 ## [8.0.5461+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A body's air is now made on the lid its ocean will give, and made again once when the real ocean gives another.
