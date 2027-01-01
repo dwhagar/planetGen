@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5455+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A star's disk-loss time is drawn once per mass instead of on every read of a body's age.
+
+### Fixed
+- `pre_main_sequence.dispersal_yr` keeps its answer per initial mass (its draw is keyed on that mass alone), so the body clock (GEN.2142) no longer makes the same stream hundreds of times a body; the end-stage replay test names the stream beside the other once-per-mass ones.
+
 ## [8.0.5454+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The class pages no longer show tracking codes in the class letter descriptions.
