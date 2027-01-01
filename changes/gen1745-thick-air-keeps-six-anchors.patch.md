@@ -1,5 +1,0 @@
-**Headline:** The air history of a body with 10 bar or more of air solves 6 anchors, not 12, so the 13 slowest mini-census seeds draw in 59m 51s in all (main 30m 30s).
-
-### Changed
-- `air_history.follow` takes `max_anchors`; `air_final.make` gives it `THICK_MAX_ANCHORS` (6) when the first solve's air is `starlight_aloft.THICK_AIR_PA` or thicker and `MAX_ANCHORS` (12) otherwise. Every anchor of a thick air is hundreds of starlight-aloft calls, so the history keeps half. Stand-in: of 90 bodies solved at 6 anchors in place of 12, 87 were identical and 3 within 0.05 K (12-02 measure); at 4 one body reached another steady state.
-- 13 slowest seeds of the mini census, 3 workers on 4 cores: 1h 26m 50s to 59m 51s over the run before this change (main 30m 30s, branch at the start of the thread 6h 32m 01s). 50045 15m 14s to 8m 03s, 50226 12m 04s to 6m 36s, 50117 9m 01s to 6m 42s. No class changes; the largest surface temperature shift is 0.004 K and most are under 0.0001 K. New epoch and paired census (cloud, not run).
