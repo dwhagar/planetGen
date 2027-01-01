@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5442+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A design note for an epoch-stepped coupled air model, so the dominant gas comes out of physics and not Earth's order.
+
+### Changed
+- **`docs/design/composition/epoch-stepped-air.md`** (new) and its row in `docs/design/README.md`: the state, fluxes, couplings, time stepping, cost, stored-output effect and slice plan for an air that is stepped through a body's epochs, including argon and other non-nitrogen dominant gases. Nothing is built.
+
+**Generation affects:**
+- nothing (documentation only).
+
 ## [8.0.5441+db294.gen150.api15] - 2027-01-01
 
 **Headline:** Two TODO items are filed: a cheaper starlight deposit for dense steam airs (GEN.2212) and a red damped-step test (TEST.979).
