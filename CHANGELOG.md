@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5449+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The ten tables that hold objects with mass now have one place that says which columns they share, ready for the one core table and three profile tables.
+
+### Added
+- `db/kind_columns.py` (GEN.565, DB.74 slices 1 and 2): reads the columns of the stars, planets, moons, belts, comets, black holes, neutron stars, rogue planets, interstellar comets and asteroid fields from the schema and says which names three or more of them hold (368), which a kind of every family holds (36, the core table's candidates), and the one name two kinds declare with two types (`planet_class`, to settle before the split). `read` and `select_list` ask for a kind's columns by name and fail on a misspelling before the database does; `home` says which table holds a column (the kind table itself until the migration). No schema or stored value changes; the migration is DB.74's third slice.
+
 ## [8.0.5448+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The phosphorus supply law is built as pure functions (`physics/nutrient_supply.py`, not wired yet): rock P from uplift, stream power capacity, apatite kinetics and the runoff cap, to the oxygen that buried phosphorus supports.
