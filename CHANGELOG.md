@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5470+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The orbital update has a new last stage that screens every stored system for crossing orbits and reports the real counts.
+
+### Added
+
+- The orbital update has a new last stage, Screening systems for crossing orbits (GEN.2135 loader, first half of GEN.2160): it reads each stored system's planets, runs the crossing screen and states the real count of systems screened and crossing pairs found. It writes nothing yet; no stored output moves.
+
 ## [8.0.5469+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A world's life clock starts when its magma ocean has frozen, not at a flat 0.1 Gyr, on worlds with an interior.
