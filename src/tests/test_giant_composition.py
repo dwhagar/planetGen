@@ -95,8 +95,11 @@ def test_a_giant_is_named_by_its_composition_whatever_its_mass(fractions, letter
                   "ice_mass_fraction": fractions["ice"], "envelope_mass_fraction": fractions["envelope"], "envelope_z_fraction": fractions["envelope_z"]}
         assert planet_classes.classify(values) == letter
 
+@pytest.mark.parametrize("enrichment,star_z", [(-1.0, 0.019), (float("nan"), 0.019), (10.0, 1.5), (10.0, -0.1), (10.0, float("nan"))])
+def test_an_extreme_input_to_the_envelope_conversion_raises(enrichment, star_z):
+    with pytest.raises(ValueError):
+        giant_composition.envelope_z_of(enrichment, star_z)
 
-def test_the_envelope_of_a_remnants_disk_with_no_hydrogen_is_all_heavy_elements():
-    """A compact remnant's disk (`bulk_draw.REMNANT_DISK_RATIOS`, z of 1) has no hydrogen or helium: the enriched share is 1, not a division by zero."""
-    from planetgen.physics import giant_composition
-    assert giant_composition.envelope_z_of(30.0, 1.0) == 1.0
+
+def test_a_star_of_all_heavy_elements_makes_an_all_heavy_envelope():
+    assert giant_composition.envelope_z_of(10.0, 1.0) == 1.0

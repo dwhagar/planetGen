@@ -1,0 +1,65 @@
+name: Main guards
+
+# The 12-31 red analysis: the repo-wide guards (docs index, no-sleep, plain-words guide, architecture map, registry tables) failed on every later pull request for 3 to 9 days
+# after the one merge that broke them, because merges do not wait on the pull request check and nobody looked at main. This runs the same fast static lane as a pull request's
+# pre-gate (scripts/pregate.py: no database, a few minutes) on every push to main, and when it is red opens one issue that names the failing files and the push, so a guard red
+# is seen the day it lands. A red the known-red list names (scripts/data/known_reds.json) is main's already and is not this push's. The issue is closed by the next green push.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: main-guards
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+
+      - uses: ./.github/actions/test-env
+
+      - name: The pre-gate lane on this push
+        id: lane
+        # The push's own changes are the diff against its first parent; the release note and merge steps have nothing to say about a commit already on main.
+        run: |
+          set +e
+          python scripts/pregate.py --base HEAD^1 --skip-release-note 2>&1 | tee lane.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: An issue when it is red, closed when it is green again
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CODE: ${{ steps.lane.outputs.code }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          title="Guard red on main"
+          number=$(gh issue list --state open --search "$title in:title" --json number,title --jq '[.[] | select(.title == "Guard red on main")][0].number // empty')
+          run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ "$CODE" = "0" ]; then
+            if [ -n "$number" ]; then gh issue close "$number" --comment "Green again on $GITHUB_SHA ($run_url)."; fi
+            exit 0
+          fi
+          {
+            echo "The pre-gate lane is red on main at $GITHUB_SHA (push by $ACTOR; run $run_url)."
+            echo "Every pull request after this one fails the same guard until main is fixed."
+            echo
+            echo '```'
+            grep -E 'FAIL|ERROR' lane.txt | head -40
+            echo '```'
+          } > body.md
+          if [ -n "$number" ]; then gh issue comment "$number" --body-file body.md; else gh issue create --title "$title" --body-file body.md; fi
+          echo "::error::The guards are red on main; see the issue '$title'."
+          exit 1

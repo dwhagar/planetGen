@@ -218,7 +218,7 @@ Status: built (Core 2, 2026-10-16). Nothing here changes a table; no migration.<
 <li>It checks the data's stamp before the swap: a change meanwhile deletes just the nodes it touched, and those are built again.</li>
 <li>It refuses to start unless twice the projected size is free, saying the figures.</li>
 <li><code>prune</code> counts only the nodes a visit asked for: the built-ahead ones (this build's and the warm-up's) carry their own bound, the galaxy, so <code>cache.max_mb</code> is the allowance of what visits add on top; a cache of nothing but built-ahead nodes past the budget still stops the warm-up.</li>
-<li><code>examples/maintenance/planetgen-tiles@.timer</code> runs it at 05:00 and then <code>planetgen warm</code> rebuilds the lists, objects and search.</li>
+<li>The job engine's calendar (<code>planetgen/queue/schedule.py</code>) runs it at 05:00 and then <code>planetgen warm</code> rebuilds the lists, objects and search.</li>
 </ul>
 <h2 id="done-when">Done when</h2>
 <p>After <code>update.sh</code>, the first visit to the Galaxy Map, a sector, a system, a phenomena or system list and a search answers from the cache. Changing one sector rebuilds only the caches that read it. A test per kind of change proves a stale copy is never served as current.</p>

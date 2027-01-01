@@ -3,8 +3,8 @@
 
 """
 Builds the whole Galaxy Map's node cache from scratch (PERF.233): every node of every level of the whole galaxy, into a new
-cache beside the live one, swapped in when it is complete. Meant for the maintenance timer, nightly after the orbital update
-(`examples/maintenance/planetgen-tiles@.service`); run it as the web server's user, so Apache can read what it writes.
+cache beside the live one, swapped in when it is complete. Meant for the job engine's calendar, nightly after the orbital update
+(`planetgen/queue/schedule.py`); run it as the web server's user, so Apache can read what it writes.
 
     python3 -m planetgen.cli.tiles [--workers N] [--force] [--no-swap]
 

@@ -2,6 +2,65 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5439+db293.gen150.api15] - 2027-01-01
+
+**Headline:** The job engine now runs the nightly tile rebuild, the monthly orbit update and the smoke run itself, on its own calendar.
+
+### Added
+- A calendar duty in the engine (`queue/schedule.py`, table `engine_schedule`): orbits on the 1st at 3:30 AM, tiles every night at 5:00 AM after orbits has ended, the cache warm-up once the tiles build ended well, smoke at 4:30 AM. A night missed while the host or the engine was down is made up, nothing starts twice, and a job lost with Redis starts again.
+
+### Changed
+- The upkeep runs as the engine's own jobs (the maintenance lane, the memory gate, niced with idle I/O), under the database account of `/etc/planetgen/maintenance.env`, which the installer now makes readable by the web user's group.
+
+### Removed
+- The orbits, tiles and smoke systemd units and their installer options (`--skip-tiles-timer`, `--with-smoke-timer`); a deploy stops, disables and removes them from a host that had them. The update timer stays. On macOS the orbit update stays a launchd daemon.
+
+## [8.0.5438+db293.gen150.api15] - 2027-01-01
+
+**Headline:** A pull request's check is red only for the reds its own change brings, and a guard red on main is reported the day it lands.
+
+### Added
+- **`train_gate.py refresh` and the `known-reds` job of `ci.yml`.** After a full suite run on `main` the known-red list (`scripts/data/known_reds.json`) is rewritten from its results (files that failed are added, files that passed are taken off, files the run did not reach stay) and a pull request with it is opened.
+- **`main-guards.yml`.** The pre-gate lane runs on every push to `main`; when it is red one issue, "Guard red on main", names the failing files and the push, and it is closed by the next green push.
+
+### Changed
+- **The pre-gate lane's test set** now holds the repo-wide registry guards whose reds lingered on main for days (no sleeping waits in commands, the plain-words guide, plan rows outside the registry tables, star age readers, checksummed tables, clathrate wiring, TODO tags, the update guard, the guard list), and a guard red that main already has (the known-red list) no longer fails it.
+- `test_stand_in_tags.py` is listed as red on main (plan rows 4771 to 4779 outside the registry tables) until the rows are fixed.
+
+## [8.0.5437+db293.gen150.api15] - 2027-01-01
+
+**Headline:** The log-folder link tests run as root on GitHub's machines too.
+
+### Changed
+- **`scripts/data/needs_root.txt`**: `tests/test_log_folder_links.py` joins `tests/test_deploy_scripts.py` in the files the gate runs under sudo when it is not root itself. Its seven tests plant links where the log setup writes and check the setup's messages; the log folder check of `rootpaths.py` trusts only root, so on a runner's own user it warned first and the tests found the wrong message (TEST.966, Boss 12-31). The security check is untouched.
+
+**Generation affects:**
+- nothing (test tooling only).
+
+## [8.0.5436+db293.gen150.api15] - 2027-01-01
+
+**Headline:** Coding agents now start from a short checklist of the defects that kept coming back, so build threads avoid them before a PR opens.
+
+### Added
+- **`CLAUDE.md` at the repo root.** One rule per recurring problem (stale derived values, hand-kept registries and guards, number collisions, pins and seeds, extreme-input clamps, bare numeric literals, job engine writes, import cycles, set order, duplicated logic), each with the command or file to check and one real case. No code or output change.
+
+## [8.0.5435+db293.gen150.api15] - 2026-12-31
+
+**Headline:** A thick ice lid over a cold, low-heat water world is ice only down to the melting pressure of its base; the water under it is stored as high-pressure ice.
+
+### Fixed
+- A body whose water is all lid (little internal heat, a lid heavier than the water) kept the whole column as lid under hundreds of megapascals and stored no high-pressure ice, so its base pressure read 660 MPa with `hp_ice_km` empty. The lid now ends at the pressure where its base temperature melts ice (`liquidus_pressure_pa`, about 630 MPa at the melting point) and the rest is stored as high-pressure ice.
+
+## [8.0.5434+db293.gen150.api15] - 2026-12-31
+
+**Headline:** The stand-in registry reads the life power budget table (6.351) again.
+
+### Changed
+- **`scripts/build_stand_in_values.py`**: the list of registry sections names 6.351 (the life power budget, GEN.2225 to GEN.2227), whose nine rows PW1 to PW9 were in the plan but not in the registry, so `test_stand_in_tags` found them outside it. Its two hand-tuned rows (PW6, PW8 at L4) get their lines in the burn-down register, which `test_burn_down_register` asks of every L3 or L4 row. The stand-in list and the reference pages (`docs/references/overview.json`, `stand-ins.json`) are rebuilt from the plan.
+
+**Generation affects:**
+- nothing (documents and the registry reader only).
+
 ## [8.0.5433+db293.gen150.api15] - 2026-12-31
 
 **Headline:** The full CI suite runs on 128 shards and leaves out the 19 files that still time out on a hosted machine.

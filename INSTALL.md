@@ -464,8 +464,8 @@ environment; [nginx.md](docs/deployment/nginx.md)).
 An unattended update deploys whatever is on the tracked branch with no review, and
 keeps the data when a migration is pending.
 
-On Linux the installer also sets up the nightly rebuild of the whole Galaxy Map tile cache (PERF.233, `planetgen.cli.tiles`, at
-05:00, after the orbit update); `--skip-tiles-timer` leaves it out. It builds every node of every level into a new cache beside the live
+On Linux the job engine runs the nightly rebuild of the whole Galaxy Map tile cache (PERF.233, `planetgen.cli.tiles`, at
+05:00, after the orbit update; its calendar is `planetgen/queue/schedule.py`). It builds every node of every level into a new cache beside the live
 one and swaps it in when it is complete, so visitors never meet an empty cache and a run that is killed leaves the old cache
 serving; then `planetgen warm` rebuilds the lists, objects and search. The disk needs room for both caches while it runs: the run
 refuses to start unless twice the projected size is free, and says the figures (about 80 KB a generated sector and 30 KB a block;
@@ -474,7 +474,6 @@ refuses to start unless twice the projected size is free, and says the figures (
 #### Nightly memory smoke run
 
 ```bash
-sudo examples/maintenance/install-maintenance-timer.sh --with-smoke-timer   # Linux (systemd)
 python -m planetgen.cli.smoke                                               # once, by hand
 ```
 
@@ -482,8 +481,8 @@ It builds the Generate page's New galaxy job for a small neighborhood (12 pc) in
 and watches the memory of MySQL, the planetgen workers, each step and the host while each one runs (a `Memory peak:`
 line after each step in every job log, and `memory.json` in the job folder). It exits 1 when a step peaked above a
 budget (`tuning.SMOKE_BUDGET_MB`; `--budget mysql=2000` overrides one) and 2 when a step failed. Run it on a quiet
-host with a database account that may create and drop databases. The timer fires at 04:30 every night; the report is
-in `journalctl -u planetgen-smoke.service`.
+host with a database account that may create and drop databases. The job engine runs it at 04:30 every night as the account in `/etc/planetgen/maintenance.env`; the report is
+on the Queue page and in `smoke-last.json` in the state folder.
 
 ## Command line only
 

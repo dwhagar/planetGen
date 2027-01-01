@@ -11,3 +11,15 @@ tests/test_wiring_guard.py
 tests/test_architecture_map.py
 tests/test_bump_version.py
 tests/test_no_todo_codes_shown.py
+# Added 12-31 (the red analysis of 12-31): the repo-wide registry guards whose reds lingered on main for days after the merge that caused them, all fast
+# and none needs a database: sleeping waits in commands, the plain-words guide, plan rows outside the registry tables, a new reader of a star's age,
+# a new writer of a checksummed table, the clathrate wiring, TODO tags, the update guard, and the guard list itself.
+tests/test_no_sleep_in_commands.py
+tests/test_plain_words.py
+tests/test_stand_in_tags.py
+tests/test_star_age_refused.py
+tests/test_storage_checksum.py
+tests/test_clathrate_wiring.py
+tests/test_todo_tags.py
+tests/test_update_guard.py
+tests/test_guard_list.py

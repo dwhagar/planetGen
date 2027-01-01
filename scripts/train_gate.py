@@ -11,6 +11,7 @@ The merge train's gate: the test files a train must pass, run one file at a time
     python scripts/train_gate.py learn --results gate-results.txt                keep each file's duration for the next shard split
     python scripts/train_gate.py learn --replace --results r*.txt                set each file's duration to its longest pass (OPS.259)
     python scripts/train_gate.py known --add tests/test_x.py "red on main since 6.2, TEST.123"
+    python scripts/train_gate.py refresh --results r*.txt [--write] [--label "full run 12-31"]   bring the known-red list up to a main run
 
 * `files` lists the test files a train's changes reach: the tests the branch changed, those that name a module the branch changed
   (modules that nearly every test reaches are left to the fixed list below), the one named list of guard tests (`scripts/data/guard_tests.txt`, TEST.895: every static check that reads the tree, run whatever the change) and the two pre-gate set files (`scripts/data/pregate_set.txt`, `train_fast_set.txt`), so a guard the
@@ -29,6 +30,10 @@ The merge train's gate: the test files a train must pass, run one file at a time
   nothing for `STALL_S` (600 s) the gate writes what each process is doing (py-spy stacks) into the file's log and ends it (code 125), so a controller left idle by workers that are gone no longer holds the gate for 50 minutes.
 * `reds` prints only the failures that `scripts/data/known_reds.json` does not list (a red that is red on a clean main is known and
   is not the train's), and says which known reds passed (their entry is stale).
+* `refresh` is `reds --record` the other way too (the prevention of the 12-31 red analysis): from the results of a full suite run on `main`
+  it adds every file that failed and takes off every listed file that passed, so a pull request's check is red only for a red that main does
+  not have. A listed file the run did not reach (a shard that was canceled) is left alone. Without `--write` it only prints the change.
+  `ci.yml` runs it after a full suite run on main and opens a pull request with the new list.
 * `known` records a clean-main red with the reason; run the gate once from a clean `origin/main` worktree and `reds` from that
   results file with `--record` to make the list.
 
@@ -416,6 +421,26 @@ def reds(paths, record=False):
     return new, explained, stale
 
 
+def refresh(paths, label="a full run on main"):
+    """`(known, added, dropped)`: the known-red list as a run on a clean main leaves it, the files it adds and the files it takes off.
+
+    A file that failed is listed with the run's last line; a listed file that passed is dropped; a listed file the run never reached
+    stays (its shard was canceled or ran out of time). The list's other entries are kept word for word."""
+    results = read_results(paths)
+    known = _load(KNOWN, {})
+    added, dropped = [], []
+    for f, (status, _seconds, detail) in sorted(results.items()):
+        if not f.startswith("tests/test_"):
+            continue
+        if status == "FAIL" and f not in known:
+            known[f] = f"red on main in {label}" + (f": {detail}" if detail else "")
+            added.append(f)
+        elif status == "PASS" and f in known:
+            del known[f]
+            dropped.append(f)
+    return known, added, dropped
+
+
 def learn(paths, replace=False):
     """Keeps each file's seconds: the new time, or the mean of the old and new one, so one odd run does not move a shard.
 
@@ -468,6 +493,10 @@ def main(argv=None):
     p = sub.add_parser("reds")
     p.add_argument("--results", nargs="+", required=True)
     p.add_argument("--record", action="store_true", help="add the new reds to the known list (a run from a clean main)")
+    p = sub.add_parser("refresh")
+    p.add_argument("--results", nargs="+", required=True)
+    p.add_argument("--write", action="store_true", help="write the new list (without it the change is only printed)")
+    p.add_argument("--label", default="a full run on main", help="how the run is named in the reason of each new entry")
     p = sub.add_parser("learn")
     p.add_argument("--results", nargs="+", required=True)
     p.add_argument("--replace", action="store_true", help="set each file's time to its longest pass in these results")
@@ -516,6 +545,17 @@ def main(argv=None):
         if stale:
             print("known reds that passed (take them off the list): " + ", ".join(stale))
         return 1 if new else 0
+    elif args.command == "refresh":
+        known, added, dropped = refresh(args.results, args.label)
+        print(f"added to the known reds: {len(added)}")
+        for f in added:
+            print("  " + f)
+        print(f"taken off (passed on main): {len(dropped)}")
+        for f in dropped:
+            print("  " + f)
+        print(f"{len(known)} known reds" + ("" if args.write else " (not written; add --write)"))
+        if args.write:
+            _save(KNOWN, known)
     elif args.command == "learn":
         print(f"{learn(args.results, args.replace)} durations kept")
     elif args.command == "known":

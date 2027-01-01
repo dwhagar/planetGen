@@ -174,3 +174,16 @@ def test_a_file_of_the_needs_root_list_runs_under_sudo_only_when_the_gate_is_not
     assert rooted[:2] == ["sudo", "env"] and rooted[-len(plain):] == plain
     assert "PLANETGEN_DATA_DIR=/d" in rooted and "HOME=/home/u" in rooted and "PYTHONDONTWRITEBYTECODE=1" in rooted
     assert "USER=root" in rooted and "LOGNAME=root" in rooted and rooted.index("USER=root") > rooted.index("HOME=/home/u")
+
+
+def test_refresh_follows_a_run_on_main(tmp_path, monkeypatch):
+    path = tmp_path / "r.txt"
+    path.write_text("FAIL tests/test_new.py 5 rc=1 boom\nFAIL tests/test_known.py 5 rc=1 x\nPASS tests/test_stale.py 5\nPASS tests/test_other.py 5\n")
+    known = tmp_path / "known.json"
+    known.write_text('{"tests/test_known.py": "kept word for word", "tests/test_stale.py": "was red", "tests/test_not_run.py": "no result"}')
+    monkeypatch.setattr(gate, "KNOWN", str(known))
+    result, added, dropped = gate.refresh([str(path)], "the full run of 12-31")
+    assert added == ["tests/test_new.py"] and dropped == ["tests/test_stale.py"]
+    assert result["tests/test_known.py"] == "kept word for word" and "tests/test_not_run.py" in result
+    assert result["tests/test_new.py"] == "red on main in the full run of 12-31: rc=1 boom"
+    assert gate._load(str(known), {}) == {"tests/test_known.py": "kept word for word", "tests/test_stale.py": "was red", "tests/test_not_run.py": "no result"}

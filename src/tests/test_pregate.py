@@ -160,3 +160,13 @@ def test_the_pull_request_workflow_leaves_the_release_note_to_its_own_check():
     text = (ROOT / ".github" / "workflows" / "pr-tests.yml").read_text(encoding="utf-8")
     assert "scripts/pregate.py --base origin/main --skip-release-note" in text
     assert "no-release" in (ROOT / ".github" / "workflows" / "release-note.yml").read_text(encoding="utf-8")
+
+
+def test_a_red_main_already_has_does_not_fail_the_lane(tmp_path, monkeypatch):
+    known = tmp_path / "known.json"
+    known.write_text('{"tests/test_on_main.py": "red on main"}')
+    monkeypatch.setattr(pregate, "KNOWN_REDS", known)
+    output = "FAILED src/tests/test_on_main.py::test_a - boom\nERROR src/tests/test_on_main.py::test_b\nFAILED src/tests/test_mine.py::test_c - boom\n"
+    assert pregate.new_reds(output) == (["tests/test_mine.py"], ["tests/test_on_main.py"])
+    assert pregate.new_reds("FAILED src/tests/test_on_main.py::test_a") == ([], ["tests/test_on_main.py"])
+    assert pregate.new_reds("no failures named") == ([], [])

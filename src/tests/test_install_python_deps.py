@@ -104,8 +104,7 @@ def test_the_apache_example_runs_the_app_in_the_venv():
 
 def test_the_services_and_scripts_use_the_venv_python():
     assert "ExecStart=/usr/local/planetgen/venv/bin/gunicorn" in _read("examples", "systemd", "planetgen-gunicorn.service")
-    assert "ExecStart=/usr/local/planetgen/venv/bin/python -m planetgen.cli.orbits" in _read(
-        "examples", "maintenance", "planetgen-orbits@.service")
+    assert "ExecStart=/usr/local/planetgen/venv/bin/python -m planetgen.cli.engine run" in _read("examples", "systemd", "planetgen-engine.service")
     for script in ("install.sh", "update.sh"):
         code = _code(_read(script))
         assert code.index("install-python-deps.sh") < code.index("use_site_python"), script

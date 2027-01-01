@@ -87,10 +87,8 @@ Every setting below has up to four sources, checked in this order:
 Environment variables are still checked *before* `config.json` rather than
 being replaced by it, so a single shared `config.json` can still be
 overridden per-process where that's needed -- most notably
-`planetgen-orbits@.service`'s per-instance `PLANETGEN_MYSQL_DATABASE=%i`
-(see [`../examples/maintenance/`](../../examples/maintenance/)), which relies on
-one templated systemd unit overriding just the database name per timer
-instance while everything else comes from the shared credentials file (or
+the job engine's calendar (`planetgen/queue/schedule.py`), which sets `PLANETGEN_MYSQL_DATABASE`
+for each galaxy database's upkeep command while everything else comes from the shared credentials file (or
 now, `config.json`).
 
 ## Saving settings
@@ -562,7 +560,7 @@ service's own environment -- not an Apache `SetEnv`, which never reaches
 `os.environ` under mod_wsgi -- a systemd `EnvironmentFile`, a launchd
 `EnvironmentVariables`, or a shell export) remain the way to override
 one of those defaults for a single process, most importantly the
-per-instance database name `planetgen-orbits@.service` needs.
+per-command database name the engine's calendar sets.
 
 ### `PLANETGEN_WORKERS`: not a `config.json` option
 

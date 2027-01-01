@@ -4,7 +4,7 @@
 """
 The orbital update: moves every stored object that is due along its orbit, by the real time that has passed since its position was stored.
 
-It is meant to be run now and then (the example timer, `examples/maintenance/planetgen-orbits@.timer`, runs it once a month, half an hour after the
+It is meant to be run now and then (the job engine's calendar, `planetgen/queue/schedule.py`, runs it once a month, half an hour after the
 monthly update) rather than on every generation run. It is the one script that touches every table with a position or phase that moves with time: the
 planets and moons (their own orbits), the orbits inside a star system's tree (`orbit_nodes`), the comets and the facilities, and the galactic orbits of the
 star systems and of everything that stands alone (`TABLE_LABELS` lists what a run counts), so a single run brings the whole database's motion up to date
