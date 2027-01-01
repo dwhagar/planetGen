@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5466+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A belt of collisional rubble keeps the time of its collision in the database.
+
+### Added
+- `asteroid_belts.event_age_yr` (migration 0294, schema v294): the time of the collision behind a belt of collisional debris, years since the system formed. A belt read back from the database settles its rubble over the time since its collision, the same as when it was made. A belt of any other cause, and a belt made before v293, has NULL and keeps what it has; nothing is backfilled.
+
 ## [8.0.5465+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A giant's radius and an envelope's loss run over the planet's own age, not its star's.
