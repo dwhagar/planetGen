@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5437+db293.gen150.api15] - 2027-01-01
+
+**Headline:** The log-folder link tests run as root on GitHub's machines too.
+
+### Changed
+- **`scripts/data/needs_root.txt`**: `tests/test_log_folder_links.py` joins `tests/test_deploy_scripts.py` in the files the gate runs under sudo when it is not root itself. Its seven tests plant links where the log setup writes and check the setup's messages; the log folder check of `rootpaths.py` trusts only root, so on a runner's own user it warned first and the tests found the wrong message (TEST.966, Boss 12-31). The security check is untouched.
+
+**Generation affects:**
+- nothing (test tooling only).
+
 ## [8.0.5436+db293.gen150.api15] - 2027-01-01
 
 **Headline:** Coding agents now start from a short checklist of the defects that kept coming back, so build threads avoid them before a PR opens.
