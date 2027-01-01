@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5458+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The air solver's root find starts from the jump the one before it ended on, so a thick-air solve makes about a quarter fewer starlight-aloft calls; the 13 slowest mini-census seeds draw in 1h 16m 59s in all, not 6h 32m 01s.
+
+### Changed
+- `surface_air.seek_root` tries the bracket `JUMP_RECHECK_K` (0.01 K) either side of the jump the last root find of the solve ended on before it looks for a new bracket among the starts (a swinging air meets the same jump again and bisected it from 1 K every time), and keeps what its runs found for the later root finds of the solve (`seen`, keyed on the temperature and the state the steps left).
+- `starlight_aloft.Reuse` holds the deposit while a root find's first run of a start is read only for the pressure the step ends on.
+- 13 slowest seeds of the mini census (50045, 50226, 50233, 50025, 50248, 50117, 50196, 50144, 50145, 50072, 50163, 50002, 50111), with 3 workers on 4 cores, main 30m 30s, branch before 6h 32m 01s, now 1h 16m 59s: 50045 87m 31s to 12m 49s, 50226 69m 45s to 10m 21s, 50233 47m 58s to 5m 05s, 50025 41m 16s to 3m 46s, 50117 29m 32s to 7m 14s. No class changes; the largest shift of a surface temperature is 0.062 K. New epoch and paired census (cloud, not run).
+
 ## [8.0.5457+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The air history of a body with 10 bar or more of air solves 6 anchors, not 12, so the 13 slowest mini-census seeds draw in 59m 51s in all (main 30m 30s).
