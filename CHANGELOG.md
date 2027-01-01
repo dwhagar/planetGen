@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5440+db293.gen150.api15] - 2027-01-01
+
+**Headline:** The envelope conversion of the giant composition module now refuses an impossible star metallicity or a negative enrichment.
+
+### Changed
+- `giant_composition.envelope_z_of` raises on a star Z outside 0 to 1 (1 itself, a remnant disk, gives an all-heavy envelope) or a negative enrichment instead of returning a meaningless number.
+
 ## [8.0.5439+db293.gen150.api15] - 2027-01-01
 
 **Headline:** The job engine now runs the nightly tile rebuild, the monthly orbit update and the smoke run itself, on its own calendar.
