@@ -2,6 +2,14 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5454+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The class pages no longer show tracking codes in the class letter descriptions.
+
+### Fixed
+
+- The class letter descriptions on the class pages no longer show the TODO codes GEN.2084 and GEN.2195.
+
 ## [8.0.5453+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The belt sheet shows the time since the event that made a belt, and the orbit update's crossing screen is a counted sixth stage.
