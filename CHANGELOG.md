@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5436+db293.gen150.api15] - 2027-01-01
+
+**Headline:** Coding agents now start from a short checklist of the defects that kept coming back, so build threads avoid them before a PR opens.
+
+### Added
+- **`CLAUDE.md` at the repo root.** One rule per recurring problem (stale derived values, hand-kept registries and guards, number collisions, pins and seeds, extreme-input clamps, bare numeric literals, job engine writes, import cycles, set order, duplicated logic), each with the command or file to check and one real case. No code or output change.
+
 ## [8.0.5435+db293.gen150.api15] - 2026-12-31
 
 **Headline:** A thick ice lid over a cold, low-heat water world is ice only down to the melting pressure of its base; the water under it is stored as high-pressure ice.
