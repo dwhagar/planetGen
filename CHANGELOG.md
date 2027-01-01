@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5482+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The close-in planet circularisation test reads the planet's own age instead of its star's.
+
+### Fixed
+- `test_giant_settle` compared a settled eccentricity with the star's 13.8 Gyr; the planet is settled at its own age (GEN.2142), which is the star's less the time its disk and its assembly took, so the test asks the body clock.
+
 ## [8.0.5481+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A giant is now named by what it is made of, not by its mass: gas giant, ice giant or the new rocky giant.
