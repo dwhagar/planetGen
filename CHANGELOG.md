@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5465+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A giant's radius and an envelope's loss run over the planet's own age, not its star's.
+
+### Changed
+- A giant's radius table, the envelope that is lost to the star's light, a super-puff's radius and the secular lifetime of a moon's orbit read `star_age.of_body` (GEN.2142, age fix A, third slice) in place of `star.age`: a planet of a young star starts cooling and losing its envelope when its disk is gone, not at the star's birth. The same body clock the orbit, spin and moon reads already use.
+
 ## [8.0.5464+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A planet or moon's clock starts when it is whole, not when its star is born.
