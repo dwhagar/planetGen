@@ -59,6 +59,7 @@ def test_a_pool_that_never_finishes_is_killed_and_the_next_test_runs(tmp_path):
     output = done.stdout + done.stderr
     assert "HUNG TEST test_case.py::test_pool_that_never_ends" in output
     assert "killed 2 child process(es)" in output
+    assert "The stacks of the hung test's process" in output and "test_pool_that_never_ends" in output      # where it waited, for a hung job nobody can look into
     assert "1 failed, 1 passed" in output
     assert seconds < 60
 

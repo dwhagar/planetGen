@@ -15,7 +15,6 @@ import pytest
 
 from planetgen.db import store as _db
 
-from tests.conftest import stop_real_supervisors
 from tests.test_galaxy_gen import _mysql_argv, _plan_wide_galaxy
 from tests.test_work_queue import _run_states, control_config  # noqa: F401 -- fixture
 
@@ -65,7 +64,7 @@ _LAUNCH_GENERATE = ("from planetgen.generation import run_galaxy; run_galaxy.req
     (signal.SIGTERM, True),   # Cancel on the Generate page stops the step's whole process group
     (signal.SIGTERM, False),  # `kill <pid>` of the run alone
 ])
-def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(control_config, redis_server, sig, group):
+def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(control_config, redis_server, ends_its_supervisor, sig, group):
     _plan_wide_galaxy(control_config)
     env = dict(os.environ, PLANETGEN_CONTROL_DATABASE=control_config.database, PLANETGEN_WORKERS="2")
     run = subprocess.Popen(
@@ -92,9 +91,7 @@ def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(contro
         if run.poll() is None:
             os.killpg(run.pid, signal.SIGKILL)
             run.wait()
-        # The run starts a real supervisor (the test's own `_spawn` stand-in is only in this process) and it outlives the case. Left alone it keeps probing the case's control
-        # database, which the next case drops, reads as starved, and holds that case's jobs (PERF.300). The helper began here (PR 7642) and is every test's since TEST.881.
-        stop_real_supervisors(redis_server)
+        # The engine the run asks for is the fixture's (`ends_its_supervisor`: nothing starts one for a command since OPS.434), and it ends with the case.
     assert run.returncode != 0
 
     sectors, short, orphans = _sector_counts(control_config)
