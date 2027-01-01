@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5481+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A giant is now named by what it is made of, not by its mass: gas giant, ice giant or the new rocky giant.
+
+### Changed
+- **Giant classes by composition (GEN.2219, GEN.2220, GEN.2221).** A giant is class J, I or T by the heavy-element share of its whole mass, not by its mass: under half is J, half or more is I (ices a tenth of the heavy elements or more) or the new rocky giant T (fewer ices); the old gas-dwarf T is folded into I and its letter reused. The draw makes the heavy elements first and reads the regime from them, an ice giant never has a layer of metallic hydrogen, and the envelope's heavy elements follow the templates of Jupiter and Saturn (3 to 10 times the star's) and of Uranus and Neptune (20 to 100 times). Moves stored output (giant class, interior, radius, air): needs a new epoch and the derived refill of stored giant classes; no census was run.
+
 ## [8.0.5480+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The epoch-stepped air freezes out its cold gases and buries carbon under an ocean floor
