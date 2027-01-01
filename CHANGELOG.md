@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5451+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A giant's class will be named by what it is made of, and its line and templates now exist as numbers.
+
+### Changed
+- **Giant classes by composition, first slice (GEN.2218).** The design and its stand-in rows (GCL1 to GCL8, registry section 6.355) are in, and the pure module `giant_composition` holds the one line (heavy elements half of the mass) that will decide class J against class I, the rocky-giant line, the envelope templates and the conversion of an enrichment into an envelope's heavy-element share. Nothing reads it for output yet.
+
 ## [8.0.5450+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The one air-loss law, per species and for every body mass: star pull, hydrodynamic outflow and Jeans escape summed, hydrogen and helium kept apart (slice E7d, nothing wired).
