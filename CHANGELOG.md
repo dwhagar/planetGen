@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5480+db294.gen150.api15] - 2027-01-01
+
+**Headline:** The epoch-stepped air freezes out its cold gases and buries carbon under an ocean floor
+
+### Changed
+The epoch history's air held tens of megapascals of carbon dioxide and nitrogen on cold and ocean-covered bodies because nothing took them out. The settle step now holds every condensing gas (water, carbon dioxide, methane, ammonia, nitrogen, carbon monoxide, hydrogen sulfide, sulfur dioxide) at its saturation pressure and gives it back when the body warms, and the seafloor weathering law takes carbon dioxide under an ocean floor at the body's own drawn law, shut when the seafloor is sealed. Nothing reads these modules yet.
+
+Generation affects:
+- none (new modules nothing reads)
+
 ## [8.0.5479+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The epoch-stepped air's formation state and an old-versus-new air meter (slices E7a and E7c, no stored change).
