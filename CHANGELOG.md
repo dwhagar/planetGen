@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5483+db294.gen150.api15] - 2027-01-01
+
+**Headline:** An ice giant's interior sentences no longer need a pressure where hydrogen turns metallic, which it does not have.
+
+### Fixed
+- `giant_interior.summarize_interior` made the pressure words for every giant, so an ice giant (whose metallization pressure is none since GEN.2220) broke its page; the words are made only where there is a pressure.
+
 ## [8.0.5482+db294.gen150.api15] - 2027-01-01
 
 **Headline:** The close-in planet circularisation test reads the planet's own age instead of its star's.
