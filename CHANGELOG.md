@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5461+db294.gen150.api15] - 2027-01-01
+
+**Headline:** A body's air is now made on the lid its ocean will give, and made again once when the real ocean gives another.
+
+### Changed
+- The ocean is predicted before the air (`lid_pass.predicted_surface_ocean`), the lid regime is drawn on it, and the air is made on that lid; when the real ocean gives another regime the air is made again once from the same draws, and each such pass is logged with a running count (GEN.2008, stand-in 6.351 LP1). Needs the paired census and an epoch.
+
 ## [8.0.5460+db294.gen150.api15] - 2027-01-01
 
 **Headline:** A planet with ground under a thick air gets the starlight its gases take high up deposited where it was taken, not all at the ground.
