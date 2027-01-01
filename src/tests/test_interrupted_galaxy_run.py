@@ -58,13 +58,20 @@ _LAUNCH_GENERATE = ("from planetgen.generation import run_galaxy; run_galaxy.req
 """str: `python -m planetgen.cli.generate` with the data gate (GEN.590) passed: a test machine downloads no datasets."""
 
 
+@pytest.fixture
+def engine_on_the_control_database(control_config, monkeypatch, request):
+    """The engine the run asks for (`ends_its_supervisor`), started on the control database of the case: the run is given `PLANETGEN_CONTROL_DATABASE` and its ledger rows are there, so an engine on the session's own would never see a unit."""
+    monkeypatch.setenv("PLANETGEN_CONTROL_DATABASE", control_config.database)
+    request.getfixturevalue("ends_its_supervisor")
+
+
 @pytest.mark.slow
 @pytest.mark.parametrize("sig, group", [
     (signal.SIGINT, True),    # Ctrl+C in a terminal reaches the run and its workers
     (signal.SIGTERM, True),   # Cancel on the Generate page stops the step's whole process group
     (signal.SIGTERM, False),  # `kill <pid>` of the run alone
 ])
-def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(control_config, redis_server, ends_its_supervisor, sig, group):
+def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(control_config, redis_server, engine_on_the_control_database, sig, group):
     _plan_wide_galaxy(control_config)
     env = dict(os.environ, PLANETGEN_CONTROL_DATABASE=control_config.database, PLANETGEN_WORKERS="2")
     run = subprocess.Popen(
@@ -91,7 +98,7 @@ def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(contro
         if run.poll() is None:
             os.killpg(run.pid, signal.SIGKILL)
             run.wait()
-        # The engine the run asks for is the fixture's (`ends_its_supervisor`: nothing starts one for a command since OPS.434), and it ends with the case.
+        # The engine the run asks for is the fixture's (nothing starts one for a command since OPS.434), and it ends with the case.
     assert run.returncode != 0
 
     sectors, short, orphans = _sector_counts(control_config)
