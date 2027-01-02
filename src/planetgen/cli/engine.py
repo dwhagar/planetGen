@@ -131,7 +131,8 @@ def build(args, stopping, watchdog):
     lights.hold = hold
     requests = controls.Controls(connection, launches=launches)     # before the launcher: a request to stop is seen before the next hand-out (OPS.234)
     calendar = schedule.Schedule(connection, store.get_control_connection, galaxy_databases)      # OPS.442: the orbits, tiles, smoke and warm-up timers
-    duties = (supervisor.LostRuns(connection), supervisor.Reconciler(connection), supervisor.RunStarts(connection), supervisor.RunWatches(connection), controller, database, disk, requests, lights, calendar, launches)
+    duties = (supervisor.LostRuns(connection), supervisor.Reconciler(connection), supervisor.RunStarts(connection), supervisor.RunWatches(connection), controller, database, disk, requests, lights,
+              *([calendar] if getattr(args, "calendar", False) else []), launches)
     loop = supervisor.Supervisor(supervisor.SystemClock(), supervisor.RedisStore(connection), supervisor.ProcessTable(), duties=duties,
                                  stop=lambda: should_stop(stopping), on_turn=watchdog.ping)
     watchdog.supervisor = loop
@@ -200,6 +201,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     runner = sub.add_parser("run", help="run the job engine until stopped")
     runner.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
+    runner.add_argument("--calendar", action="store_true", help="also run the nightly and monthly upkeep (orbits, map tiles, cache warm-up, smoke run) on the engine's own calendar; the service unit sets it")
     asker = sub.add_parser("status", help="say whether the job engine is running (exit 0 when it is)")
     asker.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     tester = sub.add_parser("soak", help="test the engine under semi-real conditions, in a private world, and write a report")

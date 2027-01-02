@@ -55,7 +55,7 @@ EnvironmentFile=-/etc/planetgen/engine.env
 RuntimeDirectory=planetgen-engine
 RuntimeDirectoryMode=0750
 # The engine never exits on an error and never idle-exits: only a stop request, an update or a cause it says in its log.
-ExecStart=/usr/local/planetgen/venv/bin/python -m planetgen.cli.engine run
+ExecStart=/usr/local/planetgen/venv/bin/python -m planetgen.cli.engine run --calendar
 Restart=always
 RestartSec=5
 WatchdogSec=60
