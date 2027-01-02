@@ -267,7 +267,7 @@ class Schedule:
                 # The start is written down before the job is queued (and committed), so an engine killed between the two does not queue the same upkeep twice after it comes back: the row
                 # says it began, and `_settle` calls it lost, and starts it again, only when no job was ever named after `UNNAMED_SECONDS`.
                 conn.execute("INSERT INTO engine_schedule (name, database_name, started_at, ended_at, result, job_id) VALUES (?, ?, ?, NULL, NULL, NULL) "
-                             "ON DUPLICATE KEY UPDATE started_at = VALUES(started_at), ended_at = NULL, result = NULL, job_id = NULL", (entry.name, database, now))
+                             "ON DUPLICATE KEY UPDATE started_at = ?, ended_at = NULL, result = NULL, job_id = NULL", (entry.name, database, now, now))
                 conn.commit()
                 try:
                     job_id = self._submit(entry.name, database or None)
