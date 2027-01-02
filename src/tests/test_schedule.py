@@ -35,6 +35,9 @@ class World:
         self.queued, self.states = [], {}
         monkeypatch.setattr(lightjobs, "status", lambda connection, job_id, ask=True: self.states.get(job_id))
         self.duty = schedule.Schedule(None, control, lambda: list(databases), submit=self.submit, clock=lambda: self.now)
+        self.duty.turn()                                    # seen for the first time: the rows are made and nothing is started
+        assert self.queued == []
+        self.now = local(2027, 4, 1, 6, 0)                  # past the 1st at 3:30, and the nights at 4:30 and 5:00: everything is due
 
     def submit(self, name, database):
         database = database or ""
@@ -61,6 +64,15 @@ def test_a_rule_is_the_last_time_at_or_before_now():
     assert nightly.latest(local(2027, 3, 10, 4, 59)) == local(2027, 3, 9, 5, 0)
     assert monthly.latest(local(2027, 3, 10, 6, 0)) == local(2027, 3, 1, 3, 30)
     assert monthly.latest(local(2027, 3, 1, 3, 0)) == local(2027, 2, 1, 3, 30)
+
+
+def test_a_calendar_seen_for_the_first_time_starts_nothing_and_waits_for_its_next_time(control, monkeypatch):
+    world = World(control, monkeypatch)
+    world.now = local(2027, 3, 10, 12, 0)
+    assert world.look(later=3600) == [], "an hour later nothing is due yet: the first look set the rows to now"
+    world.now = local(2027, 3, 11, 6, 0)
+    started = world.look()
+    assert ("smoke", "") in started and ("orbits", "alpha") not in started
 
 
 def test_everything_due_starts_once_and_orbits_goes_before_tiles(control, monkeypatch):

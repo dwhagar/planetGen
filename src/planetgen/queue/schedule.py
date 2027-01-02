@@ -255,6 +255,13 @@ class Schedule:
             else:
                 places = [""]
             for database in places:
+                if (entry.name, database) not in rows:
+                    # Seen for the first time: nothing is made up (a timer that never ran is not started by `Persistent=true` either); it is due at its next time.
+                    conn.execute("INSERT INTO engine_schedule (name, database_name, started_at, ended_at, result, job_id) VALUES (?, ?, ?, ?, 'new', NULL) "
+                                 "ON DUPLICATE KEY UPDATE name = name", (entry.name, database, now, now))
+                    conn.commit()
+                    rows[(entry.name, database)] = {"name": entry.name, "database_name": database, "started_at": now, "ended_at": now, "result": "new", "job_id": None}
+                    continue
                 if not self._due(entry, rows, database, now):
                     continue
                 # The start is written down before the job is queued (and committed), so an engine killed between the two does not queue the same upkeep twice after it comes back: the row
